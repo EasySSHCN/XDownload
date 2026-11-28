@@ -75,6 +75,12 @@ Get-ChildItem $dist -File | Where-Object { $_.Name -ne 'SHA256SUMS.txt' } | ForE
     $h = (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower()
     "$h  $($_.Name)" | Add-Content $sums -Encoding Ascii
 }
+# SUMS-FIX-20261128：签名在汇总生成后重签 → sig 行陈旧 + 历次发布 Append 重复行；统一去重重算
+Remove-Item $sums -Force -ErrorAction SilentlyContinue
+Get-ChildItem $dist -File | Where-Object { $_.Name -ne 'SHA256SUMS.txt' } | ForEach-Object {
+    $h = (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower()
+    "$h  $($_.Name)" | Add-Content $sums -Encoding Ascii
+}
 $missing = @()
 foreach ($f in @("XDownload-$Version-portable.exe", 'SHA256SUMS.txt')) {
     if (-not (Test-Path "$dist\$f")) { $missing += $f }
