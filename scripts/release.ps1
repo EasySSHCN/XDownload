@@ -201,4 +201,6 @@ if (Test-Path $flagPath) {
     }
 }
 RLog "发布流程完成 ✓（v$Version）"
+# ARCH-20261128：发布物归档（dist\v<ver> → 软件端\v<ver>\产物），失败仅提醒不阻断
+try { & (Join-Path $PSScriptRoot 'archive-release.ps1') -Version $Version } catch { RLog "发布物归档失败（手动执行 scripts\archive-release.ps1 -Version $Version）: $($_.Exception.Message)" }
 Write-Host "`n发布完成 ✓ v$Version" -ForegroundColor Green
