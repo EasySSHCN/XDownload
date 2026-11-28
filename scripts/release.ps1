@@ -96,7 +96,9 @@ $size = (Get-Item $portable).Length
 $noteJson = if ($Note) { $Note } else { "XDownload v$Version" }
 $manifest = [ordered]@{
     version = "v$Version"; channel = 'stable'
-    notes = "https://xdownload.cn/zh/changelog.html"
+    # NOTES-FIX-20261128：不输出 notes 字段——旧客户端 Manifest.Notes 为 map[string]string，
+    # 字符串值会导致整份清单 JSON 解码失败 → 静默"无更新"（升级检测永远 false）。
+    # 更新说明已在官网 changelog 页，客户端 v1.1.9+ 兼容 string/object 两种 notes。
     full = [ordered]@{
         url = "https://api.xdownload.cn/v1/update/download/v$Version/XDownload-$Version-portable.exe"
         sha256 = $sha; size = $size; signature = ''
