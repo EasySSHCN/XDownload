@@ -17,8 +17,8 @@ $ErrorActionPreference = 'Stop'
 $root = Split-Path (Split-Path $PSScriptRoot -Parent) -Parent
 if (-not $GoDir)      { $GoDir      = Join-Path $root "xdownload" }
 if (-not $TauriDir)   { $TauriDir   = Join-Path $root "desktop\src-tauri" }
-if (-not $WebRoot)    { $WebRoot    = Join-Path $root "website-release\website" }
-if (-not $ReleaseRoot){ $ReleaseRoot = Join-Path $root "website-release" }
+if (-not $WebRoot)    { $WebRoot    = Join-Path $root "website" }
+if (-not $ReleaseRoot){ $ReleaseRoot = Join-Path $root "website" }
 
 $numeric = ($Version -replace '^v','' -replace '-.*$','')
 $fails = @()

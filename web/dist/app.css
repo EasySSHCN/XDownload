@@ -110,7 +110,7 @@ dialog label { display: flex; gap: 8px; margin: 10px 0; align-items: center; }
 .srow { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid #2a2e36; gap: 16px; }
 .srow .fl { font-size: 14px; }
 .srow .fh { font-size: 12px; color: var(--m); margin-top: 2px; }
-.srow input, .srow select { max-width: 220px; }
+.srow input, .srow select { max-width: 560px; width: 100%; box-sizing: border-box; }
 /* 寮€鍏?*/
 /* 滑块开关：关 = 石板灰轨道 + 白点在左；开 = 实心绿轨道 + 白点在右（双主题高对比） */
 .switch { width: 52px; height: 28px; border-radius: 14px; background: #4b5563; border: 2px solid #1f2937; position: relative; cursor: pointer; flex-shrink: 0; padding: 0; }

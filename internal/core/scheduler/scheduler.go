@@ -53,10 +53,34 @@ type Task struct {
 	pool    *multiuri.Pool
 	cancel  context.CancelFunc
 	created time.Time
+	// bt 当前 BT/磁力会话（BTDEL-20261128：Remove 时连数据一起删）
+	bt *bt.Torrent
+	// ELAPSED-20261128：任务进入终态（done/error）或被暂停的时间点。
+	// 已用时长 = finished(非零)-created，否则 now-created；避免已完成任务
+	// 时长持续增长。
+	finished time.Time
 }
 
 // Created 返回任务创建时间（RPC/WS 已用时长展示用）。
 func (t *Task) Created() time.Time { return t.created }
+
+// ElapsedSec 返回已用时长（秒）。终态/暂停按冻结点计算，运行中实时计算。
+func (t *Task) ElapsedSec() int64 {
+	if t.finished.IsZero() {
+		return int64(time.Since(t.created).Seconds())
+	}
+	return int64(t.finished.Sub(t.created).Seconds())
+}
+
+// finishAt 在进入终态/暂停时冻结时长；幂等（首个冻结点生效）。
+func (t *Task) finishAt() {
+	if t.finished.IsZero() {
+		t.finished = time.Now()
+	}
+}
+
+// resume 清除冻结点（重新开始计时）。
+func (t *Task) resume() { t.finished = time.Time{} }
 
 // Scheduler owns tasks, workers and persistence.
 type Scheduler struct {
@@ -128,6 +152,9 @@ func (s *Scheduler) restore() {
 			State: state, created: time.Unix(row.CreatedAt, 0),
 			pool: multiuri.NewPool(uris),
 		}
+		if row.FinishedAt > 0 {
+			t.finished = time.Unix(row.FinishedAt, 0)
+		}
 		s.tasks[t.ID] = t
 		s.order = append(s.order, t.ID)
 	}
@@ -182,12 +209,14 @@ func (s *Scheduler) runBTTask(t *Task, magnet string) {
 	t.State = StateRunning
 	s.persist(t)
 
-	btT, err := s.BT.AddMagnet(magnet)
+	btT, err := s.BT.AddMagnetIn(t.Dir, magnet)
 	if err != nil {
 		t.State, t.ErrMsg = StateError, err.Error()
+		t.finishAt()
 		s.persist(t)
 		return
 	}
+	t.bt = btT
 	t.Out = btT.Name
 	var prevRead int64
 	tick := time.NewTicker(1 * time.Second)
@@ -206,6 +235,7 @@ func (s *Scheduler) runBTTask(t *Task, magnet string) {
 			prevRead = read
 			if done >= total && total > 0 {
 				t.State, t.Done, t.Speed = StateDone, t.Total, 0
+				t.finishAt()
 				s.persist(t)
 				// 做种限制：比例/时间达标即停（保留数据）
 				go func() {
@@ -253,8 +283,16 @@ func (s *Scheduler) persist(t *Task) {
 		ID: t.ID, URIs: string(uris), State: string(t.State),
 		Dir: t.Dir, Out: t.Out, Total: t.Total, Done: t.Done,
 		ETag: t.ETag, LastMod: t.LastMod, CreatedAt: t.created.Unix(),
-		Segments: t.Segments,
+		FinishedAt: finishedUnix(t.finished),
+		Segments:   t.Segments,
 	})
+}
+
+func finishedUnix(fin time.Time) int64 {
+	if fin.IsZero() {
+		return 0
+	}
+	return fin.Unix()
 }
 
 // Start launches a paused/probing task in background.
@@ -275,6 +313,7 @@ func (s *Scheduler) Start(id string) error {
 		_, cancel := context.WithCancel(s.ctx) // runBTTask 内部自建 ctx，这里仅需持有 cancel 供 Pause 使用
 		t.cancel = cancel
 		t.State = StateRunning
+		t.resume()
 		s.wg.Add(1)
 		go func() {
 			defer s.wg.Done()
@@ -285,6 +324,7 @@ func (s *Scheduler) Start(id string) error {
 	ctx, cancel := context.WithCancel(s.ctx)
 	t.cancel = cancel
 	t.State = StateProbing
+	t.resume()
 	s.wg.Add(1)
 	go func() {
 		defer s.wg.Done()
@@ -306,6 +346,7 @@ func (s *Scheduler) Pause(id string) error {
 		t.cancel = nil
 	}
 	t.State = StatePaused
+	t.finishAt()
 	s.persist(t)
 	return nil
 }
@@ -325,6 +366,15 @@ func (s *Scheduler) Remove(id string) error {
 	if t != nil && t.cancel != nil {
 		t.cancel()
 	}
+	// BTDEL-20261128：BT/磁力任务删除记录时连同数据一起删（含重启后无会话句柄的历史残留）
+	if t != nil && s.BT != nil && len(t.URIs) > 0 && strings.HasPrefix(t.URIs[0], "magnet:") {
+		if t.bt != nil {
+			s.BT.Delete(t.bt)
+			t.bt = nil
+		} else {
+			s.BT.RemoveData(t.Out)
+		}
+	}
 	s.store.Remove(id)
 	return nil
 }
@@ -341,6 +391,7 @@ func (s *Scheduler) runTask(ctx context.Context, t *Task) {
 		}
 		if err != nil {
 			t.State, t.ErrMsg = StateError, err.Error()
+			t.finishAt()
 			s.persist(t)
 			return
 		}
@@ -394,9 +445,11 @@ func (s *Scheduler) runTask(ctx context.Context, t *Task) {
 	}
 	if err != nil {
 		t.State, t.ErrMsg = StateError, err.Error()
+		t.finishAt()
 	} else {
 		t.State, t.Speed = StateDone, 0
 		t.Done = t.Total
+		t.finishAt()
 	}
 	s.persist(t)
 }

@@ -50,11 +50,15 @@ const fmtSize = n => {
   return n.toFixed(i ? 2 : 0) + " " + u[i];
 };
 
-// 已用时长：created(unix 秒) → "Xh Ym Zs / Ym Zs / Zs"；未知显示 —
-const fmtElapsed = created => {
-  const ts = Number(created) || 0;
-  if (!ts) return "—";
-  let s = Math.max(0, Math.floor(Date.now() / 1000) - ts);
+// 已用时长：服务端 elapsed（秒，终态/暂停冻结）优先；降级 created(unix 秒) 实时算
+// ELAPSED-20261128：修复已完成/已暂停任务时长持续增长。
+const fmtElapsed = (created, elapsedSec) => {
+  let s = Number(elapsedSec) || 0;
+  if (!s) {
+    const ts = Number(created) || 0;
+    if (!ts) return "—";
+    s = Math.max(0, Math.floor(Date.now() / 1000) - ts);
+  }
   const h = Math.floor(s / 3600); s -= h * 3600;
   const m = Math.floor(s / 60); s -= m * 60;
   if (h) return `${h}时${m}分${s}秒`;
@@ -97,7 +101,7 @@ function sortKeyValue(tk, key) {
     case "progress": return total > 0 ? done / total : (done > 0 ? 2 : 0); // 未知总量排已知之后
     case "size":     return total > 0 ? total : done; // 未知总量按已下载排
     case "speed":    return Number(tk.downloadSpeed) || 0;
-    case "elapsed":  return Number(tk.created) || 0;
+    case "elapsed":  return Number(tk.elapsed) || 0;
     default:         return 0;
   }
 }
@@ -190,11 +194,14 @@ function renderTasks(tasks) {
     if (activeTab === "stopped") {
       let spd = Number(localStorage.getItem("spd_" + tk.gid) || 0);
       if (!spd && tk.status === "done") {
+        const secs = Number(tk.elapsed) || 0;
         const addTs = Number(localStorage.getItem("addts_" + tk.gid) || 0);
-        if (addTs && done > 0) {
-          const secs = Math.max(0.5, (Date.now() - addTs) / 1000);
-          spd = done / secs;
+        if (!secs && addTs && done > 0) {
+          const s2 = Math.max(0.5, (Date.now() - addTs) / 1000);
+          spd = done / s2;
           try { localStorage.setItem("spd_" + tk.gid, String(spd)); } catch (e) {}
+        } else if (secs > 0 && done > 0) {
+          spd = done / secs;
         }
       }
       speedCell = spd > 0 ? fmtSize(spd) + "/s" : "—";
@@ -206,7 +213,7 @@ function renderTasks(tasks) {
       <td><div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div> ${pct}%</td>
       <td>${total > 0 ? fmtSize(done) + " / " + fmtSize(total) : fmtSize(done) + "（总大小未知）"}</td>
       <td>${speedCell}</td>
-      <td>${fmtElapsed(tk.created)}</td>`;
+      <td>${fmtElapsed(tk.created, tk.elapsed)}</td>`;
     const act = document.createElement("td");
     if (activeTab === "active") {
       const b = document.createElement("button"); b.className = "mini"; b.textContent = t("task.pause");
@@ -245,8 +252,8 @@ document.addEventListener("click", () => ctx.hidden = true);
 ctx.addEventListener("click", e => {
   const act = e.target.dataset.act; ctx.hidden = true;
   if (!act || !ctxPath) return;
-  if (act === "open-file" || act === "open-dir")
-    rpc("xdownload.openPath", [ctxPath]).catch(e => alert("打开失败：" + e));
+  const openArgs = act === "open-dir" ? [ctxPath, { mode: "dir" }] : [ctxPath];
+  rpc("xdownload.openPath", openArgs).catch(e => alert("打开失败：" + e));
 });
 
 // ---- 删除任务（三选确认） ----
@@ -539,6 +546,9 @@ function applySettingsI18n() {
     "代理":"Proxy","HTTP 代理":"HTTP proxy","如 http://127.0.0.1:7890，留空直连":"e.g. http://127.0.0.1:7890, empty = direct","安全":"Security","TLS 证书校验":"TLS certificate verification","关闭后下载不再校验服务器证书（不推荐）":"Disable download certificate checks (not recommended)",
     "在线升级":"Online upgrade","更新通道":"Update channel","自动检查更新":"Auto check updates","每 24 小时检查一次":"Check every 24 hours","自动下载升级包":"Auto download updates","立即检查":"Check now","检查更新":"Check for updates",
     "关于":"About","版本":"Version","许可证":"License","官网":"Website","反馈":"Feedback",
+    "桌面快捷方式":"Desktop shortcut","在桌面创建 XDownload.lnk":"Create XDownload.lnk on the desktop",
+    "快捷启动栏快捷方式":"Quick Launch shortcut","在 Windows 快捷启动栏（Quick Launch）创建 XDownload.lnk":"Create XDownload.lnk in the Windows Quick Launch toolbar",
+    "添加":"Add",
     "应用基础行为配置，改动即时保存。":"App behavior settings. Changes are saved instantly." };
   const TW = { "启动":"啟動","开机自启动":"開機自啟動","随 Windows 登录自动运行 XDownload":"隨 Windows 登入自動執行 XDownload","目录":"目錄","默认下载目录":"預設下載目錄",
     "主题与语言":"主題與語言","界面语言":"介面語言","界面主题":"介面主題","皮肤包":"皮膚包",
@@ -547,6 +557,9 @@ function applySettingsI18n() {
     "代理":"代理","HTTP 代理":"HTTP 代理","如 http://127.0.0.1:7890，留空直连":"如 http://127.0.0.1:7890，留空直連","安全":"安全","TLS 证书校验":"TLS 憑證校驗","关闭后下载不再校验服务器证书（不推荐）":"關閉後下載不再校驗伺服器憑證（不建議）",
     "在线升级":"線上升級","更新通道":"更新通道","自动检查更新":"自動檢查更新","每 24 小时检查一次":"每 24 小時檢查一次","自动下载升级包":"自動下載升級包","立即检查":"立即檢查","检查更新":"檢查更新",
     "关于":"關於","版本":"版本","许可证":"授權條款","官网":"官網","反馈":"意見回饋",
+    "桌面快捷方式":"桌面捷徑","在桌面创建 XDownload.lnk":"在桌面建立 XDownload.lnk",
+    "快捷启动栏快捷方式":"快捷啟動列捷徑","在 Windows 快捷启动栏（Quick Launch）创建 XDownload.lnk":"在 Windows 快捷啟動列（Quick Launch）建立 XDownload.lnk",
+    "添加":"新增",
     "应用基础行为配置，改动即时保存。":"應用基礎行為配置，改動即時保存。" };
   const KO = { "启动":"시작","开机自启动":"시작 시 실행","随 Windows 登录自动运行 XDownload":"Windows 로그인 시 XDownload 실행","目录":"폴더","默认下载目录":"기본 다운로드 폴더",
     "主题与语言":"테마 및 언어","界面语言":"언어","界面主题":"테마","皮肤包":"스킨 팩",
@@ -555,9 +568,12 @@ function applySettingsI18n() {
     "代理":"프록시","HTTP 代理":"HTTP 프록시","如 http://127.0.0.1:7890，留空直连":"예: http://127.0.0.1:7890, 빈칸 = 직접 연결","安全":"보안","TLS 证书校验":"TLS 인증서 검증","关闭后下载不再校验服务器证书（不推荐）":"다운로드 시 인증서 검증 비활성화 (비권장)",
     "在线升级":"온라인 업그레이드","更新通道":"업데이트 채널","自动检查更新":"자동 업데이트 확인","每 24 小时检查一次":"24시간마다 확인","自动下载升级包":"업데이트 자동 다운로드","立即检查":"지금 확인","检查更新":"업데이트 확인",
     "关于":"정보","版本":"버전","许可证":"라이선스","官网":"웹사이트","反馈":"피드백",
+    "桌面快捷方式":"바탕 화면 바로 가기","在桌面创建 XDownload.lnk":"바탕 화면에 XDownload.lnk 만들기",
+    "快捷启动栏快捷方式":"빠른 실행 바로 가기","在 Windows 快捷启动栏（Quick Launch）创建 XDownload.lnk":"Windows 빠른 실행(Quick Launch)에 XDownload.lnk 만들기",
+    "添加":"추가",
     "应用基础行为配置，改动即时保存。":"앱 동작 설정. 변경 즉시 저장." };
   const dict = key === "en" ? EN : key === "zh-TW" ? TW : key === "ko" ? KO : null;
-  document.querySelectorAll(".ssection h2, .srow .fl, .srow .fh, .settings-body .desc").forEach(el => {
+  document.querySelectorAll(".ssection h2, .srow .fl, .srow .fh, .settings-body .desc, #sc-desktop, #sc-quicklaunch").forEach(el => {
     if (!el.dataset.zh) el.dataset.zh = el.textContent.trim();
     if (dict) el.textContent = dict[el.dataset.zh] || el.dataset.zh;
     else el.textContent = el.dataset.zh;
@@ -587,10 +603,12 @@ function fillSettings(cfg) {
   });
   document.getElementById("set-lang").value = lang;
   document.getElementById("set-theme").value = localStorage.getItem("xd-theme") || "dark";
-  // 默认下载目录：配置值为空时显示引擎实际目录
+  // 默认下载目录/缓存路径：配置值为空时显示引擎实际完整路径
   rpc("xdownload.getInfo").then(i => {
     const dd = document.getElementById("set-dl-dir");
-    if (dd && !dd.value) dd.placeholder = i.downloadDir;
+    if (dd && !dd.value && i.downloadDir) dd.value = i.downloadDir;
+    const cd = document.getElementById("set-cache-dir");
+    if (cd && !cd.value && i.cacheDir) cd.value = i.cacheDir;
   }).catch(() => {});
 }
 // 默认下载目录：浏览按钮复用文件夹选择器
@@ -605,6 +623,21 @@ document.getElementById("set-dl-browse").onclick = () => {
     }
     document.getElementById("dlg-folder").close();
     document.getElementById("fp-select").onclick = prevSelect;
+  };
+  loadFolder();
+};
+// 缓存路径：浏览按钮复用文件夹选择器（与下载保存路径一致）
+document.getElementById("set-cache-browse").onclick = () => {
+  fpPath = document.getElementById("set-cache-dir").value.trim();
+  document.getElementById("dlg-folder").showModal();
+  const prevSelect2 = document.getElementById("fp-select").onclick;
+  document.getElementById("fp-select").onclick = () => {
+    if (fpPath) {
+      document.getElementById("set-cache-dir").value = fpPath;
+      saveSetting("download.cache_dir", fpPath); // 程序赋值不触发 onchange，显式保存
+    }
+    document.getElementById("dlg-folder").close();
+    document.getElementById("fp-select").onclick = prevSelect2;
   };
   loadFolder();
 };
@@ -654,11 +687,23 @@ document.addEventListener("keydown", e => {
   }
 });
 
+// SC-20261128：设置页快捷方式按钮
+document.getElementById("sc-desktop").onclick = () => createShortcutUI("desktop");
+document.getElementById("sc-quicklaunch").onclick = () => createShortcutUI("quicklaunch");
+async function createShortcutUI(kind) {
+  setTipEl("正在创建…");
+  try {
+    await rpc("xdownload.createShortcut", [kind]);
+    setTipEl("已创建 ✓");
+  } catch (e) { setTipEl(""); alert("创建失败：" + e); }
+}
+
 document.getElementById("btn-check-upd").onclick = async () => {
   setTipEl("正在检查更新…");
   try {
     const info = await rpc("xdownload.checkUpdate");
-    alert(info && info.available ? "发现新版本：" + info.version : "当前已是最新版本（内测版未配置升级服务器）");
+    if (info && info.available) alert("发现新版本：" + info.version);
+    else alert("当前已是最新版本");
     setTipEl("");
   } catch (e) { alert("检查失败：" + e); setTipEl(""); }
 };

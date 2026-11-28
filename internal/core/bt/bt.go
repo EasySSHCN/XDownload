@@ -4,6 +4,8 @@ package bt
 
 import (
 	"fmt"
+	"os"
+	"path/filepath"
 	"sync"
 	"time"
 	"net/url"
@@ -16,12 +18,20 @@ import (
 type Torrent struct {
 	T    *torrent.Torrent
 	Name string
+	// Dir 数据实际落盘目录（客户端 DataDir；BTDEL-20261128 删除任务时连同数据一起删）
+	Dir string
 }
 
 // Manager 管理全局 torrent 客户端（单进程单客户端，多任务并发）。
 type Manager struct {
-	mu     sync.Mutex
-	client *torrent.Client
+	mu         sync.Mutex
+	client     *torrent.Client
+	defaultDir string
+	// BTDIR-20261128：默认客户端 DataDir 固定（dataDir\bt），BT 文件全部落在
+	// 程序数据目录，用户在"保存目录"里看不到文件。改为按保存目录缓存独立
+	// 客户端（DataDir=任务目录），文件直接写入用户选择的目录。同目录复用
+	// 同一客户端，恢复任务/续传数据无缝衔接。
+	dirClients map[string]*torrent.Client
 }
 
 // NewManager 创建客户端；listenPort 0 = 随机端口。
@@ -35,12 +45,56 @@ func NewManager(dataDir string, listenPort int) (*Manager, error) {
 	if err != nil {
 		return nil, err
 	}
-	return &Manager{client: client}, nil
+	return &Manager{client: client, defaultDir: dataDir, dirClients: map[string]*torrent.Client{}}, nil
 }
 
-// AddMagnet 添加磁力链接（自动并入公共 tracker 加速 peer/元数据发现），
-// 等待元数据（最长 180s），开始下载全部文件。
+// AddMagnet 添加磁力链接（保存到默认 DataDir，兼容旧调用）。
 func (m *Manager) AddMagnet(uri string) (*Torrent, error) {
+	t, err := m.addIn(m.client, uri)
+	if err == nil {
+		t.Dir = m.defaultDir
+	}
+	return t, err
+}
+
+// AddMagnetIn 添加磁力链接并保存到指定目录（BTDIR-20261128）。
+// 同一目录复用同一客户端，重启后继续任务时已下载数据自动识别。
+func (m *Manager) AddMagnetIn(dir, uri string) (*Torrent, error) {
+	os.MkdirAll(dir, 0o755)
+	c, err := m.clientForDir(dir)
+	if err != nil {
+		return nil, err
+	}
+	t, err := m.addIn(c, uri)
+	if err == nil {
+		t.Dir = dir
+	}
+	return t, err
+}
+
+// clientForDir 返回（必要时创建）指定目录专属的 torrent 客户端。
+func (m *Manager) clientForDir(dir string) (*torrent.Client, error) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	if c, ok := m.dirClients[dir]; ok {
+		return c, nil
+	}
+	cfg := torrent.NewDefaultClientConfig()
+	cfg.DataDir = dir
+	cfg.NoUpload = false
+	cfg.NoDHT = false
+	cfg.ListenPort = 0 // 随机端口，避免与默认客户端冲突
+	c, err := torrent.NewClient(cfg)
+	if err != nil {
+		return nil, err
+	}
+	m.dirClients[dir] = c
+	return c, nil
+}
+
+// addIn 在指定客户端上添加磁力（自动并入公共 tracker 加速 peer/元数据发现），
+// 等待元数据（最长 180s），开始下载全部文件。
+func (m *Manager) addIn(c *torrent.Client, uri string) (*Torrent, error) {
 	// 并入公共 tracker（DHT 之外的多通道发现，显著缩短磁力元数据获取时间）
 	if !strings.Contains(uri, "tr=") {
 		sep := "?"
@@ -63,7 +117,7 @@ func (m *Manager) AddMagnet(uri string) (*Torrent, error) {
 		}
 		uri = uri + sep + strings.Join(trs, "&")
 	}
-	t, err := m.client.AddMagnet(uri)
+	t, err := c.AddMagnet(uri)
 	if err != nil {
 		return nil, err
 	}
@@ -110,3 +164,30 @@ func (t *Torrent) PeerStats() (seeds, peers int) {
 
 // Drop 从客户端移除任务（保留数据）。
 func (m *Manager) Drop(t *Torrent) { t.T.Drop() }
+
+// Delete 从客户端移除任务并删除其数据目录（BTDEL-20261128）：
+// 任务记录删除时连同未完成/已下载数据一起清理，不留孤儿文件。
+func (m *Manager) Delete(t *Torrent) {
+	t.T.Drop()
+	m.RemoveData(t.Name)
+}
+
+// RemoveData 按任务名在所有已知数据目录中删除残留（含重启后无会话句柄的
+// 历史任务：默认目录 + 各按目录客户端的 DataDir）。
+func (m *Manager) RemoveData(name string) {
+	if name == "" {
+		return
+	}
+	m.mu.Lock()
+	dirs := make([]string, 0, len(m.dirClients)+1)
+	if m.defaultDir != "" {
+		dirs = append(dirs, m.defaultDir)
+	}
+	for d := range m.dirClients {
+		dirs = append(dirs, d)
+	}
+	m.mu.Unlock()
+	for _, d := range dirs {
+		os.RemoveAll(filepath.Join(d, name))
+	}
+}

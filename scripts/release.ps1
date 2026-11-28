@@ -98,7 +98,10 @@ $manifest = [ordered]@{
 }
 $mf = Join-Path $relDir 'versions\latest.json'
 New-Item -ItemType Directory -Force (Split-Path $mf) | Out-Null
-& $root\xd-tools.exe sign "$dist\XDownload-$Version-portable.exe" "$root\scripts\keys\private.key" | Out-Null
+$keyCandidates = @("$root\scripts\keys\private.key", "$root\XDownload\scripts\keys\private.key")
+$otaKey = $keyCandidates | Where-Object { Test-Path $_ } | Select-Object -First 1
+if (-not $otaKey) { throw '未找到 Ed25519 私钥（scripts\keys\private.key）' }
+& $root\xd-tools.exe sign "$dist\XDownload-$Version-portable.exe" "$otaKey" | Out-Null
 $sig = ([IO.File]::ReadAllText("$dist\XDownload-$Version-portable.exe.sig")).Trim()
 $manifest.full.signature = $sig
 $manifest | ConvertTo-Json -Depth 5 | Set-Content $mf -Encoding UTF8
@@ -111,24 +114,30 @@ if (Test-Path "$root\secrets-vault\ota-private.key") {
 
 RLog "OTA 清单生成（sha256=$($sha.Substring(0,12))…，签名由 xd-tools sign 补全）"
 
-# ---------- 4.5/7 官网版本回写（gen.py version.txt → 全站重新生成） ----------
+# ---------- 4.5/7 官网版本回写（version.txt；gen.py 存在时全站重新生成） ----------
 Write-Host '==> 4.5/7 官网版本回写'
-$webDir = Join-Path $relDir 'website'
+$webDir = if (Test-Path (Join-Path $relDir 'website')) { Join-Path $relDir 'website' } else { $relDir }
 Set-Content (Join-Path $webDir 'version.txt') "v$Version" -Encoding Ascii
-python -X utf8 (Join-Path $webDir 'gen.py')
+if (Test-Path (Join-Path $webDir 'gen.py')) { python -X utf8 (Join-Path $webDir 'gen.py') }
 & (Join-Path $PSScriptRoot 'check-version-sync.ps1') -Version $Version -Scope All
 if ($LASTEXITCODE -ne 0) { throw '官网版本同步校验失败（禁止发布）' }
 # ---------- 5/7 官网部署 ----------
 Write-Host '==> 5/7 官网部署（website-release 上传，托管平台操作）'
 RLog '官网部署：website/ 与 releases/ 需上传至托管（人工/CI 完成）'
+Write-Host '[提醒] 若本次包含官网页面/api 变更，必须先运行 website\tools\bump-site-version.py 更新官网更新记录与版本号'
 
 # ---------- 6.0/7 代码仓库同步（GitHub + Gitee，含 tag；失败仅记录不阻断） ----------
+$gitExe = (Get-Command git -ErrorAction SilentlyContinue).Source
+if (-not $gitExe) { $gitExe = 'B:\tools\EasyRDP\vcpkg\downloads\tools\git-2.56.0.windows.4-windows\cmd\git.exe' }
+if (-not (Test-Path $gitExe)) { $gitExe = 'B:\DR-20261122\EasySSH-unc\tools\MinGit\cmd\git.exe' }
 $repoSyncLog = @()
+$repoDir = if (Test-Path (Join-Path $root '.git')) { $root } elseif (Test-Path (Join-Path $root 'XDownload\.git')) { Join-Path $root 'XDownload' } else { $null }
 foreach ($remote in @('origin', 'gitee')) {
-    $url = & git -C $root "remote get-url $remote" 2>$null
+    if (-not $repoDir) { $repoSyncLog += "仓库同步跳过 $remote（未找到 git 仓库）"; continue }
+    $url = $null
+    try { $url = (& $gitExe -C $repoDir remote get-url $remote 2>$null | Out-String).Trim() } catch {}
     if (-not $url) { $repoSyncLog += "仓库同步跳过 $remote（未配置 remote）"; continue }
-    & git -C $root push $remote main --follow-tags 2>&1 | ForEach-Object { "$remote`: $_" } | ForEach-Object { $repoSyncLog += $_ }
-    if ($LASTEXITCODE -ne 0) { RLog "仓库同步 $remote 失败（Release 仍继续，稍后手动补推）" }
+    try { & $gitExe -C $repoDir push $remote main --follow-tags 2>&1 | ForEach-Object { "$remote`: $_" } | ForEach-Object { $repoSyncLog += $_ } } catch { $repoSyncLog += "仓库同步 $remote 失败：$($_.Exception.Message)" }
 }
 $repoSyncLog | ForEach-Object { Write-Host "  [repo-sync] $_" }
 
