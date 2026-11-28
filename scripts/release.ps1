@@ -1,4 +1,4 @@
-﻿# release.ps1 —— XDownload 一键发布（融合 EasyRDP release.sh 七步流程，PowerShell 单机版）
+# release.ps1 —— XDownload 一键发布（融合 EasyRDP release.sh 七步流程，PowerShell 单机版）
 # 用法:
 #   .\release.ps1 -Version 1.0.1 -Note "修复若干"
 #   .\release.ps1 -Version 1.0.1 -SkipBuild     # 产物已就绪，跳过构建
@@ -22,7 +22,7 @@ param(
 $ErrorActionPreference = 'Stop'
 $root = Split-Path (Split-Path $PSScriptRoot -Parent) -Parent
 $dist = Join-Path $root "dist\v$Version"
-$relDir = Join-Path $root "website-release"
+$relDir = Join-Path $root "website"
 
 function RLog([string]$msg) {
     $line = "- $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss') v$Version $msg"
@@ -40,6 +40,15 @@ if (-not $ghToken -and (Test-Path "$vault\creds.enc") -and (Test-Path "$vault\ke
         if (-not $ghToken) { $ghToken = ($plain | Select-String '^github_api_token: ').Line -replace '^github_api_token: ','' }
         if (-not $geToken) { $geToken = ($plain | Select-String '^gitee_api_token: ').Line -replace '^gitee_api_token: ','' }
     } catch { Write-Host '  ⚠ 加密库解密失败，跳过双平台' }
+}
+if (-not $ghToken -or -not $geToken) {
+    $gitExe = (Get-Command git -ErrorAction SilentlyContinue).Source
+    if (-not $gitExe) { $gitExe = 'B:\tools\EasyRDP\vcpkg\downloads\tools\git-2.56.0.windows.4-windows\cmd\git.exe' }
+    if (Test-Path $gitExe) {
+        if (-not $ghToken) { $ghToken = ("url=https://github.com`n" | & $gitExe credential fill 2>$null | Select-String '^password=').Line -replace '^password=','' }
+        if (-not $geToken) { $geToken = ("url=https://gitee.com`n" | & $gitExe credential fill 2>$null | Select-String '^password=').Line -replace '^password=','' }
+        if ($ghToken -and $geToken) { Write-Host '  ✓ token 取自 Windows 凭据管理器' }
+    }
 }
 if (-not $ghToken) { Write-Host '  ⚠ GitHub token 缺失 → 跳过 GitHub Release' }
 if (-not $geToken) { Write-Host '  ⚠ Gitee token 缺失 → 跳过 Gitee Release' }
@@ -113,23 +122,56 @@ if ($LASTEXITCODE -ne 0) { throw '官网版本同步校验失败（禁止发布�
 Write-Host '==> 5/7 官网部署（website-release 上传，托管平台操作）'
 RLog '官网部署：website/ 与 releases/ 需上传至托管（人工/CI 完成）'
 
+# ---------- 6.0/7 代码仓库同步（GitHub + Gitee，含 tag；失败仅记录不阻断） ----------
+$repoSyncLog = @()
+foreach ($remote in @('origin', 'gitee')) {
+    $url = & git -C $root "remote get-url $remote" 2>$null
+    if (-not $url) { $repoSyncLog += "仓库同步跳过 $remote（未配置 remote）"; continue }
+    & git -C $root push $remote main --follow-tags 2>&1 | ForEach-Object { "$remote`: $_" } | ForEach-Object { $repoSyncLog += $_ }
+    if ($LASTEXITCODE -ne 0) { RLog "仓库同步 $remote 失败（Release 仍继续，稍后手动补推）" }
+}
+$repoSyncLog | ForEach-Object { Write-Host "  [repo-sync] $_" }
+
 # ---------- 6/7 双平台 Release ----------
 Write-Host '==> 6/7 GitHub + Gitee Release 同步'
 $tag = "v$Version"
 if ($ghToken) {
-    $releaseApi = 'https://api.github.com/repos/XDownloadCN/XDownload/releases'
-    $payload = @{ tag_name = $tag; name = "XDownload $tag"; body = $(if ($Note) { $Note } else { "XDownload v$Version" }); draft = $false } | ConvertTo-Json
-    try {
-        $rel = Invoke-RestMethod -Uri $releaseApi -Method Post -Headers @{ Authorization = "Bearer $ghToken" } -ContentType 'application/json' -Body $payload
-        $uploadUrl = ($rel.upload_url -replace '\{\?.*','') + "?name=XDownload-$Version-portable.exe"
-        Invoke-RestMethod -Uri $uploadUrl -Method Post -Headers @{ Authorization = "Bearer $ghToken" } -ContentType 'application/octet-stream' -InFile $portable | Out-Null
-        RLog 'GitHub Release 发布成功（含 portable 附件）'
-    } catch { RLog "GitHub Release 失败: $($_.Exception.Message)" }
+    # 幂等：已存在则不重复创建
+    $existing = $null
+    try { $existing = Invoke-RestMethod -Uri "https://api.github.com/repos/EasySSHCN/XDownload/releases/tags/$tag" -Headers @{ Authorization = "Bearer $ghToken"; 'User-Agent' = 'xd-release' } } catch {}
+    if ($existing) {
+        RLog "GitHub Release 已存在（id=$($existing.id)），跳过创建"
+        if (-not ($existing.assets | Where-Object name -eq "XDownload-$Version-portable.exe")) {
+            $uploadUrl = ($existing.upload_url -replace '\{\?.*','') + "?name=XDownload-$Version-portable.exe"
+            Invoke-RestMethod -Uri $uploadUrl -Method Post -Headers @{ Authorization = "Bearer $ghToken"; 'User-Agent' = 'xd-release' } -ContentType 'application/octet-stream' -InFile $portable | Out-Null
+            RLog 'GitHub 附件补传成功'
+        }
+    } else {
+        $releaseApi = 'https://api.github.com/repos/EasySSHCN/XDownload/releases'
+        $payload = @{ tag_name = $tag; name = "XDownload $tag"; body = $(if ($Note) { $Note } else { "XDownload v$Version" }); draft = $false } | ConvertTo-Json
+        try {
+            $rel = Invoke-RestMethod -Uri $releaseApi -Method Post -Headers @{ Authorization = "Bearer $ghToken"; 'User-Agent' = 'xd-release' } -ContentType 'application/json' -Body $payload
+            $uploadUrl = ($rel.upload_url -replace '\{\?.*','') + "?name=XDownload-$Version-portable.exe"
+            Invoke-RestMethod -Uri $uploadUrl -Method Post -Headers @{ Authorization = "Bearer $ghToken"; 'User-Agent' = 'xd-release' } -ContentType 'application/octet-stream' -InFile $portable | Out-Null
+            RLog 'GitHub Release 发布成功（含 portable 附件）'
+        } catch { RLog "GitHub Release 失败: $($_.Exception.Message)" }
+    }
 } else { RLog 'GitHub Release 跳过（无 token）' }
 if ($geToken) {
     try {
-        $gr = Invoke-RestMethod -Uri 'https://gitee.com/api/v5/repos/xdownload/XDownload/releases' -Method Post -Headers @{ 'Content-Type' = 'application/json' } -Body (@{ access_token = $geToken; tag_name = $tag; name = "XDownload $tag"; body = $(if ($Note) { $Note } else { "v$Version" }) } | ConvertTo-Json)
-        RLog "Gitee Release 发布成功（release id=$($gr.id)，附件在 Gitee 后台补传）"
+        # Gitee 必填 target_commitish；幂等：已存在则取 id 只补附件
+        $gr = $null
+        try { $gr = Invoke-RestMethod -Uri "https://gitee.com/api/v5/repos/easyssh/XDownload/releases/tags/$tag`?access_token=$geToken" } catch {}
+        if (-not $gr) {
+            $gr = Invoke-RestMethod -Uri 'https://gitee.com/api/v5/repos/easyssh/XDownload/releases' -Method Post -Headers @{ 'Content-Type' = 'application/json' } -Body (@{ access_token = $geToken; tag_name = $tag; target_commitish = 'main'; name = "XDownload $tag"; body = $(if ($Note) { $Note } else { "v$Version" }) } | ConvertTo-Json)
+        }
+        # 附件上传（exe + sig；Gitee 需 curl multipart）
+        foreach ($att in @($portable, "$portable.sig")) {
+            if (Test-Path $att) {
+                curl.exe -s -X POST -F "access_token=$geToken" -F "file=@$att" "https://gitee.com/api/v5/repos/easyssh/XDownload/releases/$($gr.id)/attach_files" | Out-Null
+            }
+        }
+        RLog "Gitee Release 发布成功（release id=$($gr.id)，附件 exe+sig 已上传）"
     } catch { RLog "Gitee Release 失败: $($_.Exception.Message)" }
 } else { RLog 'Gitee Release 跳过（无 token）' }
 
