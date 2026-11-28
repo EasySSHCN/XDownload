@@ -222,6 +222,12 @@ dialog label { display: flex; gap: 8px; margin: 10px 0; align-items: center; }
 .tasks th.sortable { cursor: pointer; user-select: none; white-space: nowrap; }
 .tasks th.sortable:hover { color: var(--xd-primary); }
 .tasks th.sorted { color: var(--xd-primary); }
+/* HOVER-20261128：任务行鼠标悬停变色（聚合行除外，聚合行有专属底色） */
+.tasks tbody tr:not(.agg-row):hover td { background: var(--hover); cursor: default; }
+/* SUMAVG-20261128：平均/汇总行底色区别于任务行（跟随主题的弱高亮） */
+.tasks tr.agg-row td { background: var(--xd-agg-bg, rgba(127,127,127,.12)); border-top: 1px solid var(--xd-primary); font-weight: 600; }
+:root[data-theme=light] .tasks tr.agg-row td { background: #eef2ff; }
+:root[data-theme=dark] .tasks tr.agg-row td, :root[data-theme=follow-system] .tasks tr.agg-row td { background: rgba(79,140,255,.10); }
 
 .fp-table th {
   text-align: left; padding: 6px 10px; color: var(--m);

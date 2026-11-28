@@ -179,6 +179,8 @@ function renderTasks(tasks) {
   const body = document.getElementById("task-body");
   body.innerHTML = "";
   document.getElementById("empty").hidden = tasks.length > 0;
+  // SUMAVG-20261128：≥2 个任务时在列表底部追加「平均」「汇总」行（大小/速度/已用时长）
+  const agg = [];
   for (const tk of tasks) {
     // 记录最后已知速度（轮询/WS 两条路径都覆盖，完成后仍可显示）
     if (Number(tk.downloadSpeed) > 0) {
@@ -189,8 +191,8 @@ function renderTasks(tasks) {
     tr.dataset.fullPath = (tk.files && tk.files[0] && tk.files[0].fullPath) || "";
     const total = Number(tk.totalLength) || 0, done = Number(tk.completedLength) || 0;
     const pct = total > 0 ? Math.round(done * 100 / total) : 0;
-    // 完成任务速度：优先实时记录；无记录则用 添加时间→完成检测 推算平均速度
-    let speedCell;
+    // 完成任务速度：优先实时记录；无记录则用 elapsed 推算平均速度
+    let speedCell, spdNum;
     if (activeTab === "stopped") {
       let spd = Number(localStorage.getItem("spd_" + tk.gid) || 0);
       if (!spd && tk.status === "done") {
@@ -204,10 +206,15 @@ function renderTasks(tasks) {
           spd = done / secs;
         }
       }
+      spdNum = spd;
       speedCell = spd > 0 ? fmtSize(spd) + "/s" : "—";
     } else {
-      speedCell = fmtSize(tk.downloadSpeed) + "/s";
+      spdNum = Number(tk.downloadSpeed) || 0;
+      speedCell = fmtSize(spdNum) + "/s";
     }
+    const elapsedSec = Number(tk.elapsed)
+      || (Number(tk.created) ? Math.max(0, Math.floor(Date.now() / 1000) - Number(tk.created)) : 0);
+    agg.push({ size: total > 0 ? total : done, speed: spdNum || 0, elapsed: elapsedSec });
     tr.innerHTML = `
       <td>${tk.files?.[0]?.path || tk.gid}</td>
       <td><div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div> ${pct}%</td>
@@ -228,6 +235,32 @@ function renderTasks(tasks) {
     tr.append(act);
     tr.oncontextmenu = e => { e.preventDefault(); showCtx(e, tr.dataset.fullPath); };
     body.append(tr);
+  }
+  // SUMAVG-20261128：≥2 个任务 → 底部「平均」「汇总」行（大小/速度/已用时长）
+  if (agg.length >= 2) {
+    const n = agg.length;
+    const sum = k => agg.reduce((a, x) => a + (x[k] || 0), 0);
+    const fmtElapsedSec = s => {
+      const h = Math.floor(s / 3600); s -= h * 3600;
+      const m = Math.floor(s / 60); s -= m * 60;
+      if (h) return `${h}时${m}分${s}秒`;
+      if (m) return `${m}分${s}秒`;
+      return `${s}秒`;
+    };
+    const mkRow = (label, size, speed, elapsed) => {
+      const tr = document.createElement("tr");
+      tr.className = "agg-row";
+      tr.innerHTML = `
+        <td style="color:var(--m);">${label}</td>
+        <td></td>
+        <td>${fmtSize(size)}</td>
+        <td>${fmtSize(speed)}/s</td>
+        <td>${fmtElapsedSec(Math.round(elapsed))}</td>
+        <td></td>`;
+      body.append(tr);
+    };
+    mkRow(`平均（${n} 个任务）`, sum("size") / n, sum("speed") / n, sum("elapsed") / n);
+    mkRow("汇总", sum("size"), sum("speed"), sum("elapsed"));
   }
 }
 
