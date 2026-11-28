@@ -1,0 +1,9 @@
+bin/
+releases/
+config/
+portable.flag
+*.log
+*.exe
+desktop/src-tauri/binaries/
+desktop/src-tauri/target/
+XDownload/
