@@ -53,6 +53,7 @@ func (s *Server) snapshotJSON() []byte {
 			"completedLength": fmt2s(t.Done),
 			"downloadSpeed":   fmt2s(t.Speed),
 			"created":         fmt2s(t.Created().Unix()),
+			"elapsed":         fmt2s(t.ElapsedSec()),
 			"files": []map[string]any{{
 				"path":     t.Out,
 				"fullPath": filepath.ToSlash(filepath.Join(t.Dir, t.Out)),

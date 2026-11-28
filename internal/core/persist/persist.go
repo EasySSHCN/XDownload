@@ -30,6 +30,7 @@ type TaskRow struct {
 	LastMod    string `json:"last_modified"`
 	CreatedAt  int64  `json:"created_at"`
 	UpdatedAt  int64  `json:"updated_at"`
+	FinishedAt int64  `json:"finished_at,omitempty"` // 终态/暂停冻结点（已用时长用）
 	Segments   []segmenter.Segment `json:"segments,omitempty"`
 }
 

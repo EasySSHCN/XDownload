@@ -49,6 +49,8 @@ type Server struct {
 	GetConfig     func() map[string]any
 	SaveConfig    func(map[string]any) error
 	SetAutoLaunch func(bool) error
+	// CreateShortcut 创建系统快捷方式（SC-20261128）：kind = "desktop" | "quicklaunch"
+	CreateShortcut func(kind string) error
 
 	// 反馈/遥测 hooks
 	SendFeedback func(contact, fbType, body string) error
@@ -474,6 +476,18 @@ func (s *Server) dispatch(r *http.Request, req *jsonRpcRequest) *jsonRpcResponse
 			return fail(-1, err.Error())
 		}
 		return ok(req.ID, "OK")
+	case "xdownload.createShortcut":
+		if s.CreateShortcut == nil {
+			return fail(-2, "createShortcut not available in this mode")
+		}
+		kind := getStr(0)
+		if kind != "desktop" && kind != "quicklaunch" {
+			return fail(-1, "kind must be desktop|quicklaunch")
+		}
+		if err := s.CreateShortcut(kind); err != nil {
+			return fail(-1, err.Error())
+		}
+		return ok(req.ID, "OK")
 	case "xdownload.setUiTheme":
 		if s.SetUiTheme == nil {
 			return fail(-2, "setUiTheme not available")
@@ -554,6 +568,7 @@ func taskStatus(t *scheduler.Task) map[string]any {
 		"totalLength": fmt.Sprint(t.Total), "completedLength": fmt.Sprint(t.Done),
 		"downloadSpeed": fmt.Sprint(t.Speed), "connections": "1",
 		"created": fmt.Sprint(t.Created().Unix()),
+		"elapsed": fmt.Sprint(t.ElapsedSec()),
 		"dir": t.Dir, "files": []any{map[string]any{
 			"path": t.Out, "fullPath": filepath.ToSlash(filepath.Join(t.Dir, t.Out)),
 			"length": fmt.Sprint(t.Total),
