@@ -117,3 +117,17 @@
 - 2026-11-28 22:25:23 v1.1.3 GitHub Release 发布成功（含 portable 附件）
 - 2026-11-28 22:25:37 v1.1.3 Gitee Release 发布成功（release id=，附件 exe+sig 已上传）
 - 2026-11-28 22:25:37 v1.1.3 发布流程完成 ✓（v1.1.3）
+- 2026-11-28 22:58:53 [dev-machine] v1.1.4 冒烟门禁: PASS
+- 2026-11-28 22:58:53 v1.1.4 资产五件套就绪（src.tar.gz=False）
+- 2026-11-28 22:58:53 v1.1.4 OTA 清单生成（sha256=ad39fb4112ed…，签名由 xd-tools sign 补全）
+- 2026-11-28 22:58:53 v1.1.4 官网部署：website/ 与 releases/ 需上传至托管（人工/CI 完成）
+- 2026-11-28 22:59:36 v1.1.4 GitHub Release 发布成功（含 portable 附件）
+- 2026-11-28 22:59:42 v1.1.4 Gitee Release 发布成功（release id=，附件 exe+sig 已上传）
+- 2026-11-28 22:59:42 v1.1.4 发布流程完成 ✓（v1.1.4）
+- 2026-11-28 23:10:05 [dev-machine] v1.1.5 冒烟门禁: PASS
+- 2026-11-28 23:10:05 v1.1.5 资产五件套就绪（src.tar.gz=False）
+- 2026-11-28 23:10:06 v1.1.5 OTA 清单生成（sha256=289ed3f7d21b…，签名由 xd-tools sign 补全）
+- 2026-11-28 23:10:06 v1.1.5 官网部署：website/ 与 releases/ 需上传至托管（人工/CI 完成）
+- 2026-11-28 23:10:47 v1.1.5 GitHub Release 发布成功（含 portable 附件）
+- 2026-11-28 23:10:53 v1.1.5 Gitee Release 发布成功（release id=，附件 exe+sig 已上传）
+- 2026-11-28 23:10:53 v1.1.5 发布流程完成 ✓（v1.1.5）

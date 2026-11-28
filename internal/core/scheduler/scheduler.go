@@ -154,6 +154,14 @@ func (s *Scheduler) restore() {
 		}
 		if row.FinishedAt > 0 {
 			t.finished = time.Unix(row.FinishedAt, 0)
+		} else if state == StateDone || state == StateError || state == StatePaused {
+			// ELAPSED-LEGACY-20261128：旧版本落盘的历史终态任务无 finished_at，
+			// 用 UpdatedAt（运行期每 5s 刷新，终态≈完成时刻）当冻结点，避免时长继续增长。
+			if row.UpdatedAt > 0 {
+				t.finished = time.Unix(row.UpdatedAt, 0)
+			} else {
+				t.finishAt()
+			}
 		}
 		s.tasks[t.ID] = t
 		s.order = append(s.order, t.ID)
