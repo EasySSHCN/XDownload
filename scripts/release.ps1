@@ -1,4 +1,4 @@
-# release.ps1 —— XDownload 一键发布（融合 EasyRDP release.sh 七步流程，PowerShell 单机版）
+﻿# release.ps1 —— XDownload 一键发布（融合 EasyRDP release.sh 七步流程，PowerShell 单机版）
 # 用法:
 #   .\release.ps1 -Version 1.0.1 -Note "修复若干"
 #   .\release.ps1 -Version 1.0.1 -SkipBuild     # 产物已就绪，跳过构建
