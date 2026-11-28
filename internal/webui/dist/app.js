@@ -698,15 +698,54 @@ async function createShortcutUI(kind) {
   } catch (e) { setTipEl(""); alert("创建失败：" + e); }
 }
 
-document.getElementById("btn-check-upd").onclick = async () => {
-  setTipEl("正在检查更新…");
+// UPDBANNER-20261128：升级检测 —— 页面内提示 + 顶部横幅（替代弹窗）
+function updResult(text, ok) {
+  const el = document.getElementById("upd-check-result");
+  if (!el) return;
+  el.style.display = "block";
+  el.style.color = ok ? "var(--a)" : "var(--m)";
+  el.textContent = text;
+}
+function showUpdateBanner(ver) {
+  const bar = document.getElementById("updateBanner");
+  if (!bar) return;
+  window._updVer = ver;
+  document.getElementById("updateBannerText").textContent = "发现新版本 v" + ver + "，可立即升级（下载后自动校验并重启替换）";
+  bar.style.display = "flex";
+}
+function hideUpdateBanner() {
+  const bar = document.getElementById("updateBanner");
+  if (bar) bar.style.display = "none";
+}
+async function pollUpdate(showInPage) {
   try {
     const info = await rpc("xdownload.checkUpdate");
-    if (info && info.available) alert("发现新版本：" + info.version);
-    else alert("当前已是最新版本");
-    setTipEl("");
-  } catch (e) { alert("检查失败：" + e); setTipEl(""); }
+    if (info && info.available) {
+      showUpdateBanner(info.version);
+      if (showInPage) updResult("发现新版本 v" + info.version + " ✓ 可点击横幅「立即升级」", true);
+      return info;
+    }
+    if (showInPage) updResult("当前已是最新版本 ✓", true);
+  } catch (e) {
+    if (showInPage) updResult("检查失败：" + e, false);
+  }
+  return null;
+}
+document.getElementById("btn-check-upd").onclick = async () => {
+  updResult("正在检查更新…", false);
+  await pollUpdate(true);
 };
+document.getElementById("btnUpdateLater").onclick = hideUpdateBanner;
+document.getElementById("btnUpdateNow").onclick = async () => {
+  if (!confirm("下载并校验升级包，完成后自动重启替换，确定继续？")) return;
+  try {
+    const res = await rpc("xdownload.updateNow");
+    updResult("升级进行中：" + res, true);
+  } catch (e) { updResult("升级失败：" + e, false); }
+};
+// 启动 8s 后首查 + 每 10 分钟轮询（静默，仅发现新版时出横幅）
+setTimeout(() => pollUpdate(false), 8000);
+setInterval(() => pollUpdate(false), 10 * 60 * 1000);
 function loadSkins() {
   const sel = document.getElementById("skin");
   const setSel = document.getElementById("set-skin");
