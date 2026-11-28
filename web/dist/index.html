@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>XDownload</title>
+<link rel="stylesheet" href="app.css?v=v1.0.0-beta.final">
+
+</head>
+<body>
+<!-- 启动动画（EasySSH 同构）：引擎就绪后淡出，15 秒兜底 -->
+<div id="bootSplash">
+  <svg class="boot-logo" viewBox="0 0 24 24"><path d="M12 2 5.5 13h4.5L9 22l8.5-12h-5L12 2z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  <div class="bootname">XDownload</div>
+  <div class="bootbar"><div></div></div>
+  <div class="boottip">启动中…</div>
+</div>
+
+<!-- 自定义标题栏（无边框窗口）：拖拽区 + LOGO + 圆角版本徽章 + 窗口控制 -->
+<div id="titlebar">
+  <span class="tb-icon" data-tauri-drag-region>⬇</span>
+  <span class="tb-title" data-tauri-drag-region>XDownload</span>
+  <span class="brand-ver" id="brand-ver" data-tauri-drag-region title="当前版本">v1.1.2</span>
+  <span class="tb-spacer" data-tauri-drag-region></span>
+  <div class="tb-controls">
+    <button id="tb-min" title="最小化"><svg width="11" height="11" viewBox="0 0 11 11" aria-hidden="true" style="display:block"><line x1="1" y1="5.5" x2="10" y2="5.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button>
+    <button id="tb-max" title="最大化/还原"><svg width="11" height="11" viewBox="0 0 11 11" aria-hidden="true" style="display:block"><rect x="1" y="1" width="9" height="9" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></button>
+    <button id="tb-close" title="关闭" class="tb-close"><svg width="11" height="11" viewBox="0 0 11 11" aria-hidden="true" style="display:block"><line x1="1.8" y1="1.8" x2="9.2" y2="9.2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><line x1="9.2" y1="1.8" x2="1.8" y2="9.2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button>
+  </div>
+</div>
+
+<!-- 升级横幅（有更新时显示在顶部） -->
+<div id="update-banner" class="banner hidden">
+  <span id="update-text">发现新版本</span>
+  <button id="btn-upgrade" class="primary">立即升级</button>
+  <button id="btn-upd-close" class="mini">稍后</button>
+</div>
+
+<!-- 顶栏 -->
+<header class="topbar">
+  <div class="top-actions">
+    <select id="lang" aria-label="语言">
+      <option value="auto" data-i18n="lang.auto">自动</option>
+      <option value="zh-CN" data-i18n="lang.zh-CN">简体中文</option>
+      <option value="zh-TW" data-i18n="lang.zh-TW">繁體中文</option>
+      <option value="en" data-i18n="lang.en">English</option>
+      <option value="ko" data-i18n="lang.ko">한국어</option>
+    </select>
+    <select id="theme" aria-label="主题">
+      <option value="light" data-i18n="theme.light">浅色</option>
+      <option value="dark" data-i18n="theme.dark">深色</option>
+      <option value="follow-system" data-i18n="theme.system">跟随系统</option>
+    </select>
+    <button id="btn-settings" title="设置">⚙</button>
+    <button id="btn-new" class="primary">+ </button>
+  </div>
+</header>
+
+<!-- ===== 任务列表视图（默认显示） ===== -->
+<div id="view-tasks" style="display:flex;flex-direction:column;flex:1;">
+  <nav class="tabs" role="tablist">
+    <button class="tab active" data-tab="active">正在下载</button>
+    <button class="tab" data-tab="waiting">等待中</button>
+    <button class="tab" data-tab="stopped">已完成/已停止</button>
+  </nav>
+  <main>
+    <table class="tasks" id="task-table">
+      <thead><tr>
+        <th data-i18n="task.name" data-sort="name" class="sortable">文件名</th>
+        <th data-i18n="task.progress" data-sort="progress" class="sortable">进度</th>
+        <th data-i18n="task.size" data-sort="size" class="sortable">大小</th>
+        <th data-i18n="task.speed" data-sort="speed" class="sortable">速度</th>
+        <th data-i18n="task.elapsed" data-sort="elapsed" class="sortable">已用时长</th>
+        <th></th>
+      </tr></thead>
+      <tbody id="task-body"></tbody>
+    </table>
+    <p id="empty" class="empty" hidden>暂无任务</p>
+  </main>
+</div>
+
+<!-- ===== 设置视图（默认隐藏，⚙ 按钮切换） ===== -->
+<div id="view-settings" style="display:none;flex-direction:column;flex:1;">
+  <div class="settings-layout">
+    <nav class="settings-nav">
+      <div class="group-title">工作区</div>
+      <button class="sitem active" data-s="general">常规</button>
+      <button class="sitem" data-s="appearance">外观</button>
+      <button class="sitem" data-s="download">下载</button>
+      <button class="sitem" data-s="bt">BT</button>
+      <button class="sitem" data-s="network">网络</button>
+      <div class="group-title">系统</div>
+      <button class="sitem" data-s="upgrade">升级</button>
+      <button class="sitem" data-s="about">关于</button>
+      <button class="sitem" id="btn-back-tasks" style="margin-top:12px;color:var(--m);">← 返回任务列表</button>
+    </nav>
+    <div class="settings-body">
+      <h1 id="settings-title">常规</h1>
+      <p class="desc">应用基础行为配置，改动即时保存。<span id="set-tip-msg" style="margin-left:8px;color:var(--a);"></span></p>
+
+      <section id="sec-general" class="ssection">
+        <h2>启动</h2>
+        <div class="srow"><div><div class="fl">开机自启动</div><div class="fh">随 Windows 登录自动运行 XDownload</div></div><button class="switch" data-cfg="autolaunch" role="switch"></button></div>
+      </section>
+
+      <section id="sec-appearance" class="ssection hidden">
+        <h2>主题与语言</h2>
+        <div class="srow"><div><div class="fl">界面语言</div></div><select id="set-lang"><option value="auto">自动</option><option value="zh-CN">简体中文</option><option value="zh-TW">繁體中文</option><option value="en">English</option><option value="ko">한국어</option></select></div>
+        <div class="srow"><div><div class="fl">界面主题</div></div><select id="set-theme"><option value="light">浅色</option><option value="dark">深色</option><option value="follow-system">跟随系统</option></select></div>
+        <div class="srow"><div><div class="fl">皮肤包</div></div><select id="set-skin"></select></div>
+      </section>
+
+      <section id="sec-download" class="ssection hidden">
+        <h2>路径</h2>
+        <div class="srow"><div><div class="fl">下载保存路径</div><div class="fh">新任务的默认保存位置（重启应用后生效）</div></div>
+          <div style="display:flex;gap:8px;align-items:center;max-width:460px;width:100%;">
+            <input type="text" data-cfg="download.dir" id="set-dl-dir" style="flex:1;" placeholder="（默认 data\downloads）">
+            <button type="button" class="mini" id="set-dl-browse">浏览…</button>
+          </div>
+        </div>
+        <div class="srow"><div><div class="fl">缓存路径</div><div class="fh">续传数据库与 BT 状态存放位置（重启应用后生效）</div></div>
+          <input type="text" data-cfg="download.cache_dir" placeholder="（默认 data\db）">
+        </div>
+        <h2>并发与分段</h2>
+        <div class="srow"><div><div class="fl">最大并发任务数</div></div><input type="number" data-cfg="download.max_concurrent" min="1" max="20"></div>
+        <div class="srow"><div><div class="fl">单任务最大连接数</div></div><input type="number" data-cfg="download.max_conns_per_task" min="1" max="32"></div>
+        <div class="srow"><div><div class="fl">最小分段大小 (MB)</div></div><input type="number" data-cfg="download.min_split_size_mb" min="1"></div>
+        <div class="srow"><div><div class="fl">位图落盘间隔 (秒)</div><div class="fh">断电丢失进度上限</div></div><input type="number" data-cfg="download.persist_interval_sec" min="1"></div>
+      </section>
+
+      <section id="sec-bt" class="ssection hidden">
+        <h2>BT/磁力</h2>
+        <div class="srow"><div><div class="fl">DHT</div><div class="fh">分布式节点发现（推荐开启）</div></div><button class="switch" data-cfg="bt.enable_dht" role="switch"></button></div>
+        <div class="srow"><div><div class="fl">UPnP 端口映射</div></div><button class="switch" data-cfg="bt.upnp" role="switch"></button></div>
+        <div class="srow"><div><div class="fl">监听端口</div></div><input type="number" data-cfg="bt.listen_port" min="1024"></div>
+        <div class="srow"><div><div class="fl">做种比例</div><div class="fh">达到后停止做种（1.0 = 1:1）</div></div><input type="number" data-cfg="bt.seed_ratio" step="0.1" min="0"></div>
+        <div class="srow"><div><div class="fl">做种时间 (分钟)</div></div><input type="number" data-cfg="bt.seed_time_min" min="0"></div>
+      </section>
+
+      <section id="sec-network" class="ssection hidden">
+        <h2>代理</h2>
+        <div class="srow"><div><div class="fl">HTTP 代理</div><div class="fh">如 http://127.0.0.1:7890，留空直连</div></div><input type="text" data-cfg="net.proxy"></div>
+        <h2>安全</h2>
+        <div class="srow"><div><div class="fl">TLS 证书校验</div><div class="fh">关闭后下载不再校验服务器证书（不推荐）</div></div><button class="switch" data-cfg="net.verify_tls" role="switch"></button></div>
+      </section>
+
+      <section id="sec-upgrade" class="ssection hidden">
+        <h2>在线升级</h2>
+        <div class="srow"><div><div class="fl">更新通道</div></div><select data-cfg="update.channel"><option value="stable">stable</option><option value="beta">beta</option></select></div>
+        <div class="srow"><div><div class="fl">自动检查更新</div><div class="fh">每 24 小时检查一次</div></div><button class="switch" data-cfg="update.auto_check" role="switch"></button></div>
+        <div class="srow"><div><div class="fl">自动下载升级包</div></div><button class="switch" data-cfg="update.auto_download" role="switch"></button></div>
+        <div class="srow"><div><div class="fl">立即检查</div></div><button class="mini" id="btn-check-upd">检查更新</button></div>
+      </section>
+
+      <section id="sec-about" class="ssection hidden">
+        <h2>关于</h2>
+        <div class="srow"><div><div class="fl">版本</div></div><span id="about-ver">v1.1.2</span></div>
+        <div class="srow"><div><div class="fl">许可证</div></div><span>MIT License</span></div>
+        <div class="srow"><div><div class="fl">官网</div></div><span><a href="https://xdownload.cn/" style="color:var(--p);">XDownload.CN</a></span></div>
+        <div class="srow"><div><div class="fl">反馈</div></div><span>页脚「意见反馈」或 <a href="#" id="about-fb" style="color:var(--p);">意见反馈</a></span></div>
+      </section>
+    </div>
+  </div>
+</div>
+
+<!-- 新建下载对话框 -->
+<dialog id="dlg-new">
+  <form id="form-new" method="dialog">
+    <h2 id="dlg-title">新建下载</h2>
+    <textarea id="urls" rows="4" placeholder="输入下载链接（每行一个，支持 HTTP/FTP/BT）"></textarea>
+    <div class="path-row">
+      <label data-i18n="task.save_path">保存路径</label>
+      <input id="dir" type="text" data-i18n-ph="task.default_dir" placeholder="（默认）">
+      <button type="button" id="btn-browse" class="mini" data-i18n="task.browse">浏览…</button>
+    </div>
+    <div class="dlg-actions">
+      <button type="button" id="btn-cancel">取消</button>
+      <button type="submit" class="primary" id="btn-add">添加任务</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- 删除任务确认对话框 -->
+<dialog id="dlg-del">
+  <h3 id="del-title">删除任务</h3>
+  <p id="del-name" style="margin:10px 0;font-weight:600;"></p>
+  <div class="dlg-actions">
+    <button type="button" id="del-cancel">取消</button>
+    <button type="button" id="del-record">仅删除记录</button>
+    <button type="button" id="del-both" class="danger">删除记录和文件</button>
+  </div>
+</dialog>
+
+<!-- 文件夹选择对话框（浏览器模式） -->
+<dialog id="dlg-folder">
+  <h3 id="fp-title">选择文件夹</h3>
+  <div style="display:flex;align-items:center;gap:8px;margin:10px 0;">
+    <code id="fp-path" style="flex:1;background:var(--s);padding:6px 10px;border-radius:6px;font-size:12px;">（此电脑）</code>
+    <button type="button" id="fp-up" class="mini">↑ 上级</button>
+  </div>
+  <div id="fp-list" style="max-height:280px;overflow:auto;border:1px solid var(--s);border-radius:6px;min-height:120px;"></div>
+  <div class="dlg-actions">
+    <button type="button" id="fp-cancel">取消</button>
+    <button type="button" id="fp-select" class="primary">选择此目录</button>
+  </div>
+</dialog>
+
+<!-- 行右键菜单 -->
+<div id="ctx-menu" class="ctx-menu" hidden>
+  <div class="ctx-item" data-act="open-file">打开文件</div>
+  <div class="ctx-item" data-act="open-dir">打开下载目录</div>
+</div>
+
+<!-- 意见反馈（EasySSH 同构） -->
+<dialog id="dlg-fb" class="fb-dialog">
+  <h3>提交反馈</h3>
+  <label class="fb-label">反馈类型</label>
+  <select id="fb-type">
+    <option>功能建议</option>
+    <option>问题反馈</option>
+    <option>使用咨询</option>
+    <option>其他</option>
+  </select>
+  <label class="fb-label">联系方式（选填，便于回访邮箱/QQ/微信）</label>
+  <input id="fb-contact" placeholder="选填">
+  <label class="fb-label">反馈内容（5-2000 字）</label>
+  <textarea id="fb-body" rows="8" placeholder="请描述您的建议或遇到的问题；若为问题，欢迎附上复现步骤"></textarea>
+  <div style="margin:8px 0;">
+    <button type="button" id="fb-count" class="mini">⏱ 计算字数</button>
+    <span id="fb-count-r" style="margin-left:8px;font-size:12px;color:var(--m);"></span>
+  </div>
+  <div class="dlg-actions">
+    <button type="button" id="fb-cancel">取消</button>
+    <button type="button" id="fb-submit" class="primary">提交反馈</button>
+  </div>
+  <p style="font-size:11px;color:var(--m);margin-top:12px;line-height:1.6;">
+    反馈将加密上传至官网(xdownload.cn)；内测期间官网未部署时，反馈暂存本地不丢失。
+  </p>
+</dialog>
+
+<!-- 底部状态栏 -->
+<footer class="statusbar">
+  <span id="tip" data-i18n="misc.tip">就绪</span>
+  <span class="spacer"></span>
+  <a id="fbLink" href="#" style="color:var(--m);margin-right:10px;">意见反馈</a>
+  <span id="ver">XDownload v1.1.2 · © 2026 XDownload Contributors · MIT License</span>
+</footer>
+
+<script src="app.js?v=v1.0.0-beta.final"></script>
+</body>
+</html>

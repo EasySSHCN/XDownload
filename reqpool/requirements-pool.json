@@ -1,0 +1,235 @@
+{
+    "meta": {
+        "name": "XDownload 需求与反馈记录池",
+        "confidential": true,
+        "note": "机密文件:禁止外泄、禁止提交到仓库、禁止随源码包/官网发布。存放于 XDownload 本地目录(XDownload/reqpool/)。",
+        "createdAt": "2026-11-28",
+        "contact": "ad@6xm.net",
+        "statusFlow": [
+            "记录",
+            "待开发",
+            "已开发",
+            "完成发布",
+            "暂缓",
+            "拒绝"
+        ],
+        "releaseRules": {
+            "trigger": "池中状态=记录/待开发 的条目数达到 3 条 → 版本开发与发布",
+            "versionRule": "三级版本递进（见 scripts/next-version.ps1）",
+            "notify": "发布流程 release.ps1 自动执行并留痕 release-log.md"
+        },
+        "sources": [
+            "dsh会话需求",
+            "软件端反馈（官网后台 admin.html 使用反馈页）",
+            "邮件反馈"
+        ]
+    },
+    "items": [
+        {
+            "id": "R-20261128-001",
+            "type": "功能建议",
+            "title": "默认窗口显示尺寸调整为 932x616（实测当前窗口大小）",
+            "source": "dsh会话需求",
+            "detail": "用户要求:启动界面默认显示像素大小 = 本机实测窗口 932x616（原默认 1200x800 偏大）。实现:desktop/src-tauri/src/main.rs 无历史状态时的 fallback inner_size 改为 932x616;有 window-state.json 记忆时仍以记忆值优先。",
+            "status": "完成发布",
+            "createdAt": "2026-11-28T09:55:00+08:00",
+            "developedAt": "2026-11-28T10:00:00+08:00",
+            "statusHistory": [
+                {
+                    "status": "记录",
+                    "at": "2026-11-28T09:55:00+08:00",
+                    "note": "用户会话需求"
+                },
+                {
+                    "status": "已开发",
+                    "at": "2026-11-28T10:00:00+08:00",
+                    "note": "main.rs fallback inner_size=932x616 已实现并构建,随下一版(v1.0.13+)一起发布"
+                },
+                {
+                    "status": "完成发布",
+                    "note": "随 v1.1.0 发布",
+                    "at": "2026-11-28T11:11:23"
+                }
+            ],
+            "releaseVersion": "v1.1.0"
+        },
+        {
+            "id": "R-20261128-002",
+            "type": "功能建议",
+            "title": "设置新增缓存路径 + 下载保存路径迁移至下载分节",
+            "source": "dsh会话需求",
+            "detail": "设置-新增 缓存路径(download.cache_dir,控制续传数据库与 BT 状态存放位置,重启生效);默认下载目录迁移至 设置-下载 分节并更名 下载保存路径(download.dir 不变,存量配置兼容)。",
+            "status": "已开发",
+            "createdAt": "2026-11-28T10:20:00+08:00",
+            "developedAt": "2026-11-28T10:25:00+08:00",
+            "statusHistory": [
+                {
+                    "status": "记录",
+                    "at": "2026-11-28T10:20:00+08:00",
+                    "note": "用户会话需求"
+                },
+                {
+                    "status": "已开发",
+                    "at": "2026-11-28T10:25:00+08:00",
+                    "note": "config.DownloadCfg.CacheDir + scheduler.NewWithCfg cacheDir 参数 + 设置页 UI 已实现,随 v1.0.12 发布"
+                }
+            ],
+            "releaseVersion": "v1.0.12"
+        },
+        {
+            "id": "R-20261128-003",
+            "type": "问题反馈",
+            "title": "右键打开下载目录报错（文件路径当目录/文件未就绪）",
+            "source": "软件端反馈",
+            "detail": "BT 任务 0% 时右键打开下载目录报 GetFileAttributesEx 找不到文件。修复:open-dir 模式打开父目录;文件不存在时优雅回退到所在目录并自动创建。",
+            "status": "已开发",
+            "createdAt": "2026-11-28T10:10:00+08:00",
+            "developedAt": "2026-11-28T10:12:00+08:00",
+            "statusHistory": [
+                {
+                    "status": "记录",
+                    "at": "2026-11-28T10:10:00+08:00"
+                },
+                {
+                    "status": "已开发",
+                    "at": "2026-11-28T10:12:00+08:00",
+                    "note": "rpc.go openPath dir 模式 + 回退逻辑,随 v1.0.11 发布"
+                }
+            ],
+            "releaseVersion": "v1.0.11"
+        },
+        {
+            "id": "R-20261128-004",
+            "type": "UI优化",
+            "title": "标题栏最大化按钮四方框符号太小，替换为 SVG 空心方框图标",
+            "source": "dsh会话需求",
+            "detail": "用户反馈：标题栏右上角最小化/最大化/关闭三按钮中，最大化按钮的「□」(U+25A1) 字符字形偏小，视觉上比 ─ 与 ✕ 弱。【开发状态】web/dist/index.html 与 internal/webui/dist/index.html（Go embed 副本，已同步）中 #tb-max 的字符已替换为内联 SVG 空心方框（11x11 viewBox，rect 1,1 9x9 描边 1.6，currentColor，display:block），.tb-controls 按钮为默认块级流，SVG display:block 垂直居中由 40px 行高承载；【剩余工作】随下次版本（v1.0.13+）发布，无需再改代码。",
+            "createdAt": "2026-11-28T10:40:00+08:00",
+            "developedAt": "2026-11-28T10:45:00+08:00",
+            "status": "完成发布",
+            "refinedAt": "2026-11-28T10:55:00+08:00",
+            "statusHistory": [
+                {
+                    "status": "记录",
+                    "at": "2026-11-28T10:40:00+08:00",
+                    "note": "用户会话需求：最大化按钮四方框太小，换合适大小符号"
+                },
+                {
+                    "status": "已开发",
+                    "at": "2026-11-28T10:45:00+08:00",
+                    "note": "index.html 字符改 SVG 方框已完成（web/dist + embed 副本），随下一版本发布"
+                },
+                {
+                    "status": "已开发",
+                    "at": "2026-11-28T10:55:00+08:00",
+                    "note": "用户复看确认大小合适、要求更细：描边 1.6→1.2，双副本同步，无 BOM 保持"
+                },
+                {
+                    "status": "完成发布",
+                    "note": "随 v1.1.0 发布",
+                    "at": "2026-11-28T11:11:23"
+                },
+                {
+                    "status": "完成发布",
+                    "note": "REBRAND-20261128:软件图标蓝转紫(品牌主色#8b5cf6,HSV色相平移42度,绿accent保留);icon.png/32x32/icon.ico已重绘,官网logo.svg重新生成上传已生效;exe内嵌图标随下一版本构建更新",
+                    "at": "2026-11-28T16:26:00"
+                },
+                {
+                    "status": "完成发布",
+                    "at": "2026-11-28T17:20:00+08:00",
+                    "note": "DIRUNIFY-20261128:构建产物路径统一至 XDownload\\dist\\<ver>(13个版本目录已迁移,website-release/releases留junction兼容);软件端目录品牌化 xdownload->XDownload,cmd/XDownload(-api),release.ps1签名密钥与产物路径已同步修正"
+                }
+            ],
+            "releaseVersion": "v1.1.0"
+        },
+        {
+            "id": "R-20261128-005",
+            "type": "问题反馈",
+            "title": "BT 任务速度虚高修复 + 任务列表已用时长列 + 表头点击排序 + 总大小未知显示",
+            "source": "dsh会话需求",
+            "detail": "用户反馈：BT 任务速度显示几十 MB/s 但已下载才百来 MB。【根因】scheduler.go runBTTask 把 btT.Stats() 第三个返回值（BytesReadData 累计读取字节）直接当每秒速度（原 speed-int64(lastDone*0) 为无效运算），累计量/秒口径错误。【修复】改为每秒差分（prevRead），与 HTTP 分支同口径。【新增】① 任务列表新增「已用时长」列：WS snapshot 与 RPC taskStatus 暴露 created（Task.Created() 导出方法），前端 fmtElapsed 显示 时/分/秒，四语言 locale；② 表头点击排序：文件名/进度/大小/速度/已用时长五列，点击升序→再点降序→再点取消，applySort + sortArrow 指示，th.sortable 样式，task.sort_hint 四语言；③ 总大小未知（totalLength=0）时大小列显示「已下载 X（总大小未知）」替代「X / 0 B」。【验证】go build OK、go test ./... 无 FAIL、node --check OK、i18n-check OK，web/dist 与 internal/webui/dist 已同步。随下一版本发布。",
+            "createdAt": "2026-11-28T12:25:00+08:00",
+            "developedAt": "2026-11-28T12:25:00+08:00",
+            "status": "完成发布",
+            "statusHistory": [
+                {
+                    "status": "记录",
+                    "at": "2026-11-28T12:25:00+08:00",
+                    "note": "用户会话反馈：BT 速度虚高 + 需求已用时长列 + 表头排序"
+                },
+                {
+                    "status": "已开发",
+                    "at": "2026-11-28T12:25:00+08:00",
+                    "note": "BT 速度差分修复 + 三项 UI 增强完成，随下一版本发布"
+                },
+                {
+                    "status": "已开发",
+                    "at": "2026-11-28T12:33:00+08:00",
+                    "note": "追加：① BT 多文件种子 Info().Length 恒 0 → 进度恒 0%，改用 Torrent.Length()（BTSTOTAL）；② 等待中任务点继续后跑到已完成/已停止：Start() 一律走 HTTP runTask，magnet: Probe 必败误标 error，改为 BT 任务回 BT 分支（RESUME-BT）；均 go build/test 通过，随下一版本"
+                },
+                {
+                    "status": "完成发布",
+                    "note": "随 v1.1.1 发布",
+                    "at": "2026-11-28T12:46:44"
+                }
+            ],
+            "releaseVersion": "1.1.1"
+        },
+        {
+            "id": "R-20261128-007",
+            "type": "问题反馈",
+            "title": "官网 admin.html 验证码无法显示（JS 语法错误）+ 全站页头 LOGO 换软件图标",
+            "source": "dsh会话需求",
+            "detail": "① 验证码破图根因：服务器版 admin.html 两处补丁合并残缺——st-days-card 行缺结尾逗号且残留重复 bySrc distCard 行（SyntaxError: Unexpected identifier 'distCard'），嵌套双 if (numEl) 残缺致 ');' 多余；主 IIFE 整体不执行，loadCaptcha 永不运行。修复：补逗号+删重复行+删多余嵌套 if，node --check 通过，已上传服务器并备份 admin.html.bak-20261128-syntax；附带补传缺失的 assets/js/site.js（原 404）。headless 浏览器复验 captcha-img 已有 data:image src。② 全站页头 LOGO：assets/img/logo.svg 改为内嵌 desktop 图标（icon.png base64）的 SVG；gen.py 页头 brand 增加图标 img，zh/en/tw/ko 四语言页面重新生成上传（服务器备份 /root/xd-site-backup-20261128.tar.gz）。",
+            "createdAt": "2026-11-28T12:35:00+08:00",
+            "developedAt": "2026-11-28T12:35:00+08:00",
+            "status": "完成发布",
+            "statusHistory": [
+                {
+                    "status": "记录",
+                    "at": "2026-11-28T12:35:00+08:00",
+                    "note": "用户反馈验证码不显示 + 要求 LOGO 换软件图标"
+                },
+                {
+                    "status": "已开发",
+                    "at": "2026-11-28T12:35:00+08:00",
+                    "note": "服务器修复已上线生效（已复验），gen.py 源同步"
+                },
+                {
+                    "status": "完成发布",
+                    "note": "随 v1.1.1 发布",
+                    "at": "2026-11-28T12:46:44"
+                }
+            ],
+            "releaseVersion": "1.1.1"
+        },
+        {
+            "id": "R-20261128-008",
+            "type": "UI优化",
+            "title": "标题栏最小化/最大化/关闭三按钮粗细统一为 SVG 1.5 描边，最大化居中",
+            "source": "dsh会话需求",
+            "detail": "用户反馈三按钮粗细不一致（─/✕ 字符 vs SVG 方框描边 1.2）且最大化未居中。【开发状态】web/dist/index.html 与 internal/webui/dist 嵌入副本三按钮全部 SVG 化（11x11 line/rect/双对角线，stroke 1.5，round cap）；app.css .tb-controls button 改 flex 居中。node --check 通过。【剩余工作】随下一版本发布。",
+            "createdAt": "2026-11-28T16:35:00+08:00",
+            "developedAt": "2026-11-28T16:35:00+08:00",
+            "status": "完成发布",
+            "statusHistory": [
+                {
+                    "status": "记录",
+                    "at": "2026-11-28T16:35:00+08:00",
+                    "note": "用户会话需求：三按钮粗细一致 + 最大化居中"
+                },
+                {
+                    "status": "已开发",
+                    "at": "2026-11-28T16:35:00+08:00",
+                    "note": "三按钮 SVG 化 + flex 居中完成，随下一版本发布"
+                },
+                {
+                    "status": "完成发布",
+                    "note": "随 v1.1.2 发布",
+                    "at": "2026-11-28T16:48:27"
+                }
+            ],
+            "releaseVersion": "1.1.2"
+        }
+    ]
+}
