@@ -10,6 +10,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"log"
 	"net/http"
 	"os/exec"
 	"syscall"
@@ -35,7 +36,9 @@ var DownloaderImpl Downloader
 type Manifest struct {
 	Version      string            `json:"version"`
 	ReleaseDate  string            `json:"release_date"`
-	Notes        map[string]string `json:"notes"`
+	// NOTES-FIX-20261128：服务器历史版本 notes 为字符串 URL，旧客户端 map 解码失败
+	// 导致整份清单解析错误 → 静默"无更新"。改宽容类型，string/object 均可解析。
+	Notes        json.RawMessage   `json:"notes,omitempty"`
 	Full         Asset             `json:"full"`
 	Delta        *Asset            `json:"delta,omitempty"`
 	MinSupported string            `json:"min_supported"`
