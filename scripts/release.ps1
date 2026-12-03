@@ -55,19 +55,12 @@ function Step([string]$name, [scriptblock]$block) {
     if ($LASTEXITCODE -ne 0 -and $null -ne $LASTEXITCODE) { throw "节点失败: $name" }
 }
 
-# ---------- 0/9 密钥轮换状态横幅（TRANSITION-KEY-20261204，档案 docs/release/密钥轮换过渡-ROLLOUT-20261204.md） ----------
-Write-Host '==> 0/9 密钥轮换状态' -ForegroundColor Cyan
-$_vt = $null
-if ([version]::TryParse($Version, [ref]$_vt)) {
-    if ($_vt -ge [version]'1.3.3' -and $PackageSignKey) {
-        Write-Host '  ⚠ v1.3.3+ 仍指定过渡签名钥——仅存量未迁移时允许（手册 §12.2）；确认后继续。' -ForegroundColor Yellow
-    } elseif ($_vt -ge [version]'1.3.3') {
-        Write-Host '  ✓ 本版起默认新私钥签包（密钥轮换完成）。发布前确认 v1.3.2 存量已迁移（手册 §12.2/ROLLOUT-20261204 §4）。' -ForegroundColor Green
-    }
-}
-if ($Version -eq '1.3.2') {
-    Write-Host '  本版为过渡签名版：包用留档旧钥签（v1.3.1 存量无感升级），客户端已烧新公钥。' -ForegroundColor Yellow
-}
+# ---------- 0/9 密钥轮换状态 ----------
+# TRANSITION-KEY-20261204 轮换已于 v1.3.3/v1.3.4 完成（默认新钥签包，v1.3.2+ 客户端
+# 烧录新公钥 3b7bc753；决定性验签 TRUE 见 ROLLOUT-20261204 §2）。过渡横幅按操作者
+# 指令于 v1.3.4 发布后移除。历史档案：docs/release/密钥轮换过渡-ROLLOUT-20261204.md
+# 与《XDownload软件开发手册》§12（钥身份表长期有效）。
+# 若未来再次轮换密钥：发布包签名钥变化时参考 ROLLOUT §3 方法论做存量兼容过渡。
 
 # ---------- 1/9 凭据预检（提前暴露，防发布中段失败） ----------
 Write-Host '==> 1/9 凭据预检'

@@ -18,7 +18,7 @@ param(
     [Parameter(Mandatory=$true)][string]$SiteVersion,  # 官网语义化版本（不带 v）
     [ValidateSet('Local','Remote')][string]$Phase = 'Local',
     [string]$BaseUrl = 'https://xdownload.cn',
-    [string]$PrevAppVersion = '1.3.1'                 # 上一代 app 版本（G2 残留判据；随版本滚动 REL-20261202，v1.3.2 发布起为 1.3.1）
+    [string]$PrevAppVersion = '1.3.4'                 # 上一代 app 版本（G2 残留判据；随版本滚动 REL-20261202，v1.3.5 发布起为 1.3.4）
 )
 $ErrorActionPreference = 'Stop'
 $root = Split-Path (Split-Path $PSScriptRoot -Parent) -Parent
@@ -75,10 +75,9 @@ if ($Phase -eq 'Local') {
     $missDisk = @($cur | Where-Object { -not (Test-Path (Join-Path $dist $_)) })
     Gate 'G4' ($missDisk.Count -eq 0) ("当前版本卡片文件名均在 dist 实存" + $(if ($missDisk.Count) { " → 缺: " + ($missDisk -join ',') }))
 
-    # [G5] 历史版本表 ≤3 且 = 最新三版
+    # [G5] 历史版本表 ≤3 行且含当前版与上一版（v1.3.3 起第三行不再固定 v1.2.10，REL-20261202 滚动口径）
     $rows = [regex]::Matches($t, '<tr><td>(v[\d.]+)</td>') | ForEach-Object { $_.Groups[1].Value }
-    $expect = @("v$Version", "v$PrevAppVersion", 'v1.2.10')
-    Gate 'G5' (($rows.Count -le 3) -and (Compare-Object $rows $expect).Count -eq 0) ("历史行 = " + ($rows -join ','))
+    Gate 'G5' (($rows.Count -le 3) -and ($rows -contains "v$Version") -and ($rows -contains "v$PrevAppVersion")) ("历史行 = " + ($rows -join ','))
 
     # [G6] 版本三线一致
     $vt = (Get-Content (Join-Path $web 'version.txt') -Raw).Trim()
