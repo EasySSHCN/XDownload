@@ -1,4 +1,4 @@
-﻿$ErrorActionPreference = "Stop"
+$ErrorActionPreference = "Stop"
 $goDir = "B:\Users\ZhenAn\Documents\deepseek-harness\default-workspace\XDownload\xdownload"
 $tauriDir = "B:\Users\ZhenAn\Documents\deepseek-harness\default-workspace\XDownload\desktop\src-tauri"
 $destDir = "C:\Users\ZhenAn\Desktop\XDownload"
@@ -21,7 +21,7 @@ $env:Path = "C:\Users\ZhenAn\sdk\go1.25.0\bin;" + $env:Path
 $env:GOTOOLCHAIN = "auto"
 $env:CGO_ENABLED = "0"
 Set-Location $goDir
-go build -trimpath -ldflags "-s -w -H=windowsgui -X main.version=v1.0.0-beta -X github.com/xdownload/xdownload/internal/update.PubKeyHex=52b865164e5b55448ff4a77e8294c6b12efd749e1c8af470f6fadf1ee00e09fd" -o "$tauriDir\binaries\xdownload-core.exe" ./cmd/XDownload
+go build -trimpath -ldflags "-s -w -H=windowsgui -X main.version=v1.0.0-beta -X github.com/xdownload/xdownload/internal/update.PubKeyHex=3b7bc7531c308cd9f1fca7e8ea9f023a278a5343837fca4ea6d43c7c1c22758b" -o "$tauriDir\binaries\xdownload-core.exe" ./cmd/XDownload
 if ($LASTEXITCODE -ne 0) { throw "core build failed" }
 
 # Build Tauri shell (embeds core binary via include_bytes!)
