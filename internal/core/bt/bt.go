@@ -4,14 +4,21 @@ package bt
 
 import (
 	"fmt"
+	"net"
+	"net/url"
 	"os"
 	"path/filepath"
+	"strconv"
+	"strings"
 	"sync"
 	"time"
-	"net/url"
-	"strings"
 
 	"github.com/anacrolix/torrent"
+	"golang.org/x/time/rate"
+
+	"github.com/xdownload/xdownload/internal/core/limit"
+	"github.com/xdownload/xdownload/internal/core/natp"
+	"github.com/xdownload/xdownload/internal/core/segmenter"
 )
 
 // Torrent 一次 BT/磁力下载会话。
@@ -20,6 +27,10 @@ type Torrent struct {
 	Name string
 	// Dir 数据实际落盘目录（客户端 DataDir；BTDEL-20261128 删除任务时连同数据一起删）
 	Dir string
+	// CONNS-20261202：peer 首见/最近活跃记录（连接时长与闲置时长面板展示用）
+	peerMu       sync.Mutex
+	peerFirst    map[string]time.Time
+	peerLastAct  map[string]time.Time
 }
 
 // Manager 管理全局 torrent 客户端（单进程单客户端，多任务并发）。
@@ -32,25 +43,102 @@ type Manager struct {
 	// 客户端（DataDir=任务目录），文件直接写入用户选择的目录。同目录复用
 	// 同一客户端，恢复任务/续传数据无缝衔接。
 	dirClients map[string]*torrent.Client
+	// uploadLimit BT 上行限速令牌桶（LIMIT-20261129-009；nil=不限速）
+	uploadLimit *rate.Limiter
+	// natMu/natRes P6 NATP（R-20261129-013）：UPnP 映射与 NAT 探测快照，
+	// 后台异步写入，NATStatus 并发读取。
+	natMu  sync.Mutex
+	natRes natp.Result
 }
 
 // NewManager 创建客户端；listenPort 0 = 随机端口。
 func NewManager(dataDir string, listenPort int) (*Manager, error) {
+	return NewManagerWithUpload(dataDir, listenPort, 0, true)
+}
+
+// NewManagerWithUpload 带上行限速创建（LIMIT-20261129-009）。
+// uploadKBPerSec KB/s，0 = 不限速；upnp=true 时后台为监听端口做 UPnP 映射
+// （P6 NATP R-20261129-013：纯增强，映射失败静默降级不影响 BT）。
+func NewManagerWithUpload(dataDir string, listenPort int, uploadKBPerSec int64, upnp bool) (*Manager, error) {
+	m := &Manager{defaultDir: dataDir, dirClients: map[string]*torrent.Client{}}
+	m.setUpload(uploadKBPerSec)
 	cfg := torrent.NewDefaultClientConfig()
 	cfg.DataDir = dataDir
 	cfg.NoUpload = false
 	cfg.NoDHT = false
 	cfg.ListenPort = listenPort
+	m.applyUpload(cfg)
 	client, err := torrent.NewClient(cfg)
 	if err != nil {
 		return nil, err
 	}
-	return &Manager{client: client, defaultDir: dataDir, dirClients: map[string]*torrent.Client{}}, nil
+	m.client = client
+	go m.natEnhance(listenPort, upnp) // P6 NATP：后台增强，不阻塞建客户端
+	return m, nil
+}
+
+// natEnhance P6 NATP 后台增强：UPnP 映射（可关）+ NAT 类型探测。
+// 任何失败只写日志，绝不触碰 BT 主链路（R-20261129-013 静默降级要求）。
+func (m *Manager) natEnhance(wantPort int, upnpOn bool) {
+	port := wantPort
+	if port <= 0 {
+		// 随机端口模式：从客户端实际监听地址解析端口再映射
+		for _, a := range m.client.ListenAddrs() {
+			if _, ps, err := net.SplitHostPort(a.String()); err == nil {
+				if v, e := strconv.Atoi(ps); e == nil && v > 0 {
+					port = v
+					break
+				}
+			}
+		}
+	}
+	res := natp.Enhance(port, upnpOn)
+	m.natMu.Lock()
+	m.natRes = res
+	m.natMu.Unlock()
+}
+
+// NATStatus 返回最近一次 NAT/映射探测快照（未完成或未启用时 NAT=unknown）。
+func (m *Manager) NATStatus() natp.Result {
+	m.natMu.Lock()
+	defer m.natMu.Unlock()
+	if m.natRes.NAT == "" {
+		return natp.Result{NAT: natp.StatusUnknown}
+	}
+	return m.natRes
+}
+
+// setUpload 更新上行限速值（KB/s，0=不限速）；对之后新建的按目录客户端生效。
+func (m *Manager) setUpload(kb int64) {
+	if kb <= 0 {
+		m.uploadLimit = nil
+		return
+	}
+	burst := kb * 1024
+	if burst > limit.MaxBurst {
+		burst = limit.MaxBurst
+	}
+	m.uploadLimit = rate.NewLimiter(rate.Limit(kb*1024), int(burst))
+}
+
+// applyUpload 把当前上行限速写入客户端配置。
+func (m *Manager) applyUpload(cfg *torrent.ClientConfig) {
+	if m.uploadLimit != nil {
+		cfg.UploadRateLimiter = m.uploadLimit
+	}
+}
+
+// SetUploadRate 热更新 BT 上行限速（KB/s，0=不限速）。
+// 已存在的客户端在下次为同目录创建客户端时生效；默认客户端重启后生效。
+func (m *Manager) SetUploadRate(kb int64) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	m.setUpload(kb)
 }
 
 // AddMagnet 添加磁力链接（保存到默认 DataDir，兼容旧调用）。
 func (m *Manager) AddMagnet(uri string) (*Torrent, error) {
-	t, err := m.addIn(m.client, uri)
+	t, err := m.addIn(m.client, uri, nil)
 	if err == nil {
 		t.Dir = m.defaultDir
 	}
@@ -59,13 +147,15 @@ func (m *Manager) AddMagnet(uri string) (*Torrent, error) {
 
 // AddMagnetIn 添加磁力链接并保存到指定目录（BTDIR-20261128）。
 // 同一目录复用同一客户端，重启后继续任务时已下载数据自动识别。
-func (m *Manager) AddMagnetIn(dir, uri string) (*Torrent, error) {
+// onWaiting BTPHASE-20261202：元数据等待期间每秒回调已连接 做种数/节点数
+// （nil = 不回调；调度层用它更新任务 statusText 供 UI 显示发现进度）。
+func (m *Manager) AddMagnetIn(dir, uri string, onWaiting func(seeds, peers int)) (*Torrent, error) {
 	os.MkdirAll(dir, 0o755)
 	c, err := m.clientForDir(dir)
 	if err != nil {
 		return nil, err
 	}
-	t, err := m.addIn(c, uri)
+	t, err := m.addIn(c, uri, onWaiting)
 	if err == nil {
 		t.Dir = dir
 	}
@@ -84,6 +174,7 @@ func (m *Manager) clientForDir(dir string) (*torrent.Client, error) {
 	cfg.NoUpload = false
 	cfg.NoDHT = false
 	cfg.ListenPort = 0 // 随机端口，避免与默认客户端冲突
+	m.applyUpload(cfg) // LIMIT-20261129-009: 上行限速
 	c, err := torrent.NewClient(cfg)
 	if err != nil {
 		return nil, err
@@ -94,19 +185,22 @@ func (m *Manager) clientForDir(dir string) (*torrent.Client, error) {
 
 // addIn 在指定客户端上添加磁力（自动并入公共 tracker 加速 peer/元数据发现），
 // 等待元数据（最长 180s），开始下载全部文件。
-func (m *Manager) addIn(c *torrent.Client, uri string) (*Torrent, error) {
+// onWaiting BTPHASE-20261202：等待期间每秒回报已连接 做种数/节点数（可为 nil）；
+// 超时错误文案区分"完全没连上节点"与"连上了但无元数据"，便于用户判断死种。
+func (m *Manager) addIn(c *torrent.Client, uri string, onWaiting func(seeds, peers int)) (*Torrent, error) {
 	// 并入公共 tracker（DHT 之外的多通道发现，显著缩短磁力元数据获取时间）
 	if !strings.Contains(uri, "tr=") {
 		sep := "?"
 		if strings.Contains(uri, "?") {
 			sep = "&"
 		}
+		// TRKLST-20261202：剔除已停运多年的 open.demonii.com（2015 年关闭，
+		// 纯超时黑洞拖慢发现）；其余为本项目验证过仍在服务的公共 tracker。
 		extra := []string{
 			"udp://tracker.opentrackr.org:1337/announce",
 			"udp://tracker.openbittorrent.com:6969/announce",
 			"udp://exodus.desync.com:6969/announce",
 			"udp://tracker.torrent.eu.org:451/announce",
-			"udp://open.demonii.com:1337/announce",
 			"https://tracker.tamersunion.net:443/announce",
 			"https://tracker.gbitt.info:443/announce",
 			"http://tracker.gbitt.info:80/announce",
@@ -121,13 +215,29 @@ func (m *Manager) addIn(c *torrent.Client, uri string) (*Torrent, error) {
 	if err != nil {
 		return nil, err
 	}
-	select {
-	case <-t.GotInfo():
-	case <-time.After(180 * time.Second):
-		return nil, fmt.Errorf("获取磁力元数据超时（无可用节点/做种）")
+	// BTPHASE-20261202：每秒统计已连接节点/做种并回报；超时文案带最终观测值。
+	var lastSeeds, lastPeers int = -1, -1
+	timeout := time.After(180 * time.Second)
+	tick := time.NewTicker(time.Second)
+	defer tick.Stop()
+	for {
+		select {
+		case <-t.GotInfo():
+			t.DownloadAll()
+			return &Torrent{T: t, Name: t.Name()}, nil
+		case <-timeout:
+			if lastSeeds < 0 || (lastPeers <= 0 && lastSeeds <= 0) {
+				return nil, fmt.Errorf("获取磁力元数据超时：180 秒内未连接到任何节点/做种（该磁力可能已无源，或本机 BT 网络受限）")
+			}
+			return nil, fmt.Errorf("获取磁力元数据超时：已连接 %d 节点 / %d 做种，但均未提供元数据（该磁力可能已无源）", lastPeers, lastSeeds)
+		case <-tick.C:
+			st := t.Stats()
+			lastSeeds, lastPeers = st.ConnectedSeeders, st.ActivePeers
+			if onWaiting != nil {
+				onWaiting(lastSeeds, lastPeers)
+			}
+		}
 	}
-	t.DownloadAll()
-	return &Torrent{T: t, Name: t.Name()}, nil
 }
 
 // AddTorrentFile 添加 .torrent 文件。
@@ -160,6 +270,83 @@ func (t *Torrent) Stats() (total, done, readData int64) {
 func (t *Torrent) PeerStats() (seeds, peers int) {
 	st := t.T.Stats()
 	return st.ConnectedSeeders, st.ActivePeers
+}
+
+// PeerSnapshot 连接级 peer 快照（CONNS-20261202 任务详情连接面板 BT 侧数据源）。
+// 每行统一映射为 segmenter.ConnInfo（前端单表渲染），健康度评估在 snapshot
+// 构建侧完成（scoreAll）。首见时间跨轮询持久（连接时长真实），Drop 后清零。
+func (t *Torrent) PeerSnapshot() []segmenter.ConnInfo {
+	t.peerMu.Lock()
+	if t.peerFirst == nil {
+		t.peerFirst = map[string]time.Time{}
+	}
+	if t.peerLastAct == nil {
+		t.peerLastAct = map[string]time.Time{}
+	}
+	t.peerMu.Unlock()
+
+	now := time.Now()
+	pcs := t.T.PeerConns()
+	nPieces := t.T.NumPieces()
+	out := make([]segmenter.ConnInfo, 0, len(pcs))
+	for _, pc := range pcs {
+		addr := ""
+		if pc.RemoteAddr != nil {
+			addr = pc.RemoteAddr.String()
+		}
+		st := pc.Stats()
+		downBPS := st.DownloadRate
+		upBPS := st.LastWriteUploadRate
+		id := pc.PeerID.String()
+		if len(id) > 16 {
+			id = id[:16]
+		}
+
+		t.peerMu.Lock()
+		first, ok := t.peerFirst[addr]
+		if !ok {
+			first = now
+			t.peerFirst[addr] = first
+		}
+		var idle float64
+		if downBPS > 0 || upBPS > 0 {
+			t.peerLastAct[addr] = now
+			idle = 0
+		} else if last, ok2 := t.peerLastAct[addr]; ok2 {
+			idle = now.Sub(last).Seconds()
+		} else {
+			idle = now.Sub(first).Seconds()
+		}
+		t.peerMu.Unlock()
+
+		ci := segmenter.ConnInfo{
+			Kind:      "bt",
+			Index:     -1,
+			State:     segmenter.StateConnected,
+			Addr:      addr,
+			Host:      id,
+			DownBPS:   segmenter.SanitizeFloat(downBPS),
+			UpBPS:     segmenter.SanitizeFloat(upBPS),
+			BytesDown: st.BytesReadUsefulData.Int64(),
+			BytesUp:   st.BytesWrittenData.Int64(),
+			AgeSec:    now.Sub(first).Seconds(),
+			IdleSec:   idle,
+		}
+		if ci.DownBPS > 0 {
+			ci.State = segmenter.StateTransferring
+		} else if ci.BytesDown == 0 && ci.IdleSec > 30 {
+			ci.State = segmenter.StateStalled
+		}
+		if nPieces > 0 {
+			ci.Progress = segmenter.SanitizeFloat(float64(st.RemotePieceCount) / float64(nPieces))
+			if ci.Progress > 1 {
+				ci.Progress = 1
+			}
+		}
+		out = append(out, ci)
+	}
+	segmenter.ScoreAll(out)
+	return out
 }
 
 // Drop 从客户端移除任务（保留数据）。

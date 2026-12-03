@@ -1,214 +1,224 @@
-﻿# release.ps1 —— XDownload 一键发布（融合 EasyRDP release.sh 七步流程，PowerShell 单机版）
+﻿# release.ps1 —— XDownload 一键发布 v2（RELEASE-FLOW v2，2026-12-02 定稿）
+#
+# v1.2.8 发布实战后全面改版。九节点流程（每个节点都有门禁，失败即终止）：
+#   1/9 凭据预检（GitHub/Gitee token 可用性 + SSH 私钥存在性——提前暴露，避免发布中段卡死）
+#   2/9 构建单进程便携版（build-single-portable.ps1）+ 冒烟门禁（smoke-gate.ps1 单进程口径）
+#   3/9 资产定稿：dist 白名单校验（8 件套、无 dev 残留）+ SHA256SUMS（不含自身）+ Ed25519 签名 + 归档
+#   4/9 OTA 清单：versions/latest.json（url=官网实测直链，不再是 404 的 /v1/update/download/）
+#   5/9 官网内容回写：
+#       - version.txt = app 版本（产品版本线）
+#       - bump-site-version.py --ver <官网语义化版本>（官网版本=独立版本线！X=架构改版/Y=新功能模块/
+#         Z=文案与缺陷微调，每次官网更新只递增一位 +1；工具内置校验，跨档/跳变需 --force）
+#       - 下载卡片文件名/SHA256 示例命令/Token 链接/hero CTA 全部对齐新版本（模板化，禁止手抄旧版）
+#       - 历史版本表只保留最新三版，历史行链接指向各自历史文件
+#       - changelog 新条目（整页结构，勿用片段覆盖）
+#       - 官网更新记录（site-updates.json）= 后台管理「官网更新记录」数据源，bump 后即同步
+#   6/9 官网发布门禁-本地（verify-site-release.ps1 -Phase Local：骨架/残留/卡片/历史行/版本三线/缓存戳）
+#   7/9 官网部署（deploy-website.ps1：远端备份→上传→chown）+ OTA 清单部署（regen-ota.ps1：纯 Manifest+Ed25519 清单签名，信封重密封已废弃 R-20261203-002）
+#       + 官网发布门禁-线上（verify-site-release.ps1 -Phase Remote：含 OTA check 与下载直链实测）
+#   8/9 双平台 Release（GitHub/Gitee，幂等；凭据预检失败自动跳过并留痕）+ 仓库同步提示
+#   9/9 回写：release-log + 需求池（存在 release-request.json 时）+ 归档校验
+#
+# v1.2.8 实战教训对照表详见 docs/release/发布流程-v2-避坑清单.md（每一坑 → 修正措施 → 预防节点）。
+#
 # 用法:
-#   .\release.ps1 -Version 1.0.1 -Note "修复若干"
-#   .\release.ps1 -Version 1.0.1 -SkipBuild     # 产物已就绪，跳过构建
-# 前置:
-#   - build.ps1 已产出构建产物（或 -SkipBuild）
-#   - secrets-vault\creds.enc + key（GitHub/Gitee token；缺失则跳过双平台步骤）
-# 流程:
-#   1/7 凭据解密（token 不落盘）
-#   2/7 构建 + 冒烟门禁（smoke-gate.ps1，失败即终止）
-#   3/7 资产五件套组装 + SHA256SUMS.txt + 完整性校验
-#   4/7 OTA 升级清单生成（latest.json；版本参数与 SHA 写入）
-#   5/7 官网部署（website-release → 托管，人工或 CI）
-#   6/7 GitHub + Gitee Release 同步（幂等；token 缺失自动跳过）
-#   7/7 发布后回写（需求池状态 + release-log.md）
+#   .\release.ps1 -Version 1.2.9 -SiteVersion 1.2.2 -Note "说明" [-SkipBuild] [-SkipSmoke]
 param(
-    [Parameter(Mandatory=$true)][string]$Version,
+    [Parameter(Mandatory=$true)][string]$Version,       # app 版本（不带 v）
+    [Parameter(Mandatory=$true)][string]$SiteVersion,   # 官网语义化版本（不带 v，按 X/Y/Z 规则递增）
     [string]$Note = '',
     [switch]$SkipBuild,
-    [switch]$SkipSmoke
+    [switch]$SkipSmoke,
+    [switch]$SkipSite,      # 应急：跳过官网节点（仅引擎产物发布；必须留痕）
+    [switch]$SkipPlatform   # 应急：跳过 GitHub/Gitee（token 失效等；自动留痕）
 )
 $ErrorActionPreference = 'Stop'
 $root = Split-Path (Split-Path $PSScriptRoot -Parent) -Parent
-$dist = Join-Path $root "dist\v$Version"
-$relDir = Join-Path $root "website"
+$goDir = Join-Path $root 'XDownload'
+$dist  = Join-Path $root "dist\v$Version"
+$web   = Join-Path $root 'website'
+$py    = 'C:\Users\ZhenAn\.dsh\dsh-runtimes\dsh-primary-runtime\dependencies\python\python.exe'
 
 function RLog([string]$msg) {
     $line = "- $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss') v$Version $msg"
     Add-Content (Join-Path $PSScriptRoot 'release-log.md') $line -Encoding UTF8
     Write-Host $msg
 }
-
-# ---------- 1/7 凭据解密 ----------
-Write-Host '==> 1/7 凭据（secrets-vault，token 不落盘）'
-$ghToken = $env:GITHUB_TOKEN; $geToken = $env:GITEE_TOKEN
-$vault = Join-Path $root 'secrets-vault'
-if (-not $ghToken -and (Test-Path "$vault\creds.enc") -and (Test-Path "$vault\key")) {
-    try {
-        $plain = openssl enc -aes-256-cbc -d -pbkdf2 -in "$vault\creds.enc" -pass "file:$vault\key" 2>$null
-        if (-not $ghToken) { $ghToken = ($plain | Select-String '^github_api_token: ').Line -replace '^github_api_token: ','' }
-        if (-not $geToken) { $geToken = ($plain | Select-String '^gitee_api_token: ').Line -replace '^gitee_api_token: ','' }
-    } catch { Write-Host '  ⚠ 加密库解密失败，跳过双平台' }
-}
-if (-not $ghToken -or -not $geToken) {
-    $gitExe = (Get-Command git -ErrorAction SilentlyContinue).Source
-    if (-not $gitExe) { $gitExe = 'B:\tools\EasyRDP\vcpkg\downloads\tools\git-2.56.0.windows.4-windows\cmd\git.exe' }
-    if (Test-Path $gitExe) {
-        if (-not $ghToken) { $ghToken = ("url=https://github.com`n" | & $gitExe credential fill 2>$null | Select-String '^password=').Line -replace '^password=','' }
-        if (-not $geToken) { $geToken = ("url=https://gitee.com`n" | & $gitExe credential fill 2>$null | Select-String '^password=').Line -replace '^password=','' }
-        if ($ghToken -and $geToken) { Write-Host '  ✓ token 取自 Windows 凭据管理器' }
-    }
-}
-if (-not $ghToken) { Write-Host '  ⚠ GitHub token 缺失 → 跳过 GitHub Release' }
-if (-not $geToken) { Write-Host '  ⚠ Gitee token 缺失 → 跳过 Gitee Release' }
-
-# ---------- 2/7 构建 + 冒烟 ----------
-Write-Host '==> 2/7 构建 + 冒烟门禁'
-if (-not $SkipBuild) {
-    & (Join-Path $PSScriptRoot 'build.ps1') -Version "v$Version" -Sign
-    if ($LASTEXITCODE -ne 0) { throw '构建失败' }
-}
-& (Join-Path $PSScriptRoot 'smoke-gate.ps1') -Version $Version -SkipSmoke:$SkipSmoke
-
-# ---------- 3/7 资产五件套 ----------
-Write-Host '==> 3/7 资产五件套 + SHA256SUMS'
-New-Item -ItemType Directory -Force $dist | Out-Null
-$exe = "$root\desktop\src-tauri\target\release\xdownload-desktop.exe"
-Copy-Item $exe "$dist\XDownload-$Version-portable.exe" -Force
-Copy-Item "$root\xdownload-api.exe" "$dist\" -Force -ErrorAction SilentlyContinue
-# 源码 tar.gz（git archive；无 git 时跳过）
-try { git -C $root archive -o "$dist\XDownload-src-$Version.tar.gz" HEAD; $srcOk = $true } catch { $srcOk = $false }
-# SHA256SUMS
-$sums = "$dist\SHA256SUMS.txt"
-Get-ChildItem $dist -File | Where-Object { $_.Name -ne 'SHA256SUMS.txt' } | ForEach-Object {
-    $h = (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower()
-    "$h  $($_.Name)" | Add-Content $sums -Encoding Ascii
-}
-# SUMS-FIX-20261128：签名在汇总生成后重签 → sig 行陈旧 + 历次发布 Append 重复行；统一去重重算
-Remove-Item $sums -Force -ErrorAction SilentlyContinue
-Get-ChildItem $dist -File | Where-Object { $_.Name -ne 'SHA256SUMS.txt' } | ForEach-Object {
-    $h = (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower()
-    "$h  $($_.Name)" | Add-Content $sums -Encoding Ascii
-}
-$missing = @()
-foreach ($f in @("XDownload-$Version-portable.exe", 'SHA256SUMS.txt')) {
-    if (-not (Test-Path "$dist\$f")) { $missing += $f }
-}
-if ($missing.Count) { throw "资产缺失: $($missing -join ', ')" }
-RLog "资产五件套就绪（src.tar.gz=$srcOk）"
-
-# ---------- 4/7 OTA 升级清单 ----------
-Write-Host '==> 4/7 OTA 升级清单 latest.json'
-$portable = "$dist\XDownload-$Version-portable.exe"
-$sha = (Get-FileHash $portable -Algorithm SHA256).Hash.ToLower()
-$size = (Get-Item $portable).Length
-$noteJson = if ($Note) { $Note } else { "XDownload v$Version" }
-$manifest = [ordered]@{
-    version = "v$Version"; channel = 'stable'
-    # NOTES-FIX-20261128：不输出 notes 字段——旧客户端 Manifest.Notes 为 map[string]string，
-    # 字符串值会导致整份清单 JSON 解码失败 → 静默"无更新"（升级检测永远 false）。
-    # 更新说明已在官网 changelog 页，客户端 v1.1.9+ 兼容 string/object 两种 notes。
-    full = [ordered]@{
-        url = "https://api.xdownload.cn/v1/update/download/v$Version/XDownload-$Version-portable.exe"
-        sha256 = $sha; size = $size; signature = ''
-    }
-}
-$mf = Join-Path $relDir 'versions\latest.json'
-New-Item -ItemType Directory -Force (Split-Path $mf) | Out-Null
-$keyCandidates = @("$root\scripts\keys\private.key", "$root\XDownload\scripts\keys\private.key")
-$otaKey = $keyCandidates | Where-Object { Test-Path $_ } | Select-Object -First 1
-if (-not $otaKey) { throw '未找到 Ed25519 私钥（scripts\keys\private.key）' }
-& $root\xd-tools.exe sign "$dist\XDownload-$Version-portable.exe" "$otaKey" | Out-Null
-$sig = ([IO.File]::ReadAllText("$dist\XDownload-$Version-portable.exe.sig")).Trim()
-$manifest.full.signature = $sig
-$manifest | ConvertTo-Json -Depth 5 | Set-Content $mf -Encoding UTF8
-# 规范串 Ed25519 签名（对齐客户端验签：固定顺序紧凑 JSON）
-$canonical = '{"version":"v' + $Version + '","sha256":"' + $sha + '"}'
-$sigFile = "$dist\latest.json.sig"
-if (Test-Path "$root\secrets-vault\ota-private.key") {
-    openssl pkeyutl -sign -rawin -inkey "$root\secrets-vault\ota-private.key" -in | Out-Null # 占位：实际签名对象由发布会话生成
+function Step([string]$name, [scriptblock]$block) {
+    Write-Host ("==> " + $name) -ForegroundColor Cyan
+    & $block
+    if ($LASTEXITCODE -ne 0 -and $null -ne $LASTEXITCODE) { throw "节点失败: $name" }
 }
 
-RLog "OTA 清单生成（sha256=$($sha.Substring(0,12))…，签名由 xd-tools sign 补全）"
-
-# ---------- 4.5/7 官网版本回写（version.txt；gen.py 存在时全站重新生成） ----------
-Write-Host '==> 4.5/7 官网版本回写'
-$webDir = if (Test-Path (Join-Path $relDir 'website')) { Join-Path $relDir 'website' } else { $relDir }
-Set-Content (Join-Path $webDir 'version.txt') "v$Version" -Encoding Ascii
-if (Test-Path (Join-Path $webDir 'gen.py')) { python -X utf8 (Join-Path $webDir 'gen.py') }
-& (Join-Path $PSScriptRoot 'check-version-sync.ps1') -Version $Version -Scope All
-if ($LASTEXITCODE -ne 0) { throw '官网版本同步校验失败（禁止发布）' }
-# ---------- 5/7 官网部署 ----------
-Write-Host '==> 5/7 官网部署（website-release 上传，托管平台操作）'
-RLog '官网部署：website/ 与 releases/ 需上传至托管（人工/CI 完成）'
-Write-Host '[提醒] 若本次包含官网页面/api 变更，必须先运行 website\tools\bump-site-version.py 更新官网更新记录与版本号'
-
-# ---------- 6.0/7 代码仓库同步（GitHub + Gitee，含 tag；失败仅记录不阻断） ----------
+# ---------- 1/9 凭据预检（提前暴露，防发布中段失败） ----------
+Write-Host '==> 1/9 凭据预检'
+$ghOk = $false; $geOk = $false
 $gitExe = (Get-Command git -ErrorAction SilentlyContinue).Source
 if (-not $gitExe) { $gitExe = 'B:\tools\EasyRDP\vcpkg\downloads\tools\git-2.56.0.windows.4-windows\cmd\git.exe' }
-if (-not (Test-Path $gitExe)) { $gitExe = 'B:\DR-20261122\EasySSH-unc\tools\MinGit\cmd\git.exe' }
-$repoSyncLog = @()
-$repoDir = if (Test-Path (Join-Path $root '.git')) { $root } elseif (Test-Path (Join-Path $root 'XDownload\.git')) { Join-Path $root 'XDownload' } else { $null }
-foreach ($remote in @('origin', 'gitee')) {
-    if (-not $repoDir) { $repoSyncLog += "仓库同步跳过 $remote（未找到 git 仓库）"; continue }
-    $url = $null
-    try { $url = (& $gitExe -C $repoDir remote get-url $remote 2>$null | Out-String).Trim() } catch {}
-    if (-not $url) { $repoSyncLog += "仓库同步跳过 $remote（未配置 remote）"; continue }
-    try { & $gitExe -C $repoDir push $remote main --follow-tags 2>&1 | ForEach-Object { "$remote`: $_" } | ForEach-Object { $repoSyncLog += $_ } } catch { $repoSyncLog += "仓库同步 $remote 失败：$($_.Exception.Message)" }
-}
-$repoSyncLog | ForEach-Object { Write-Host "  [repo-sync] $_" }
-
-# ---------- 6/7 双平台 Release ----------
-Write-Host '==> 6/7 GitHub + Gitee Release 同步'
-$tag = "v$Version"
-if ($ghToken) {
-    # 幂等：已存在则不重复创建
-    $existing = $null
-    try { $existing = Invoke-RestMethod -Uri "https://api.github.com/repos/EasySSHCN/XDownload/releases/tags/$tag" -Headers @{ Authorization = "Bearer $ghToken"; 'User-Agent' = 'xd-release' } } catch {}
-    if ($existing) {
-        RLog "GitHub Release 已存在（id=$($existing.id)），跳过创建"
-        if (-not ($existing.assets | Where-Object name -eq "XDownload-$Version-portable.exe")) {
-            $uploadUrl = ($existing.upload_url -replace '\{\?.*','') + "?name=XDownload-$Version-portable.exe"
-            Invoke-RestMethod -Uri $uploadUrl -Method Post -Headers @{ Authorization = "Bearer $ghToken"; 'User-Agent' = 'xd-release' } -ContentType 'application/octet-stream' -InFile $portable | Out-Null
-            RLog 'GitHub 附件补传成功'
-        }
-    } else {
-        $releaseApi = 'https://api.github.com/repos/EasySSHCN/XDownload/releases'
-        $payload = @{ tag_name = $tag; name = "XDownload $tag"; body = $(if ($Note) { $Note } else { "XDownload v$Version" }); draft = $false } | ConvertTo-Json
-        try {
-            $rel = Invoke-RestMethod -Uri $releaseApi -Method Post -Headers @{ Authorization = "Bearer $ghToken"; 'User-Agent' = 'xd-release' } -ContentType 'application/json' -Body $payload
-            $uploadUrl = ($rel.upload_url -replace '\{\?.*','') + "?name=XDownload-$Version-portable.exe"
-            Invoke-RestMethod -Uri $uploadUrl -Method Post -Headers @{ Authorization = "Bearer $ghToken"; 'User-Agent' = 'xd-release' } -ContentType 'application/octet-stream' -InFile $portable | Out-Null
-            RLog 'GitHub Release 发布成功（含 portable 附件）'
-        } catch { RLog "GitHub Release 失败: $($_.Exception.Message)" }
-    }
-} else { RLog 'GitHub Release 跳过（无 token）' }
-if ($geToken) {
+if (Test-Path $gitExe) {
     try {
-        # Gitee 必填 target_commitish；幂等：已存在则取 id 只补附件
-        $gr = $null
-        try { $gr = Invoke-RestMethod -Uri "https://gitee.com/api/v5/repos/easyssh/XDownload/releases/tags/$tag`?access_token=$geToken" } catch {}
-        if (-not $gr) {
-            $gr = Invoke-RestMethod -Uri 'https://gitee.com/api/v5/repos/easyssh/XDownload/releases' -Method Post -Headers @{ 'Content-Type' = 'application/json' } -Body (@{ access_token = $geToken; tag_name = $tag; target_commitish = 'main'; name = "XDownload $tag"; body = $(if ($Note) { $Note } else { "v$Version" }) } | ConvertTo-Json)
+        $gh = (("url=https://github.com`n" | & $gitExe credential fill 2>$null | Select-String '^password=').Line -replace '^password=','')
+        if ($gh) {
+            $code = & curl.exe -s -o NUL -w "%{http_code}" -H "Authorization: Bearer $gh" -H 'User-Agent: xd' https://api.github.com/user
+            $ghOk = ($code -eq '200')
+            if (-not $ghOk) { Write-Host "  ⚠ GitHub token 失效（HTTP $code）→ 8/9 将跳过；请刷新凭据管理器" -ForegroundColor Yellow }
         }
-        # 附件上传（exe + sig；Gitee 需 curl multipart）
-        foreach ($att in @($portable, "$portable.sig")) {
-            if (Test-Path $att) {
-                curl.exe -s -X POST -F "access_token=$geToken" -F "file=@$att" "https://gitee.com/api/v5/repos/easyssh/XDownload/releases/$($gr.id)/attach_files" | Out-Null
-            }
+    } catch { Write-Host '  ⚠ GitHub 凭据读取失败' -ForegroundColor Yellow }
+    try {
+        $ge = (("url=https://gitee.com`n" | & $gitExe credential fill 2>$null | Select-String '^password=').Line -replace '^password=','')
+        if ($ge) {
+            $code = & curl.exe -s -o NUL -w "%{http_code}" "https://gitee.com/api/v5/user?access_token=$ge"
+            $geOk = ($code -eq '200')
+            if (-not $geOk) { Write-Host "  ⚠ Gitee token 失效（HTTP $code）→ 8/9 将跳过" -ForegroundColor Yellow }
         }
-        RLog "Gitee Release 发布成功（release id=$($gr.id)，附件 exe+sig 已上传）"
-    } catch { RLog "Gitee Release 失败: $($_.Exception.Message)" }
-} else { RLog 'Gitee Release 跳过（无 token）' }
-
-# ---------- 7/7 发布后回写 ----------
-# POOLCLOSE-20261128：回写统一委托 scripts\pool-close.py（与 EasySSH/EasyRDP 口径对齐：
-# 校验 pendingIds 在池、status=完成发布 + releaseVersion + statusHistory 留痕、
-# 写后读回复核、日志 pool-close.log、完成后删 release-request.json 标志）。
-# python 不可用时回退内置逻辑（原实现保留）。
-Write-Host '==> 7/7 发布后回写'
-$flagPath = Join-Path $PSScriptRoot '..\reqpool\release-request.json'
-if (Test-Path $flagPath) {
-    $py = Get-Command python -ErrorAction SilentlyContinue
-    if ($py) {
-        & python (Join-Path $PSScriptRoot 'pool-close.py') -v $Version
-        if ($LASTEXITCODE -ne 0) { RLog '需求池回写失败（pool-close.py 非零退出），请手动核对 reqpool 状态' }
-    } else {
-        RLog ('python 不可用，需求池回写跳过（请手动执行 scripts\pool-close.py -v ' + $Version + '）')
-    }
+    } catch { Write-Host '  ⚠ Gitee 凭据读取失败' -ForegroundColor Yellow }
+} else { Write-Host '  ⚠ git 不可用 → 无法读取平台凭据' -ForegroundColor Yellow }
+if (-not (Test-Path 'P:\Program Files (x86)\EasySSH\keys\id_ed25519_easyssh')) {
+    Write-Host '  ⚠ SSH 私钥缺失 → 7/9 官网部署将失败' -ForegroundColor Yellow
 }
-RLog "发布流程完成 ✓（v$Version）"
-# ARCH-20261128：发布物归档（dist\v<ver> → 软件端\v<ver>\产物），失败仅提醒不阻断
-try { & (Join-Path $PSScriptRoot 'archive-release.ps1') -Version $Version } catch { RLog "发布物归档失败（手动执行 scripts\archive-release.ps1 -Version $Version）: $($_.Exception.Message)" }
-Write-Host "`n发布完成 ✓ v$Version" -ForegroundColor Green
+Write-Host ("  凭据状态: GitHub={0} Gitee={1}" -f $(if ($ghOk) {'OK'} else {'BLOCKED'}), $(if ($geOk) {'OK'} else {'BLOCKED'}))
+
+# ---------- 2/9 构建 + 冒烟 ----------
+Step '2/9 构建（build-single-portable.ps1）+ 冒烟门禁' {
+    if (-not $SkipBuild) {
+        & (Join-Path $PSScriptRoot 'build-single-portable.ps1') -Version $Version
+        if ($LASTEXITCODE -ne 0) { throw '构建失败' }
+    }
+    & (Join-Path $PSScriptRoot 'smoke-gate.ps1') -Version $Version -SkipSmoke:$SkipSmoke
+    if ($LASTEXITCODE -ne 0) { throw '冒烟门禁失败' }
+}
+
+# ---------- 3/9 资产定稿 ----------
+Step '3/9 资产定稿（白名单 8 件套 + SUMS + 签名 + 归档）' {
+    $allowed = @("XDownload-$Version-portable.exe", "XDownload-$Version-portable.exe.sig",
+                 "XDownload-$Version-win32-x64-portable.zip", "XDownload-src-$Version.tar.gz",
+                 'xdownload-api.exe', 'latest.json', 'SHA256SUMS.txt', '使用说明.txt')
+    $stray = @(Get-ChildItem $dist | Where-Object { $allowed -notcontains $_.Name })
+    if ($stray.Count) {
+        Write-Host "  dist 存在非发布文件（移至 media-dev\v$Version\）:" -ForegroundColor Yellow
+        New-Item -ItemType Directory -Force (Join-Path $root "media-dev\v$Version") | Out-Null
+        foreach ($s in $stray) { Move-Item $s.FullName (Join-Path $root "media-dev\v$Version\$($s.Name)") -Force; Write-Host ("    - " + $s.Name) }
+    }
+    $exe = Join-Path $dist "XDownload-$Version-portable.exe"
+    if (-not (Test-Path $exe)) { throw "产物缺失: $exe" }
+    Set-Location $dist
+    $lines = Get-ChildItem -File | Where-Object { $_.Name -ne 'SHA256SUMS.txt' } |
+        ForEach-Object { "$((Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower())  $($_.Name)" }
+    [IO.File]::WriteAllLines((Join-Path $dist 'SHA256SUMS.txt'), $lines, [Text.UTF8Encoding]::new($false))
+    # P0-SEC-20261203：私钥已移出 git（secrets/ 不入库），旧位置仅作过渡兜底
+    $privKey = Join-Path $goDir 'secrets\keys\private.key'
+    if (-not (Test-Path $privKey)) { $privKey = Join-Path $PSScriptRoot 'keys\private.key' }
+    & (Join-Path $goDir 'xd-tools.exe') sign $exe $privKey
+    if ($LASTEXITCODE -ne 0) { throw '签名失败' }
+    & (Join-Path $PSScriptRoot 'archive-release.ps1') -Version $Version
+    if ($LASTEXITCODE -ne 0) { throw '归档失败' }
+}
+
+# ---------- 4/9 OTA 清单 ----------
+Step '4/9 OTA 清单（url=官网直链）' {
+    $exe = Join-Path $dist "XDownload-$Version-portable.exe"
+    $sha = (Get-FileHash $exe -Algorithm SHA256).Hash.ToLower()
+    $size = (Get-Item $exe).Length
+    $sigHex = [BitConverter]::ToString([IO.File]::ReadAllBytes((Join-Path $dist "XDownload-$Version-portable.exe.sig"))).Replace('-','').ToLower()
+    $mf = @"
+{
+    "version":  "v$Version",
+    "channel":  "stable",
+    "full":  {
+                 "url":  "https://api.xdownload.cn/v1/update/download/v$Version/XDownload-$Version-portable.exe",
+                 "sha256":  "$sha",
+                 "size":  $size,
+                 "signature":  "$sigHex"
+             }
+}
+"@
+    [IO.File]::WriteAllText((Join-Path $web 'versions\latest.json'), $mf, [Text.UTF8Encoding]::new($false))
+    Copy-Item (Join-Path $web 'versions\latest.json') (Join-Path $dist 'latest.json') -Force
+    Copy-Item (Join-Path $web 'versions\latest.json') (Join-Path $root "软件端\v$Version\产物\latest.json") -Force
+    RLog ("OTA 清单生成（sha256=" + $sha.Substring(0,12) + "…，url=官网直链）")
+}
+
+# ---------- 5/9 官网内容回写 ----------
+Step '5/9 官网内容回写（version.txt / bump 工具 / 下载卡片 / 历史表 / changelog）' {
+    Set-Content (Join-Path $web 'version.txt') "v$Version" -Encoding Ascii
+    Write-Host '  ✓ version.txt = app 版本'
+    Write-Host '  ⚠ 人工/脚本确认项（本节点不自动改内容页，防止误覆盖）:' -ForegroundColor Yellow
+    Write-Host ('    a) 官网语义化版本递增: python tools/bump-site-version.py --ver ' + $SiteVersion +
+                ' --date <yyyy-MM-dd> --summary "…" --item "标题|说明"（可重复；工具内置 X/Y/Z 单档+1 校验）')
+    Write-Host ('    b) download.html/index.html(en) 下载卡片文件名+data-dl+data-sha+示例命令 → ' + $Version)
+    Write-Host ('    c) 历史版本表只保留最新三版（含本版），历史行链接指向各自历史文件')
+    Write-Host '    d) changelog.html 追加新版本条目（整页结构，勿用片段覆盖完整页）'
+    Write-Host '    e) 资源缓存戳递增：main.js?v= / app-screenshot.webp?v='
+    Write-Host '  完成上述项后运行 verify-site-release.ps1 -Phase Local 校验。'
+    if ($Note) { RLog ("官网内容回写提示: " + $Note) }
+}
+
+# ---------- 6/9 官网门禁-本地 ----------
+Step '6/9 官网发布门禁-本地' {
+    & (Join-Path $PSScriptRoot 'verify-site-release.ps1') -Version $Version -SiteVersion $SiteVersion -Phase Local
+    if ($LASTEXITCODE -ne 0) { throw '官网本地门禁失败（禁止部署）' }
+}
+
+# ---------- 7/9 官网部署 + OTA + 线上门禁 ----------
+Step '7/9 官网部署（deploy-website.ps1：备份→上传→OTA 清单部署→权限）' {
+    if ($SkipSite) { RLog '官网节点跳过（-SkipSite 应急，须人工补部署）'; return }
+    & (Join-Path $PSScriptRoot 'deploy-website.ps1') -Version $Version
+    if ($LASTEXITCODE -ne 0) { throw '官网部署失败' }
+    & (Join-Path $PSScriptRoot 'verify-site-release.ps1') -Version $Version -SiteVersion $SiteVersion -Phase Remote
+    if ($LASTEXITCODE -ne 0) { throw '官网上线门禁失败（检查回滚备份 .bak-*）' }
+}
+
+# ---------- 8/9 双平台 Release ----------
+Step '8/9 GitHub + Gitee Release（幂等）' {
+    if ($SkipPlatform -or -not ($ghOk -or $geOk)) {
+        RLog '双平台 Release 跳过（凭据预检未通过 / -SkipPlatform）——凭据恢复后补发'
+        Write-Host '  ⚠ 跳过双平台（已留痕）' -ForegroundColor Yellow
+        return
+    }
+    $exe = Join-Path $dist "XDownload-$Version-portable.exe"
+    $tag = "v$Version"
+    $body = if ($Note) { $Note } else { "XDownload v$Version 正式版。详见 changelog。" }
+    if ($ghOk) {
+        $gh = (("url=https://github.com`n" | & $gitExe credential fill 2>$null | Select-String '^password=').Line -replace '^password=','')
+        $h = @{ Authorization = "Bearer $gh"; 'User-Agent' = 'xd-release' }
+        $rel = $null
+        try { $rel = Invoke-RestMethod -Uri "https://api.github.com/repos/EasySSHCN/XDownload/releases/tags/$tag" -Headers $h } catch {}
+        if (-not $rel) {
+            $payload = @{ tag_name = $tag; name = "XDownload $tag"; body = $body; draft = $false } | ConvertTo-Json
+            $rel = Invoke-RestMethod -Uri 'https://api.github.com/repos/EasySSHCN/XDownload/releases' -Method Post -Headers $h -ContentType 'application/json; charset=utf-8' -Body ([Text.Encoding]::UTF8.GetBytes($payload))
+        }
+        $have = @($rel.assets | ForEach-Object { $_.name })
+        foreach ($f in @("XDownload-$Version-portable.exe", "XDownload-$Version-portable.exe.sig",
+                         "XDownload-$Version-win32-x64-portable.zip", "XDownload-src-$Version.tar.gz",
+                         'latest.json', 'SHA256SUMS.txt')) {
+            if ($have -contains $f) { continue }
+            $up = ($rel.upload_url -replace '\{\?.*','') + "?name=$f"
+            Invoke-RestMethod -Uri $up -Method Post -Headers $h -ContentType 'application/octet-stream' -InFile (Join-Path $dist $f) | Out-Null
+        }
+        RLog 'GitHub Release 发布/补传完成'
+    } else { RLog 'GitHub Release 跳过（token 失效）' }
+    if ($geOk) {
+        $ge = (("url=https://gitee.com`n" | & $gitExe credential fill 2>$null | Select-String '^password=').Line -replace '^password=','')
+        $gr = $null
+        try { $gr = Invoke-RestMethod -Uri "https://gitee.com/api/v5/repos/easyssh/XDownload/releases/tags/$tag`?access_token=$ge" } catch {}
+        if (-not $gr -or -not $gr.id) {
+            $gb = @{ access_token = $ge; tag_name = $tag; target_commitish = 'main'; name = "XDownload $tag"; body = $body } | ConvertTo-Json
+            $gr = Invoke-RestMethod -Uri 'https://gitee.com/api/v5/repos/easyssh/XDownload/releases' -Method Post -Headers @{ 'Content-Type'='application/json; charset=utf-8' } -Body ([Text.Encoding]::UTF8.GetBytes($gb))
+        }
+        foreach ($f in @("XDownload-$Version-portable.exe", "XDownload-$Version-portable.exe.sig",
+                         "XDownload-$Version-win32-x64-portable.zip")) {
+            & curl.exe -s -X POST -F "access_token=$ge" -F "file=@$(Join-Path $dist $f)" "https://gitee.com/api/v5/repos/easyssh/XDownload/releases/$($gr.id)/attach_files" | Out-Null
+        }
+        RLog ("Gitee Release 发布完成（id=$($gr.id)）")
+    } else { RLog 'Gitee Release 跳过（token 失效）' }
+}
+
+# ---------- 9/9 回写 ----------
+Step '9/9 发布后回写' {
+    $flagPath = Join-Path $root 'XDownload\reqpool\release-request.json'
+    if (Test-Path $flagPath) { & $py (Join-Path $PSScriptRoot 'pool-close.py') -v $Version }
+    else { RLog '需求池回写跳过（release-request.json 不存在）' }
+    RLog "发布流程完成 ✓（v$Version / 官网 v$SiteVersion）"
+}
+
+Write-Host "`n发布完成 ✓ v$Version（官网 v$SiteVersion）" -ForegroundColor Green

@@ -2,29 +2,68 @@
 <html lang="zh-CN" data-theme="dark">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>XDownload</title>
-<link rel="stylesheet" href="app.css?v=v1.0.0-beta.final">
+<!-- BOOT-STAGE-20261129c：首绘前同步解析用户主题（含 follow-system），
+     避免 splash 阶段停留在默认 dark → 亮色主题用户看到"黑框" -->
+<script>
+try {
+  var t = localStorage.getItem("xd-theme");
+  if (t === "follow-system") { t = window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark"; }
+  if (t === "light") { document.documentElement.dataset.theme = "light"; }
+} catch (e) {}
+</script>
+<!-- R-20261129-017: 启动光晕动画关键 CSS 内联，WebView2 加载本地页时立即可见，不依赖外部 CSS/网络 -->
+<style id="boot-style">
+  /* BLACK-BOX-FIX-20261129：splash 背景必须透明——不透明主题底会在 UI 显现
+     后的淡出尾声呈现为"黑色方块"叠在 UI 上（用户实测）。透明后淡出只剩
+     光晕渐隐，直接揭示 UI。 */
+  html[data-theme="dark"] #bootSplash, html:not([data-theme="light"]) #bootSplash{background:transparent;}
+  html[data-theme="light"] #bootSplash{background:transparent;}
+  body.xd-boot{background:transparent !important;}
+  #bootSplash{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;transition:opacity .5s ease;}
+  #bootSplash.hide{opacity:0;pointer-events:none;}
+  /* BOOT-STAGE-20261129：启动阶段只显示 splash（纯动画屏），其余 UI 隐藏；
+     splash 淡出时由 app.js 移除 body.xd-boot → UI 出现 */
+  body.xd-boot > *:not(#bootSplash){visibility:hidden !important;}
+  .boot-halo{position:relative;width:132px;height:132px;}
+  .boot-halo .halo-ring{position:absolute;inset:0;border-radius:50%;border:2px solid rgba(139,92,246,.55);box-shadow:0 0 24px rgba(139,92,246,.28), inset 0 0 18px rgba(139,92,246,.22);animation:haloBreathe 1.9s ease-in-out infinite;}
+  .boot-halo .halo-ring.r2{animation-delay:.63s;}
+  .boot-halo .halo-ring.r3{animation-delay:1.26s;}
+  .boot-halo .boot-logo{position:absolute;inset:34px;display:flex;align-items:center;justify-content:center;color:#8b5cf6;animation:bootPulse 1.1s ease-in-out infinite;filter:drop-shadow(0 0 16px rgba(139,92,246,.75));}
+  @keyframes haloBreathe{0%,100%{transform:scale(.5);opacity:.95;}50%{transform:scale(1.3);opacity:.08;}}
+  @keyframes bootPulse{0%,100%{transform:scale(1);opacity:.85;}50%{transform:scale(1.15);opacity:1;}}
+  @media (prefers-reduced-motion: reduce){
+    .boot-halo .halo-ring{animation:none;opacity:.35;transform:scale(.8);}
+    .boot-halo .boot-logo{animation:none;}
+  }
+</style>
+<link rel="stylesheet" href="app.css?v=1.3.2.20261203">
 
 </head>
-<body>
+<body class="xd-boot">
 <!-- 启动动画（EasySSH 同构）：引擎就绪后淡出，15 秒兜底 -->
+<!-- R-20261129-017: 启动光晕动画（品牌紫 #8b5cf6 呼吸式扩散圈 + 闪电 logo，透明窗口自发光）；引擎就绪后由 app.js hideSplash 淡出移除 -->
 <div id="bootSplash">
-  <svg class="boot-logo" viewBox="0 0 24 24"><path d="M12 2 5.5 13h4.5L9 22l8.5-12h-5L12 2z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-  <div class="bootname">XDownload</div>
-  <div class="bootbar"><div></div></div>
-  <div class="boottip">启动中…</div>
+  <div class="boot-halo">
+    <span class="halo-ring"></span>
+    <span class="halo-ring r2"></span>
+    <span class="halo-ring r3"></span>
+    <div class="boot-logo">
+      <svg width="46" height="46" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 5.5 13h4.5L9 22l8.5-12h-5L12 2z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </div>
+  </div>
 </div>
 
 <!-- 自定义标题栏（无边框窗口）：拖拽区 + LOGO + 圆角版本徽章 + 窗口控制 -->
 <div id="titlebar">
   <span class="tb-icon" data-tauri-drag-region>⬇</span>
   <span class="tb-title" data-tauri-drag-region>XDownload</span>
-  <span class="brand-ver" id="brand-ver" data-tauri-drag-region title="当前版本">v1.1.8</span>
+  <span class="brand-ver" id="brand-ver" data-tauri-drag-region title="当前版本">v1.3.1</span>
   <span class="tb-spacer" data-tauri-drag-region></span>
   <div class="tb-controls">
     <button id="tb-min" title="最小化"><svg width="11" height="11" viewBox="0 0 11 11" aria-hidden="true" style="display:block"><line x1="1" y1="5.5" x2="10" y2="5.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button>
-    <button id="tb-max" title="最大化/还原"><svg width="11" height="11" viewBox="0 0 11 11" aria-hidden="true" style="display:block"><rect x="1" y="1" width="9" height="9" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></button>
+    <button id="tb-max" title="最大化/还原"><svg class="ico-max" width="11" height="11" viewBox="0 0 11 11" aria-hidden="true" style="display:block"><rect x="1" y="1" width="9" height="9" fill="none" stroke="currentColor" stroke-width="1.5"/></svg><svg class="ico-restore" width="11" height="11" viewBox="0 0 11 11" aria-hidden="true" style="display:none"><path d="M3.5 3.5 V1 H10 V7.5 H8.5" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="1" y="3.5" width="7.5" height="6.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></button>
     <button id="tb-close" title="关闭" class="tb-close"><svg width="11" height="11" viewBox="0 0 11 11" aria-hidden="true" style="display:block"><line x1="1.8" y1="1.8" x2="9.2" y2="9.2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><line x1="9.2" y1="1.8" x2="1.8" y2="9.2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button>
   </div>
 </div>
@@ -36,7 +75,8 @@
   <button id="btn-upd-close" class="mini">稍后</button>
 </div>
 
-<!-- 顶栏 -->
+<!-- MOBLAYOUT-20261203：新建下载按钮移出工具行独立成块——569px 窄屏四语言下
+     语言+主题+齿轮+主按钮挤一行溢出；移动端按钮独占一行（全宽），桌面 900px+ 仍单行（CSS 控制） -->
 <header class="topbar">
   <div class="top-actions">
     <select id="lang" aria-label="语言">
@@ -52,8 +92,8 @@
       <option value="follow-system" data-i18n="theme.system">跟随系统</option>
     </select>
     <button id="btn-settings" title="设置">⚙</button>
-    <button id="btn-new" class="primary">+ </button>
   </div>
+  <button id="btn-new" class="primary">+ 新建下载</button>
 </header>
 
 <!-- UPDBANNER-20261128：发现新版本时的顶部横幅（参照 EasySSH updateBanner） -->
@@ -64,6 +104,13 @@
   <button id="btnUpdateLater" class="mini">稍后</button>
 </div>
 
+<!-- GWSRV-QUOTA-20261203：网关存储配额条（quotaBytes=0 不限时由 JS 保持隐藏；
+     网关部署 --quota-gb 生效后显示已用/配额进度与磁盘剩余） -->
+<div id="quota-bar" class="quota-bar" style="display:none;">
+  <div class="quota-track"><div id="quota-fill" class="quota-fill"></div></div>
+  <span id="quota-text" class="quota-text"></span>
+</div>
+
 <!-- ===== 任务列表视图（默认显示） ===== -->
 <div id="view-tasks" style="display:flex;flex-direction:column;flex:1;">
   <nav class="tabs" role="tablist">
@@ -71,15 +118,23 @@
     <button class="tab" data-tab="waiting">等待中</button>
     <button class="tab" data-tab="stopped">已完成/已停止</button>
   </nav>
+  <!-- BATCH-20261129：批量操作栏（有选中才可用） -->
+  <div id="batch-bar" class="batch-bar">
+    <button id="bt-pause" class="mini" data-i18n="batch.pause" disabled>批量暂停</button>
+    <button id="bt-resume" class="mini" data-i18n="batch.resume" disabled>批量继续</button>
+    <button id="bt-remove" class="mini" data-i18n="batch.remove" disabled>批量删除</button>
+    <span id="batch-count" style="color:var(--xd-muted);font-size:12px;"></span>
+  </div>
   <main>
     <table class="tasks" id="task-table">
       <thead><tr>
-        <th data-i18n="task.name" data-sort="name" class="sortable">文件名</th>
-        <th data-i18n="task.progress" data-sort="progress" class="sortable">进度</th>
-        <th data-i18n="task.size" data-sort="size" class="sortable">大小</th>
-        <th data-i18n="task.speed" data-sort="speed" class="sortable">速度</th>
-        <th data-i18n="task.elapsed" data-sort="elapsed" class="sortable">已用时长</th>
-        <th></th>
+        <th id="th-sel" data-col="sel" style="display:none;width:28px;"><input type="checkbox" id="sel-all" title="全选"></th>
+        <th data-i18n="task.name" data-sort="name" data-col="name" class="sortable">文件名</th>
+        <th data-i18n="task.progress" data-sort="progress" data-col="progress" class="sortable">进度</th>
+        <th data-i18n="task.size" data-sort="size" data-col="size" class="sortable">大小</th>
+        <th data-i18n="task.speed" data-sort="speed" data-col="speed" class="sortable">速度</th>
+        <th data-i18n="task.elapsed" data-sort="elapsed" data-col="elapsed" class="sortable">已用时长</th>
+        <th data-col="actions"></th>
       </tr></thead>
       <tbody id="task-body"></tbody>
     </table>
@@ -139,12 +194,20 @@
         <div class="srow"><div><div class="fl">单任务最大连接数</div></div><input type="number" data-cfg="download.max_conns_per_task" min="1" max="32"></div>
         <div class="srow"><div><div class="fl">最小分段大小 (MB)</div></div><input type="number" data-cfg="download.min_split_size_mb" min="1"></div>
         <div class="srow"><div><div class="fl">位图落盘间隔 (秒)</div><div class="fh">断电丢失进度上限</div></div><input type="number" data-cfg="download.persist_interval_sec" min="1"></div>
+        <h2>限速</h2>
+        <div class="srow"><div><div class="fl">全局下载限速 (KB/s)</div><div class="fh">0 = 不限速，即时生效</div></div><input type="number" data-cfg="download.global_down_limit" min="0" step="64"></div>
+        <div class="srow"><div><div class="fl">单任务限速 (KB/s)</div><div class="fh">0 = 不限速，即时生效</div></div><input type="number" data-cfg="download.task_limit" min="0" step="64"></div>
+        <div class="srow"><div><div class="fl">BT 上行限速 (KB/s)</div><div class="fh">0 = 不限速，新 BT 任务生效</div></div><input type="number" data-cfg="bt.up_limit" min="0" step="64"></div>
+        <h2>完整性校验</h2>
+        <div class="srow"><div><div class="fl">整文件 SHA-256 校验</div><div class="fh">下载完成后后台校验，不阻塞界面；强 ETag 直接复用</div></div><button class="switch" data-cfg="download.verify_sha256" role="switch"></button></div>
+        <div class="srow"><div><div class="fl">4MB 分块校验与坏块重拉</div><div class="fh">检出损坏块后仅重拉对应分片（BCID）</div></div><button class="switch" data-cfg="download.verify_blocks" role="switch"></button></div>
       </section>
 
       <section id="sec-bt" class="ssection hidden">
         <h2>BT/磁力</h2>
         <div class="srow"><div><div class="fl">DHT</div><div class="fh">分布式节点发现（推荐开启）</div></div><button class="switch" data-cfg="bt.enable_dht" role="switch"></button></div>
         <div class="srow"><div><div class="fl">UPnP 端口映射</div></div><button class="switch" data-cfg="bt.upnp" role="switch"></button></div>
+        <div class="srow"><div><div class="fl">连接状态 (NAT)</div><div class="fh" id="nat-status">—</div></div></div>
         <div class="srow"><div><div class="fl">监听端口</div></div><input type="number" data-cfg="bt.listen_port" min="1024"></div>
         <div class="srow"><div><div class="fl">做种比例</div><div class="fh">达到后停止做种（1.0 = 1:1）</div></div><input type="number" data-cfg="bt.seed_ratio" step="0.1" min="0"></div>
         <div class="srow"><div><div class="fl">做种时间 (分钟)</div></div><input type="number" data-cfg="bt.seed_time_min" min="0"></div>
@@ -168,7 +231,7 @@
 
       <section id="sec-about" class="ssection hidden">
         <h2>关于</h2>
-        <div class="srow"><div><div class="fl">版本</div></div><span id="about-ver">v1.1.8</span></div>
+        <div class="srow"><div><div class="fl">版本</div></div><span id="about-ver">v1.3.1</span></div>
         <div class="srow"><div><div class="fl">许可证</div></div><span>MIT License</span></div>
         <div class="srow"><div><div class="fl">官网</div></div><span><a href="https://xdownload.cn/" style="color:var(--p);">XDownload.CN</a></span></div>
         <div class="srow"><div><div class="fl">反馈</div></div><span>页脚「意见反馈」或 <a href="#" id="about-fb" style="color:var(--p);">意见反馈</a></span></div>
@@ -187,6 +250,8 @@
       <input id="dir" type="text" data-i18n-ph="task.default_dir" placeholder="（默认）">
       <button type="button" id="btn-browse" class="mini" data-i18n="task.browse">浏览…</button>
     </div>
+    <!-- GWSRV-BROWSE-20261203：网关代下模式语义说明（引擎暂无文件回传下载路由，回传为后续项） -->
+    <p class="gw-note" data-i18n="gw.note">网关代下模式：文件保存于网关服务器，完成后可在任务详情下载回传。</p>
     <div class="dlg-actions">
       <button type="button" id="btn-cancel">取消</button>
       <button type="submit" class="primary" id="btn-add">添加任务</button>
@@ -205,17 +270,18 @@
   </div>
 </dialog>
 
-<!-- 文件夹选择对话框（浏览器模式） -->
+<!-- 文件夹选择对话框（GWSRV-BROWSE-20261203：网关代下模式浏览服务器目录） -->
 <dialog id="dlg-folder">
-  <h3 id="fp-title">选择文件夹</h3>
+  <h3 id="fp-title" data-i18n="fp.title">选择保存目录（服务器）</h3>
   <div style="display:flex;align-items:center;gap:8px;margin:10px 0;">
-    <code id="fp-path" style="flex:1;background:var(--s);padding:6px 10px;border-radius:6px;font-size:12px;">（此电脑）</code>
-    <button type="button" id="fp-up" class="mini">↑ 上级</button>
+    <code id="fp-path" style="flex:1;background:var(--s,#171a20);padding:6px 10px;border-radius:6px;font-size:12px;word-break:break-all;"></code>
+    <button type="button" id="fp-up" class="mini" data-i18n="fp.up">↑ 上级</button>
   </div>
-  <div id="fp-list" style="max-height:280px;overflow:auto;border:1px solid var(--s);border-radius:6px;min-height:120px;"></div>
+  <div id="fp-list" style="max-height:280px;overflow:auto;border:1px solid var(--s,#171a20);border-radius:6px;min-height:120px;"></div>
+  <p class="gw-note" data-i18n="gw.note">网关代下模式：文件保存于网关服务器，完成后可在任务详情下载回传。</p>
   <div class="dlg-actions">
-    <button type="button" id="fp-cancel">取消</button>
-    <button type="button" id="fp-select" class="primary">选择此目录</button>
+    <button type="button" id="fp-cancel" data-i18n="task.cancel">取消</button>
+    <button type="button" id="fp-select" class="primary" data-i18n="fp.select">选择此目录</button>
   </div>
 </dialog>
 
@@ -256,10 +322,12 @@
 <footer class="statusbar">
   <span id="tip" data-i18n="misc.tip">就绪</span>
   <span class="spacer"></span>
-  <a id="fbLink" href="#" style="color:var(--m);margin-right:10px;">意见反馈</a>
-  <span id="ver">XDownload v1.1.8 · © 2026 XDownload Contributors · MIT License</span>
+  <a id="fbLink" href="#" data-i18n="misc.feedback" style="color:var(--m);margin-right:10px;">意见反馈</a>
+  <span id="ver">XDownload v1.3.1 · © 2026 XDownload Contributors · MIT License</span>
 </footer>
 
-<script src="app.js?v=v1.0.0-beta.final"></script>
+<script src="app.js?v=1.3.2.20261203"></script>
 </body>
 </html>
+
+

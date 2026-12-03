@@ -9,23 +9,69 @@ let L = {};
 console.log("XDownload app.js loading...");
 
 // ---- i18n ----
+// GWMOUNT-20261203：按页面路径推导资源/RPC 前缀。桌面模式页面在 /ui/ → UI_BASE=/ui/、
+// API_BASE=/（与旧绝对路径行为一致）；网关反代模式页面在 /gw/ui/ → UI_BASE=/gw/ui/、
+// API_BASE=/gw/。原先硬编码绝对路径 /ui/locales/*、/jsonrpc、/ws 在 /gw/ 挂载下全部
+// 打到网关域根 → locales 404 → 词典为空 → 界面显示 batch.pause/misc.empty 等 key 字面量。
+const PAGE_DIR = location.pathname.replace(/\/[^\/]*$/, "/"); // "/gw/ui/" 或 "/ui/"
+const UI_BASE = PAGE_DIR;                                     // 静态资源（locales 等）
+const API_BASE = PAGE_DIR.endsWith("ui/") ? PAGE_DIR.slice(0, -3) : "/"; // "/gw/" 或 "/"
+
 async function loadLocale() {
   const ids = lang === "auto" ? [(navigator.language || "zh-CN").toLowerCase()] : [lang];
   const map = { "zh-cn": "zh-CN", "zh-tw": "zh-TW", "zh": "zh-CN", "ko": "ko", "en": "en" };
   for (const id of ids) {
     const key = map[id] || (["zh-CN","zh-TW","en","ko"].includes(id) ? id : "zh-CN");
-    try { const r = await fetch(`/ui/locales/${key}.json`); if (r.ok) { L = await r.json(); return; } } catch(e){}
+    try { const r = await fetch(UI_BASE + "locales/" + key + ".json"); if (r.ok) { L = await r.json(); return; } } catch(e){}
   }
   L = {};
 }
-// 内置兜底词典（locale 文件缺键时不再显示原始 key）
+// 内置兜底词典（locale 文件加载失败/缺键时不再显示原始 key）。
+// MOBI18N-20261203：由 20 键扩为全量（与 locales/zh-CN.json 同源 + 网关浏览新键）。
 const I18N_DEFAULTS = {
-  "misc.tip": "就绪", "app.name": "XDownload",
+  "app.name": "XDownload",
+  "task.new_download": "新建下载", "task.url_placeholder": "输入下载链接（每行一个，支持 HTTP/FTP/BT）",
+  "task.add": "添加任务", "task.cancel": "取消", "task.pause": "暂停", "task.resume": "继续", "task.remove": "删除",
+  "task.save_path": "保存路径", "task.browse": "浏览…", "task.default_dir": "（默认）",
   "task.active": "正在下载", "task.waiting": "等待中", "task.stopped": "已完成/已停止",
-  "task.name": "文件名", "task.progress": "进度", "task.size": "大小", "task.speed": "速度", "task.elapsed": "已用时长", "task.sort_hint": "点击排序（再点切换升/降序）",
-  "task.new_download": "新建下载", "task.cancel": "取消", "task.add": "添加任务",
-  "task.pause": "暂停", "task.resume": "继续", "task.remove": "删除",
-  "ctx.open_file": "打开文件", "ctx.open_dir": "打开下载目录"
+  "task.speed": "速度", "task.progress": "进度", "task.name": "文件名", "task.size": "大小",
+  "task.elapsed": "已用时长", "task.sort_hint": "点击排序（再点切换升/降序）",
+  "ctx.open_file": "打开文件", "ctx.open_dir": "打开下载目录",
+  "settings.title": "设置", "settings.download": "下载", "settings.bt": "BT / 磁力", "settings.network": "网络",
+  "settings.ui": "界面", "settings.update": "升级", "settings.language": "语言", "settings.theme": "主题",
+  "theme.light": "浅色", "theme.dark": "深色", "theme.system": "跟随系统",
+  "lang.auto": "自动", "lang.zh-CN": "简体中文", "lang.zh-TW": "繁體中文", "lang.en": "English", "lang.ko": "한국어",
+  "update.check": "检查更新", "update.available": "发现新版本 %s", "misc.loading": "加载中…", "misc.empty": "暂无任务",
+  "misc.tip": "就绪", "misc.feedback": "意见反馈",
+  "task.detail_speed_curve": "速度曲线", "task.detail_url": "下载链接", "task.detail_copy": "复制", "task.detail_copied": "已复制",
+  "task.detail_dir": "保存目录", "task.detail_open_dir": "打开目录", "task.detail_created": "创建时间",
+  "task.detail_elapsed": "下载历时", "task.detail_remaining": "剩余时间", "task.detail_avg_speed": "平均速度",
+  "task.detail_seeds": "做种", "task.detail_peers": "连接 Peer", "task.detail_files": "文件列表",
+  "task.detail_segments": "分片概况", "task.detail_no_data": "暂无速度数据",
+  "batch.pause": "批量暂停", "batch.resume": "批量继续", "batch.remove": "批量删除",
+  "batch.selected": "已选：", "batch.and_more": "等 %s 个任务",
+  "batch.pause_done": "批量暂停", "batch.resume_done": "批量继续", "batch.remove_done": "批量删除",
+  "settings.limit_global_down": "全局下载限速 (KB/s)", "settings.limit_task": "单任务下载限速 (KB/s)",
+  "settings.limit_up": "BT 上行限速 (KB/s)", "settings.limit_hint": "0 = 不限速",
+  "task.detail_conns": "连接列表", "conn.none": "当前无连接数据", "conn.health_avg": "平均健康度",
+  "conn.col_state": "状态", "conn.col_health": "健康度", "conn.col_addr": "地址", "conn.col_source": "来源",
+  "conn.col_age": "连接时长", "conn.col_down": "下载速度", "conn.col_downbytes": "已接收",
+  "conn.col_up": "上传速度", "conn.col_upbytes": "已发送", "conn.col_note": "备注",
+  "conn.level_good": "优", "conn.level_fine": "良", "conn.level_slow": "慢", "conn.level_idle": "闲置", "conn.level_fail": "失败",
+  "conn.state_connecting": "连接中", "conn.state_downloading": "传输中", "conn.state_backoff": "失败重试",
+  "conn.state_banned": "已淘汰", "conn.state_idle": "空闲", "conn.state_done": "已结束",
+  "conn.state_transferring": "传输中", "conn.state_connected": "已连接", "conn.state_stalled": "无数据",
+  "conn.remote_progress": "远端进度",
+  // GWSRV-BROWSE-20261203：服务器目录选择对话框
+  "fp.title": "选择保存目录（服务器）", "fp.server_root": "（服务器根目录）",
+  "fp.quick": "快速访问", "fp.downloads": "下载目录", "fp.disks": "磁盘",
+  "fp.col_drive": "磁盘", "fp.col_label": "卷标", "fp.col_total": "总容量", "fp.col_free": "可用空间",
+  "fp.col_name": "名称", "fp.col_mtime": "修改时间", "fp.up": "↑ 上级", "fp.select": "选择此目录",
+  "fp.empty": "（无子文件夹）",
+  "agg.avg": "平均（%s 个任务）", "agg.total": "汇总",
+  "gw.note": "网关代下模式：文件保存于网关服务器，完成后可在任务详情下载回传。",
+  // FILEDL-20261203：文件回传手机（鸿蒙壳 javaScriptProxy nxd 注入后可用）
+  "task.send_to_phone": "回传到手机", "task.sent_done": "已回传到手机", "task.sending": "回传中…"
 };
 function t(key) { return L[key] || I18N_DEFAULTS[key] || key; }
 
@@ -33,7 +79,7 @@ function t(key) { return L[key] || I18N_DEFAULTS[key] || key; }
 function rpc(method, params = []) {
   const body = { jsonrpc: "2.0", id: Date.now(), method,
     params: params.length ? ["token:" + TOKEN, ...params] : [] };
-  return fetch("/jsonrpc", {
+  return fetch(API_BASE + "jsonrpc", {
     method: "POST",
     headers: { "Content-Type": "application/json", "Authorization": "Bearer " + TOKEN },
     body: JSON.stringify(body),
@@ -80,6 +126,10 @@ function applyI18n() {
   document.querySelectorAll(".tab").forEach(b => b.textContent = t(tabs[b.dataset.tab]));
   const ctxMap = { "open-file": "ctx.open_file", "open-dir": "ctx.open_dir" };
   document.querySelectorAll(".ctx-item").forEach(el => el.textContent = t(ctxMap[el.dataset.act]));
+  // GWSRV-BROWSE-20261203：服务器目录对话框路径标签随语言刷新（空路径显示"（服务器根目录）"）
+  if (typeof fpUpdatePathLabel === "function") fpUpdatePathLabel();
+  // GWSRV-QUOTA-20261203：配额条文本为缓存字符串，切语言立即强制重绘
+  if (typeof pollQuota === "function") pollQuota(true);
   document.title = t("app.name");
 }
 
@@ -150,7 +200,11 @@ function statusMatches(st) { return tabStatuses[activeTab].includes(st); }
 
 function connectWS() {
   try {
-    const ws = new WebSocket(`ws://127.0.0.1:16800/ws?token=${TOKEN}`);
+    // GWSYNC-20261202 + GWMOUNT-20261203：WS 地址按页面 location + API_BASE 推导
+    // （桌面/本地 http→ws 同域根；网关 https→wss 走 /gw/ws），不再硬编码绝对路径。
+    const wsProto = location.protocol === 'https:' ? 'wss:' : 'ws:';
+    const wsUrl = wsProto + '//' + location.host + (API_BASE === "/" ? "/" : API_BASE) + 'ws';
+    const ws = new WebSocket(`${wsUrl}?token=${TOKEN}`);
     ws.onmessage = ev => {
       const snap = JSON.parse(ev.data);
       wsTasks = snap.tasks; lastWsAt = Date.now();
@@ -174,11 +228,373 @@ function connectWS() {
 const seenDone = new Set();
 connectWS();
 
+// ---- DETAIL-20261129：任务行内联详情面板（迅雷交互：点行展开/收起，同时仅一个） ----
+let expandedGid = null;
+const detailCache = {};    // gid -> getTaskDetail 结果
+const spdHist = new Map(); // gid -> [speed,...] 速度采样（迷你速度曲线）
+const spdLastAt = new Map();
+const SPH_MAX = 80, SPH_MIN_MS = 500;
+
+function sampleSpeed(gid, v) {
+  const now = Date.now();
+  if (now - (spdLastAt.get(gid) || 0) < SPH_MIN_MS) return;
+  spdLastAt.set(gid, now);
+  let h = spdHist.get(gid);
+  if (!h) { h = []; spdHist.set(gid, h); }
+  h.push(Number(v) || 0);
+  if (h.length > SPH_MAX) h.splice(0, h.length - SPH_MAX);
+}
+
+function speedSvg(gid) {
+  const h = spdHist.get(gid) || [];
+  const W = 260, H = 60, P = 2;
+  if (h.length < 2) return '<span class="td-nodata">' + t("task.detail_no_data") + '</span>';
+  const max = Math.max(...h, 1);
+  const step = (W - P * 2) / (h.length - 1);
+  const pts = h.map((v, i) =>
+    (P + i * step).toFixed(1) + "," + (H - P - (v / max) * (H - P * 2)).toFixed(1));
+  const last = pts[pts.length - 1].split(",");
+  return '<svg class="td-chart" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none">' +
+    '<polygon points="' + P + ',' + (H - P) + ' ' + pts.join(" ") + ' ' + last[0] + ',' + (H - P) +
+    '" fill="currentColor" opacity="0.15"></polygon>' +
+    '<polyline points="' + pts.join(" ") + '" fill="none" stroke="currentColor" stroke-width="1.5"></polyline></svg>';
+}
+
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+
+async function toggleDetail(gid) {
+  if (expandedGid === gid) { expandedGid = null; stopDetailLoop(); refresh(); return; }
+  expandedGid = gid;
+  if (!detailCache[gid]) {
+    try { detailCache[gid] = await rpc("xdownload.getTaskDetail", [gid]); }
+    catch (e) { toast(String(e)); }
+  }
+  startDetailLoop(gid); // CONNS-20261202：展开期间 2s 轮询连接快照
+  refresh();
+}
+
+// CONNS-20261202：详情面板存活期间的连接快照轮询（收起/切换任务即停）
+let detailTimer = null;
+function startDetailLoop(gid) {
+  stopDetailLoop();
+  detailTimer = setInterval(async () => {
+    if (expandedGid !== gid) { stopDetailLoop(); return; }
+    try {
+      detailCache[gid] = await rpc("xdownload.getTaskDetail", [gid]);
+      refresh();
+    } catch (e) { /* 瞬时失败保留旧数据 */ }
+  }, 2000);
+}
+function stopDetailLoop() {
+  if (detailTimer) { clearInterval(detailTimer); detailTimer = null; }
+}
+
+function copyText(txt) {
+  if (navigator.clipboard && navigator.clipboard.writeText)
+    navigator.clipboard.writeText(txt).catch(() => fallbackCopy(txt));
+  else fallbackCopy(txt);
+}
+function fallbackCopy(txt) {
+  const ta = document.createElement("textarea");
+  ta.value = txt; ta.style.cssText = "position:fixed;opacity:0;";
+  document.body.append(ta); ta.select();
+  try { document.execCommand("copy"); } catch (e) {}
+  ta.remove();
+}
+
+function fmtHMS(s) {
+  s = Number(s) || 0;
+  const h = Math.floor(s / 3600); s -= h * 3600;
+  const m = Math.floor(s / 60); s -= m * 60;
+  if (h) return h + "时" + m + "分" + s + "秒";
+  if (m) return m + "分" + s + "秒";
+  return s + "秒";
+}
+
+function buildDetailRow(tk) {
+  const d = detailCache[tk.gid] || {};
+  const tr = document.createElement("tr");
+  tr.className = "detail-row";
+  const td = document.createElement("td");
+  // MOBTABLE-20261203：窄屏隐藏已用时长列 → 跨列数同步减 1（name/progress/size/speed/actions）
+  td.colSpan = (selColVisible ? 1 : 0) + (isMobileLayout() ? 4 : 5);
+  const uri = (d.uris && d.uris[0]) || "";
+  const dir = d.dir || String((tk.files && tk.files[0] && tk.files[0].fullPath) || "").replace(/[\\/][^\\/]*$/, "");
+  const isBT = !!d.isBT;
+  const bt = d.bt || null;
+  const seg = d.segments || null;
+  const row = (k, v) => '<div class="td-item"><span class="td-label" data-i18n="' + k + '">' + t(k) + '</span><span class="td-value">' + v + '</span></div>';
+  let html = '<div class="task-detail">';
+  html += '<div class="td-item td-chart-item"><span class="td-label" data-i18n="task.detail_speed_curve">' + t("task.detail_speed_curve") + '</span><span class="td-value">' + speedSvg(tk.gid) + '</span></div>';
+  html += row("task.detail_url", uri
+    ? '<code class="td-uri">' + escapeHtml(uri) + '</code> <button class="mini td-copy" type="button">' + t("task.detail_copy") + '</button>'
+    : "—");
+  html += row("task.detail_dir", dir
+    ? '<code class="td-uri">' + escapeHtml(dir) + '</code> <button class="mini td-open" type="button">' + t("task.detail_open_dir") + '</button>'
+    : "—");
+  html += row("task.detail_created", d.created ? new Date(Number(d.created) * 1000).toLocaleString() : "—");
+  html += row("task.detail_elapsed", fmtHMS(d.elapsed || tk.elapsed));
+  html += row("task.detail_remaining", Number(d.remaining) > 0 ? fmtHMS(d.eta) : "—");
+  html += row("task.detail_avg_speed", Number(d.avgSpeed) > 0 ? fmtSize(d.avgSpeed) + "/s" : "—");
+  if (isBT && bt) {
+    html += row("task.detail_seeds", String(bt.seeds != null ? bt.seeds : "—"));
+    html += row("task.detail_peers", String(bt.peers != null ? bt.peers : "—"));
+  }
+  if (seg) html += row("task.detail_segments", seg.done + " / " + seg.total);
+  // CONNS-20261202：连接级详情（含服务端健康度评估，徽章直渲染）
+  html += connSectionHtml(d.connections || []);
+  if (isBT && bt && bt.files && bt.files.length) {
+    html += '<div class="td-item td-files-item"><span class="td-label" data-i18n="task.detail_files">' + t("task.detail_files") + '</span><ul class="td-files">';
+    for (const f of bt.files.slice(0, 50)) {
+      html += '<li><span class="td-fname">' + escapeHtml(f.path) + '</span><span class="td-fsize">' +
+        fmtSize(f.completed) + " / " + fmtSize(f.length) + '</span></li>';
+    }
+    html += '</ul></div>';
+  }
+  html += '</div>';
+  td.innerHTML = html;
+  const cp = td.querySelector(".td-copy");
+  if (cp) cp.onclick = e => { e.stopPropagation(); copyText(uri); cp.textContent = t("task.detail_copied"); setTimeout(() => cp.textContent = t("task.detail_copy"), 1200); };
+  const op = td.querySelector(".td-open");
+  if (op) op.onclick = e => { e.stopPropagation(); rpc("xdownload.openPath", [dir]).catch(err => alert("打开失败：" + err)); };
+  td.addEventListener("click", e => e.stopPropagation()); // 面板内点击不触发收起
+  tr.append(td);
+  return tr;
+}
+
+// ---- CONNS-20261202：任务详情连接面板（健康度评估 + 连接明细表） ----
+
+function scoreLevel(s) {
+  return s >= 80 ? "good" : s >= 60 ? "fine" : s >= 40 ? "slow" : "idle";
+}
+function shortSrc(c) {
+  if (c.kind === "bt") return c.host || "BT";
+  return c.host || c.sourceUrl || "";
+}
+function connNote(c) {
+  const parts = [];
+  if (c.progress > 0) parts.push(t("conn.remote_progress") + " " + Math.round(c.progress * 100) + "%");
+  if (c.kind === "http" && c.segId != null && c.segId >= 0) parts.push("#" + c.segId);
+  if (c.lastErr) parts.push(c.lastErr);
+  return parts.join(" · ");
+}
+function connSectionHtml(conns) {
+  let html = '<div class="td-item td-conns-item"><span class="td-label" data-i18n="task.detail_conns">' + t("task.detail_conns") + '</span>';
+  if (!conns.length) {
+    html += '<span class="td-value td-conns-none">' + t("conn.none") + '</span></div>';
+    return html;
+  }
+  // 健康度摘要：平均分 + 五级分布
+  const cnt = { good: 0, fine: 0, slow: 0, idle: 0, fail: 0 };
+  let sum = 0;
+  for (const c of conns) { cnt[c.level] = (cnt[c.level] || 0) + 1; sum += (c.score || 0); }
+  const avg = Math.round(sum / conns.length);
+  html += '<div class="conn-summary">' + t("conn.health_avg") +
+    ' <b class="conn-score lvl-' + scoreLevel(avg) + '">' + avg + '</b>' +
+    ' <span class="conn-chips">' +
+    ["good", "fine", "slow", "idle", "fail"].map(l =>
+      '<span class="conn-chip lvl-' + l + '">' + t("conn.level_" + l) + ' ' + (cnt[l] || 0) + '</span>').join("") +
+    '</span></div>';
+  // 连接明细表：状态 | 健康度 | 地址 | 来源 | 时长 | ↓速度 | ↓字节 | ↑速度 | ↑字节 | 备注
+  const cols = ["state", "health", "addr", "source", "age", "down", "downbytes", "up", "upbytes", "note"];
+  html += '<div class="conn-table-wrap"><table class="conn-table"><thead><tr>' +
+    cols.map(k => '<th data-i18n="conn.col_' + k + '">' + t("conn.col_" + k) + '</th>').join("") +
+    '</tr></thead><tbody>';
+  for (const c of conns) {
+    html += '<tr>' +
+      '<td><span class="conn-badge st-' + escapeHtml(c.state) + '">' + t("conn.state_" + c.state) + '</span></td>' +
+      '<td><span class="conn-score lvl-' + escapeHtml(c.level) + '" title="' + (c.score || 0) + '/100">' + (c.score || 0) + ' ' + t("conn.level_" + c.level) + '</span></td>' +
+      '<td><code>' + escapeHtml(c.addr || "—") + '</code></td>' +
+      '<td class="conn-src" title="' + escapeHtml(c.sourceUrl || "") + '">' + escapeHtml(shortSrc(c) || "—") + '</td>' +
+      '<td>' + fmtHMS(Math.round(c.ageSec || 0)) + '</td>' +
+      '<td>' + (c.downBps > 0 ? fmtSize(c.downBps) + "/s" : "—") + '</td>' +
+      '<td>' + fmtSize(c.bytesDown || 0) + '</td>' +
+      '<td>' + (c.upBps > 0 ? fmtSize(c.upBps) + "/s" : "—") + '</td>' +
+      '<td>' + fmtSize(c.bytesUp || 0) + '</td>' +
+      '<td class="conn-note">' + escapeHtml(connNote(c)) + '</td>' +
+      '</tr>';
+  }
+  html += '</tbody></table></div></div>';
+  return html;
+}
+
+// ---- BATCH-20261129：任务列表批量操作（多选框 + 全选三态 + 批量暂停/继续/删除） ----
+const selectedGids = new Set(); // 按 gid 记忆选中态，WS 重渲染保留
+let selColVisible = false;      // 任务数 ≥2 才显示选择列
+let batchPaths = new Map();     // gid -> fullPath（批量删除文件用）
+
+function updateSelUI() {
+  const boxes = Array.from(document.querySelectorAll("input.row-sel"));
+  const all = document.getElementById("sel-all");
+  if (all) {
+    all.checked = boxes.length > 0 && selectedGids.size === boxes.length;
+    all.indeterminate = selectedGids.size > 0 && selectedGids.size < boxes.length;
+  }
+  const n = selectedGids.size;
+  ["bt-pause", "bt-resume", "bt-remove"].forEach(id => {
+    const b = document.getElementById(id);
+    if (b) b.disabled = n === 0;
+  });
+  const cnt = document.getElementById("batch-count");
+  if (cnt) cnt.textContent = n > 0 ? t("batch.selected") + " " + n : "";
+}
+
+async function runBatch(rpcMethod, tipKey) {
+  const gids = Array.from(selectedGids);
+  if (!gids.length) return;
+  let okN = 0, failN = 0;
+  await Promise.all(gids.map(g =>
+    rpc(rpcMethod, [g]).then(() => okN++).catch(() => failN++)
+  ));
+  selectedGids.clear();
+  setTipEl(t(tipKey) + " ✓" + okN + " ✗" + failN);
+  refresh();
+}
+
+// 批量删除：沿用现有三选确认对话框（dlg-del），batch 模式
+let batchDelMode = false;
+document.getElementById("bt-remove").onclick = () => {
+  if (!selectedGids.size) return;
+  batchDelMode = true;
+  batchPaths.clear();
+  const names = [];
+  document.querySelectorAll("input.row-sel:checked").forEach(cb => {
+    const tr = cb.closest("tr");
+    if (tr) {
+      names.push(tr.children[1] ? tr.children[1].textContent : tr.dataset.gid);
+      if (tr.dataset.fullPath) batchPaths.set(tr.dataset.gid, tr.dataset.fullPath);
+    }
+  });
+  document.getElementById("del-title").textContent = t("task.remove") + " × " + selectedGids.size;
+  const show = names[0] || "";
+  document.getElementById("del-name").textContent =
+    names.length > 1 ? show + " " + t("batch.and_more").replace("%s", names.length - 1) : show;
+  dlgDel.showModal();
+};
+
+document.getElementById("sel-all").onchange = e => {
+  const on = e.target.checked;
+  document.querySelectorAll("input.row-sel").forEach(cb => {
+    cb.checked = on;
+    if (on) selectedGids.add(cb.dataset.gid); else selectedGids.delete(cb.dataset.gid);
+  });
+  updateSelUI();
+};
+document.getElementById("bt-pause").onclick = () => { if (selectedGids.size) runBatch("aria2.pause", "batch.pause_done"); };
+document.getElementById("bt-resume").onclick = () => { if (selectedGids.size) runBatch("aria2.unpause", "batch.resume_done"); };
+
+// ---- COLW-20261129：任务表列宽固定 + 表头右缘拖动调整（localStorage: xd.colWidths） ----
+// flex 列（name）默认不设固定宽，table-layout:fixed 下吸收剩余宽度；用户拖过后变固定宽。
+// MOBTABLE-20261203：移动断点（≤899px 或触屏）启用紧凑列宽——569px 窄屏下桌面列宽
+// （进度 190+大小 170+速度 110+时长 150+操作 150+文件名 ≥120 ≈ 924px）整表溢出不可用。
+function isMobileLayout() {
+  try { return window.matchMedia("(max-width: 899px), (pointer: coarse)").matches; }
+  catch (e) { return window.innerWidth < 900; }
+}
+const COL_DEFS = {
+  sel:      { def: 34,  min: 28 },
+  name:     { def: 0,   min: 120, flex: true },
+  progress: { def: 190, min: 60 },
+  size:     { def: 170, min: 60 },
+  speed:    { def: 110, min: 60 },
+  elapsed:  { def: 150, min: 60 },
+  actions:  { def: 150, min: 100 },
+};
+const COL_DEFS_MOB = {
+  sel:      { def: 30,  min: 26 },
+  name:     { def: 0,   min: 96,  flex: true },
+  progress: { def: 132, min: 90 },
+  size:     { def: 112, min: 80 },
+  speed:    { def: 88,  min: 60 },
+  elapsed:  { def: 104, min: 60 },
+  actions:  { def: 156, min: 120 }, // FILEDL-20261203：操作列容纳 删除+回传到手机 两按钮
+};
+const colDefs = () => isMobileLayout() ? COL_DEFS_MOB : COL_DEFS;
+let colWidths = {};
+try { colWidths = JSON.parse(localStorage.getItem("xd.colWidths") || "{}") || {}; } catch (e) { colWidths = {}; }
+
+function applyColWidth(col, key) {
+  const d = colDefs()[key];
+  if (!d) return;
+  const w = Number(colWidths[key]) || 0;
+  if (d.flex && !w) { col.style.width = ""; return; } // 弹性吸收剩余
+  col.style.width = Math.round(w || d.def) + "px";
+}
+
+function buildColgroup() {
+  const table = document.getElementById("task-table");
+  let cg = table.querySelector("colgroup");
+  if (!cg) { cg = document.createElement("colgroup"); table.insertBefore(cg, table.tHead); }
+  cg.innerHTML = "";
+  const cols = {};
+  Array.from(table.tHead.rows[0].cells).forEach(th => {
+    const key = th.dataset.col;
+    if (!key) return;
+    const col = document.createElement("col");
+    col.dataset.col = key;
+    applyColWidth(col, key);
+    cg.append(col);
+    cols[key] = col;
+  });
+  return cols;
+}
+
+function initColResize() {
+  const cols = buildColgroup();
+  document.querySelectorAll("#task-table th[data-col]").forEach(th => {
+    const key = th.dataset.col;
+    const d = COL_DEFS[key];
+    if (!d) return;
+    const h = document.createElement("span");
+    h.className = "th-resizer";
+    h.title = "拖动调整列宽";
+    h.addEventListener("mousedown", e => {
+      e.preventDefault();
+      e.stopPropagation(); // 不触发表头点击排序
+      const col = cols[key];
+      if (!col) return;
+      const d = colDefs()[key] || COL_DEFS[key];
+      const startX = e.clientX;
+      const startW = Number(colWidths[key]) || d.def || Math.round(th.getBoundingClientRect().width);
+      document.body.style.userSelect = "none";
+      const move = ev => {
+        const w = Math.max(d.min, startW + ev.clientX - startX);
+        colWidths[key] = Math.round(w);
+        col.style.width = Math.round(w) + "px"; // colgroup 同步整列（th+tbody）
+      };
+      const up = () => {
+        document.removeEventListener("mousemove", move);
+        document.removeEventListener("mouseup", up);
+        document.body.style.userSelect = "";
+        try { localStorage.setItem("xd.colWidths", JSON.stringify(colWidths)); } catch (e) {}
+      };
+      document.addEventListener("mousemove", move);
+      document.addEventListener("mouseup", up);
+    });
+    h.addEventListener("click", e => e.stopPropagation());
+    h.addEventListener("dblclick", e => { e.stopPropagation(); }); // 预留：双击恢复默认
+    th.append(h);
+  });
+}
+
 function renderTasks(tasks) {
   tasks = applySort(tasks || []);
   const body = document.getElementById("task-body");
   body.innerHTML = "";
   document.getElementById("empty").hidden = tasks.length > 0;
+  // BATCH-20261129：按现存 gid 剔除已消失任务的选中态；任务数 ≥2 显示选择列
+  const alive = new Set(tasks.map(tk => tk.gid));
+  for (const g of Array.from(selectedGids)) if (!alive.has(g)) selectedGids.delete(g);
+  selColVisible = tasks.length >= 2;
+  const thSel = document.getElementById("th-sel");
+  if (thSel) thSel.style.display = selColVisible ? "" : "none";
+  // COLW-20261129：table-layout:fixed 下同步隐藏 sel 列的 <col>，避免空列占宽
+  const selCol = document.querySelector("#task-table col[data-col='sel']");
+  if (selCol) selCol.style.display = selColVisible ? "" : "none";
+  // SUMAVG-20261128：≥2 个任务时在列表底部追加「平均」「汇总」行（大小/速度/已用时长）
+  const agg = [];
   for (const tk of tasks) {
     // 记录最后已知速度（轮询/WS 两条路径都覆盖，完成后仍可显示）
     if (Number(tk.downloadSpeed) > 0) {
@@ -187,10 +603,28 @@ function renderTasks(tasks) {
     const tr = document.createElement("tr");
     tr.dataset.gid = tk.gid;
     tr.dataset.fullPath = (tk.files && tk.files[0] && tk.files[0].fullPath) || "";
+    // BATCH-20261129：行首多选框（≥2 任务时）。
+    // COLFIX-20261202：选择框单元格必须在 tr.innerHTML 赋值之后再 prepend——
+    // innerHTML 会整行重写，此前先 append 的选择框格被抹掉，数据行比表头
+    // 少一格整体左移（文件名被挤进选择列、各列与表头错位的根因）。
+    let selTd = null;
+    if (selColVisible) {
+      selTd = document.createElement("td");
+      const cb = document.createElement("input");
+      cb.type = "checkbox"; cb.className = "row-sel"; cb.dataset.gid = tk.gid;
+      cb.checked = selectedGids.has(tk.gid);
+      cb.onclick = e => e.stopPropagation();
+      cb.onchange = () => {
+        if (cb.checked) selectedGids.add(tk.gid); else selectedGids.delete(tk.gid);
+        updateSelUI();
+      };
+      selTd.append(cb);
+      selTd.onclick = e => e.stopPropagation();
+    }
     const total = Number(tk.totalLength) || 0, done = Number(tk.completedLength) || 0;
     const pct = total > 0 ? Math.round(done * 100 / total) : 0;
-    // 完成任务速度：优先实时记录；无记录则用 添加时间→完成检测 推算平均速度
-    let speedCell;
+    // 完成任务速度：优先实时记录；无记录则用 elapsed 推算平均速度
+    let speedCell, spdNum;
     if (activeTab === "stopped") {
       let spd = Number(localStorage.getItem("spd_" + tk.gid) || 0);
       if (!spd && tk.status === "done") {
@@ -204,16 +638,29 @@ function renderTasks(tasks) {
           spd = done / secs;
         }
       }
+      spdNum = spd;
       speedCell = spd > 0 ? fmtSize(spd) + "/s" : "—";
     } else {
-      speedCell = fmtSize(tk.downloadSpeed) + "/s";
+      spdNum = Number(tk.downloadSpeed) || 0;
+      speedCell = fmtSize(spdNum) + "/s";
     }
+    const elapsedSec = Number(tk.elapsed)
+      || (Number(tk.created) ? Math.max(0, Math.floor(Date.now() / 1000) - Number(tk.created)) : 0);
+    agg.push({ size: total > 0 ? total : done, speed: spdNum || 0, elapsed: elapsedSec });
+    sampleSpeed(tk.gid, spdNum); // DETAIL-20261129：详情面板速度曲线采样
+    // BTERR/BTPHASE-20261202：文件名列显示失败原因（error 任务），进度列显示
+    // BT 发现阶段细分提示（"正在发现节点…"），替代"正在下载 0%"假象
+    const errSub = (tk.status === "error" && tk.errorMessage)
+      ? `<div class="cell-sub cell-err">${escapeHtml(tk.errorMessage)}</div>` : "";
+    const phaseSub = tk.statusText
+      ? `<div class="cell-sub cell-phase">${escapeHtml(tk.statusText)}</div>` : "";
     tr.innerHTML = `
-      <td>${tk.files?.[0]?.path || tk.gid}</td>
-      <td><div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div> ${pct}%</td>
+      <td>${tk.files?.[0]?.path || tk.gid}${errSub}</td>
+      <td><div class="progress-row"><div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div><span class="progress-pct">${pct}%</span></div>${phaseSub}</td>
       <td>${total > 0 ? fmtSize(done) + " / " + fmtSize(total) : fmtSize(done) + "（总大小未知）"}</td>
       <td>${speedCell}</td>
-      <td>${fmtElapsed(tk.created, tk.elapsed)}</td>`;
+      <td class="td-elapsed">${fmtElapsed(tk.created, tk.elapsed)}</td>`;
+    if (selTd) tr.prepend(selTd); // COLFIX-20261202：先 innerHTML 再插行首选择框
     const act = document.createElement("td");
     if (activeTab === "active") {
       const b = document.createElement("button"); b.className = "mini"; b.textContent = t("task.pause");
@@ -222,16 +669,97 @@ function renderTasks(tasks) {
       const b = document.createElement("button"); b.className = "mini"; b.textContent = t("task.resume");
       b.onclick = () => rpc("aria2.unpause", [tk.gid]).then(refresh); act.append(b);
     }
+    // FILEDL-20261203：已完成任务「回传到手机」——经鸿蒙壳 javaScriptProxy nxd
+    // （window.nxd.downloadTask）流式下载到 App filesDir/downloads；桌面浏览器
+    // 无 nxd 注入时不渲染按钮（网关代下语义：文件在服务器，回传属手机壳能力）。
+    if (activeTab === "stopped" && tk.status === "done" &&
+        window.nxd && typeof window.nxd.downloadTask === "function") {
+      const fullPath = (tk.files && tk.files[0] && tk.files[0].fullPath) || "";
+      const fname = String(tk.files?.[0]?.path || tk.gid).split(/[\\/]/).pop() || tk.gid;
+      const sp = document.createElement("button");
+      sp.className = "mini send-phone"; sp.dataset.gid = tk.gid;
+      sp.dataset.fname = fname;
+      sp.textContent = t("task.send_to_phone");
+      sp.onclick = e => {
+        e.stopPropagation();
+        try {
+          window.nxd.downloadTask(tk.gid, fname);
+          sp.textContent = t("task.sending");
+        } catch (err) { alert("回传失败：" + err); }
+      };
+      act.append(sp);
+    }
     const rm = document.createElement("button"); rm.className = "mini"; rm.textContent = t("task.remove");
     rm.onclick = () => askDelete(tk);
     act.append(rm);
     tr.append(act);
     tr.oncontextmenu = e => { e.preventDefault(); showCtx(e, tr.dataset.fullPath); };
+    // DETAIL-20261129：点击行展开/收起详情（按钮点击除外），同时仅展开一个
+    tr.addEventListener("click", e => {
+      if (e.target.closest("button")) return;
+      toggleDetail(tk.gid);
+    });
     body.append(tr);
+    if (tk.gid === expandedGid) body.append(buildDetailRow(tk));
   }
+  // SUMAVG-20261128：≥2 个任务 → 底部「平均」「汇总」行（大小/速度/已用时长）
+  if (agg.length >= 2) {
+    const n = agg.length;
+    const sum = k => agg.reduce((a, x) => a + (x[k] || 0), 0);
+    const fmtElapsedSec = s => {
+      const h = Math.floor(s / 3600); s -= h * 3600;
+      const m = Math.floor(s / 60); s -= m * 60;
+      if (h) return `${h}时${m}分${s}秒`;
+      if (m) return `${m}分${s}秒`;
+      return `${s}秒`;
+    };
+    const mkRow = (label, size, speed, elapsed) => {
+      const tr = document.createElement("tr");
+      tr.className = "agg-row";
+      tr.innerHTML = (selColVisible ? "<td></td>" : "") + `
+        <td style="color:var(--m);">${label}</td>
+        <td></td>
+        <td>${fmtSize(size)}</td>
+        <td>${fmtSize(speed)}/s</td>
+        <td class="td-elapsed">${fmtElapsedSec(Math.round(elapsed))}</td>
+        <td></td>`;
+      body.append(tr);
+    };
+    mkRow(t("agg.avg").replace("%s", n), sum("size") / n, sum("speed") / n, sum("elapsed") / n);
+    mkRow(t("agg.total"), sum("size"), sum("speed"), sum("elapsed"));
+  }
+  updateSelUI(); // BATCH-20261129：重渲染后同步全选三态/批量按钮置灰
+}
+
+// ---- GWSRV-QUOTA-20261203：网关存储配额条（30s 节流轮询 quotaStatus） ----
+let _quotaLastAt = 0;
+async function pollQuota(force) {
+  if (!force && Date.now() - _quotaLastAt < 30000) return;
+  _quotaLastAt = Date.now();
+  const bar = document.getElementById("quota-bar");
+  if (!bar) return;
+  try {
+    const q = await rpc("xdownload.quotaStatus");
+    if (!q || !(q.quotaBytes > 0)) { bar.style.display = "none"; return; } // 不限 → 隐藏
+    bar.style.display = "flex";
+    const used = Number(q.usedBytes) || 0, quota = Number(q.quotaBytes) || 0;
+    const free = Number(q.diskFreeBytes) || 0;
+    const pct = quota > 0 ? Math.min(100, Math.round(used * 100 / quota)) : 0;
+    const fill = document.getElementById("quota-fill");
+    if (fill) {
+      fill.style.width = pct + "%";
+      fill.classList.toggle("full", pct >= 90);
+    }
+    const txt = document.getElementById("quota-text");
+    if (txt) {
+      txt.textContent = t("quota.used_of").replace("%s", fmtSize(used)).replace("%s", fmtSize(quota))
+        + " · " + t("quota.disk_free").replace("%s", fmtSize(free));
+    }
+  } catch (e) { /* 老引擎无该 RPC → 静默保持隐藏 */ }
 }
 
 async function refresh() {
+  pollQuota(false); // GWSRV-QUOTA-20261203：30s 节流，不阻塞任务刷新
   if (wsTasks && Date.now() - lastWsAt < 2500) {
     renderTasks(wsTasks.filter(tk => statusMatches(tk.status)));
     return;
@@ -264,9 +792,36 @@ function askDelete(tk) {
   document.getElementById("del-name").textContent = tk.files?.[0]?.path || tk.gid;
   dlgDel.showModal();
 }
-document.getElementById("del-cancel").onclick = () => dlgDel.close();
-document.getElementById("del-record").onclick = () => { rpc("aria2.remove", [delTarget.gid]).catch(()=>{}); dlgDel.close(); refresh(); };
+// BATCH-20261129：批量模式走同一对话框，逐个调既有 RPC
+document.getElementById("del-cancel").onclick = () => { batchDelMode = false; dlgDel.close(); };
+document.getElementById("del-record").onclick = () => {
+  if (batchDelMode) {
+    const gids = Array.from(selectedGids);
+    batchDelMode = false;
+    let okN = 0, failN = 0;
+    Promise.all(gids.map(g => rpc("aria2.remove", [g]).then(() => okN++).catch(() => failN++)))
+      .then(() => setTipEl(t("batch.remove_done") + " ✓" + okN + " ✗" + failN));
+    selectedGids.clear();
+    dlgDel.close(); refresh();
+    return;
+  }
+  rpc("aria2.remove", [delTarget.gid]).catch(()=>{}); dlgDel.close(); refresh();
+};
 document.getElementById("del-both").onclick = () => {
+  if (batchDelMode) {
+    const gids = Array.from(selectedGids);
+    batchDelMode = false;
+    let okN = 0, failN = 0;
+    Promise.all(gids.map(g => {
+      const p = batchPaths.get(g);
+      const rmFile = p ? rpc("xdownload.removeFile", [{ path: p }]).catch(() => {}) : Promise.resolve();
+      return rmFile.then(() => rpc("aria2.remove", [g])).then(() => okN++).catch(() => failN++);
+    })).then(() => setTipEl(t("batch.remove_done") + " ✓" + okN + " ✗" + failN));
+    batchPaths.clear();
+    selectedGids.clear();
+    dlgDel.close(); setTimeout(refresh, 400);
+    return;
+  }
   rpc("aria2.remove", [delTarget.gid]).catch(()=>{});
   if (delTarget.path)
     rpc("xdownload.removeFile", [{ path: delTarget.path }])
@@ -278,8 +833,14 @@ document.getElementById("del-both").onclick = () => {
 const dlg = document.getElementById("dlg-new");
 document.getElementById("btn-new").onclick = () => dlg.showModal();
 document.getElementById("btn-cancel").onclick = () => dlg.close();
-document.getElementById("btn-browse").onclick = () => {
-  fpPath = document.getElementById("dir").value.trim();
+// GWSRV-BROWSE-20261203：网关代下模式——浏览目标是引擎所在服务器的目录。
+// 表单为空时先取引擎默认下载目录（xdownload.getInfo.downloadDir）作为起点。
+document.getElementById("btn-browse").onclick = async () => {
+  const dirInput = document.getElementById("dir");
+  if (!dirInput.value.trim()) {
+    try { const i = await rpc("xdownload.getInfo"); if (i && i.downloadDir) dirInput.value = i.downloadDir; } catch (e) {}
+  }
+  fpPath = dirInput.value.trim();
   const fp = document.getElementById("dlg-folder");
   fp.showModal();
   loadFolder();
@@ -288,17 +849,19 @@ document.getElementById("btn-browse").onclick = () => {
 let fpPath = "";
 function fpJoin(base, name) {
   if (!base) return name;
-  const sep = base.endsWith("\\") || base.endsWith("/") ? "" : "\\";
-  return base + sep + name;
+  // 跨平台拼接：含反斜杠（或盘符前缀）按 Windows 处理，否则按 POSIX
+  const win = /^[A-Za-z]:/.test(base) || base.includes("\\");
+  const sep = win ? "\\" : "/";
+  return base.replace(/[\\/]+$/, "") + sep + name;
 }
 // ---- 文件夹选择器（磁盘卷标/容量 + 可排序列头） ----
 let fpRaw = { disks: [], dirs: [], quick: [] };
 let fpSort = { key: "", asc: true };
 
-function fpJoin(base, name) {
-  if (!base) return name;
-  const sep = base.endsWith("\\") || base.endsWith("/") ? "" : "\\";
-  return base + sep + name;
+// GWSRV-BROWSE-20261203：当前路径标签（空路径显示"（服务器根目录）"）
+function fpUpdatePathLabel() {
+  const el = document.getElementById("fp-path");
+  if (el) el.textContent = fpPath || t("fp.server_root");
 }
 
 function loadFolder() {
@@ -306,6 +869,7 @@ function loadFolder() {
     fpPath = r.path || "";
     fpRaw = { disks: r.disks || [], dirs: r.dirs || [], quick: r.quick || [] };
     fpSort = { key: "", asc: true };
+    fpUpdatePathLabel();
     fpRender();
   }).catch(() => {
     fpPath = "";
@@ -324,18 +888,18 @@ function fpRender() {
   if (!fpPath) {
     if ((fpRaw.quick || []).length) {
       const qh = document.createElement("div");
-      qh.textContent = "快速访问";
+      qh.textContent = t("fp.quick");
       qh.style.cssText = "padding:4px 12px;font-size:11px;color:var(--m);font-weight:700;";
       list.append(qh);
       fpRaw.quick.forEach(q => {
         const row = document.createElement("div");
         row.textContent = "📌 " + q.name;
-        row.style.cssText = "padding:6px 12px;cursor:pointer;font-size:13px;color:var(--p);";
+        row.style.cssText = "padding:6px 12px;cursor:pointer;font-size:13px;color:var(--p);word-break:break-all;";
         row.onclick = () => { fpPath = q.path; fpSort = { key: "", asc: true }; loadFolder(); };
         list.append(row);
       });
       const dh = document.createElement("div");
-      dh.textContent = "磁盘";
+      dh.textContent = t("fp.disks");
       dh.style.cssText = "padding:10px 12px 4px;font-size:11px;color:var(--m);font-weight:700;";
       list.append(dh);
     }
@@ -347,15 +911,16 @@ function fpRender() {
         return ((Number(va) || 0) - (Number(vb) || 0)) * (fpSort.asc ? 1 : -1);
       });
     }
-    const t = document.createElement("table");
-    t.className = "fp-table";
-    t.innerHTML = "<thead><tr>" +
-      '<th class="fp-th" data-k="drive">磁盘</th>' +
-      '<th class="fp-th" data-k="label">卷标</th>' +
-      '<th class="fp-th num" data-k="total">总容量</th>' +
-      '<th class="fp-th num" data-k="free">可用空间</th>' +
+    // 注意：局部变量名用 tbl，避免遮蔽全局翻译函数 t()（原硬编码中文的根因）
+    const tbl = document.createElement("table");
+    tbl.className = "fp-table";
+    tbl.innerHTML = "<thead><tr>" +
+      '<th class="fp-th" data-k="drive">' + t("fp.col_drive") + "</th>" +
+      '<th class="fp-th" data-k="label">' + t("fp.col_label") + "</th>" +
+      '<th class="fp-th num" data-k="total">' + t("fp.col_total") + "</th>" +
+      '<th class="fp-th num" data-k="free">' + t("fp.col_free") + "</th>" +
       "</tr></thead><tbody></tbody>";
-    const tb = t.querySelector("tbody");
+    const tb = tbl.querySelector("tbody");
     rows.forEach(r => {
       const tr = document.createElement("tr");
       tr.innerHTML = "<td>💾 " + r.drive + "</td><td>" + (r.label || "") + "</td>" +
@@ -364,23 +929,23 @@ function fpRender() {
       tr.onclick = () => { fpPath = r.drive; fpSort = { key: "", asc: true }; loadFolder(); };
       tb.append(tr);
     });
-    t.querySelectorAll("th.fp-th").forEach(th => th.onclick = () => {
+    tbl.querySelectorAll("th.fp-th").forEach(th => th.onclick = () => {
       const k = th.dataset.k;
       if (fpSort.key === k) fpSort.asc = !fpSort.asc; else fpSort = { key: k, asc: true };
       fpRender();
     });
-    list.append(t);
+    list.append(tbl);
   } else {
     let rows = (fpRaw.dirs || []).slice();
     if (fpSort.key === "mtime") rows.sort((a, b) => (fpSort.asc ? 1 : -1) * ((a.mtime || 0) - (b.mtime || 0)));
     else rows.sort((a, b) => (fpSort.asc ? 1 : -1) * a.name.localeCompare(b.name, "zh-CN"));
-    const t = document.createElement("table");
-    t.className = "fp-table";
-    t.innerHTML = "<thead><tr>" +
-      '<th class="fp-th" data-k="name">名称</th>' +
-      '<th class="fp-th" data-k="mtime">修改时间</th>' +
+    const tbl = document.createElement("table");
+    tbl.className = "fp-table";
+    tbl.innerHTML = "<thead><tr>" +
+      '<th class="fp-th" data-k="name">' + t("fp.col_name") + '</th>' +
+      '<th class="fp-th" data-k="mtime">' + t("fp.col_mtime") + "</th>" +
       "</tr></thead><tbody></tbody>";
-    const tb = t.querySelector("tbody");
+    const tb = tbl.querySelector("tbody");
     rows.forEach(r => {
       const tr = document.createElement("tr");
       const mt = r.mtime ? new Date(r.mtime).toLocaleString() : "";
@@ -391,24 +956,30 @@ function fpRender() {
     });
     if (!rows.length) {
       const empty = document.createElement("tr");
-      empty.innerHTML = '<td colspan="2" style="padding:12px;color:var(--m);font-size:12px;">（无子文件夹）</td>';
+      empty.innerHTML = '<td colspan="2" style="padding:12px;color:var(--m);font-size:12px;">' + t("fp.empty") + "</td>";
       tb.append(empty);
     }
-    t.querySelectorAll("th.fp-th").forEach(th => th.onclick = () => {
+    tbl.querySelectorAll("th.fp-th").forEach(th => th.onclick = () => {
       const k = th.dataset.k;
       if (fpSort.key === k) fpSort.asc = !fpSort.asc; else fpSort = { key: k, asc: true };
       fpRender();
     });
-    list.append(t);
+    list.append(tbl);
   }
 }
 
 document.getElementById("fp-up").onclick = () => {
   if (!fpPath) return;
-  // 去掉最后一级（"C:\Users" → "C:\"，"C:\" → ""）
-  const norm = fpPath.replace(/\\+$/,"");
-  const idx = norm.lastIndexOf("\\");
-  fpPath = idx <= 2 ? (norm.length <= 3 ? "" : norm.slice(0, 3)) : norm.slice(0, idx);
+  // 跨平台上级目录：Windows 盘符路径（"C:\Users" → "C:\" → ""）；POSIX（"/opt/x" → "/opt" → ""）
+  if (/^[A-Za-z]:/.test(fpPath) || fpPath.includes("\\")) {
+    const norm = fpPath.replace(/\\+$/, "");
+    const idx = norm.lastIndexOf("\\");
+    fpPath = idx <= 2 ? (norm.length <= 3 ? "" : norm.slice(0, 3)) : norm.slice(0, idx);
+  } else {
+    const norm = fpPath.replace(/\/+$/, "");
+    const idx = norm.lastIndexOf("/");
+    fpPath = idx <= 0 ? "" : norm.slice(0, idx);
+  }
   loadFolder();
 };
 document.getElementById("fp-cancel").onclick = () => document.getElementById("dlg-folder").close();
@@ -423,7 +994,19 @@ document.getElementById("form-new").onsubmit = async e => {
   if (!uris.length) return;
   await rpc("xdownload.addUri", [{ urls: uris, dir }]).then(gid => {
     if (gid) { try { localStorage.setItem("addts_" + gid, String(Date.now())); } catch (e) {} }
-  }).catch(e => alert("添加失败：" + e));
+  }).catch(e => {
+    // GWSRV-QUOTA/ADMIN-20261203：配额满/网关暂停提示。鸿蒙壳 ArkWeb 未注册
+    // onAlert 处理器会静默吞掉 JS alert → 一律走页面内 toast（桌面同样可见）。
+    const msg = String(e && e.message || e);
+    if (msg.indexOf("quota_exceeded") >= 0) {
+      toast(t("quota.exceeded_hint") + " " + msg.replace("quota_exceeded: ", ""));
+      pollQuota(true);
+    } else if (msg.indexOf("gateway_paused") >= 0) {
+      toast(msg.replace("gateway_paused: ", ""));
+    } else {
+      toast("添加失败：" + msg);
+    }
+  });
   dlg.close(); document.getElementById("urls").value = ""; refresh();
 };
 
@@ -534,15 +1117,17 @@ function applySettingsI18n() {
   }
   const labels = { "sec-general": ["启动","开机自启动","随 Windows 登录自动运行 XDownload","目录","默认下载目录"],
     "sec-appearance": ["主题与语言","界面语言","界面主题","皮肤包"],
-    "sec-download": ["并发与分段","最大并发任务数","单任务最大连接数","最小分段大小 (MB)","位图落盘间隔 (秒)","断电丢失进度上限"],
-    "sec-bt": ["BT/磁力","DHT","分布式节点发现（推荐开启）","UPnP 端口映射","监听端口","做种比例","达到后停止做种（1.0 = 1:1）","做种时间 (分钟)"],
+    "sec-download": ["并发与分段","最大并发任务数","单任务最大连接数","最小分段大小 (MB)","位图落盘间隔 (秒)","断电丢失进度上限","限速","全局下载限速 (KB/s)","0 = 不限速，即时生效","单任务限速 (KB/s)","BT 上行限速 (KB/s)","0 = 不限速，新 BT 任务生效","完整性校验","整文件 SHA-256 校验","下载完成后后台校验，不阻塞界面；强 ETag 直接复用","4MB 分块校验与坏块重拉","检出损坏块后仅重拉对应分片（BCID）"],
+    "sec-bt": ["BT/磁力","DHT","分布式节点发现（推荐开启）","UPnP 端口映射","连接状态 (NAT)","监听端口","做种比例","达到后停止做种（1.0 = 1:1）","做种时间 (分钟)"],
     "sec-network": ["代理","HTTP 代理","如 http://127.0.0.1:7890，留空直连","安全","TLS 证书校验","关闭后下载不再校验服务器证书（不推荐）"],
     "sec-upgrade": ["在线升级","更新通道","自动检查更新","每 24 小时检查一次","自动下载升级包","立即检查","检查更新"],
     "sec-about": ["关于","版本","许可证","官网","反馈"] };
   const EN = { "启动":"Startup","开机自启动":"Launch at startup","随 Windows 登录自动运行 XDownload":"Run XDownload on Windows login","目录":"Folders","默认下载目录":"Default download folder",
     "主题与语言":"Theme & language","界面语言":"Language","界面主题":"Theme","皮肤包":"Skin pack",
     "并发与分段":"Concurrency & splitting","最大并发任务数":"Max concurrent tasks","单任务最大连接数":"Max connections per task","最小分段大小 (MB)":"Min split size (MB)","位图落盘间隔 (秒)":"Bitmap persist interval (s)","断电丢失进度上限":"Max progress lost on power loss",
-    "BT/磁力":"BT/Magnet","DHT":"DHT","分布式节点发现（推荐开启）":"Distributed peer discovery (recommended)","UPnP 端口映射":"UPnP port mapping","监听端口":"Listen port","做种比例":"Seed ratio","达到后停止做种（1.0 = 1:1）":"Stop seeding at ratio (1.0 = 1:1)","做种时间 (分钟)":"Seed time (minutes)",
+    "限速":"Speed limits","全局下载限速 (KB/s)":"Global download limit (KB/s)","0 = 不限速，即时生效":"0 = unlimited, applies instantly","单任务限速 (KB/s)":"Per-task limit (KB/s)","BT 上行限速 (KB/s)":"BT upload limit (KB/s)","0 = 不限速，新 BT 任务生效":"0 = unlimited, applies to new BT tasks",
+    "完整性校验":"Integrity checks","整文件 SHA-256 校验":"Whole-file SHA-256 verification","下载完成后后台校验，不阻塞界面；强 ETag 直接复用":"Verified in the background after download; strong ETags are reused as-is","4MB 分块校验与坏块重拉":"4MB block checks & bad-block repair","检出损坏块后仅重拉对应分片（BCID）":"Corrupted blocks re-pull only their own segment (BCID)",
+    "BT/磁力":"BT/Magnet","DHT":"DHT","分布式节点发现（推荐开启）":"Distributed peer discovery (recommended)","UPnP 端口映射":"UPnP port mapping","连接状态 (NAT)":"Connection status (NAT)","监听端口":"Listen port","做种比例":"Seed ratio","达到后停止做种（1.0 = 1:1）":"Stop seeding at ratio (1.0 = 1:1)","做种时间 (分钟)":"Seed time (minutes)",
     "代理":"Proxy","HTTP 代理":"HTTP proxy","如 http://127.0.0.1:7890，留空直连":"e.g. http://127.0.0.1:7890, empty = direct","安全":"Security","TLS 证书校验":"TLS certificate verification","关闭后下载不再校验服务器证书（不推荐）":"Disable download certificate checks (not recommended)",
     "在线升级":"Online upgrade","更新通道":"Update channel","自动检查更新":"Auto check updates","每 24 小时检查一次":"Check every 24 hours","自动下载升级包":"Auto download updates","立即检查":"Check now","检查更新":"Check for updates",
     "关于":"About","版本":"Version","许可证":"License","官网":"Website","反馈":"Feedback",
@@ -553,7 +1138,9 @@ function applySettingsI18n() {
   const TW = { "启动":"啟動","开机自启动":"開機自啟動","随 Windows 登录自动运行 XDownload":"隨 Windows 登入自動執行 XDownload","目录":"目錄","默认下载目录":"預設下載目錄",
     "主题与语言":"主題與語言","界面语言":"介面語言","界面主题":"介面主題","皮肤包":"皮膚包",
     "并发与分段":"並發與分段","最大并发任务数":"最大並發任務數","单任务最大连接数":"單任務最大連接數","最小分段大小 (MB)":"最小分段大小 (MB)","位图落盘间隔 (秒)":"位圖落盤間隔 (秒)","断电丢失进度上限":"斷電丟失進度上限",
-    "BT/磁力":"BT/磁力","分布式节点发现（推荐开启）":"分散式節點發現（建議開啟）","UPnP 端口映射":"UPnP 連接埠映射","监听端口":"監聽連接埠","做种比例":"做種比例","达到后停止做种（1.0 = 1:1）":"達到後停止做種（1.0 = 1:1）","做种时间 (分钟)":"做種時間 (分鐘)",
+    "限速":"限速","全局下载限速 (KB/s)":"全域下載限速 (KB/s)","0 = 不限速，即时生效":"0 = 不限速，即時生效","单任务限速 (KB/s)":"單任務限速 (KB/s)","BT 上行限速 (KB/s)":"BT 上行限速 (KB/s)","0 = 不限速，新 BT 任务生效":"0 = 不限速，新 BT 任務生效",
+    "完整性校验":"完整性校驗","整文件 SHA-256 校验":"整檔案 SHA-256 校驗","下载完成后后台校验，不阻塞界面；强 ETag 直接复用":"下載完成後背景校驗，不阻塞介面；強 ETag 直接複用","4MB 分块校验与坏块重拉":"4MB 分塊校驗與壞塊重拉","检出损坏块后仅重拉对应分片（BCID）":"檢出損壞塊後僅重拉對應分片（BCID）",
+    "BT/磁力":"BT/磁力","分布式节点发现（推荐开启）":"分散式節點發現（建議開啟）","UPnP 端口映射":"UPnP 連接埠映射","连接状态 (NAT)":"連線狀態 (NAT)","监听端口":"監聽連接埠","做种比例":"做種比例","达到后停止做种（1.0 = 1:1）":"達到後停止做種（1.0 = 1:1）","做种时间 (分钟)":"做種時間 (分鐘)",
     "代理":"代理","HTTP 代理":"HTTP 代理","如 http://127.0.0.1:7890，留空直连":"如 http://127.0.0.1:7890，留空直連","安全":"安全","TLS 证书校验":"TLS 憑證校驗","关闭后下载不再校验服务器证书（不推荐）":"關閉後下載不再校驗伺服器憑證（不建議）",
     "在线升级":"線上升級","更新通道":"更新通道","自动检查更新":"自動檢查更新","每 24 小时检查一次":"每 24 小時檢查一次","自动下载升级包":"自動下載升級包","立即检查":"立即檢查","检查更新":"檢查更新",
     "关于":"關於","版本":"版本","许可证":"授權條款","官网":"官網","反馈":"意見回饋",
@@ -564,7 +1151,9 @@ function applySettingsI18n() {
   const KO = { "启动":"시작","开机自启动":"시작 시 실행","随 Windows 登录自动运行 XDownload":"Windows 로그인 시 XDownload 실행","目录":"폴더","默认下载目录":"기본 다운로드 폴더",
     "主题与语言":"테마 및 언어","界面语言":"언어","界面主题":"테마","皮肤包":"스킨 팩",
     "并发与分段":"동시성 및 분할","最大并发任务数":"최대 동시 작업 수","单任务最大连接数":"작업당 최대 연결 수","最小分段大小 (MB)":"최소 분할 크기 (MB)","位图落盘间隔 (秒)":"비트맵 저장 간격 (초)","断电丢失进度上限":"정전 시 손실 상한",
-    "BT/磁力":"BT/마그넷","分布式节点发现（推荐开启）":"분산 노드 발견 (권장)","UPnP 端口映射":"UPnP 포트 매핑","监听端口":"수신 포트","做种比例":"시딩 비율","达到后停止做种（1.0 = 1:1）":"비율 도달 시 시딩 중지 (1.0 = 1:1)","做种时间 (分钟)":"시딩 시간 (분)",
+    "限速":"속도 제한","全局下载限速 (KB/s)":"전역 다운로드 제한 (KB/s)","0 = 不限速，即时生效":"0 = 무제한, 즉시 적용","单任务限速 (KB/s)":"작업별 제한 (KB/s)","BT 上行限速 (KB/s)":"BT 업로드 제한 (KB/s)","0 = 不限速，新 BT 任务生效":"0 = 무제한, 새 BT 작업에 적용",
+    "完整性校验":"무결성 검사","整文件 SHA-256 校验":"전체 파일 SHA-256 검증","下载完成后后台校验，不阻塞界面；强 ETag 直接复用":"다운로드 후 백그라운드에서 검증; 강한 ETag는 그대로 재사용","4MB 分块校验与坏块重拉":"4MB 블록 검사 및 손상 블록 재다운로드","检出损坏块后仅重拉对应分片（BCID）":"손상된 블록은 해당 분할만 다시 받습니다 (BCID)",
+    "BT/磁力":"BT/마그넷","分布式节点发现（推荐开启）":"분산 노드 발견 (권장)","UPnP 端口映射":"UPnP 포트 매핑","连接状态 (NAT)":"연결 상태 (NAT)","监听端口":"수신 포트","做种比例":"시딩 비율","达到后停止做种（1.0 = 1:1）":"비율 도달 시 시딩 중지 (1.0 = 1:1)","做种时间 (分钟)":"시딩 시간 (분)",
     "代理":"프록시","HTTP 代理":"HTTP 프록시","如 http://127.0.0.1:7890，留空直连":"예: http://127.0.0.1:7890, 빈칸 = 직접 연결","安全":"보안","TLS 证书校验":"TLS 인증서 검증","关闭后下载不再校验服务器证书（不推荐）":"다운로드 시 인증서 검증 비활성화 (비권장)",
     "在线升级":"온라인 업그레이드","更新通道":"업데이트 채널","自动检查更新":"자동 업데이트 확인","每 24 小时检查一次":"24시간마다 확인","自动下载升级包":"업데이트 자동 다운로드","立即检查":"지금 확인","检查更新":"업데이트 확인",
     "关于":"정보","版本":"버전","许可证":"라이선스","官网":"웹사이트","反馈":"피드백",
@@ -573,6 +1162,7 @@ function applySettingsI18n() {
     "添加":"추가",
     "应用基础行为配置，改动即时保存。":"앱 동작 설정. 변경 즉시 저장." };
   const dict = key === "en" ? EN : key === "zh-TW" ? TW : key === "ko" ? KO : null;
+  window._s18nKey = key; // R-20261129-013：NAT 状态文案按当前语言取值
   document.querySelectorAll(".ssection h2, .srow .fl, .srow .fh, .settings-body .desc, #sc-desktop, #sc-quicklaunch").forEach(el => {
     if (!el.dataset.zh) el.dataset.zh = el.textContent.trim();
     if (dict) el.textContent = dict[el.dataset.zh] || el.dataset.zh;
@@ -609,6 +1199,21 @@ function fillSettings(cfg) {
     if (dd && !dd.value && i.downloadDir) dd.value = i.downloadDir;
     const cd = document.getElementById("set-cache-dir");
     if (cd && !cd.value && i.cacheDir) cd.value = i.cacheDir;
+    // R-20261129-013：设置-BT 页 NAT 连接状态（直连/受限/未知，UPnP 映射附加标注）
+    const natEl = document.getElementById("nat-status");
+    if (natEl) {
+      const natTexts = {
+        "zh-CN": { direct: "直连", restricted: "受限", unknown: "未知" },
+        "zh-TW": { direct: "直連", restricted: "受限", unknown: "未知" },
+        en: { direct: "Direct", restricted: "Restricted", unknown: "Unknown" },
+        ko: { direct: "직접 연결", restricted: "제한됨", unknown: "알 수 없음" }
+      };
+      const lk = window._s18nKey || "zh-CN";
+      const st = i.natStatus || "unknown";
+      let txt = (natTexts[lk] || natTexts["zh-CN"])[st] || natTexts["zh-CN"].unknown;
+      if (i.natMapped) txt += " · UPnP ✓";
+      natEl.textContent = txt;
+    }
   }).catch(() => {});
 }
 // 默认下载目录：浏览按钮复用文件夹选择器
@@ -669,6 +1274,23 @@ function setTipEl(text) {
   const el = document.getElementById("set-tip-msg");
   if (el) { el.textContent = text; setTimeout(() => el.textContent = "", 2000); }
 }
+
+// ---- NXDPUSH-20261203：鸿蒙壳 javaScriptProxy nxd 下载进度回推 ----
+// pct = 0-100（按 Content-Length 分块累计）；-1 = 总长未知/出错；100 = 完成并已存
+// filesDir/downloads/<fileName>。按钮文本随进度刷新，完成弹 toast。
+window.nxdOnProgress = function (gid, pct) {
+  const btn = document.querySelector("button.send-phone[data-gid='" + String(gid).replace(/'/g, "") + "']");
+  if (!btn) { if (pct >= 100) toast(t("task.sent_done")); return; }
+  if (pct >= 100) {
+    btn.textContent = t("task.sent_done") + " ✓";
+    toast(t("task.sent_done") + "：" + (btn.dataset.fname || ""));
+    setTimeout(() => { btn.textContent = t("task.send_to_phone"); }, 4000);
+  } else if (pct >= 0) {
+    btn.textContent = "⬇ " + Math.round(pct) + "%";
+  } else {
+    btn.textContent = t("task.sending");
+  }
+};
 
 // ---- toast ----
 function toast(msg) {
@@ -783,48 +1405,92 @@ document.getElementById("set-skin").onchange = e => {
 // ---- 启动动画（引擎就绪 → 淡出；15 秒兜底） ----
 (function initSplash() {
   let gone = false;
+  const started = Date.now();
   function hideSplash() {
     if (gone) return;
     gone = true;
+    document.body.classList.remove("xd-boot"); // BOOT-STAGE：解除 UI 隐藏，随淡出切入 UI
     const sp = document.getElementById("bootSplash");
-    if (!sp) return;
+    if (!sp) { notifyUIReady(); return; }
     sp.classList.add("hide");
-    setTimeout(() => sp.remove(), 500);
+    setTimeout(() => sp.remove(), 400);
+    notifyUIReady();
   }
-  // 15 秒兜底：前端初始化异常也强制移除
-  setTimeout(hideSplash, 15000);
-  // 引擎就绪探测：getInfo 成功即认为引擎可用
-  (function probe() {
-    if (gone) return;
-    rpc("xdownload.getInfo").then(hideSplash).catch(() => setTimeout(probe, 300));
-  })();
+  // UI-READY v2：等 UI 真正渲染完成（双 rAF + 400ms）再通知宿主显示主窗口
+  // ——隐藏窗口期间 Chromium 合成器会停滞，过早通知会让主窗口首帧停留在
+  // 旧的动画帧（用户实测"暗色框+动画"残留数秒）。
+  function notifyUIReady() {
+    // UI-READY：纯定时器（宿主记录引擎就绪）。
+    setTimeout(function(){ try { window.__XD_UI_READY && window.__XD_UI_READY(); } catch (e) {} }, 120);
+    // UI-SHOWN v3：渲染器恢复出帧（连续 2 个 rAF = 合成器在拉帧、UI 帧已
+    // 提交呈现）→ 通知宿主移除 1px 裁剪显示 UI + 动画窗淡出。
+    // 若渲染器停滞（rAF 不触发），1.5s 兜底同样通知（宿主有 8s failsafe 链）。
+    var frames = 0;
+    function onFrame(){
+      frames++;
+      if (frames >= 2) { setTimeout(function(){ try { window.__XD_UI_SHOWN && window.__XD_UI_SHOWN(); } catch (e) {} }, 1200); return; }
+      requestAnimationFrame(onFrame);
+    }
+    requestAnimationFrame(onFrame);    setTimeout(function(){ try { window.__XD_UI_SHOWN && window.__XD_UI_SHOWN(); } catch (e) {} }, 1500);
+  }
+  // SPLASH-FAST-v2：最短展示 0.6s，总时长 ≤2s；引擎就绪可提前淡出。
+  const MIN_DISPLAY = 600, MAX_WAIT = 2000;
+  setTimeout(hideSplash, MAX_WAIT);
+  setTimeout(function tryEarly() {
+    rpc("xdownload.getInfo").then(function () {
+      const left = MIN_DISPLAY - (Date.now() - started);
+      if (left > 0) setTimeout(hideSplash, left); else hideSplash();
+    }).catch(function () { if (Date.now() - started < MAX_WAIT - 300) setTimeout(tryEarly, 120); });
+  }, 120);
 })();
 
 // ---- 自定义标题栏窗口控制 ----
 (function initTitlebar() {
-  const T = window.__TAURI__ && window.__TAURI__.window;
-  if (!T) return; // 浏览器模式无 Tauri IPC，隐藏控制按钮
-  const cur = T.getCurrentWindow();
+  // MOBWINCTRL-20261203：移动端（窄屏或触屏）隐藏标题栏三键——headless/网关模式下
+  // 引擎无原生窗口（CurrentNativeHwnd=0），/native-titlebar 恒 409，三键必然失效；
+  // 关闭/退出语义由 App 壳承担。CSS 同步隐藏 #titlebar（app.css MOBWINCTRL 块）。
+  try { if (window.matchMedia && window.matchMedia("(max-width: 899px), (pointer: coarse)").matches) return; } catch (e) {}
+  // NATIVE-TB-20261129：三键走引擎 HTTP 端点（确定性通道，与 Tauri/WebView2 桥接时序无关）。
+  // 原生窗口与浏览器兜底模式下行为一致：关闭=优雅退出全进程。
   const min = document.getElementById("tb-min");
   const max = document.getElementById("tb-max");
   const close = document.getElementById("tb-close");
-  if (min) min.onclick = () => cur.minimize();
-  if (max) max.onclick = () => cur.toggleMaximize();
-  if (close) close.onclick = () => cur.close();
+  const native = (action) => fetch(API_BASE + "native-titlebar?action=" + action, { cache: "no-store" }).then(r => { const ct = r.headers.get("content-type") || ""; return (r.ok && ct.includes("json")) ? r.json() : null; }).catch(() => null);
+  function applyZoomed(z) {
+    const b = document.getElementById("tb-max");
+    if (b) b.classList.toggle("maximized", !!z);
+  }
+  if (min) min.onclick = () => native("minimize");
+  if (max) max.onclick = async () => { const r = await native("toggle"); if (r && typeof r.zoomed === "boolean") applyZoomed(r.zoomed); };
+  if (close) close.onclick = () => native("close");
+  // 启动时若已处于最大化，同步还原图标
+  native("").then(r => { if (r && typeof r.zoomed === "boolean") applyZoomed(r.zoomed); }).catch(() => {});
 })();
 
 // ---- 初始化 ----
 async function init() {
-  const th = localStorage.getItem("xd-theme") || "dark";
+  let th = localStorage.getItem("xd-theme") || "dark";
+  // BOOT-STAGE：follow-system 解析为具体主题，保证 splash 背景与宿主底色一致
+  if (th === "follow-system") {
+    th = window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+  }
   document.documentElement.dataset.theme = th;
   document.getElementById("theme").value = th;
   document.getElementById("lang").value = lang;
   await loadLocale(); applyI18n();
   initSort();
+  initColResize(); // COLW-20261129：列宽固定 + 拖动调整（还原 localStorage 记忆）
+  // MOBTABLE-20261203：窗口跨移动/桌面断点时重建 colgroup（紧凑/桌面两套列宽）并刷新
+  let rzT = null;
+  window.addEventListener("resize", () => {
+    clearTimeout(rzT);
+    rzT = setTimeout(() => { buildColgroup(); refresh(); }, 250);
+  });
   rpc("xdownload.setUiTheme", [th]).catch(() => {});
   loadSkins();
   refresh();
   setInterval(refresh, 800);
+  pollQuota(true); // GWSRV-QUOTA-20261203：首查配额（网关部署显示进度条；桌面隐藏）
   // 品牌版本徽章 + 页脚版本号 跟随引擎版本
   rpc("xdownload.getInfo").then(i => {
     if (i.appVersion) {
@@ -836,3 +1502,4 @@ async function init() {
   }).catch(() => {});
 }
 init();
+

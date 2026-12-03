@@ -12,17 +12,29 @@ import (
 	"io"
 	"log"
 	"net/http"
-	"os/exec"
-	"syscall"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"strconv"
 	"strings"
 	"time"
+
+	"github.com/xdownload/xdownload/internal/sysutil"
 )
 
-// PubKeyHex Ed25519 公钥（构建期注入；私钥离线保管，见 scripts/keys）
-var PubKeyHex = "" // 由 -ldflags -X 注入；为空时跳过签名校验（仅开发构建）
+// PubKeyHex Ed25519 公钥（构建期注入；私钥离线保管，见 secrets/keys）。
+var PubKeyHex = "" // 由 -ldflags -X 注入
+
+// P0-SEC-20261203：无公钥构建默认拒绝升级（fail-closed）。
+// 仅当运行环境显式设置 XDOWNLOAD_ALLOW_UNSIGNED_UPDATE=1（开发自测）时放行，
+// 防止"忘记注入公钥的发布构建"静默接受任意未签名升级包——升级通道是安全命门。
+const allowUnsignedEnv = "XDOWNLOAD_ALLOW_UNSIGNED_UPDATE"
+
+// ManifestPubKeyHex 清单验签 Ed25519 公钥（R-20261203-002，内置客户端）。
+// 对应私钥只存发布凭据库（secrets-vault，X-03 落地前暂存 secrets/keys/
+// manifest-ed25519.private.key，已 gitignore），regen-ota.ps1 v3 用其签清单。
+// 可用 -ldflags -X 覆盖实现密钥轮换；置空 = 客户端拒绝一切清单（fail-closed）。
+var ManifestPubKeyHex = "7543b50bdf8ffaceec8ecd6581801bef2b9369dc40c57e36f8b1196d43a9c8a1"
 
 // Downloader 下载接口（由 main 注入引擎实现，避免环依赖）。
 type Downloader interface {
@@ -34,14 +46,32 @@ var DownloaderImpl Downloader
 
 // Manifest 升级描述（官网 /v1/update/check 响应体）。
 type Manifest struct {
-	Version      string            `json:"version"`
-	ReleaseDate  string            `json:"release_date"`
+	Version     string `json:"version"`
+	ReleaseDate string `json:"release_date"`
 	// NOTES-FIX-20261128：服务器历史版本 notes 为字符串 URL，旧客户端 map 解码失败
 	// 导致整份清单解析错误 → 静默"无更新"。改宽容类型，string/object 均可解析。
-	Notes        json.RawMessage   `json:"notes,omitempty"`
-	Full         Asset             `json:"full"`
-	Delta        *Asset            `json:"delta,omitempty"`
-	MinSupported string            `json:"min_supported"`
+	Notes        json.RawMessage `json:"notes,omitempty"`
+	Full         Asset           `json:"full"`
+	Delta        *Asset          `json:"delta,omitempty"`
+	MinSupported string          `json:"min_supported"`
+	// Sig 清单级 Ed25519 签名（R-20261203-002，regen-ota.ps1 v3 写入，hex 小写）：
+	// 对 BuildManifestCanonical 规范串签名。缺失/验签失败 → 拒绝更新（见 VerifyManifestSignature）。
+	Sig string `json:"sig,omitempty"`
+}
+
+// NotesText 宽容提取 notes 文本：老格式为字符串 URL，新格式可能为对象；
+// 缺失返回空串。UI 展示与 i18n 文案均由此取值，不再依赖具体 JSON 形状。
+func (m *Manifest) NotesText() string {
+	raw := m.Notes
+	trimmed := strings.TrimSpace(string(raw))
+	if trimmed == "" || trimmed == "null" {
+		return ""
+	}
+	var s string
+	if err := json.Unmarshal(raw, &s); err == nil {
+		return s
+	}
+	return trimmed // 对象/数组等结构化内容原样返回 JSON 文本
 }
 
 // Asset 单个分发资产。
@@ -49,7 +79,108 @@ type Asset struct {
 	URL    string `json:"url"`
 	SHA256 string `json:"sha256"`
 	Size   int64  `json:"size"`
-	Sign   string `json:"sign"` // ed25519 签名（对文件 SHA-256 摘要十六进制串签名）
+	Sign   string `json:"sign"` // 旧字段名（PHP 链时代清单），保留兼容解码
+	// Signature regen-ota.ps1 v2+ 实际写入的字段名（R-20261203-002 盘点发现：
+	// 网关清单写 signature 而客户端只认 sign → 文件签名链在网关清单上静默空转）。
+	Signature string `json:"signature,omitempty"`
+}
+
+// SigHex 文件签名取值：优先新字段 signature，回落旧字段 sign。
+func (a Asset) SigHex() string {
+	if a.Signature != "" {
+		return a.Signature
+	}
+	return a.Sign
+}
+
+// ---- R-20261203-002：清单级 Ed25519 规范串验签（对齐 EasyRDP updater.rs
+// build_canonical_internal 口径：固定字段/固定顺序/紧凑无空格/手工拼接）----
+
+// jsonStrLiteral 产出完整 JSON 字符串字面量（含首尾引号，等价 Rust serde_json::to_string，
+// EasyRDP 签名端语义）：仅转义 " 与 \，控制字符 <0x20 用短转义（\b \f \n \r \t）或
+// \u00xx（小写十六进制）；其余字符（含 < > &、非 ASCII、U+2028/2029）原样保留。
+// 禁止改用 encoding/json 生成：其默认 HTML 转义 <>&、强制转义 U+2028/2029，
+// 与服务端签名输入不一致 → 验签必败。
+func jsonStrLiteral(s string) string {
+	var b strings.Builder
+	b.Grow(len(s) + 6)
+	b.WriteByte('"')
+	for _, r := range s {
+		switch r {
+		case '"':
+			b.WriteString(`\"`)
+		case '\\':
+			b.WriteString(`\\`)
+		case '\b':
+			b.WriteString(`\b`)
+		case '\f':
+			b.WriteString(`\f`)
+		case '\n':
+			b.WriteString(`\n`)
+		case '\r':
+			b.WriteString(`\r`)
+		case '\t':
+			b.WriteString(`\t`)
+		default:
+			if r < 0x20 {
+				fmt.Fprintf(&b, `\u%04x`, r)
+			} else {
+				b.WriteRune(r)
+			}
+		}
+	}
+	b.WriteByte('"')
+	return b.String()
+}
+
+// BuildManifestCanonical 构建升级清单规范串（R-20261203-002）：
+//
+//	{"version":"..","url":"..","sha256":"..","size":N}
+//
+// 固定 4 字段、固定顺序 version→url→sha256→size、紧凑无空格、手工拼接；
+// size 为十进制整数（无引号），字符串字段经 jsonStrLiteral 转义。
+// 勿改用 json.Marshal(struct/map)：键名字母序（file 排前）+ HTML 转义都会改变
+// 签名输入（R-20261117-008 同款坑：字段顺序错乱 → 验签必败）。
+// channel/release_date/notes/min_supported/delta 不在签名覆盖内（notes 为宽容
+// RawMessage，形状多变不可入签）；需覆盖新字段时新增 sig_v2 并同步客户端，
+// 禁止原地改变本串格式。
+func BuildManifestCanonical(m *Manifest) string {
+	return `{"version":` + jsonStrLiteral(m.Version) +
+		`,"url":` + jsonStrLiteral(m.Full.URL) +
+		`,"sha256":` + jsonStrLiteral(m.Full.SHA256) +
+		`,"size":` + strconv.FormatInt(m.Full.Size, 10) + `}`
+}
+
+// VerifyManifestSignature 清单 Ed25519 验签（R-20261203-002，fail-closed）：
+//   - 客户端公钥被置空 → 拒绝；
+//   - 清单缺 sig 字段（旧版无签名清单）→ 拒绝并提示手动下载（不再静默"无更新"）；
+//   - sig 非法或验签失败（清单被篡改任一字节）→ 拒绝并提示手动下载。
+//
+// 开发豁免：XDOWNLOAD_ALLOW_UNSIGNED_UPDATE=1 时放行（与升级包签名同一开关，
+// P0-SEC-20261203 口径）。签名覆盖 version/url/sha256/size——下载地址与完整性
+// 摘要均被锁定，篡改其中任意值验签必败。
+func VerifyManifestSignature(m *Manifest) error {
+	if os.Getenv(allowUnsignedEnv) == "1" {
+		return nil
+	}
+	if ManifestPubKeyHex == "" {
+		return errors.New("客户端未内置清单验签公钥，已拒绝更新；请前往官网手动下载新版本")
+	}
+	if strings.TrimSpace(m.Sig) == "" {
+		return errors.New("升级清单缺少 Ed25519 签名（旧版无签名清单已停止支持），已拒绝更新；请前往官网手动下载新版本")
+	}
+	pub, err := hex.DecodeString(ManifestPubKeyHex)
+	if err != nil || len(pub) != ed25519.PublicKeySize {
+		return errors.New("内置清单验签公钥非法，已拒绝更新；请重新安装客户端或前往官网手动下载")
+	}
+	sig, err := hex.DecodeString(strings.TrimSpace(m.Sig))
+	if err != nil || len(sig) != ed25519.SignatureSize {
+		return errors.New("升级清单签名格式非法，已拒绝更新；请前往官网手动下载新版本")
+	}
+	if !ed25519.Verify(ed25519.PublicKey(pub), []byte(BuildManifestCanonical(m)), sig) {
+		return errors.New("升级清单签名校验失败（清单可能被篡改），已拒绝更新；请前往官网手动下载新版本")
+	}
+	return nil
 }
 
 // Manager 升级管理器。
@@ -67,6 +198,14 @@ type Manager struct {
 	cachedAvailable bool
 	cachedVersion   string
 	cachedAt        time.Time
+	// CACHEFIX-20261129：缓存命中时随缓存返回完整清单——
+	// 此前缓存分支返回 (nil, true)，RPC 层 has=true 直接解引用 → nil panic，
+	// 首检成功后 10 分钟内的第二次「立即检查」必然连接被掐（前端表现为 Failed to fetch）。
+	lastManifest *Manifest
+	// P0-SEC-20261203：min_supported 强制升级线命中时的阻断原因（空=未阻断）。
+	// 语义：阻断 ≠ 禁止升级，恰恰相反——客户端应强推升级；
+	// 其余功能是否锁死由 WebUI 按 blocked 字段决定。
+	blockedReason string
 }
 
 // NewManager 创建升级管理器。baseURL 为空表示内测环境禁用在线升级。
@@ -80,10 +219,13 @@ func (m *Manager) LastVersion() string { return m.lastVersion }
 // Available 缓存的可用性（由 CheckNow 刷新）。
 func (m *Manager) Available() (bool, string) { return m.cachedAvailable, m.cachedVersion }
 
+// BlockedReason 最近一次成功检查的强制升级线阻断原因（空=未阻断）。
+func (m *Manager) BlockedReason() string { return m.blockedReason }
+
 // CheckNow 查询官网升级清单（结果缓存 10 分钟；baseURL 为空直接无更新）。
 func (m *Manager) CheckNow() (*Manifest, bool, error) {
 	if time.Since(m.cachedAt) < 10*time.Minute {
-		return nil, m.cachedAvailable, nil
+		return m.lastManifest, m.cachedAvailable, nil
 	}
 	if m.baseURL == "" {
 		m.cachedAvailable, m.cachedVersion, m.cachedAt = false, "", time.Now()
@@ -104,13 +246,42 @@ func (m *Manager) CheckNow() (*Manifest, bool, error) {
 	}
 	var mf Manifest
 	if err := json.NewDecoder(resp.Body).Decode(&mf); err != nil {
-		return nil, false, nil
+		// NOTES-FIX-20261128：清单解码失败不再静默吞错——留日志并上抛，
+		// 避免"无更新"假象掩盖服务器清单格式异常。
+		log.Printf("[update] manifest decode failed from %s: %v", url, err)
+		m.cachedAvailable, m.cachedVersion, m.cachedAt, m.blockedReason = false, "", time.Now(), ""
+		return nil, false, fmt.Errorf("升级清单解析失败: %w", err)
 	}
-	if mf.Version == "" || mf.Version == m.currentVersion {
+	// R-20261203-002：清单级 Ed25519 验签，先于一切信任决策（版本比较、
+	// min_supported 阻断线、下载地址均以清单内容为准，未验签前不可信）。
+	// 缺失/坏签名 → 明确报错上抛（RPC 层 fail(-1) 直达 UI），不再静默"无更新"。
+	if err := VerifyManifestSignature(&mf); err != nil {
+		log.Printf("[update] manifest signature rejected from %s: %v", url, err)
+		m.cachedAvailable, m.cachedVersion, m.cachedAt, m.blockedReason = false, "", time.Now(), ""
+		return nil, false, err
+	}
+	// P0-SEC-20261203：min_supported 强制升级线。此前该字段收下后无任何消费方，
+	// 含安全修复的最低版本线形同虚设。命中判定放在版本比较之前：
+	// 即使服务端误配（清单版本 ≤ 当前版本），只要 min_supported > 当前版本
+	// 就必须放行"有更新"，否则被阻断的旧客户端永远爬不出坑。
+	m.blockedReason = ""
+	if mf.MinSupported != "" && compareVersion(m.currentVersion, mf.MinSupported) < 0 {
+		m.blockedReason = fmt.Sprintf("当前版本 %s 低于最低支持版本 %s，必须升级后继续使用", m.currentVersion, mf.MinSupported)
+	}
+	if m.blockedReason != "" {
+		m.lastManifest = &mf
+		m.cachedAvailable, m.cachedVersion, m.cachedAt = true, mf.Version, time.Now()
+		return &mf, true, nil
+	}
+	// R-20261129-006：语义比较代替字符串 == 判定。
+	// 清单版本 <= 当前版本（含 v 前缀差异、1.1.10 vs 1.1.9 字符串序陷阱）
+	// 均视为无更新；仅清单版本严格更大才提示可升级。
+	if mf.Version == "" || compareVersion(mf.Version, m.currentVersion) <= 0 {
 		m.cachedAvailable, m.cachedVersion, m.cachedAt = false, "", time.Now()
 		return nil, false, nil
 	}
 	m.lastVersion, m.cachedAvailable, m.cachedVersion, m.cachedAt = mf.Version, true, mf.Version, time.Now()
+	m.lastManifest = &mf
 	return &mf, true, nil
 }
 
@@ -170,14 +341,14 @@ func RunApplyUpdate(newExe, targetExe string, oldPid int) error {
 	// 旧壳不退出会导致单实例互斥卡死新实例、旧核心占用 16800 端口
 	if oldPid > 0 {
 		tk := exec.Command("taskkill", "/F", "/T", "/PID", strconv.Itoa(oldPid))
-		tk.SysProcAttr = &syscall.SysProcAttr{HideWindow: true, CreationFlags: 0x08000000}
+		sysutil.HideConsoleWindow(tk)
 		tk.Run()
 	} else {
 		t1 := exec.Command("taskkill", "/F", "/IM", "xdownload.exe")
-		t1.SysProcAttr = &syscall.SysProcAttr{HideWindow: true, CreationFlags: 0x08000000}
+		sysutil.HideConsoleWindow(t1)
 		t1.Run()
 		t2 := exec.Command("taskkill", "/F", "/IM", "xdownload-core.exe")
-		t2.SysProcAttr = &syscall.SysProcAttr{HideWindow: true, CreationFlags: 0x08000000}
+		sysutil.HideConsoleWindow(t2)
 		t2.Run()
 	}
 	deadline := time.Now().Add(5 * time.Second)
@@ -216,14 +387,21 @@ func DownloadAndVerify(mf *Manifest, dir, currentVersion string) (string, error)
 	if err := DownloaderImpl.DownloadToFile(mf.Full.URL, dst); err != nil {
 		return "", err
 	}
-	if err := Verify(dst, mf.Full.SHA256, mf.Full.Sign); err != nil {
+	// R-20261203-002：SigHex() 优先读 signature（regen-ota v2+ 实际字段名），
+	// 回落旧字段 sign——修复网关清单文件签名链静默空转（字段名不匹配）。
+	if err := Verify(dst, mf.Full.SHA256, mf.Full.SigHex()); err != nil {
 		_ = os.Remove(dst)
 		return "", err
 	}
 	return dst, nil
 }
 
-// Verify 校验文件 SHA-256 与 Ed25519 签名（PubKeyHex 为空则跳过验签）。
+// Verify 校验文件 SHA-256 与 Ed25519 签名。
+// P0-SEC-20261203 fail-closed：
+//   - 公钥未注入（正式构建忘记 -X）→ 拒绝升级包，除非显式设置
+//     XDOWNLOAD_ALLOW_UNSIGNED_UPDATE=1（开发自测豁免）；
+//   - 公钥已注入但清单/包未带签名 → 拒绝（不允许"签了名的构建收无签名包"）。
+//     旧实现两条路都直接 return nil，等于把升级通道变成任意代码执行入口。
 func Verify(path, wantSHA, signHex string) error {
 	f, err := os.Open(path)
 	if err != nil {
@@ -239,8 +417,14 @@ func Verify(path, wantSHA, signHex string) error {
 	if wantSHA != "" && got != wantSHA {
 		return fmt.Errorf("sha256 mismatch: got %s want %s", got, wantSHA)
 	}
-	if PubKeyHex == "" || signHex == "" {
-		return nil // 开发构建：无签名链
+	if PubKeyHex == "" {
+		if os.Getenv(allowUnsignedEnv) == "1" {
+			return nil // 显式开发豁免：无签名链的开发构建
+		}
+		return errors.New("升级校验不可用：构建未注入验签公钥，拒绝安装未签名升级包（开发豁免请设 XDOWNLOAD_ALLOW_UNSIGNED_UPDATE=1）")
+	}
+	if signHex == "" {
+		return errors.New("升级包未携带签名，已拒绝（当前构建启用了签名校验）")
 	}
 	pub, err := hex.DecodeString(PubKeyHex)
 	if err != nil {
@@ -293,12 +477,23 @@ func startDetached(exe string) error {
 
 // olderThan 语义化版本比较：a < b。
 func olderThan(a, b string) bool {
-	return compareVer(a, b) < 0
+	return compareVersion(a, b) < 0
 }
 
-func compareVer(a, b string) int {
+// compareVersion 语义化版本比较（R-20261129-006）：
+// 逐段数值比较，正确处理 '1.1.10' > '1.1.9'（字符串序会误判为更小）。
+//   - v/V 前缀忽略（v1.1.9 == 1.1.9）；
+//   - 段数不等时缺失段按 0 补齐（1.2 == 1.2.0；1.2 < 1.2.1）；
+//   - 非数字段截断取前缀数字（1.1.9-beta 解析为 1.1.9；纯非法段为 0）。
+//
+// 返回 -1/0/1。
+func compareVersion(a, b string) int {
 	pa, pb := splitVer(a), splitVer(b)
-	for i := 0; i < 3; i++ {
+	n := len(pa)
+	if len(pb) > n {
+		n = len(pb)
+	}
+	for i := 0; i < n; i++ {
 		var ai, bi int
 		if i < len(pa) {
 			ai = pa[i]

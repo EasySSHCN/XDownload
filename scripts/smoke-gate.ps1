@@ -1,8 +1,8 @@
 ﻿# smoke-gate.ps1 —— XDownload 发版冒烟门禁（移植 EasySSH F-P-02，push/release 前强制执行）
 # 门禁项:
-#   1) 产物存在性（xdownload.exe 在交付目录）
-#   2) 嵌入标记校验（xdownload.addUri / settings-view / titlebar 三标记）
-#   3) 启动冒烟（分离启动 → 8 秒内 shell+core 双进程存活 + 16800 监听 → 强制结束）
+#   1) 产物存在性（dist\v<ver>\XDownload-<ver>-portable.exe）
+#   2) 嵌入标记校验（xdownload.addUri / view-settings / titlebar / set-dl-dir）
+#   3) 启动冒烟（隔离目录，单进程口径：进程数=1 + 16800 监听 + WebUI 200 → 强制结束）
 # 任一失败 → 中止发布并写入 release-log.md。
 # 应急绕过：-SkipSmoke（仅限应急发布，自动留痕）。
 param(
@@ -12,7 +12,7 @@ param(
 )
 $ErrorActionPreference = 'Stop'
 $root = Split-Path (Split-Path $PSScriptRoot -Parent) -Parent
-if (-not $Exe) { $Exe = Join-Path $root "desktop\src-tauri\target\release\xdownload-desktop.exe" }
+if (-not $Exe) { $Exe = Join-Path $root "dist\v$Version\XDownload-$Version-portable.exe" }
 
 function Write-GateLog([string]$Stage, [string]$Result, [string]$Reason = '') {
     $stamp = (Get-Date).ToString('yyyy-MM-dd HH:mm:ss')
@@ -51,17 +51,20 @@ New-Item -ItemType Directory -Force $tmp | Out-Null
 Copy-Item $Exe (Join-Path $tmp 'xdownload.exe') -Force
 Start-Process (Join-Path $tmp 'xdownload.exe') -WorkingDirectory $tmp
 Start-Sleep 8
-$shellOk = Get-Process | Where-Object { $_.Path -like "$tmp*" -and $_.Name -eq 'xdownload' }
-$coreOk  = Get-Process | Where-Object { $_.Path -like "$tmp*" -and $_.Name -eq 'xdownload-core' }
-$portOk  = netstat -ano | Select-String ':16800\s.*LISTENING'
+# SINGLE-PROCESS-20261202：R-20261129-001 起为真单进程（无 xdownload-core 子进程），
+# 旧双进程口径在此必假阴性 → 门禁改为：进程数=1 + 16800 监听 + WebUI 200。
+$procs = @(Get-Process | Where-Object { $_.Path -like "$tmp*" })
+$portOk  = netstat -ano | Select-String ':16800\s+.*LISTENING'
+$uiOk    = $false
+try { $r = Invoke-WebRequest -Uri 'http://127.0.0.1:16800/ui/?probe=1' -UseBasicParsing -TimeoutSec 5; $uiOk = ($r.StatusCode -eq 200) } catch {}
 Get-Process | Where-Object { $_.Path -like "$tmp*" } | Stop-Process -Force -ErrorAction SilentlyContinue
 Start-Sleep 1
 Remove-Item $tmp -Recurse -Force -ErrorAction SilentlyContinue
 
-if (-not $shellOk)  { Fail '冒烟: shell 进程未存活' }
-if (-not $coreOk)   { Fail '冒烟: core 进程未存活' }
+if ($procs.Count -ne 1) { Fail ("冒烟: 进程数=" + $procs.Count + "（单进程口径应为 1）") }
 if (-not $portOk)   { Fail '冒烟: 16800 未监听' }
-Write-Host '  ✓ 启动冒烟通过（shell+core 双进程 + 16800 监听，已清理）'
+if (-not $uiOk)     { Fail '冒烟: WebUI 非 200' }
+Write-Host '  ✓ 启动冒烟通过（单进程 + 16800 监听 + WebUI 200，已清理）'
 
 Write-GateLog '冒烟门禁' 'PASS'
 Write-Host "冒烟门禁 PASS ✓ (v$Version)" -ForegroundColor Green

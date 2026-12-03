@@ -1,9 +1,15 @@
 // Package persist implements crash-safe task state persistence:
-// atomic JSON snapshots every 5s plus human-readable `.xd` sidecar
-// export for cross-machine migration (design §3.2).
+// atomic JSON snapshots on a unified 5s heartbeat plus human-readable
+// `.xd` sidecar export/import for cross-machine migration (design §3.2).
+//
+// R-20261129-010 写放大治理：Upsert/Remove 只更新内存并标记 dirty，
+// 真正写盘由统一节拍（默认 5s）合并执行；关键事件（终态/暂停/删除/关停）
+// 调 Flush() 立即落盘。BT 任务每秒 persist 调用被节拍合并，崩溃窗口
+// 最多丢 5s 进度（BT 进度靠磁盘 BytesCompleted 自恢复，可接受）。
 package persist
 
 import (
+	"context"
 	"encoding/json"
 	"fmt"
 	"os"
@@ -11,34 +17,63 @@ import (
 	"sync"
 	"time"
 
+	"github.com/xdownload/xdownload/internal/core/integrity"
 	"github.com/xdownload/xdownload/internal/core/segmenter"
 )
 
-const sidecarMagic = "XDSIDECAR1"
+const (
+	sidecarMagic = "XDSIDECAR1"
+
+	// FlushInterval 统一落盘节拍（R-20261129-010）。
+	FlushInterval = 5 * time.Second
+)
+
+// Backend abstracts the persistence layer so a SQLite implementation can
+// be swapped in later without touching callers (R-20261129-010 ③：本期只留
+// 接口不迁移；TaskRow 已按 SQLite `task` 表 shape 定义).
+type Backend interface {
+	// Upsert records one task snapshot (memory/dirty only for JSON store).
+	Upsert(row *TaskRow)
+	// Remove deletes a task row.
+	Remove(id string)
+	// All returns every stored row (crash recovery set).
+	All() []*TaskRow
+	// Flush persists pending dirty state immediately.
+	Flush()
+}
 
 // TaskRow mirrors the SQLite `task` table shape so a later SQLite backend
 // can be swapped in without touching callers (design §3.2 schema).
 type TaskRow struct {
-	ID         string `json:"id"`
-	URIs       string `json:"uris"` // json array of source urls
-	State      string `json:"state"`
-	Dir        string `json:"dir"`
-	Out        string `json:"out"`
-	Total      int64  `json:"total"`
-	Done       int64  `json:"done"`
-	ETag       string `json:"etag"`
-	LastMod    string `json:"last_modified"`
-	CreatedAt  int64  `json:"created_at"`
-	UpdatedAt  int64  `json:"updated_at"`
-	FinishedAt int64  `json:"finished_at,omitempty"` // 终态/暂停冻结点（已用时长用）
-	Segments   []segmenter.Segment `json:"segments,omitempty"`
+	ID         string              `json:"id"`
+	URIs       string              `json:"uris"` // json array of source urls
+	State      string              `json:"state"`
+	Dir        string              `json:"dir"`
+	Out        string              `json:"out"`
+	Total      int64               `json:"total"`
+	Done       int64               `json:"done"`
+	ETag       string              `json:"etag"`
+	LastMod    string              `json:"last_modified"`
+	CreatedAt  int64               `json:"created_at"`
+	UpdatedAt  int64               `json:"updated_at"`
+	FinishedAt int64                       `json:"finished_at,omitempty"` // 终态/暂停冻结点（已用时长用）
+	Segments   []segmenter.Segment         `json:"segments,omitempty"`
+	// BTERR-20261202：任务失败原因落盘（与 Task.ErrMsg 同源）。
+	// 修复重启后 error 任务看不到失败原因（如"磁力元数据超时"）的问题。
+	ErrorMessage string `json:"errorMessage,omitempty"`
+	// Fingerprint 本地指纹表（R-20261129-012 ③：path,size,sha256,mtime，
+	// 为离线秒传/网盘 API 预留；mtime 变化即失效重算）
+	Fingerprint *integrity.Fingerprint `json:"fingerprint,omitempty"`
 }
 
 // Store persists tasks as an atomic JSON file in the data dir.
+// Implements Backend.
 type Store struct {
 	mu     sync.Mutex
 	dir    string
 	rows   map[string]*TaskRow
+	dirty  bool
+	flushes int // 测试/观测用：实际写盘次数（写放大治理验收指标）
 }
 
 // Open prepares the persistence dir.
@@ -49,6 +84,39 @@ func Open(dir string) (*Store, error) {
 	s := &Store{dir: dir, rows: map[string]*TaskRow{}}
 	s.load()
 	return s, nil
+}
+
+// Run starts the unified flush heartbeat until ctx is cancelled.
+// 每个节拍只写一次盘（有 dirty 才写），合并所有每秒级 Upsert。
+func (s *Store) Run(ctx context.Context, interval time.Duration) {
+	tick := time.NewTicker(interval)
+	defer tick.Stop()
+	for {
+		select {
+		case <-ctx.Done():
+			return
+		case <-tick.C:
+			s.Flush()
+		}
+	}
+}
+
+// Flush writes dirty state to disk immediately (atomic tmp → rename).
+func (s *Store) Flush() {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if !s.dirty {
+		return
+	}
+	s.dirty = false
+	s.flushLocked()
+}
+
+// Flushes reports how many actual disk writes happened (write-amplification metric).
+func (s *Store) Flushes() int {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return s.flushes
 }
 
 func (s *Store) file() string { return filepath.Join(s.dir, "tasks.json") }
@@ -66,21 +134,22 @@ func (s *Store) load() {
 	}
 }
 
-// Upsert records one task snapshot.
+// Upsert records one task snapshot in memory only; the unified heartbeat
+// (Run/Flush) does the actual disk write — R-20261129-010 写放大治理.
 func (s *Store) Upsert(row *TaskRow) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	row.UpdatedAt = time.Now().Unix()
 	s.rows[row.ID] = row
-	s.flushLocked()
+	s.dirty = true
 }
 
-// Remove deletes a task row.
+// Remove deletes a task row; flushed by heartbeat or explicit Flush().
 func (s *Store) Remove(id string) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	delete(s.rows, id)
-	s.flushLocked()
+	s.dirty = true
 }
 
 // All returns every stored row (crash recovery set).
@@ -108,7 +177,9 @@ func (s *Store) flushLocked() {
 	if err := os.WriteFile(tmp, b, 0o644); err != nil {
 		return
 	}
-	os.Rename(tmp, s.file())
+	if err := os.Rename(tmp, s.file()); err == nil {
+		s.flushes++
+	}
 }
 
 // ExportSidecar writes a human-inspectable `.xd` migration file:
@@ -129,4 +200,31 @@ func (s *Store) ExportSidecar(id, path string) error {
 		return err
 	}
 	return os.WriteFile(path, b, 0o644)
+}
+
+// ImportSidecar reads a `.xd` sidecar file written by ExportSidecar and
+// registers the task as a new row (id preserved; colliding ids are replaced).
+// R-20261129-010 ②：补齐导入侧，与 ExportSidecar 对称。
+func (s *Store) ImportSidecar(path string) (*TaskRow, error) {
+	b, err := os.ReadFile(path)
+	if err != nil {
+		return nil, err
+	}
+	var env struct {
+		Magic string  `json:"magic"`
+		Task  *TaskRow `json:"task"`
+	}
+	if err := json.Unmarshal(b, &env); err != nil {
+		return nil, fmt.Errorf("sidecar %s: %w", path, err)
+	}
+	if env.Magic != sidecarMagic || env.Task == nil || env.Task.ID == "" {
+		return nil, fmt.Errorf("sidecar %s: invalid format", path)
+	}
+	row := env.Task
+	row.UpdatedAt = time.Now().Unix()
+	s.mu.Lock()
+	s.rows[row.ID] = row
+	s.dirty = true
+	s.mu.Unlock()
+	return row, nil
 }

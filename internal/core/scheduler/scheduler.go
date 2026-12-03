@@ -18,6 +18,9 @@ import (
 
 	"github.com/xdownload/xdownload/internal/config"
 	"github.com/xdownload/xdownload/internal/core/bt"
+	"github.com/xdownload/xdownload/internal/core/indexhub"
+	"github.com/xdownload/xdownload/internal/core/integrity"
+	"github.com/xdownload/xdownload/internal/core/limit"
 	"github.com/xdownload/xdownload/internal/core/multiuri"
 	"github.com/xdownload/xdownload/internal/core/persist"
 	"github.com/xdownload/xdownload/internal/core/segmenter"
@@ -49,12 +52,24 @@ type Task struct {
 	LastMod  string            `json:"-"`
 	ErrMsg   string            `json:"errorMessage,omitempty"`
 	Segments []segmenter.Segment `json:"-"`
+	// BTPHASE-20261202：BT/磁力任务元数据发现阶段的细分提示（"正在发现节点…"）。
+	// 空串 = 无细分阶段（HTTP 任务恒空；BT 拿到元数据或失败后清空）。
+	// 与 aria2 兼容层无关的扩展字段，仅 WebUI 展示。
+	StatusText string `json:"statusText,omitempty"`
+
+	// P5 INTEGRITY（R-20261129-012）：终态后台异步校验结果
+	Fingerprint *integrity.Fingerprint `json:"-"` // 本地指纹（path,size,sha256,mtime）③
+	Verified    bool                   `json:"verified"`
+	VerifyErr   string                 `json:"verifyError,omitempty"`
 
 	pool    *multiuri.Pool
 	cancel  context.CancelFunc
 	created time.Time
 	// bt 当前 BT/磁力会话（BTDEL-20261128：Remove 时连数据一起删）
 	bt *bt.Torrent
+	// CONNS-20261202：HTTP 连接快照集散点（runTask 时注入；BT 任务恒 nil，
+	// BT 侧连接信息走 bt.Torrent.PeerSnapshot）
+	connHub *segmenter.ConnHub
 	// ELAPSED-20261128：任务进入终态（done/error）或被暂停的时间点。
 	// 已用时长 = finished(非零)-created，否则 now-created；避免已完成任务
 	// 时长持续增长。
@@ -82,6 +97,16 @@ func (t *Task) finishAt() {
 // resume 清除冻结点（重新开始计时）。
 func (t *Task) resume() { t.finished = time.Time{} }
 
+// BTSession 返回 BT/磁力会话句柄（RPC 任务详情面板用），无会话返回 nil。
+func (t *Task) BTSession() *bt.Torrent { return t.bt }
+
+// Segments 返回分片位图快照（RPC 任务详情面板用）。
+func (t *Task) SegSnapshot() []segmenter.Segment { return t.Segments }
+
+// ConnHub 返回 HTTP 连接快照集散点（CONNS-20261202 详情面板连接列表；
+// nil = 非 HTTP 任务或本轮未运行，无数据）。
+func (t *Task) ConnHub() *segmenter.ConnHub { return t.connHub }
+
 // Scheduler owns tasks, workers and persistence.
 type Scheduler struct {
 	mu       sync.Mutex
@@ -95,9 +120,44 @@ type Scheduler struct {
 	DirOverride string
 	BT       *bt.Manager // 可选：BT/磁力子系统（桌面模式注入）
 	btCfg    config.BTCfg
+	// LIMIT-20261129-009：三级限速下行两级（KB/s，0=不限速），设置页可热更
+	limitMu        sync.Mutex
+	globalDownKB   int64
+	taskDownKB     int64
+	// P5 INTEGRITY（R-20261129-012 ①）：设置页校验开关（默认整文件开/分块关）
+	verifyMu    sync.Mutex
+	verifySHA   bool
+	verifyBlocks bool
+	// P8 IDXHUB（R-20261129-014）：镜像索引服务客户端（nil/未启用=零行为差异）
+	indexhub *indexhub.Client
 	ctx      context.Context
 	cancel   context.CancelFunc
 	wg       sync.WaitGroup
+}
+
+// SetVerifyConfig 热更校验开关（整文件 SHA-256 / 4MB 分块校验）。
+func (s *Scheduler) SetVerifyConfig(shaOn, blocksOn bool) {
+	s.verifyMu.Lock()
+	s.verifySHA, s.verifyBlocks = shaOn, blocksOn
+	s.verifyMu.Unlock()
+}
+
+// SetIndexHub 注入镜像索引服务客户端（P8）；nil = 禁用。
+func (s *Scheduler) SetIndexHub(c *indexhub.Client) { s.indexhub = c }
+
+// ApplyLimits 热更新全局下行/任务级下行限速（KB/s，0=不限速）。
+// 已在跑的任务下一个 tick 起按新值生效（每任务限速器每秒重建）。
+func (s *Scheduler) ApplyLimits(globalDownKB, taskKB int64) {
+	s.limitMu.Lock()
+	s.globalDownKB, s.taskDownKB = globalDownKB, taskKB
+	s.limitMu.Unlock()
+}
+
+// downLimiter 返回当前配置下的组合下行限速器。
+func (s *Scheduler) downLimiter() *limit.Down {
+	s.limitMu.Lock()
+	defer s.limitMu.Unlock()
+	return limit.NewDown(s.globalDownKB, s.taskDownKB)
 }
 
 // New creates a scheduler bound to a data dir.
@@ -127,10 +187,14 @@ func NewWithCfg(dataDir string, maxConcurrent int, btCfg *config.BTCfg, cacheDir
 		dataDir: dataDir,
 		maxConc: maxConcurrent,
 		btCfg:   *btCfg,
+		verifySHA: true, // P5 ①：设置页校验开关默认开
 		ctx:     ctx,
 		cancel:  cancel,
 	}
 	s.restore()
+	// R-20261129-010：统一 5s 节拍落盘。所有 persist(Upsert) 只更新内存，
+	// 真正写盘由此节拍合并执行；BT 每秒 persist 被合并，崩溃窗口 ≤5s。
+	go s.store.Run(ctx, persist.FlushInterval)
 	return s, nil
 }
 
@@ -151,6 +215,8 @@ func (s *Scheduler) restore() {
 			Total: row.Total, Done: row.Done, ETag: row.ETag, LastMod: row.LastMod,
 			State: state, created: time.Unix(row.CreatedAt, 0),
 			pool: multiuri.NewPool(uris),
+			// BTERR-20261202：恢复落盘的失败原因，重启后 UI 可见
+			ErrMsg: row.ErrorMessage,
 		}
 		if row.FinishedAt > 0 {
 			t.finished = time.Unix(row.FinishedAt, 0)
@@ -198,6 +264,20 @@ func (s *Scheduler) AddURI(uris []string, dir, out string) (*Task, error) {
 	s.order = append(s.order, t.ID)
 	s.mu.Unlock()
 
+	// P8 IDXHUB（R-20261129-014）：并行后台查询镜像索引，结果以 suggested
+	// 信任级并入源池；3s 超时/失败静默降级（不阻塞、不报错、零行为差异当禁用）。
+	if ih := s.indexhub; ih != nil && ih.Enabled() {
+		s.wg.Add(1)
+		go func() {
+			defer s.wg.Done()
+			lctx, lcancel := context.WithTimeout(s.ctx, indexhub.Timeout+time.Second)
+			defer lcancel()
+			if mirrors := ih.Lookup(lctx, uris[0]); len(mirrors) > 0 {
+				t.pool.AddSuggested(mirrors)
+			}
+		}()
+	}
+
 	// BT/磁力分支：magnet: 前缀走 BT 子系统
 	if s.BT != nil && strings.HasPrefix(uris[0], "magnet:") {
 		s.wg.Add(1)
@@ -215,13 +295,19 @@ func (s *Scheduler) runBTTask(t *Task, magnet string) {
 	ctx, cancel := context.WithCancel(s.ctx)
 	t.cancel = cancel
 	t.State = StateRunning
+	// BTPHASE-20261202：元数据发现阶段给 UI 细分提示，替代"正在下载 0%"假象
+	t.StatusText = btPhaseText(-1, -1)
 	s.persist(t)
 
-	btT, err := s.BT.AddMagnetIn(t.Dir, magnet)
+	btT, err := s.BT.AddMagnetIn(t.Dir, magnet, func(seeds, peers int) {
+		t.StatusText = btPhaseText(seeds, peers)
+	})
+	t.StatusText = "" // 成败均清空发现阶段提示
 	if err != nil {
 		t.State, t.ErrMsg = StateError, err.Error()
 		t.finishAt()
 		s.persist(t)
+		s.store.Flush() // R-20261129-010：错误终态立即落盘
 		return
 	}
 	t.bt = btT
@@ -242,9 +328,10 @@ func (s *Scheduler) runBTTask(t *Task, magnet string) {
 			t.Speed = read - prevRead
 			prevRead = read
 			if done >= total && total > 0 {
-				t.State, t.Done, t.Speed = StateDone, t.Total, 0
+			t.State, t.Done, t.Speed = StateDone, t.Total, 0
 				t.finishAt()
 				s.persist(t)
+				s.store.Flush() // R-20261129-010：终态立即落盘
 				// 做种限制：比例/时间达标即停（保留数据）
 				go func() {
 					cfg := s.btCfg
@@ -266,6 +353,15 @@ func (s *Scheduler) runBTTask(t *Task, magnet string) {
 			s.persist(t)
 		}
 	}
+}
+
+// btPhaseText BTPHASE-20261202：BT 元数据发现阶段的 UI 提示文案。
+// seeds/peers < 0 表示尚无统计（任务刚添加）；两者均 ≤0 表示还没连上任何节点。
+func btPhaseText(seeds, peers int) string {
+	if seeds < 0 || (peers <= 0 && seeds <= 0) {
+		return "正在发现节点（DHT/Tracker，最长等待 3 分钟）"
+	}
+	return fmt.Sprintf("正在发现节点：已连接 %d 节点 / %d 做种", peers, seeds)
 }
 
 func guessName(uri string) string {
@@ -293,6 +389,8 @@ func (s *Scheduler) persist(t *Task) {
 		ETag: t.ETag, LastMod: t.LastMod, CreatedAt: t.created.Unix(),
 		FinishedAt: finishedUnix(t.finished),
 		Segments:   t.Segments,
+		Fingerprint: t.Fingerprint, // P5 ③：本地指纹随任务落盘
+		ErrorMessage: t.ErrMsg,     // BTERR-20261202：失败原因落盘
 	})
 }
 
@@ -356,6 +454,7 @@ func (s *Scheduler) Pause(id string) error {
 	t.State = StatePaused
 	t.finishAt()
 	s.persist(t)
+	s.store.Flush() // R-20261129-010：暂停立即落盘
 	return nil
 }
 
@@ -384,37 +483,82 @@ func (s *Scheduler) Remove(id string) error {
 		}
 	}
 	s.store.Remove(id)
+	s.store.Flush() // R-20261129-010：删除立即落盘
 	return nil
 }
 
 func (s *Scheduler) runTask(ctx context.Context, t *Task) {
-	urls := t.pool.Pick()
-	probe, err := segmenter.Probe(ctx, urls[0], s.client)
-	if err != nil {
-		for _, u := range urls[1:] {
-			probe, err = segmenter.Probe(ctx, u, s.client)
-			if err == nil {
-				break
-			}
-		}
+	// R-20261129-011 ⑤③ + R-20261129-014 P8: probe every mirror candidate
+	// exhaustively; anchors come ONLY from trusted (user-entered) sources —
+	// indexhub-suggested mirrors are consistency-probed afterwards but never
+	// anchor. First trusted success anchors ETag+Size, mismatches are demoted
+	// to backup-only (failover, never parallel-mixed), failures are demoted.
+	urls := t.pool.PickTrusted()
+	var probe *segmenter.ProbeResult
+	anchor := ""
+	for _, u := range urls {
+		pr, err := segmenter.Probe(ctx, u, s.client)
 		if err != nil {
-			t.State, t.ErrMsg = StateError, err.Error()
-			t.finishAt()
-			s.persist(t)
-			return
+			t.pool.Demote(u) // failed source stays a penalised candidate
+			continue
 		}
+		if probe == nil {
+			probe, anchor = pr, u // ③ anchor: first probe success wins
+			t.pool.SetProbe(u, pr.ETag, pr.TotalSize)
+			continue
+		}
+		mismatch := (pr.ETag != "" && probe.ETag != "" && pr.ETag != probe.ETag) ||
+			(pr.TotalSize > 0 && probe.TotalSize > 0 && pr.TotalSize != probe.TotalSize)
+		if mismatch {
+			t.pool.MarkBackup(u) // ③ downgrade to failover-only
+		} else {
+			t.pool.SetProbe(u, pr.ETag, pr.TotalSize)
+		}
+	}
+	// P8: suggested (indexhub) mirrors are consistency-probed against the
+	// anchor but can never become it — mismatch ⇒ backup-only, match ⇒
+	// SetProbe (they join P4 parallel scheduling from the pool anyway).
+	for _, u := range t.pool.PickSuggested() {
+		pr, err := segmenter.Probe(ctx, u, s.client)
+		if err != nil {
+			t.pool.Demote(u)
+			continue
+		}
+		if probe == nil {
+			continue // no anchor available; suggested stays probe-less
+		}
+		mismatch := (pr.ETag != "" && probe.ETag != "" && pr.ETag != probe.ETag) ||
+			(pr.TotalSize > 0 && probe.TotalSize > 0 && pr.TotalSize != probe.TotalSize)
+		if mismatch {
+			t.pool.MarkBackup(u)
+		} else {
+			t.pool.SetProbe(u, pr.ETag, pr.TotalSize)
+		}
+	}
+	if probe == nil {
+		t.State, t.ErrMsg = StateError, fmt.Sprintf("probe failed on all %d uri(s)", len(urls))
+		t.finishAt()
+		s.persist(t)
+		s.store.Flush() // R-20261129-010：错误终态立即落盘
+		return
 	}
 	t.Total = probe.TotalSize
 	dst := filepath.Join(t.Dir, t.Out)
 
 	segs := t.Segments
 	if len(segs) == 0 || !segmenter.ValidateResume(probe, segmenter.Bitmap{Segments: segs}, t.ETag, t.LastMod) {
-		n := segmenter.InitialSegs
 		if !probe.AcceptRanges || probe.TotalSize < segmenter.MinFileToSplit {
-			n = 1
+			segs = segmenter.NewSegments(probe.TotalSize, 1)
+		} else {
+			// P1-STEAL-20261203：新任务改用 ×8 工作窃取切片——
+			// 旧 4 大段模型把并发钉死在段数，慢连接攥着大段造成尾部塌缩；
+			// 切成"并发×8"量级的小片后快连接抢片、慢连接只拖自己一片。
+			// 纯函数规划，续传时位图逐字节一致才能对上。
+			segs = segmenter.NewSegmentsWorkStealing(probe.TotalSize, segmenter.InitialSegs)
 		}
-		segs = segmenter.NewSegments(probe.TotalSize, n)
 	}
+	// ④ legacy bitmaps (no version / no SourceURL) resume as
+	// single-source-compatible: dispatcher re-binds sources naturally.
 	t.ETag, t.LastMod = probe.ETag, probe.LastModified
 	t.State = StateRunning
 	t.Segments = segs
@@ -441,11 +585,30 @@ func (s *Scheduler) runTask(ctx context.Context, t *Task) {
 		}
 	}()
 
-	err = segmenter.Download(ctx, urls[0], dst, probe, t.Segments, t.ETag, t.LastMod, s.client,
+	s.verifyMu.Lock()
+	blocksOn := s.verifyBlocks
+	s.verifyMu.Unlock()
+	var tracker *integrity.Tracker
+	opts := []segmenter.DownloadOption{
+		segmenter.WithLimiter(s.downLimiter()), // LIMIT-20261129-009: 三级限速注入
+		segmenter.WithPool(t.pool),             // R-20261129-011: 多源 dispatcher 注入
+	}
+	// CONNS-20261202：连接快照集散点（每任务新实例，RPC 详情面板读取）
+	connHub := &segmenter.ConnHub{}
+	t.connHub = connHub
+	opts = append(opts, segmenter.WithConnHub(connHub))
+	if blocksOn {
+		// P5 ②：显式开启分块校验的任务在写盘旁路累积 4MB 块 hash
+		tracker = integrity.NewTracker(probe.TotalSize)
+		opts = append(opts, segmenter.WithBlockTracker(tracker))
+	}
+	err := segmenter.Download(ctx, anchor, dst, probe, t.Segments, t.ETag, t.LastMod, s.client,
 		func(bm segmenter.Bitmap) {
 			t.Segments = bm.Segments
 			s.persist(t)
-		})
+		},
+		opts...,
+	)
 	close(done)
 
 	if ctx.Err() != nil {
@@ -460,6 +623,172 @@ func (s *Scheduler) runTask(ctx context.Context, t *Task) {
 		t.finishAt()
 	}
 	s.persist(t)
+	s.store.Flush() // R-20261129-010：终态立即落盘
+
+	// P5 ①④：终态后台异步校验，不阻塞 UI/状态机
+	if err == nil {
+		s.wg.Add(1)
+		go func() {
+			defer s.wg.Done()
+			s.verifyTask(t, dst, tracker)
+		}()
+	}
+}
+
+// verifyTask runs after the task reaches StateDone: strong-ETag short-circuit
+// ①, mtime-invalidated fingerprint reuse ④, whole-file SHA-256, and when
+// block verification is enabled ② the corrupted 4MB blocks are repaired by
+// re-pulling only their span.
+func (s *Scheduler) verifyTask(t *Task, dst string, tracker *integrity.Tracker) {
+	s.verifyMu.Lock()
+	shaOn, blocksOn := s.verifySHA, s.verifyBlocks
+	s.verifyMu.Unlock()
+	if !shaOn || t.Total <= 0 {
+		return
+	}
+	finish := func() { s.persist(t); s.store.Flush() }
+	defer finish()
+
+	// fingerprint quick path ④：mtime+size 未变直接复用
+	if integrity.FingerprintValid(t.Fingerprint, dst) {
+		t.Verified = true
+		finish()
+		return
+	}
+	// ① 强 ETag（quoted 32/64-hex）即视为整文件摘要，零读取校验
+	if hexSha := integrity.StrongETagHex(t.ETag); hexSha != "" {
+		mtime := fileMTime(dst)
+		t.Fingerprint = &integrity.Fingerprint{Path: dst, Size: t.Total, SHA256: hexSha, MTime: mtime}
+		t.Verified = true
+		finish()
+		return
+	}
+	sha, err := integrity.SHA256File(dst)
+	if err != nil {
+		t.VerifyErr = err.Error()
+		finish()
+		return
+	}
+	mtime := fileMTime(dst)
+	t.Fingerprint = &integrity.Fingerprint{Path: dst, Size: t.Total, SHA256: sha, MTime: mtime}
+
+	// ② BCID 式分块校验：坏块仅重拉对应 4MB span
+	if blocksOn && tracker != nil && tracker.Complete() {
+		const maxRounds = 3
+		for round := 0; round < maxRounds; round++ {
+			bad, err := integrity.VerifyBlocks(dst, t.Total, tracker.Blocks())
+			if err != nil {
+				t.VerifyErr = err.Error()
+				finish()
+				return
+			}
+			if len(bad) == 0 {
+				t.Verified = true
+				if sha2, err := integrity.SHA256File(dst); err == nil {
+					t.Fingerprint.SHA256 = sha2
+				}
+				finish()
+				return
+			}
+			for _, sp := range bad {
+				if !s.repairSpan(t, dst, sp) {
+					t.VerifyErr = fmt.Sprintf("block repair failed at [%d,%d)", sp.Start, sp.End)
+					finish()
+					return
+				}
+			}
+		}
+		t.VerifyErr = "block verification did not converge"
+		finish()
+		return
+	}
+	t.Verified = true
+	finish()
+}
+
+// repairSpan re-pulls one corrupted span (a 4MB block inside its original
+// segment) from the pool sources, best-first, demoting failures.
+func (s *Scheduler) repairSpan(t *Task, dst string, sp integrity.Span) bool {
+	var candidates []string
+	seen := map[string]bool{}
+	add := func(u string) {
+		if u != "" && !seen[u] {
+			seen[u] = true
+			candidates = append(candidates, u)
+		}
+	}
+	for _, u := range t.pool.Pick() {
+		add(u)
+	}
+	add(t.pool.FallbackURL())
+	const triesPerSource = 2
+	for _, u := range candidates {
+		for try := 0; try < triesPerSource; try++ {
+			if repairRange(s.ctx, u, dst, sp, t.ETag, s.client) {
+				t.pool.Report(u, sp.End-sp.Start, 0, false)
+				return true
+			}
+			t.pool.Demote(u) // ② 失败源降权，换下一候选
+		}
+	}
+	return false
+}
+
+// repairRange fetches exactly [sp.Start, sp.End) and writes it at offset.
+func repairRange(ctx context.Context, url, dst string, sp integrity.Span, etag string, client *http.Client) bool {
+	f, err := os.OpenFile(dst, os.O_WRONLY, 0o644)
+	if err != nil {
+		return false
+	}
+	defer f.Close()
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, url, nil)
+	if err != nil {
+		return false
+	}
+	req.Header.Set("Range", fmt.Sprintf("bytes=%d-%d", sp.Start, sp.End-1))
+	if etag != "" {
+		req.Header.Set("If-Range", etag)
+	}
+	resp, err := client.Do(req)
+	if err != nil {
+		return false
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode != http.StatusPartialContent && !(resp.StatusCode == http.StatusOK && sp.Start == 0) {
+		return false
+	}
+	bp := integrity.GetBuf()
+	defer integrity.PutBuf(bp)
+	buf := *bp
+	off := sp.Start
+	remain := sp.End - sp.Start
+	for remain > 0 {
+		n, rerr := resp.Body.Read(buf)
+		if n > 0 {
+			if int64(n) > remain {
+				n = int(remain) // 200-fallback overshoot guard
+			}
+			if _, err := f.WriteAt(buf[:n], off); err != nil {
+				return false
+			}
+			off += int64(n)
+			remain -= int64(n)
+		}
+		if rerr != nil {
+			return remain <= 0
+		}
+		if ctx.Err() != nil {
+			return false
+		}
+	}
+	return true
+}
+
+func fileMTime(path string) int64 {
+	if fi, err := os.Stat(path); err == nil {
+		return fi.ModTime().UnixNano()
+	}
+	return 0
 }
 
 // DefaultDir returns the default download directory (exposed to WebUI).
@@ -527,4 +856,5 @@ func (s *Scheduler) Shutdown() {
 	for _, t := range s.List(nil) {
 		s.persist(t)
 	}
+	s.store.Flush() // R-20261129-010：关停前统一落盘
 }

@@ -1,4 +1,4 @@
-﻿# XDownload 一键构建链 v2（固化 2026-11-27 基线全部经验）
+# XDownload 一键构建链 v2（固化 2026-11-27 基线全部经验）
 # 用法: .\build.ps1 [-Sign] [-Deploy]
 # 经验固化:
 #   1) 所有非 ASCII 文件操作一律 [IO.File] UTF-8 严格读写（禁 Set-Content）
@@ -88,9 +88,16 @@ Step "7/8 交付校验" {
     if (-not $text.Contains($marker)) { throw "嵌入校验失败: 缺少 $marker" }
   }
   Write-Host "嵌入标记校验通过 ✓"
-  if ($Sign -and (Test-Path (Join-Path $PSScriptRoot "keys\private.key"))) {
-    & (Join-Path $root "xd-tools.exe") sign $exe (Join-Path $PSScriptRoot "keys\private.key")
-    Write-Host "Ed25519 签名完成"
+  if ($Sign) {
+    # P0-SEC-20261203：私钥已移出 git（secrets/ 不入库），旧位置仅作过渡兜底
+    $privKey = Join-Path $goDir "secrets\keys\private.key"
+    if (-not (Test-Path $privKey)) { $privKey = Join-Path $PSScriptRoot "keys\private.key" }
+    if (Test-Path $privKey) {
+      & (Join-Path $root "xd-tools.exe") sign $exe $privKey
+      Write-Host "Ed25519 签名完成"
+    } else {
+      Write-Host "未找到 secrets\keys\private.key，跳过签名" -ForegroundColor Yellow
+    }
   }
 }
 

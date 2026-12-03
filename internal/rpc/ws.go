@@ -54,6 +54,9 @@ func (s *Server) snapshotJSON() []byte {
 			"downloadSpeed":   fmt2s(t.Speed),
 			"created":         fmt2s(t.Created().Unix()),
 			"elapsed":         fmt2s(t.ElapsedSec()),
+			// BTERR/BTPHASE-20261202：失败原因与 BT 发现阶段提示随 WS 快照下发
+			"errorMessage": t.ErrMsg,
+			"statusText":   t.StatusText,
 			"files": []map[string]any{{
 				"path":     t.Out,
 				"fullPath": filepath.ToSlash(filepath.Join(t.Dir, t.Out)),
