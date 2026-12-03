@@ -382,3 +382,45 @@
 - 2026-12-03 23:15:00 [dev-machine] v未发版 R-20261203-002(X-01) 代码实现完成 — 客户端 latest.json Ed25519 清单签名验签落地（internal/update：规范串 version/url/sha256/size 固定顺序手工拼接+内嵌公钥+缺签名/坏签名拒收+Asset signature 字段修复）+ regen-ota.ps1 v3 签名步骤 + xd-tools sign-manifest/verify-manifest；随下一版本发布生效；服务器侧 PHP 信封下线清单 docs/release/服务器侧待下线清单-OTA信封遗迹-R-20261203-002.md
 
 - 2026-12-04 00:43:16 [server] 服务器侧 OTA 信封遗迹下线完成（check.php/信封密钥归档，nginx 路由摘除，check 返回纯 Manifest+sig）——归档 /www/backup/ota-envelope-retired-20261204/API-update（md5 集合校验一致）；nginx xdownload.cn.conf 备份 .bak-ota-retire-202612040037 后对官网域加 /API/update/ deny（api 域 api-protect.conf 原有 deny 即摘除完成态）；latest.json 就地补签 v1.3.1 sig=a0323916…2208（备份 latest.json.bak-202612040038，线上 xd-tools verify-manifest PASS）；S2 密钥文件实测不存在（引用随 check.php 归档消失）；S3 后台无写清单实现=收编只读成立；证据 docs/release/server-offboard-evidence-R-20261203-002.md
+- 2026-12-04 00:45:46 [repo-hygiene] 仓库卫生收口（用户批准）：reqpool/ 入 .gitignore；257a782（含 reqpool+Ed25519 私钥）全历史 filter-branch 清除并强推重写——gitee main/tag 完成（a108575/5042982），origin main 完成（a108575）、tag v1.1.2 因 github.com 网络抖动后台重试中；Ed25519 文件签名密钥轮换：新公钥 3b7bc753…22758b 入 scripts/keys/public.key（随 a108575），新私钥 scripts/keys/private.key（gitignored，build -Sign fallback 生效）与 secrets/keys/private.key 双落位，旧私钥归档 secrets/keys/private.key.retired-20261204；正反自检 verify OK / FAILED；影响口径：旧客户端（v1.3.0 及更早，内嵌旧公钥）对新签名包将验签失败转手动下载提示，v1.3.1 起新钥自洽
+- 2026-12-04 01:22:37 [dev-machine] v1.3.2 冒烟门禁: PASS
+- 2026-12-04 01:23:35 v1.3.2 官网门禁(Local) FAIL: [G4] 当前版本卡片文件名均在 SHA256SUMS 内（卡片 13 个引用） → 缺: XDownload-1.3.2-win32-x64-portable.zip,XDownload-src-1.3.2.tar.gz ; [G4] 当前版本卡片文件名均在 dist 实存 → 缺: XDownload-1.3.2-win32-x64-portable.zip,XDownload-src-1.3.2.tar.gz ; [G6] version.txt = v1.3.1
+- 2026-12-04 01:23:49 [dev-machine] v1.3.2 冒烟门禁: SKIPPED — 原因: 应急发布，人工负责
+- 2026-12-04 01:23:50 v1.3.2 包签名使用过渡私钥（密钥轮换 overlap）：B:\Users\ZhenAn\Documents\deepseek-harness\default-workspace\XDownload\XDownload\secrets\keys\private.key.retired-20261204
+- 2026-12-04 01:23:53 v1.3.2 OTA 清单生成（sha256=f582b75db4a1…，url=官网直链）
+- 2026-12-04 01:23:53 v1.3.2 官网内容回写提示: 密钥轮换过渡版：v1.3.2 包用留档旧钥签名（v1.3.1 客户端无感自动升级），v1.3.2 客户端已烧新公钥；含下载引擎升级与安全加固
+- 2026-12-04 01:23:53 v1.3.2 官网门禁(Local) FAIL: [G4] 当前版本卡片文件名均在 SHA256SUMS 内（卡片 13 个引用） → 缺: XDownload-1.3.2-win32-x64-portable.zip,XDownload-src-1.3.2.tar.gz ; [G4] 当前版本卡片文件名均在 dist 实存 → 缺: XDownload-1.3.2-win32-x64-portable.zip,XDownload-src-1.3.2.tar.gz
+- 2026-12-04 01:25:35 [dev-machine] v1.3.2 冒烟门禁: SKIPPED — 原因: 应急发布，人工负责
+- 2026-12-04 01:25:40 v1.3.2 包签名使用过渡私钥（密钥轮换 overlap）：B:\Users\ZhenAn\Documents\deepseek-harness\default-workspace\XDownload\XDownload\secrets\keys\private.key.retired-20261204
+- 2026-12-04 01:25:44 v1.3.2 OTA 清单生成（sha256=f582b75db4a1…，url=官网直链）
+- 2026-12-04 01:25:44 v1.3.2 官网内容回写提示: 密钥轮换过渡版：v1.3.2 包用留档旧钥签名（v1.3.1 客户端无感自动升级），v1.3.2 客户端已烧新公钥；含下载引擎升级与安全加固
+- 2026-12-04 01:25:44 v1.3.2 官网门禁(Local) FAIL: [G5] 历史行 = v1.3.1,v1.2.10
+- 2026-12-04 01:26:17 [dev-machine] v1.3.2 冒烟门禁: SKIPPED — 原因: 应急发布，人工负责
+- 2026-12-04 01:26:18 v1.3.2 包签名使用过渡私钥（密钥轮换 overlap）：B:\Users\ZhenAn\Documents\deepseek-harness\default-workspace\XDownload\XDownload\secrets\keys\private.key.retired-20261204
+- 2026-12-04 01:26:19 v1.3.2 OTA 清单生成（sha256=f582b75db4a1…，url=官网直链）
+- 2026-12-04 01:26:19 v1.3.2 官网内容回写提示: 密钥轮换过渡版：v1.3.2 包用留档旧钥签名（v1.3.1 客户端无感自动升级），v1.3.2 客户端已烧新公钥；含下载引擎升级与安全加固
+- 2026-12-04 01:26:19 v1.3.2 官网门禁(Local) PASS
+- 2026-12-04 01:29:01 [dev-machine] v1.3.2 冒烟门禁: SKIPPED — 原因: 应急发布，人工负责
+- 2026-12-04 01:29:02 v1.3.2 包签名使用过渡私钥（密钥轮换 overlap）：B:\Users\ZhenAn\Documents\deepseek-harness\default-workspace\XDownload\XDownload\secrets\keys\private.key.retired-20261204
+- 2026-12-04 01:29:03 v1.3.2 OTA 清单生成（sha256=f582b75db4a1…，url=官网直链）
+- 2026-12-04 01:29:03 v1.3.2 官网内容回写提示: 密钥轮换过渡版：v1.3.2 包用留档旧钥签名（v1.3.1 客户端无感自动升级），v1.3.2 客户端已烧新公钥；含下载引擎升级与安全加固
+- 2026-12-04 01:29:03 v1.3.2 官网门禁(Local) PASS
+- 2026-12-04 01:31:35 [dev-machine] v1.3.2 冒烟门禁: SKIPPED — 原因: 应急发布，人工负责
+- 2026-12-04 01:31:36 v1.3.2 包签名使用过渡私钥（密钥轮换 overlap）：B:\Users\ZhenAn\Documents\deepseek-harness\default-workspace\XDownload\XDownload\secrets\keys\private.key.retired-20261204
+- 2026-12-04 01:31:37 v1.3.2 OTA 清单生成（sha256=f582b75db4a1…，url=官网直链）
+- 2026-12-04 01:31:37 v1.3.2 官网内容回写提示: 密钥轮换过渡版：v1.3.2 包用留档旧钥签名（v1.3.1 客户端无感自动升级），v1.3.2 客户端已烧新公钥；含下载引擎升级与安全加固
+- 2026-12-04 01:31:37 v1.3.2 官网门禁(Local) PASS
+- 2026-12-04 01:37:42 v1.3.2 网关 OTA 清单部署完成（releases/versions/latest.json，纯 Manifest+Ed25519 清单签名，sig 线上验签通过）
+- 2026-12-04 01:38:15 v1.3.2 官网门禁(Remote) PASS
+- 2026-12-04 01:41:42 [dev-machine] v1.3.2 冒烟门禁: SKIPPED — 原因: 应急发布，人工负责
+- 2026-12-04 01:41:43 v1.3.2 包签名使用过渡私钥（密钥轮换 overlap）：B:\Users\ZhenAn\Documents\deepseek-harness\default-workspace\XDownload\XDownload\secrets\keys\private.key.retired-20261204
+- 2026-12-04 01:41:44 v1.3.2 OTA 清单生成（sha256=f582b75db4a1…，url=官网直链）
+- 2026-12-04 01:41:44 v1.3.2 官网内容回写提示: 密钥轮换过渡版：v1.3.2 包用留档旧钥签名（v1.3.1 客户端无感自动升级），v1.3.2 客户端已烧新公钥；含下载引擎升级与安全加固
+- 2026-12-04 01:41:46 v1.3.2 官网门禁(Local) PASS
+- 2026-12-04 01:44:10 v1.3.2 网关 OTA 清单部署完成（releases/versions/latest.json，纯 Manifest+Ed25519 清单签名，sig 线上验签通过）
+- 2026-12-04 01:44:17 v1.3.2 官网部署节点完成（远端备份后缀 .bak-202612040141）
+- 2026-12-04 01:44:34 v1.3.2 官网门禁(Remote) PASS
+- 2026-12-04 01:45:23 v1.3.2 GitHub Release 发布/补传完成
+- 2026-12-04 01:45:35 v1.3.2 Gitee Release 发布完成（id=1403882）
+- 2026-12-04 01:45:35 v1.3.2 需求池回写跳过（release-request.json 不存在）
+- 2026-12-04 01:45:35 v1.3.2 发布流程完成 ✓（v1.3.2 / 官网 v1.3.6）
