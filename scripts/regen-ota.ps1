@@ -38,11 +38,20 @@ $dist = Join-Path $root "dist\v$Version"
 # --- go 工具链（xd-tools sign-manifest / verify-manifest 调用）---
 $env:GOTOOLCHAIN = 'auto'
 if (Get-Command go -ErrorAction SilentlyContinue) { $go = 'go' }
-elseif (Test-Path 'C:\Users\ZhenAn\sdk\go1.25.0\bin\go.exe') { $go = 'C:\Users\ZhenAn\sdk\go1.25.0\bin\go.exe' }
-else { throw '未找到 go 工具链（PATH 或 C:\Users\ZhenAn\sdk\go1.25.0）' }
+$xdTools = Join-Path $root 'XDownload\xd-tools.exe'
+if (-not (Test-Path $xdTools)) { throw '未找到 XDownload\xd-tools.exe（先跑 build-single-portable 构建）' }
 
 if (-not $ManifestPrivKey) { $ManifestPrivKey = $env:XDOWNLOAD_OTA_MANIFEST_PRIVKEY }
-if (-not $ManifestPrivKey) { $ManifestPrivKey = Join-Path $root 'secrets\keys\manifest-ed25519.private.key' }
+if (-not $ManifestPrivKey) {
+    # PATHFIX-20261204：$root = 项目根（XDownload\），secrets 实际在 Go 仓库
+    # $root\XDownload\secrets\（P0-SEC-20261203 移入）——两处候选解析
+    $cands = @(
+        (Join-Path $root 'XDownload\secrets\keys\manifest-ed25519.private.key'),
+        (Join-Path $root 'secrets\keys\manifest-ed25519.private.key')
+    )
+    $found = $cands | Where-Object { Test-Path $_ } | Select-Object -First 1
+    if ($found) { $ManifestPrivKey = $found }
+}
 if (-not (Test-Path $ManifestPrivKey)) { throw "清单签名私钥不存在: $ManifestPrivKey（从发布凭据库 secrets-vault 取用，或设 XDOWNLOAD_OTA_MANIFEST_PRIVKEY；R-20261203-002）" }
 if (-not (Test-Path $KeyPath)) { throw "SSH 私钥不存在: $KeyPath" }
 $key = Join-Path $env:TEMP ('xd_ota_' + [guid]::NewGuid().ToString('N'))
@@ -76,7 +85,7 @@ $liveFile = Join-Path $env:TEMP ('xd_gw_live_' + [guid]::NewGuid().ToString('N')
 Push-Location $root
 try {
     Write-Host '==> 清单 Ed25519 签名（xd-tools sign-manifest，规范串与客户端同源实现）'
-    $mfSig = (& $go run ./cmd/xd-tools sign-manifest $mfFile $ManifestPrivKey 2>$null | Select-Object -Last 1)
+    $mfSig = (& $xdTools sign-manifest $mfFile $ManifestPrivKey 2>$null | Select-Object -Last 1)
     if ($LASTEXITCODE -ne 0 -or -not $mfSig -or $mfSig.Length -ne 128) { throw "清单签名失败（exit=$LASTEXITCODE）" }
     # 回填 sig：去掉清单结尾的 }（其前一成员为 full 对象），补逗号 + sig 行 + 收尾
     $trimmed = $mf.TrimEnd()
@@ -85,7 +94,7 @@ try {
     Get-Content $mfFile -Raw | ConvertFrom-Json | Out-Null   # JSON 自检
 
     Write-Host '==> 清单验签回环（xd-tools verify-manifest · 内嵌公钥自检=发布机私钥与客户端公钥配对检查）'
-    & $go run ./cmd/xd-tools verify-manifest $mfFile 2>$null
+    & $xdTools verify-manifest $mfFile 2>$null
     if ($LASTEXITCODE -ne 0) { throw '清单验签失败：发布机私钥与客户端内嵌公钥不配对或清单被改——禁止部署' }
 
     Write-Host '==> 上传发布包到网关 releases/<ver>/'
@@ -113,7 +122,7 @@ try {
     # R-20261203-002：线上响应必须带 sig 且通过客户端同源验签（验收标准：篡改任一字节 → 验签拒绝）
     if (-not $j.sig) { throw 'check 响应缺少 sig 字段（客户端将拒收无签名清单）' }
     [IO.File]::WriteAllText($liveFile, $resp, [Text.UTF8Encoding]::new($false))
-    & $go run ./cmd/xd-tools verify-manifest $liveFile 2>$null
+    & $xdTools verify-manifest $liveFile 2>$null
     if ($LASTEXITCODE -ne 0) { throw '线上清单验签失败：部署内容与签名不一致——立即回滚 latest.json.bak-TS' }
     Write-Host ("check 已返回 v{0}（sha256 {1}…，size={2}，url={3}，sig 验证通过 ✓）" -f $Version, $sha.Substring(0,12), $size, $Url)
     Add-Content (Join-Path $PSScriptRoot 'release-log.md') "- $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss') v$Version 网关 OTA 清单部署完成（releases/versions/latest.json，纯 Manifest+Ed25519 清单签名，sig 线上验签通过）" -Encoding UTF8

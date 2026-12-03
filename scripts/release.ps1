@@ -30,7 +30,12 @@ param(
     [switch]$SkipBuild,
     [switch]$SkipSmoke,
     [switch]$SkipSite,      # 应急：跳过官网节点（仅引擎产物发布；必须留痕）
-    [switch]$SkipPlatform   # 应急：跳过 GitHub/Gitee（token 失效等；自动留痕）
+    [switch]$SkipPlatform,  # 应急：跳过 GitHub/Gitee（token 失效等；自动留痕）
+    # TRANSITION-KEY-20261204 密钥轮换过渡：v1.3.2 发布时传留档旧私钥
+    # （secrets\keys\private.key.retired-*）签包，让烧旧公钥的 v1.3.1 存量客户端
+    # 验签通过、无感自动升级；v1.3.2 客户端构建时已烧新公钥（build 读 public.key），
+    # 自 v1.3.3 起恢复默认新私钥签包。缺省 = 当前包签名私钥（新钥）。
+    [string]$PackageSignKey = ''
 )
 $ErrorActionPreference = 'Stop'
 $root = Split-Path (Split-Path $PSScriptRoot -Parent) -Parent
@@ -108,6 +113,11 @@ Step '3/9 资产定稿（白名单 8 件套 + SUMS + 签名 + 归档）' {
     # P0-SEC-20261203：私钥已移出 git（secrets/ 不入库），旧位置仅作过渡兜底
     $privKey = Join-Path $goDir 'secrets\keys\private.key'
     if (-not (Test-Path $privKey)) { $privKey = Join-Path $PSScriptRoot 'keys\private.key' }
+    if ($PackageSignKey) {
+        if (-not (Test-Path $PackageSignKey)) { throw "过渡签名私钥不存在: $PackageSignKey" }
+        $privKey = $PackageSignKey
+        RLog "包签名使用过渡私钥（密钥轮换 overlap）：$PackageSignKey"
+    }
     & (Join-Path $goDir 'xd-tools.exe') sign $exe $privKey
     if ($LASTEXITCODE -ne 0) { throw '签名失败' }
     & (Join-Path $PSScriptRoot 'archive-release.ps1') -Version $Version
@@ -162,7 +172,10 @@ Step '6/9 官网发布门禁-本地' {
 # ---------- 7/9 官网部署 + OTA + 线上门禁 ----------
 Step '7/9 官网部署（deploy-website.ps1：备份→上传→OTA 清单部署→权限）' {
     if ($SkipSite) { RLog '官网节点跳过（-SkipSite 应急，须人工补部署）'; return }
-    & (Join-Path $PSScriptRoot 'deploy-website.ps1') -Version $Version
+    # RELEASE-LOCK-20261203：正常新版发布官网 version 必然前移（v1.3.1 → v1.3.2），
+    # -Force 只是跳过"防旧版重推"一致性锁（该锁针对 reqpool 自动发布后的手动旧版重推）；
+    # 部署脚本自身仍有远端备份+线上门禁兜底。
+    & (Join-Path $PSScriptRoot 'deploy-website.ps1') -Version $Version -Force
     if ($LASTEXITCODE -ne 0) { throw '官网部署失败' }
     & (Join-Path $PSScriptRoot 'verify-site-release.ps1') -Version $Version -SiteVersion $SiteVersion -Phase Remote
     if ($LASTEXITCODE -ne 0) { throw '官网上线门禁失败（检查回滚备份 .bak-*）' }

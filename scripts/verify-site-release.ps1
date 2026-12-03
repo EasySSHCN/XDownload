@@ -18,7 +18,7 @@ param(
     [Parameter(Mandatory=$true)][string]$SiteVersion,  # 官网语义化版本（不带 v）
     [ValidateSet('Local','Remote')][string]$Phase = 'Local',
     [string]$BaseUrl = 'https://xdownload.cn',
-    [string]$PrevAppVersion = '1.3.0'                 # 上一代 app 版本（G2 残留判据；随版本滚动 REL-20261202）
+    [string]$PrevAppVersion = '1.3.1'                 # 上一代 app 版本（G2 残留判据；随版本滚动 REL-20261202，v1.3.2 发布起为 1.3.1）
 )
 $ErrorActionPreference = 'Stop'
 $root = Split-Path (Split-Path $PSScriptRoot -Parent) -Parent
@@ -46,9 +46,12 @@ if ($Phase -eq 'Local') {
     }
 
     # [G2] 版本残留（上一代版本号 + 化石）：changelog 正文与下载页历史行豁免
+    # REL-20261202 豁免随版本滚动（此前硬编码 v1\.3\.0 是漏滚，v1.3.2 发布时会
+    # 把合法的 v1.3.1 历史行误判为残留）→ 豁免正则改为动态 PrevAppVersion。
     foreach ($p in @('index.html','download.html','en\index.html','en\download.html')) {
         $t = [IO.File]::ReadAllText((Join-Path $web $p), [Text.Encoding]::UTF8)
-        $stripped = [regex]::Replace($t, '<tr><td>v1\.3\.0</td>[\s\S]*?</tr>', '')   # 历史行豁免（随版本滚动 REL-20261202）
+        $histPat = '<tr><td>v{0}</td>[\s\S]*?</tr>' -f [regex]::Escape($PrevAppVersion)
+        $stripped = [regex]::Replace($t, $histPat, '')                             # 历史行豁免（随版本滚动 REL-20261202）
         $stripped = [regex]::Replace($stripped, '<div class="release">[\s\S]*', '')  # changelog 正文豁免
         $bad = [regex]::Matches($stripped, ("v{0}\b" -f [regex]::Escape($PrevAppVersion)))
         $bad += [regex]::Matches($stripped, 'v1\.1\.2')

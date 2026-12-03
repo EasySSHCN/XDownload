@@ -122,7 +122,9 @@ func main() {
 		}
 		canonical := update.BuildManifestCanonical(m)
 		sig := ed25519.Sign(priv, []byte(canonical))
-		fmt.Fprintln(os.Stderr, "canonical:", canonical)
+		// WMERGE-FIX-20261204：canonical 调试串原打 stderr——PS 5.1 发布脚本
+		// （$ErrorActionPreference=Stop + 2>$null）会因 native stderr 直接终止，
+		// 签名输出拿不到；规范串由调用方按需打印，此处保持 stdout 纯净。
 		fmt.Println(hex.EncodeToString(sig))
 	case "verify-manifest":
 		// 验证清单 sig 字段：默认用客户端内嵌公钥（update.ManifestPubKeyHex，

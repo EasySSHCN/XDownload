@@ -1,4 +1,4 @@
-# R-20261129-001 真单进程便携版构建：
+﻿# R-20261129-001 真单进程便携版构建：
 # 产物 = XDownload-<ver>-portable.exe（Go 引擎本体，含 WebUI/WebView2 窗口/托盘，
 # 无 Tauri 壳、无 xdownload-core.exe 子进程），输出到 ..\dist\v<ver>\。
 # 用法: .\build-single-portable.ps1 [-Version 1.1.10] [-SkipTests]
