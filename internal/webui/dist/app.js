@@ -318,8 +318,11 @@ function buildDetailRow(tk) {
   const tr = document.createElement("tr");
   tr.className = "detail-row";
   const td = document.createElement("td");
-  // MOBTABLE-20261203：窄屏隐藏已用时长列 → 跨列数同步减 1（name/progress/size/speed/actions）
-  td.colSpan = (selColVisible ? 1 : 0) + (isMobileLayout() ? 4 : 5);
+  // UI-1320-CONNFULL-20261204：colSpan 动态取表头真实列数——旧硬编码 5 列
+  // 比实际列数（名称/进度/大小/速度/时长/操作 = 6）少 1，详情面板右侧留出
+  // 一整列空白，连接表格被挤压。取 thead th 数保证任何列配置下都全宽。
+  const detailTable = tr.closest("table");
+  td.colSpan = detailTable ? detailTable.querySelectorAll("thead th").length : 6;
   const uri = (d.uris && d.uris[0]) || "";
   const dir = d.dir || String((tk.files && tk.files[0] && tk.files[0].fullPath) || "").replace(/[\\/][^\\/]*$/, "");
   const isBT = !!d.isBT;

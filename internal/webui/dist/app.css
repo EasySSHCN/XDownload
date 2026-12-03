@@ -521,3 +521,27 @@ body { display: flex; flex-direction: column; min-height: 100vh; }
   /* 操作列两按钮（删除/回传）纵向堆叠不撑爆行高 */
   .tasks td:last-child { white-space: nowrap; }
 }
+/* ---- UI-1320-CONNFULL-20261204：连接面板独占全宽行 + 明细表列宽治理 ---- */
+/* 旧布局：.td-conns-item 作为 grid 单元格只有一列宽（minmax 320px），
+   地址/来源列换行严重、19 条连接挤成竖条。改独占整行（与速度曲线/文件列表同款）。 */
+.task-detail .td-conns-item { grid-column: 1 / -1; }
+.conn-table-wrap { overflow-x: auto; width: 100%; }
+.conn-table { width: 100%; border-collapse: collapse; table-layout: auto; }
+.conn-table th, .conn-table td {
+  white-space: nowrap;      /* 端口/地址/状态等关键列禁止竖排换行 */
+  text-align: left;
+  padding: 4px 12px 4px 0;
+}
+.conn-table td code { white-space: nowrap; }
+.conn-table td.conn-src {
+  max-width: 320px;         /* 来源列长 URL 截断（悬停 title 有全文） */
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.conn-table td.conn-note {
+  color: var(--xd-muted);
+  max-width: 280px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.conn-table thead th { color: var(--xd-muted); font-weight: 600; border-bottom: 1px solid var(--xd-border, rgba(127,127,127,.25)); }
