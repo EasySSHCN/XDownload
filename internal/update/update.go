@@ -252,6 +252,15 @@ func (m *Manager) CheckNow() (*Manifest, bool, error) {
 		m.cachedAvailable, m.cachedVersion, m.cachedAt, m.blockedReason = false, "", time.Now(), ""
 		return nil, false, fmt.Errorf("升级清单解析失败: %w", err)
 	}
+	// EMPTY-MANIFEST-FIX：服务器对"已是最新版"返回空清单 {}（无 version/full
+	// 字段）——这是服务端的明确"无更新"语义，不是被篡改的清单；先于验签返回。
+	// 旧顺序会让最新版用户每次检查都吃到"清单缺少 Ed25519 签名"误报
+	// （2026-12-04 真机冒烟 xd-err 实证：ver=当前最新版 → 误报拒绝）。
+	// 有内容的清单缺签名/坏签名仍走下方 fail-closed 拒绝，安全语义不变。
+	if mf.Version == "" && mf.Full.URL == "" {
+		m.cachedAvailable, m.cachedVersion, m.cachedAt, m.blockedReason = false, "", time.Now(), ""
+		return nil, false, nil
+	}
 	// R-20261203-002：清单级 Ed25519 验签，先于一切信任决策（版本比较、
 	// min_supported 阻断线、下载地址均以清单内容为准，未验签前不可信）。
 	// 缺失/坏签名 → 明确报错上抛（RPC 层 fail(-1) 直达 UI），不再静默"无更新"。
