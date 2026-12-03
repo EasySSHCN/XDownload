@@ -7,3 +7,11 @@ portable.flag
 desktop/src-tauri/binaries/
 desktop/src-tauri/target/
 XDownload/
+
+# P0-SEC-20261203: 签名私钥离线保管（历史提交仍含旧 key，公开发布前必须换钥）
+secrets/
+scripts/keys/private.key
+scripts/keys/*/private.key
+
+# 仓库卫生（R-20261203-002 关联）：机密需求池禁入库（历史含 257a782 泄露，已重写清除+换钥）
+reqpool/
