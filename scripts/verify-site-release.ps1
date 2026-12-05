@@ -18,7 +18,7 @@ param(
     [Parameter(Mandatory=$true)][string]$SiteVersion,  # 官网语义化版本（不带 v）
     [ValidateSet('Local','Remote')][string]$Phase = 'Local',
     [string]$BaseUrl = 'https://xdownload.cn',
-    [string]$PrevAppVersion = '1.3.4'                 # 上一代 app 版本（G2 残留判据；随版本滚动 REL-20261202，v1.3.5 发布起为 1.3.4）
+    [string]$PrevAppVersion = '1.3.9'                 # 上一代 app 版本（G2 残留判据；随版本滚动 REL-20261202，G5 判据同源——v1.3.10 起为 1.3.9，此前从未滚动导致 v1.3.9 发布时 G5 碰巧 PASS）
 )
 $ErrorActionPreference = 'Stop'
 $root = Split-Path (Split-Path $PSScriptRoot -Parent) -Parent
@@ -113,7 +113,7 @@ if ($Phase -eq 'Remote') {
     $lj = (& curl.exe -s "$BaseUrl/versions/latest.json") | ConvertFrom-Json
     $exeHash = (Get-FileHash (Join-Path $dist "XDownload-$Version-portable.exe") -Algorithm SHA256).Hash.ToLower()
     $exeSize = (Get-Item (Join-Path $dist "XDownload-$Version-portable.exe")).Length
-    Gate 'G6-R' ($lj.version -eq "v$Version" -and $lj.full.sha256 -eq $exeHash -and $lj.full.size -eq $exeSize) "线上 latest.json = v$Version（sha/size 匹配）"
+    Gate 'G6-R' ($lj.version -eq "$Version" -and $lj.full.sha256 -eq $exeHash -and $lj.full.size -eq $exeSize) "线上 latest.json = v$Version（sha/size 匹配；OTASIG-20261205 version 无 v 前缀）"
     $mj = (& curl.exe -s "$BaseUrl/assets/js/main.js?v=36") -join "`n"
     Gate 'G6-R' ($mj.Contains('SOFTWARE_VERSION = "v' + $Version + '"')) "线上 main.js SOFTWARE_VERSION"
     Gate 'G6-R' ($mj.Contains('SITE_VERSION = "v' + $SiteVersion + '"')) "线上 main.js SITE_VERSION（官网版本已同步）"
@@ -123,7 +123,7 @@ if ($Phase -eq 'Remote') {
     # [G8] OTA 检查 + 下载直链
     $chkRaw = (& curl.exe -s ($BaseUrl.Replace("xdownload", "api.xdownload") + "/v1/update/check?channel=stable&os=windows&ver=0.0.1")) -join "`n"
     $chk = $chkRaw | ConvertFrom-Json
-    Gate 'G8' ($chk.version -eq "v$Version" -and $chk.full.sha256 -eq $exeHash) "OTA check 返回 v$Version + sha 匹配"
+    Gate 'G8' ($chk.version -eq "$Version" -and $chk.full.sha256 -eq $exeHash) "OTA check 返回 v$Version + sha 匹配（version 无 v 前缀）"
     $u = $chk.full.url
     $head = & curl.exe -s -o NUL -w "%{http_code} %{size_download}" -r 0-1023 $u
     Gate 'G8' ($head -match '^(200|206) ') "OTA 下载直链可达: $u（分片 GET $head）"
