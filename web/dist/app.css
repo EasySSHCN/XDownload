@@ -601,3 +601,10 @@ body > #updateBanner, body > #quota-bar { flex-shrink: 0; }
 #view-tasks > .tabs, #view-tasks > .batch-bar { flex-shrink: 0; }
 #view-tasks > main { flex: 1 1 auto; min-height: 0; overflow: auto; }
 #view-settings { flex: 1 1 auto; min-height: 0; overflow: hidden; }
+
+/* ---- URLROW-20261205：任务详情「下载链接」独占整行 ----
+   磁力 URI 数百字符在 auto-fill minmax(320px) 网格列里 wrap 十来行，
+   把详情面板高度撑数倍并挤压下方字段（用户红框反馈）。与速度曲线
+   (.td-chart-item) 同款 grid-column: 1/-1 全行铺开，行数从 ~10 降到 ~3。 */
+.task-detail .td-url-item { grid-column: 1 / -1; }
+.task-detail .td-url-item .td-uri { word-break: break-all; }

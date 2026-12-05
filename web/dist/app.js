@@ -341,9 +341,11 @@ function buildDetailRow(tk) {
   const row = (k, v) => '<div class="td-item"><span class="td-label" data-i18n="' + k + '">' + t(k) + '</span><span class="td-value">' + v + '</span></div>';
   let html = '<div class="task-detail">';
   html += '<div class="td-item td-chart-item"><span class="td-label" data-i18n="task.detail_speed_curve">' + t("task.detail_speed_curve") + '</span><span class="td-value">' + speedSvg(tk.gid) + '</span></div>';
-  html += row("task.detail_url", uri
+  // URLROW-20261205：下载链接独占整行——磁力 URI 数百字符在 320px 网格列里
+  // 会 wrap 十来行把详情面板撑高数倍；与速度曲线同款 grid-column 全行铺开
+  html += '<div class="td-item td-url-item"><span class="td-label" data-i18n="task.detail_url">' + t("task.detail_url") + '</span><span class="td-value">' + (uri
     ? '<code class="td-uri">' + escapeHtml(uri) + '</code> <button class="mini td-copy" type="button">' + t("task.detail_copy") + '</button>'
-    : "—");
+    : "—") + '</span></div>';
   html += row("task.detail_dir", dir
     ? '<code class="td-uri">' + escapeHtml(dir) + '</code> <button class="mini td-open" type="button">' + t("task.detail_open_dir") + '</button>'
     : "—");
