@@ -119,5 +119,7 @@
  "quota.used_of": "已用 %s / %s",
  "quota.unlimited": "已用 %s（不限）",
  "quota.disk_free": "磁碟可用 %s",
- "quota.exceeded_hint": "配額已滿：刪除已完成任務可釋放空間。"
+ "quota.exceeded_hint": "配額已滿：刪除已完成任務可釋放空間。" ,
+ "settings.seed_enabled": "任務完成後做種" ,
+ "settings.seed_rate_limit": "做種上傳限速 (KB/s)"
 }

@@ -50,14 +50,17 @@ try {
     <span class="halo-ring r2"></span>
     <span class="halo-ring r3"></span>
     <div class="boot-logo">
-      <svg width="46" height="46" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 5.5 13h4.5L9 22l8.5-12h-5L12 2z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <!-- BRAND-ICON-20261204：splash LOGO 与程序图标统一——原为手绘闪电 SVG，
+           与真实品牌图标（icon.png：深紫圆角方块 + 紫色下载箭头 + 绿色进度条底座）
+           不一致。直接引用同一字节源 icon.png（SHA256 c83738b0…，与 exe 资源/官网一致）。 -->
+      <img src="icon.png" width="64" height="64" alt="" style="display:block" draggable="false">
     </div>
   </div>
 </div>
 
 <!-- 自定义标题栏（无边框窗口）：拖拽区 + LOGO + 圆角版本徽章 + 窗口控制 -->
 <div id="titlebar">
-  <span class="tb-icon" data-tauri-drag-region>⬇</span>
+  <span class="tb-icon" data-tauri-drag-region><img src="icon.png" width="22" height="22" alt="XDownload" style="display:block" draggable="false"></span>
   <span class="tb-title" data-tauri-drag-region>XDownload</span>
   <span class="brand-ver" id="brand-ver" data-tauri-drag-region title="当前版本">v1.3.1</span>
   <span class="tb-spacer" data-tauri-drag-region></span>
@@ -127,6 +130,18 @@ try {
   </div>
   <main>
     <table class="tasks" id="task-table">
+      <!-- ROWCLICK-20261205：fixed 布局显式列宽——旧版无任何 col 宽度，各列均分，
+           actions 列白拿 ~1/6 宽度（按钮后一大片空白，展开详情行右侧空白红框根因）。
+           name 列不设宽吃掉全部剩余宽度；sel 列由 renderTasks 按任务数切换显示。 -->
+      <colgroup>
+        <col data-col="sel" style="width:28px;display:none;">
+        <col data-col="name">
+        <col data-col="progress" style="width:20%;">
+        <col data-col="size" style="width:15%;">
+        <col data-col="speed" style="width:10%;">
+        <col data-col="elapsed" style="width:13%;">
+        <col data-col="actions" style="width:168px;">
+      </colgroup>
       <thead><tr>
         <th id="th-sel" data-col="sel" style="display:none;width:28px;"><input type="checkbox" id="sel-all" title="全选"></th>
         <th data-i18n="task.name" data-sort="name" data-col="name" class="sortable">文件名</th>
@@ -209,6 +224,8 @@ try {
         <div class="srow"><div><div class="fl">UPnP 端口映射</div></div><button class="switch" data-cfg="bt.upnp" role="switch"></button></div>
         <div class="srow"><div><div class="fl">连接状态 (NAT)</div><div class="fh" id="nat-status">—</div></div></div>
         <div class="srow"><div><div class="fl">监听端口</div></div><input type="number" data-cfg="bt.listen_port" min="1024"></div>
+        <div class="srow"><div><div class="fl">任务完成后做种</div><div class="fh">关闭后下载完成立即断开节点，不再对外上传</div></div><button class="switch" data-cfg="bt.seed_enabled" role="switch"></button></div>
+        <div class="srow"><div><div class="fl">做种上传限速 (KB/s)</div><div class="fh">做种期间 BT 上行总带宽，0 = 不限速</div></div><input type="number" data-cfg="bt.seed_rate_limit" min="0" step="64"></div>
         <div class="srow"><div><div class="fl">做种比例</div><div class="fh">达到后停止做种（1.0 = 1:1）</div></div><input type="number" data-cfg="bt.seed_ratio" step="0.1" min="0"></div>
         <div class="srow"><div><div class="fl">做种时间 (分钟)</div></div><input type="number" data-cfg="bt.seed_time_min" min="0"></div>
       </section>

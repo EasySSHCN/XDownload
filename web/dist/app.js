@@ -53,6 +53,7 @@ const I18N_DEFAULTS = {
   "batch.pause_done": "批量暂停", "batch.resume_done": "批量继续", "batch.remove_done": "批量删除",
   "settings.limit_global_down": "全局下载限速 (KB/s)", "settings.limit_task": "单任务下载限速 (KB/s)",
   "settings.limit_up": "BT 上行限速 (KB/s)", "settings.limit_hint": "0 = 不限速",
+  "settings.seed_enabled": "任务完成后做种", "settings.seed_rate_limit": "做种上传限速 (KB/s)",
   "task.detail_conns": "连接列表", "conn.none": "当前无连接数据", "conn.health_avg": "平均健康度",
   "conn.col_state": "状态", "conn.col_health": "健康度", "conn.col_addr": "地址", "conn.col_source": "来源",
   "conn.col_age": "连接时长", "conn.col_down": "下载速度", "conn.col_downbytes": "已接收",
@@ -257,7 +258,7 @@ function speedSvg(gid) {
   return '<svg class="td-chart" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none">' +
     '<polygon points="' + P + ',' + (H - P) + ' ' + pts.join(" ") + ' ' + last[0] + ',' + (H - P) +
     '" fill="currentColor" opacity="0.15"></polygon>' +
-    '<polyline points="' + pts.join(" ") + '" fill="none" stroke="currentColor" stroke-width="1.5"></polyline></svg>';
+    '<polyline points="' + pts.join(" ") + '" fill="none" stroke="currentColor" stroke-width="1.5" vector-effect="non-scaling-stroke"></polyline></svg>';
 }
 
 function escapeHtml(s) {
@@ -321,8 +322,17 @@ function buildDetailRow(tk) {
   // UI-1320-CONNFULL-20261204：colSpan 动态取表头真实列数——旧硬编码 5 列
   // 比实际列数（名称/进度/大小/速度/时长/操作 = 6）少 1，详情面板右侧留出
   // 一整列空白，连接表格被挤压。取 thead th 数保证任何列配置下都全宽。
-  const detailTable = tr.closest("table");
-  td.colSpan = detailTable ? detailTable.querySelectorAll("thead th").length : 6;
+  // CONNFULL-FIX2-20261204：两个致命缺陷修正——
+  //   ① tr.closest("table") 在 tr 插入 DOM 之前调用恒为 null，动态分支
+  //      从未生效，恒走 fallback 6；选择列出现后（多任务）实际 7 列，
+  //      colspan=6 → actions 列整列裸露 150px，详情面板/连接表格全被压窄
+  //      （用户 v1.3.5 红框复现的真正根因，CSS 全宽链路无罪）。
+  //   ② querySelectorAll("thead th") 递归匹配，详情面板内连接明细表自己
+  //      的 10 个 th 也被计入（实测 17）。改用 #task-table.tHead.rows[0].cells
+  //      只数主表头第一行单元格：不受嵌套污染、不受渲染时序影响。
+  const taskTable = document.getElementById("task-table");
+  td.colSpan = taskTable && taskTable.tHead && taskTable.tHead.rows[0]
+    ? taskTable.tHead.rows[0].cells.length : 6;
   const uri = (d.uris && d.uris[0]) || "";
   const dir = d.dir || String((tk.files && tk.files[0] && tk.files[0].fullPath) || "").replace(/[\\/][^\\/]*$/, "");
   const isBT = !!d.isBT;
@@ -1121,7 +1131,7 @@ function applySettingsI18n() {
   const labels = { "sec-general": ["启动","开机自启动","随 Windows 登录自动运行 XDownload","目录","默认下载目录"],
     "sec-appearance": ["主题与语言","界面语言","界面主题","皮肤包"],
     "sec-download": ["并发与分段","最大并发任务数","单任务最大连接数","最小分段大小 (MB)","位图落盘间隔 (秒)","断电丢失进度上限","限速","全局下载限速 (KB/s)","0 = 不限速，即时生效","单任务限速 (KB/s)","BT 上行限速 (KB/s)","0 = 不限速，新 BT 任务生效","完整性校验","整文件 SHA-256 校验","下载完成后后台校验，不阻塞界面；强 ETag 直接复用","4MB 分块校验与坏块重拉","检出损坏块后仅重拉对应分片（BCID）"],
-    "sec-bt": ["BT/磁力","DHT","分布式节点发现（推荐开启）","UPnP 端口映射","连接状态 (NAT)","监听端口","做种比例","达到后停止做种（1.0 = 1:1）","做种时间 (分钟)"],
+    "sec-bt": ["BT/磁力","DHT","分布式节点发现（推荐开启）","UPnP 端口映射","连接状态 (NAT)","监听端口","任务完成后做种","关闭后下载完成立即断开节点，不再对外上传","做种上传限速 (KB/s)","做种期间 BT 上行总带宽，0 = 不限速","做种比例","达到后停止做种（1.0 = 1:1）","做种时间 (分钟)"],
     "sec-network": ["代理","HTTP 代理","如 http://127.0.0.1:7890，留空直连","安全","TLS 证书校验","关闭后下载不再校验服务器证书（不推荐）"],
     "sec-upgrade": ["在线升级","更新通道","自动检查更新","每 24 小时检查一次","自动下载升级包","立即检查","检查更新"],
     "sec-about": ["关于","版本","许可证","官网","反馈"] };
@@ -1130,7 +1140,7 @@ function applySettingsI18n() {
     "并发与分段":"Concurrency & splitting","最大并发任务数":"Max concurrent tasks","单任务最大连接数":"Max connections per task","最小分段大小 (MB)":"Min split size (MB)","位图落盘间隔 (秒)":"Bitmap persist interval (s)","断电丢失进度上限":"Max progress lost on power loss",
     "限速":"Speed limits","全局下载限速 (KB/s)":"Global download limit (KB/s)","0 = 不限速，即时生效":"0 = unlimited, applies instantly","单任务限速 (KB/s)":"Per-task limit (KB/s)","BT 上行限速 (KB/s)":"BT upload limit (KB/s)","0 = 不限速，新 BT 任务生效":"0 = unlimited, applies to new BT tasks",
     "完整性校验":"Integrity checks","整文件 SHA-256 校验":"Whole-file SHA-256 verification","下载完成后后台校验，不阻塞界面；强 ETag 直接复用":"Verified in the background after download; strong ETags are reused as-is","4MB 分块校验与坏块重拉":"4MB block checks & bad-block repair","检出损坏块后仅重拉对应分片（BCID）":"Corrupted blocks re-pull only their own segment (BCID)",
-    "BT/磁力":"BT/Magnet","DHT":"DHT","分布式节点发现（推荐开启）":"Distributed peer discovery (recommended)","UPnP 端口映射":"UPnP port mapping","连接状态 (NAT)":"Connection status (NAT)","监听端口":"Listen port","做种比例":"Seed ratio","达到后停止做种（1.0 = 1:1）":"Stop seeding at ratio (1.0 = 1:1)","做种时间 (分钟)":"Seed time (minutes)",
+    "BT/磁力":"BT/Magnet","DHT":"DHT","分布式节点发现（推荐开启）":"Distributed peer discovery (recommended)","UPnP 端口映射":"UPnP port mapping","连接状态 (NAT)":"Connection status (NAT)","监听端口":"Listen port","任务完成后做种":"Seed after download","关闭后下载完成立即断开节点，不再对外上传":"Disconnect peers right after download; no upload","做种上传限速 (KB/s)":"Seed upload limit (KB/s)","做种期间 BT 上行总带宽，0 = 不限速":"Total BT upload bandwidth while seeding; 0 = unlimited","做种比例":"Seed ratio","达到后停止做种（1.0 = 1:1）":"Stop seeding at ratio (1.0 = 1:1)","做种时间 (分钟)":"Seed time (minutes)",
     "代理":"Proxy","HTTP 代理":"HTTP proxy","如 http://127.0.0.1:7890，留空直连":"e.g. http://127.0.0.1:7890, empty = direct","安全":"Security","TLS 证书校验":"TLS certificate verification","关闭后下载不再校验服务器证书（不推荐）":"Disable download certificate checks (not recommended)",
     "在线升级":"Online upgrade","更新通道":"Update channel","自动检查更新":"Auto check updates","每 24 小时检查一次":"Check every 24 hours","自动下载升级包":"Auto download updates","立即检查":"Check now","检查更新":"Check for updates",
     "关于":"About","版本":"Version","许可证":"License","官网":"Website","反馈":"Feedback",
@@ -1143,7 +1153,7 @@ function applySettingsI18n() {
     "并发与分段":"並發與分段","最大并发任务数":"最大並發任務數","单任务最大连接数":"單任務最大連接數","最小分段大小 (MB)":"最小分段大小 (MB)","位图落盘间隔 (秒)":"位圖落盤間隔 (秒)","断电丢失进度上限":"斷電丟失進度上限",
     "限速":"限速","全局下载限速 (KB/s)":"全域下載限速 (KB/s)","0 = 不限速，即时生效":"0 = 不限速，即時生效","单任务限速 (KB/s)":"單任務限速 (KB/s)","BT 上行限速 (KB/s)":"BT 上行限速 (KB/s)","0 = 不限速，新 BT 任务生效":"0 = 不限速，新 BT 任務生效",
     "完整性校验":"完整性校驗","整文件 SHA-256 校验":"整檔案 SHA-256 校驗","下载完成后后台校验，不阻塞界面；强 ETag 直接复用":"下載完成後背景校驗，不阻塞介面；強 ETag 直接複用","4MB 分块校验与坏块重拉":"4MB 分塊校驗與壞塊重拉","检出损坏块后仅重拉对应分片（BCID）":"檢出損壞塊後僅重拉對應分片（BCID）",
-    "BT/磁力":"BT/磁力","分布式节点发现（推荐开启）":"分散式節點發現（建議開啟）","UPnP 端口映射":"UPnP 連接埠映射","连接状态 (NAT)":"連線狀態 (NAT)","监听端口":"監聽連接埠","做种比例":"做種比例","达到后停止做种（1.0 = 1:1）":"達到後停止做種（1.0 = 1:1）","做种时间 (分钟)":"做種時間 (分鐘)",
+    "BT/磁力":"BT/磁力","分布式节点发现（推荐开启）":"分散式節點發現（建議開啟）","UPnP 端口映射":"UPnP 連接埠映射","连接状态 (NAT)":"連線狀態 (NAT)","监听端口":"監聽連接埠","任务完成后做种":"任務完成後做種","关闭后下载完成立即断开节点，不再对外上传":"關閉後下載完成立即斷開節點，不再對外上傳","做种上传限速 (KB/s)":"做種上傳限速 (KB/s)","做种期间 BT 上行总带宽，0 = 不限速":"做種期間 BT 上行總頻寬，0 = 不限速","做种比例":"做種比例","达到后停止做种（1.0 = 1:1）":"達到後停止做種（1.0 = 1:1）","做种时间 (分钟)":"做種時間 (分鐘)",
     "代理":"代理","HTTP 代理":"HTTP 代理","如 http://127.0.0.1:7890，留空直连":"如 http://127.0.0.1:7890，留空直連","安全":"安全","TLS 证书校验":"TLS 憑證校驗","关闭后下载不再校验服务器证书（不推荐）":"關閉後下載不再校驗伺服器憑證（不建議）",
     "在线升级":"線上升級","更新通道":"更新通道","自动检查更新":"自動檢查更新","每 24 小时检查一次":"每 24 小時檢查一次","自动下载升级包":"自動下載升級包","立即检查":"立即檢查","检查更新":"檢查更新",
     "关于":"關於","版本":"版本","许可证":"授權條款","官网":"官網","反馈":"意見回饋",
@@ -1156,7 +1166,7 @@ function applySettingsI18n() {
     "并发与分段":"동시성 및 분할","最大并发任务数":"최대 동시 작업 수","单任务最大连接数":"작업당 최대 연결 수","最小分段大小 (MB)":"최소 분할 크기 (MB)","位图落盘间隔 (秒)":"비트맵 저장 간격 (초)","断电丢失进度上限":"정전 시 손실 상한",
     "限速":"속도 제한","全局下载限速 (KB/s)":"전역 다운로드 제한 (KB/s)","0 = 不限速，即时生效":"0 = 무제한, 즉시 적용","单任务限速 (KB/s)":"작업별 제한 (KB/s)","BT 上行限速 (KB/s)":"BT 업로드 제한 (KB/s)","0 = 不限速，新 BT 任务生效":"0 = 무제한, 새 BT 작업에 적용",
     "完整性校验":"무결성 검사","整文件 SHA-256 校验":"전체 파일 SHA-256 검증","下载完成后后台校验，不阻塞界面；强 ETag 直接复用":"다운로드 후 백그라운드에서 검증; 강한 ETag는 그대로 재사용","4MB 分块校验与坏块重拉":"4MB 블록 검사 및 손상 블록 재다운로드","检出损坏块后仅重拉对应分片（BCID）":"손상된 블록은 해당 분할만 다시 받습니다 (BCID)",
-    "BT/磁力":"BT/마그넷","分布式节点发现（推荐开启）":"분산 노드 발견 (권장)","UPnP 端口映射":"UPnP 포트 매핑","连接状态 (NAT)":"연결 상태 (NAT)","监听端口":"수신 포트","做种比例":"시딩 비율","达到后停止做种（1.0 = 1:1）":"비율 도달 시 시딩 중지 (1.0 = 1:1)","做种时间 (分钟)":"시딩 시간 (분)",
+    "BT/磁力":"BT/마그넷","分布式节点发现（推荐开启）":"분산 노드 발견 (권장)","UPnP 端口映射":"UPnP 포트 매핑","连接状态 (NAT)":"연결 상태 (NAT)","监听端口":"수신 포트","任务完成后做种":"다운로드 완료 후 시딩","关闭后下载完成立即断开节点，不再对外上传":"비활성화 시 완료 즉시 노드 연결을 끊고 업로드하지 않습니다","做种上传限速 (KB/s)":"시딩 업로드 제한 (KB/s)","做种期间 BT 上行总带宽，0 = 不限速":"시딩 중 BT 총 업로드 대역폭, 0 = 무제한","做种比例":"시딩 비율","达到后停止做种（1.0 = 1:1）":"비율 도달 시 시딩 중지 (1.0 = 1:1)","做种时间 (分钟)":"시딩 시간 (분)",
     "代理":"프록시","HTTP 代理":"HTTP 프록시","如 http://127.0.0.1:7890，留空直连":"예: http://127.0.0.1:7890, 빈칸 = 직접 연결","安全":"보안","TLS 证书校验":"TLS 인증서 검증","关闭后下载不再校验服务器证书（不推荐）":"다운로드 시 인증서 검증 비활성화 (비권장)",
     "在线升级":"온라인 업그레이드","更新通道":"업데이트 채널","自动检查更新":"자동 업데이트 확인","每 24 小时检查一次":"24시간마다 확인","自动下载升级包":"업데이트 자동 다운로드","立即检查":"지금 확인","检查更新":"업데이트 확인",
     "关于":"정보","版本":"버전","许可证":"라이선스","官网":"웹사이트","反馈":"피드백",
@@ -1471,6 +1481,18 @@ document.getElementById("set-skin").onchange = e => {
 })();
 
 // ---- 初始化 ----
+// GWSRV-NOTE-20261204：「网关代下模式」说明仅远程（网关）访问显示。
+// Windows 桌面单机模式下文件就存本机、没有网关，恒显这句话让用户困惑
+// （用户反馈："Windows 端有网关吗？"）。判定：location.hostname 非回环
+// = 用户从远程主机/域名访问引擎 = 网关代下场景；回环/本机打开 = 单机模式，
+// 隐藏新建对话框与目录选择对话框里的两条 gw-note（文案承诺的"下载回传"
+// 本就是网关场景能力，桌面模式不展示未落地的承诺）。
+const isGatewayHost = !!location.hostname &&
+  !/^(127\.|localhost$|\[::1\]$|0\.0\.0\.0$)/i.test(location.hostname);
+if (!isGatewayHost) {
+  document.querySelectorAll(".gw-note").forEach(el => { el.style.display = "none"; });
+}
+
 async function init() {
   let th = localStorage.getItem("xd-theme") || "dark";
   // BOOT-STAGE：follow-system 解析为具体主题，保证 splash 背景与宿主底色一致

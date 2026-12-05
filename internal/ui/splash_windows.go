@@ -81,32 +81,14 @@ func loadLogo() {
 				dst.Pix[o+3] = byte(a >> 8)
 			}
 		}
-		// 品牌紫色调映射：icon.png 蓝色系 → 品牌紫 #8b5cf6 系（保亮度与 alpha）
-		for y := 0; y < int(logoH); y++ {
-			for x := 0; x < int(logoW); x++ {
-				o := (y*int(logoW) + x) * 4
-				r0 := float64(dst.Pix[o+0]) / 255
-				g0 := float64(dst.Pix[o+1]) / 255
-				b0 := float64(dst.Pix[o+2]) / 255
-				a0 := float64(dst.Pix[o+3]) / 255
-				if a0 < 0.05 {
-					continue
-				}
-				// 亮度保持，色相替换为紫（#8b5cf6 亮度 ≈ 0.42）
-				lum := 0.299*r0 + 0.587*g0 + 0.114*b0
-				pr, pg, pb := 139.0/255, 92.0/255, 246.0/255
-				plum := 0.299*pr + 0.587*pg + 0.114*pb
-				scale := lum / plum
-				nr := pr * scale
-				ng := pg * scale
-				nb := pb * scale
-				dst.Pix[o+0] = uint8(math.Min(255, nr*255* a0 + 0) )
-				dst.Pix[o+1] = uint8(math.Min(255, ng*255* a0 ))
-				dst.Pix[o+2] = uint8(math.Min(255, nb*255* a0 ))
-				dst.Pix[o+3] = uint8(a0 * 255)
-			}
-		}
-		logoRGBA = dst.Pix	})
+		// BRAND-ICON-20261204：去掉旧版"蓝色系→品牌紫"整体色调映射——
+		// 该映射写于 icon.png 还是蓝色系的时期；现品牌图标已是官方配色
+		// （紫色下载箭头 + 绿色进度条底座），再映射会把绿色横杠也染成
+		// 紫色（用户反馈：启动动画 LOGO 少了绿色横杠）。logo_data.go
+		// 内嵌字节已核对 = 当前 icon.png（SHA256 c83738b0…），原色直绘
+		// 即与程序图标/标题栏/官网完全一致。
+		logoRGBA = dst.Pix
+	})
 }
 
 // splash 常量

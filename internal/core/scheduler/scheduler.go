@@ -120,6 +120,8 @@ type Scheduler struct {
 	DirOverride string
 	BT       *bt.Manager // 可选：BT/磁力子系统（桌面模式注入）
 	btCfg    config.BTCfg
+	// SEEDCTL-20261205：btCfg 现含做种开关/限速且设置页可热更，读写加锁
+	btCfgMu sync.Mutex
 	// LIMIT-20261129-009：三级限速下行两级（KB/s，0=不限速），设置页可热更
 	limitMu        sync.Mutex
 	globalDownKB   int64
@@ -140,6 +142,21 @@ func (s *Scheduler) SetVerifyConfig(shaOn, blocksOn bool) {
 	s.verifyMu.Lock()
 	s.verifySHA, s.verifyBlocks = shaOn, blocksOn
 	s.verifyMu.Unlock()
+}
+
+// SetSeedEnabled 热更做种开关（SEEDCTL-20261205）：false=任务下载完成后立即
+// 断开全部节点，不再对外上传；true=按做种比例/时间继续做种（即时生效）。
+func (s *Scheduler) SetSeedEnabled(on bool) {
+	s.btCfgMu.Lock()
+	s.btCfg.SeedEnabled = on
+	s.btCfgMu.Unlock()
+}
+
+// snapshotBTCfg 返回 btCfg 一致性快照（做种分支与热更并发安全）。
+func (s *Scheduler) snapshotBTCfg() config.BTCfg {
+	s.btCfgMu.Lock()
+	defer s.btCfgMu.Unlock()
+	return s.btCfg
 }
 
 // SetIndexHub 注入镜像索引服务客户端（P8）；nil = 禁用。
@@ -176,7 +193,7 @@ func NewWithCfg(dataDir string, maxConcurrent int, btCfg *config.BTCfg, cacheDir
 		return nil, err
 	}
 	ctx, cancel := context.WithCancel(context.Background())
-	defaultCfg := config.BTCfg{SeedRatio: 1.0, SeedTimeMin: 60}
+	defaultCfg := config.BTCfg{SeedRatio: 1.0, SeedTimeMin: 60, SeedEnabled: true, SeedRateLimit: 0}
 	if btCfg == nil {
 		btCfg = &defaultCfg
 	}
@@ -332,27 +349,54 @@ func (s *Scheduler) runBTTask(t *Task, magnet string) {
 				t.finishAt()
 				s.persist(t)
 				s.store.Flush() // R-20261129-010：终态立即落盘
-				// 做种限制：比例/时间达标即停（保留数据）
-				go func() {
-					cfg := s.btCfg
-					deadline := time.Now().Add(time.Duration(cfg.SeedTimeMin) * time.Minute)
-					for time.Now().Before(deadline) {
-						time.Sleep(30 * time.Second)
-						_, d, _ := btT.Stats()
-						if total > 0 && float64(d)/float64(total) >= cfg.SeedRatio {
-							break
-						}
-						if ctx.Err() != nil {
-							return
-						}
-					}
+				// SEEDCTL-20261205：做种开关 + 做种期上行总带宽。
+				// 关：完成立即 Drop，断开全部节点，不再产生任何对外上传；
+				// 开：进入做种限速域（BT 上行总带宽切到 seed_rate_limit，0=不限），
+				// 直到真实分享率（本会话上行字节/总量）达到 seed_ratio，
+				// 或做种满 seed_time_min（比例 0 / 时间 0 均为"完成即停"语义）。
+				// 修复：旧实现用下载进度（BytesCompleted）算分享率，恒为 1.0，
+				// 导致"做种 60 分钟"退化为完成约 30 秒即停；现改用上行字节。
+				if cfg := s.snapshotBTCfg(); !cfg.SeedEnabled {
 					s.BT.Drop(btT)
-				}()
+				} else {
+					go func() {
+						endSeed := s.BT.BeginSeed() // 做种限速域（引用计数，退出恢复 up_limit）
+						defer endSeed()
+						start := time.Now()
+						for {
+							if seedStop(total, btT.Uploaded(), cfg.SeedRatio, time.Since(start), cfg.SeedTimeMin) {
+								break
+							}
+							time.Sleep(30 * time.Second)
+							if ctx.Err() != nil {
+								return
+							}
+						}
+						s.BT.Drop(btT)
+					}()
+				}
 				return
 			}
 			s.persist(t)
 		}
 	}
+}
+
+// seedStop 判定做种会话是否应停止（SEEDCTL-20261205 纯函数，便于单测）。
+// 规则：做种满 seedTimeMin 分钟（<=0 = 完成即停）→ 停；
+// seedRatio<=0 → 完成即停；总量已知时真实分享率（本会话上行字节/总量）
+// 达到 seedRatio → 停；总量未知时只按时间兜底。
+func seedStop(total, uploaded int64, seedRatio float64, seedElapsed time.Duration, seedTimeMin int) bool {
+	if seedTimeMin <= 0 || seedElapsed >= time.Duration(seedTimeMin)*time.Minute {
+		return true
+	}
+	if seedRatio <= 0 {
+		return true
+	}
+	if total <= 0 {
+		return false
+	}
+	return float64(uploaded)/float64(total) >= seedRatio
 }
 
 // btPhaseText BTPHASE-20261202：BT 元数据发现阶段的 UI 提示文案。

@@ -219,7 +219,11 @@ dialog label { display: flex; gap: 8px; margin: 10px 0; align-items: center; }
   border-bottom: 1px solid var(--bd-soft);
   user-select: none;
 }
-.tb-icon { color: var(--xd-primary); font-size: 16px; }
+/* BRAND-ICON-20261204：标题栏 LOGO 与程序图标统一——tb-icon 原为文本字符
+   "⬇"，与品牌闪电图标（icon.ico / 官网 icon.png / 启动 splash 同款 path）
+   不一致。HTML 已换成同款闪电 SVG（currentColor 继承品牌紫）；flex 居中
+   保证 SVG 在 40px 标题栏内垂直居中不偏基线。 */
+.tb-icon { color: var(--xd-primary); font-size: 16px; display: flex; align-items: center; justify-content: center; }
 .tb-title { font-size: 14px; font-weight: 700; color: var(--xd-text); }
 .tb-spacer { flex: 1; height: 100%; }
 .tb-controls { display: flex; height: 40px; margin-left: auto; }
@@ -238,7 +242,9 @@ dialog label { display: flex; gap: 8px; margin: 10px 0; align-items: center; }
 .tasks th.sortable:hover { color: var(--xd-primary); }
 .tasks th.sorted { color: var(--xd-primary); }
 /* HOVER-20261128：任务行鼠标悬停变色（聚合行除外，聚合行有专属底色） */
-.tasks tbody tr:not(.agg-row):hover td { background: var(--hover); cursor: default; }
+.tasks tbody tr:not(.agg-row):not(.detail-row):hover td { background: var(--hover); }
+/* ROWCLICK-20261205：任务行整行可点——hover 不再覆盖 td 光标（旧 default 让
+   用户误以为只有文字可点），td 继承 tr 的 pointer 手型提示。 */
 /* SUMAVG-20261128：平均/汇总行底色区别于任务行（跟随主题的弱高亮） */
 .tasks tr.agg-row td { background: var(--xd-agg-bg, rgba(127,127,127,.12)); border-top: 1px solid var(--xd-primary); font-weight: 600; }
 :root[data-theme=light] .tasks tr.agg-row td { background: #eef2ff; }
@@ -286,7 +292,12 @@ dialog label { display: flex; gap: 8px; margin: 10px 0; align-items: center; }
 .task-detail .td-label { color: var(--xd-muted); flex-shrink: 0; min-width: 72px; }
 .task-detail .td-value { min-width: 0; word-break: break-all; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .task-detail .td-chart-item, .task-detail .td-files-item { grid-column: 1 / -1; }
-.td-chart { width: 260px; height: 60px; color: var(--xd-primary); background: var(--bd-soft); border-radius: 6px; }
+/* CONNFULL-FIX2-20261204：速度曲线铺满整行——.td-value 是 flex 行内 item，
+   默认 flex:0 1 auto 收缩到内容宽，svg width:100% 相对 auto 父级回退为
+   固定 260px（用户红框上半段空白的根因）。flex:1 撑满剩余宽度后 svg
+   100% 才真正生效；min-width:0 防长内容撑爆行。 */
+.task-detail .td-chart-item .td-value { flex: 1 1 auto; min-width: 0; }
+.td-chart { width: 100%; height: 60px; color: var(--xd-primary); background: var(--bd-soft); border-radius: 6px; }
 .td-nodata { color: var(--xd-muted); font-size: 12px; }
 .td-uri { background: var(--bd-soft); padding: 3px 8px; border-radius: 5px; font-size: 12px; word-break: break-all; max-width: 420px; display: inline-block; }
 .td-files { list-style: none; margin: 0; padding: 0; max-height: 160px; overflow: auto; flex: 1; min-width: 0; }
@@ -513,7 +524,7 @@ body { display: flex; flex-direction: column; min-height: 100vh; }
   .settings-nav #btn-back-tasks { margin-top: 0; }
   .settings-body { padding: 16px 14px; }
   .task-detail { grid-template-columns: 1fr; gap: 4px 0; }
-  .td-chart { width: 200px; height: 48px; }
+  .td-chart { height: 48px; } /* CONNFULL-20261204b：宽度随 100% 铺满，窄屏只压高度 */
   /* 新建/目录选择对话框：窄屏贴边不溢出 */
   dialog { max-width: 94vw; }
   .path-row { flex-wrap: wrap; }
@@ -523,8 +534,16 @@ body { display: flex; flex-direction: column; min-height: 100vh; }
 }
 /* ---- UI-1320-CONNFULL-20261204：连接面板独占全宽行 + 明细表列宽治理 ---- */
 /* 旧布局：.td-conns-item 作为 grid 单元格只有一列宽（minmax 320px），
-   地址/来源列换行严重、19 条连接挤成竖条。改独占整行（与速度曲线/文件列表同款）。 */
-.task-detail .td-conns-item { grid-column: 1 / -1; }
+   地址/来源列换行严重、19 条连接挤成竖条。改独占整行（与速度曲线/文件列表同款）。
+   CONNFULL-FIX-20261204b：必须同时覆盖 .task-detail .td-item 的 display:flex
+   （同块 285 行特异性 0,2,0，早先 382 行 .td-conns-item{display:block} 特异性
+   0,1,0 被覆盖失效）→ label/健康度摘要/明细表横向挤一行，表格被压缩出横向
+   滚动条、右侧大片留白（用户 v1.3.4 红框反馈）。此处同特异性靠后声明夺回
+   display:block：标签、摘要、明细表各占一行，表格 100% 铺满面板宽度。 */
+.task-detail .td-conns-item {
+  grid-column: 1 / -1;
+  display: block;
+}
 .conn-table-wrap { overflow-x: auto; width: 100%; }
 .conn-table { width: 100%; border-collapse: collapse; table-layout: auto; }
 .conn-table th, .conn-table td {
@@ -545,3 +564,40 @@ body { display: flex; flex-direction: column; min-height: 100vh; }
   text-overflow: ellipsis;
 }
 .conn-table thead th { color: var(--xd-muted); font-weight: 600; border-bottom: 1px solid var(--xd-border, rgba(127,127,127,.25)); }
+
+/* ---- TOPBAR-TINT-20261204：顶栏整行底色统一（用户截图1反馈）----
+   旧态：toolbar tint 只在 .top-actions（flex:1），「+新建下载」按钮区域露出
+   --xd-bg 纯黑，工具条底色在按钮前生硬截断。修复：tint 变量（含主题分支）
+   提升到 .topbar 容器整行铺底；分区线同样上移到整行（top-actions 的独立
+   底线撤掉，避免左侧双线、右侧无线）。按钮区域与左侧工具区从此同底色、
+   同一条分隔线，视觉连续到窗口右缘。 */
+:root[data-theme=light] .topbar { --xd-toolbar-bg: rgba(0,0,0,.045); }
+:root[data-theme=dark] .topbar, :root[data-theme=follow-system] .topbar { --xd-toolbar-bg: rgba(255,255,255,.055); }
+.topbar { background: var(--xd-toolbar-bg, rgba(127,127,127,.10)); border-bottom: 1px solid var(--bd-soft); }
+.top-actions { background: transparent; border-bottom: none; }
+
+/* ---- EDGE-MARGIN-20261204：右上角两处贴边修正（用户反馈，参考左侧 16px 边距）----
+   1) 「+新建下载」：topbar padding 归零后按钮紧贴窗口右缘；补右缘 16px，
+      与左侧工具区（top-actions 16px）对称。移动端断点各自覆写 margin，不受影响。
+   2) 窗控三键（最小化/最大化/关闭）：按钮组贴死右缘；padding-right 留 16px，
+      悬停高亮块与窗口右缘之间出现呼吸位，视觉与标题栏左侧 14px 起始呼应。 */
+#btn-new { margin-right: 16px; }
+.tb-controls { padding-right: 16px; }
+
+/* ---- VIEWPORT-FIX-20261205：顶部区固定、仅任务/设置内容区滚动（用户指令：
+   「红线之上不参与滚动」——品牌标题行与工具行必须常驻，不随内容滚走）。
+   旧布局 body 纵向 flex + min-height:100vh，内容超高时整个 body 滚动，
+   标题栏/工具行一起滚出视口。修复：body 锁死视口高度且自身不滚，
+   body 直接子元素（标题栏/横幅/工具行/配额条）全部 flex-shrink:0 常驻；
+   滚动下沉到各视图容器内部（任务视图 = tabs/批量栏常驻 + main 独立滚动；
+   设置视图本来就有 settings-body overflow:auto）。窄屏横向滚动容器语义不变。 */
+body { height: 100vh; min-height: 0; overflow: hidden; }
+body > #titlebar, body > #update-banner, body > .topbar,
+body > #updateBanner, body > #quota-bar { flex-shrink: 0; }
+#view-tasks {
+  flex: 1 1 auto; min-height: 0; overflow: hidden;
+  display: flex; flex-direction: column;
+}
+#view-tasks > .tabs, #view-tasks > .batch-bar { flex-shrink: 0; }
+#view-tasks > main { flex: 1 1 auto; min-height: 0; overflow: auto; }
+#view-settings { flex: 1 1 auto; min-height: 0; overflow: hidden; }

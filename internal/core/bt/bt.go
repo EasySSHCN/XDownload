@@ -43,8 +43,16 @@ type Manager struct {
 	// 客户端（DataDir=任务目录），文件直接写入用户选择的目录。同目录复用
 	// 同一客户端，恢复任务/续传数据无缝衔接。
 	dirClients map[string]*torrent.Client
-	// uploadLimit BT 上行限速令牌桶（LIMIT-20261129-009；nil=不限速）
+	// SEEDCTL-20261205：共享上行令牌桶（单实例 + SetLimit/SetBurst 热切换）。
+	// 全部客户端（默认 + 按目录）共用同一 *rate.Limiter 指针，值变化即时生效：
+	//   upLimitKB   常规 BT 上行限速（KB/s，0=不限）
+	//   seedLimitKB 做种期 BT 上行总带宽（KB/s，0=不限）
+	//   seedRefs    做种会话引用计数（>0 时令牌桶切到 seedLimitKB）
+	// LIMIT-20261129-009 的"重建新 limiter、旧客户端不生效"问题由此消除。
 	uploadLimit *rate.Limiter
+	upLimitKB   int64
+	seedLimitKB int64
+	seedRefs    int
 	// natMu/natRes P6 NATP（R-20261129-013）：UPnP 映射与 NAT 探测快照，
 	// 后台异步写入，NATStatus 并发读取。
 	natMu  sync.Mutex
@@ -60,8 +68,13 @@ func NewManager(dataDir string, listenPort int) (*Manager, error) {
 // uploadKBPerSec KB/s，0 = 不限速；upnp=true 时后台为监听端口做 UPnP 映射
 // （P6 NATP R-20261129-013：纯增强，映射失败静默降级不影响 BT）。
 func NewManagerWithUpload(dataDir string, listenPort int, uploadKBPerSec int64, upnp bool) (*Manager, error) {
-	m := &Manager{defaultDir: dataDir, dirClients: map[string]*torrent.Client{}}
-	m.setUpload(uploadKBPerSec)
+	m := &Manager{
+		defaultDir:  dataDir,
+		dirClients:  map[string]*torrent.Client{},
+		uploadLimit: rate.NewLimiter(rate.Inf, 0), // SEEDCTL-20261205：单例令牌桶，Inf=不限速
+	}
+	m.upLimitKB = uploadKBPerSec
+	m.applyUploadLimit()
 	cfg := torrent.NewDefaultClientConfig()
 	cfg.DataDir = dataDir
 	cfg.NoUpload = false
@@ -108,32 +121,67 @@ func (m *Manager) NATStatus() natp.Result {
 	return m.natRes
 }
 
-// setUpload 更新上行限速值（KB/s，0=不限速）；对之后新建的按目录客户端生效。
-func (m *Manager) setUpload(kb int64) {
+// applyUploadLimit 按当前状态（常规/做种域）把限速值写入共享令牌桶。
+// 调用方必须持有 m.mu（或处于单线程构造期）。
+func (m *Manager) applyUploadLimit() {
+	kb := m.upLimitKB
+	if m.seedRefs > 0 {
+		kb = m.seedLimitKB // SEEDCTL-20261205：任一做种会话活跃即切做种总带宽
+	}
 	if kb <= 0 {
-		m.uploadLimit = nil
+		m.uploadLimit.SetLimit(rate.Inf)
 		return
 	}
 	burst := kb * 1024
 	if burst > limit.MaxBurst {
 		burst = limit.MaxBurst
 	}
-	m.uploadLimit = rate.NewLimiter(rate.Limit(kb*1024), int(burst))
+	m.uploadLimit.SetLimit(rate.Limit(kb * 1024))
+	m.uploadLimit.SetBurst(int(burst))
 }
 
-// applyUpload 把当前上行限速写入客户端配置。
+// applyUpload 把共享上行令牌桶写入客户端配置（所有客户端同指针，热切换全局生效）。
 func (m *Manager) applyUpload(cfg *torrent.ClientConfig) {
-	if m.uploadLimit != nil {
-		cfg.UploadRateLimiter = m.uploadLimit
-	}
+	cfg.UploadRateLimiter = m.uploadLimit
 }
 
-// SetUploadRate 热更新 BT 上行限速（KB/s，0=不限速）。
-// 已存在的客户端在下次为同目录创建客户端时生效；默认客户端重启后生效。
+// SetUploadRate 热更新常规 BT 上行限速（KB/s，0=不限速）。
+// 共享令牌桶即时生效，含已存在的全部客户端（SEEDCTL-20261205 重构）。
 func (m *Manager) SetUploadRate(kb int64) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
-	m.setUpload(kb)
+	m.upLimitKB = kb
+	m.applyUploadLimit()
+}
+
+// SetSeedRateLimit 热更新做种期 BT 上行总带宽（KB/s，0=不限速）。
+// 对当前处于做种域的任务即时生效。
+func (m *Manager) SetSeedRateLimit(kb int64) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	m.seedLimitKB = kb
+	m.applyUploadLimit()
+}
+
+// BeginSeed 进入做种限速域：BT 上行令牌桶切换到 seed_rate_limit
+// （0=不限速；未设置时保持 up_limit 原值）。返回退出函数，做种结束必须调用，
+// 引用计数归零后恢复常规 up_limit。多任务并发做种时按计数叠加。
+func (m *Manager) BeginSeed() func() {
+	m.mu.Lock()
+	m.seedRefs++
+	m.applyUploadLimit()
+	m.mu.Unlock()
+	var once sync.Once
+	return func() {
+		once.Do(func() {
+			m.mu.Lock()
+			if m.seedRefs > 0 {
+				m.seedRefs--
+			}
+			m.applyUploadLimit()
+			m.mu.Unlock()
+		})
+	}
 }
 
 // AddMagnet 添加磁力链接（保存到默认 DataDir，兼容旧调用）。
@@ -270,6 +318,13 @@ func (t *Torrent) Stats() (total, done, readData int64) {
 func (t *Torrent) PeerStats() (seeds, peers int) {
 	st := t.T.Stats()
 	return st.ConnectedSeeders, st.ActivePeers
+}
+
+// Uploaded 返回本会话累计上行数据字节（SEEDCTL-20261205 做种分享率计算：
+// 上行字节/种子总量，替代旧实现误用的下载进度 BytesCompleted）。
+func (t *Torrent) Uploaded() int64 {
+	st := t.T.Stats()
+	return st.BytesWrittenData.Int64()
 }
 
 // PeerSnapshot 连接级 peer 快照（CONNS-20261202 任务详情连接面板 BT 侧数据源）。

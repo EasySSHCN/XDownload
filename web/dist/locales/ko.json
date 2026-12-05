@@ -119,5 +119,7 @@
  "quota.used_of": "사용 %s / %s",
  "quota.unlimited": "사용 %s (무제한)",
  "quota.disk_free": "디스크 여유 %s",
- "quota.exceeded_hint": "할당량 초과: 완료된 작업을 삭제하면 공간이 확보됩니다."
+ "quota.exceeded_hint": "할당량 초과: 완료된 작업을 삭제하면 공간이 확보됩니다." ,
+ "settings.seed_enabled": "다운로드 완료 후 시딩" ,
+ "settings.seed_rate_limit": "시딩 업로드 제한 (KB/s)"
 }

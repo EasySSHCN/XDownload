@@ -119,5 +119,7 @@
  "quota.used_of": "Used %s / %s",
  "quota.unlimited": "Used %s (unlimited)",
  "quota.disk_free": "Disk free %s",
- "quota.exceeded_hint": "Quota full: delete finished tasks to free space."
+ "quota.exceeded_hint": "Quota full: delete finished tasks to free space." ,
+ "settings.seed_enabled": "Seed after download" ,
+ "settings.seed_rate_limit": "Seed upload limit (KB/s)"
 }

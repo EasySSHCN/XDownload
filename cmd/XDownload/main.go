@@ -259,6 +259,7 @@ func mainRun() {
 	if cfg.BT.EnableDHT {
 		if m, btErr := bt.NewManagerWithUpload(filepath.Join(btDataDir, "bt"), cfg.BT.ListenPort, cfg.BT.UpLimit, cfg.BT.UPnP); btErr == nil {
 			btMgr = m
+			m.SetSeedRateLimit(cfg.BT.SeedRateLimit) // SEEDCTL-20261205：做种期上行总带宽初值
 			sched.BT = btMgr
 			logf("bt subsystem enabled (listen %d)", cfg.BT.ListenPort)
 		} else {
@@ -933,8 +934,11 @@ func mainRun() {
 		sched.SetVerifyConfig(cfg.Download.VerifySHA256, cfg.Download.VerifyBlocks)
 		// P8 IDXHUB（R-20261129-014）：endpoint 热更
 		sched.SetIndexHub(indexhub.New(cfg.IndexHub.Endpoint))
+		// SEEDCTL-20261205：做种开关 + 做种期上行总带宽热更
+		sched.SetSeedEnabled(cfg.BT.SeedEnabled)
 		if btMgr != nil {
 			btMgr.SetUploadRate(cfg.BT.UpLimit)
+			btMgr.SetSeedRateLimit(cfg.BT.SeedRateLimit)
 		}
 		return config.Save(cfgPath, cfg)
 	}
