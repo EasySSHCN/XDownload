@@ -62,13 +62,13 @@ $sshOpts = @('-i', $key, '-o', 'StrictHostKeyChecking=no')
 $exe = Join-Path $dist "XDownload-$Version-portable.exe"
 $sha = (Get-FileHash $exe -Algorithm SHA256).Hash.ToLower()
 $size = (Get-Item $exe).Length
-$sig = [BitConverter]::ToString([IO.File]::ReadAllBytes((Join-Path $dist "XDownload-$Version-portable.exe.sig"))).Replace('-','').ToLower()
+$sig = ([IO.File]::ReadAllText((Join-Path $dist "XDownload-$Version-portable.exe.sig"))).Trim().ToLower() # OTASIG-20261205：exe.sig 文件内容已是 128 字符 hex 文本，ReadAllBytes+BitConverter 曾二次编码成 hex(hex)（len=256）→ 客户端 ed25519 signature mismatch（v1.3.8→v1.3.9 首次存量 OTA 暴露）
 $Url = "https://api.xdownload.cn/v1/update/download/v$Version/XDownload-$Version-portable.exe"
 
 # 基础清单（不含 sig；sig 由 xd-tools 对规范串签名后回填）
 $mf = @"
 {
-    "version":  "v$Version",
+    "version":  "$Version",
     "channel":  "stable",
     "full":  {
                   "url":  "$Url",
@@ -115,7 +115,7 @@ try {
     Start-Sleep -Seconds 1
     $resp = (& curl.exe -s ("https://api.xdownload.cn/v1/update/check?channel=stable&os=windows&ver=0.0.1")) -join "`n"
     $j = $resp | ConvertFrom-Json
-    if ($j.version -ne "v$Version") { throw ("check 版本不符: " + $j.version) }
+    if ($j.version -ne "$Version") { throw ("check 版本不符: " + $j.version) }
     # OTA-VARFIX-20261202：校验引用自算变量 $sha/$size（旧参数名 $Sha256/$Size 已随参数表收窄移除）
     if ($j.full.sha256 -ne $sha) { throw 'check sha256 不符' }
     if ($j.full.size -ne $size) { throw 'check size 不符' }

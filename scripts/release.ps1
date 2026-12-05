@@ -136,10 +136,10 @@ Step '4/9 OTA 清单（url=官网直链）' {
     $exe = Join-Path $dist "XDownload-$Version-portable.exe"
     $sha = (Get-FileHash $exe -Algorithm SHA256).Hash.ToLower()
     $size = (Get-Item $exe).Length
-    $sigHex = [BitConverter]::ToString([IO.File]::ReadAllBytes((Join-Path $dist "XDownload-$Version-portable.exe.sig"))).Replace('-','').ToLower()
+    $sigHex = ([IO.File]::ReadAllText((Join-Path $dist "XDownload-$Version-portable.exe.sig"))).Trim().ToLower() # OTASIG-20261205：exe.sig 已是 hex 文本，勿再 BitConverter 二次编码（曾致 hex(hex) len=256 → 客户端 ed25519 mismatch）
     $mf = @"
 {
-    "version":  "v$Version",
+    "version":  "$Version",
     "channel":  "stable",
     "full":  {
                  "url":  "https://api.xdownload.cn/v1/update/download/v$Version/XDownload-$Version-portable.exe",

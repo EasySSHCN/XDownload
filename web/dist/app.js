@@ -1345,7 +1345,7 @@ function showUpdateBanner(ver) {
   const bar = document.getElementById("updateBanner");
   if (!bar) return;
   window._updVer = ver;
-  document.getElementById("updateBannerText").textContent = "发现新版本 v" + ver + "，可立即升级（下载后自动校验并重启替换）";
+  document.getElementById("updateBannerText").textContent = "发现新版本 v" + String(ver).replace(/^v+/i, "") + "，可立即升级（下载后自动校验并重启替换）";
   bar.style.display = "flex";
 }
 function hideUpdateBanner() {
@@ -1357,7 +1357,7 @@ async function pollUpdate(showInPage) {
     const info = await rpc("xdownload.checkUpdate");
     if (info && info.available) {
       showUpdateBanner(info.version);
-      if (showInPage) updResult("发现新版本 v" + info.version + " ✓ 可点击横幅「立即升级」", true);
+      if (showInPage) updResult("发现新版本 v" + String(info.version).replace(/^v+/i, "") + " ✓ 可点击横幅「立即升级」", true);
       return info;
     }
     if (showInPage) updResult("当前已是最新版本 ✓", true);
@@ -1373,6 +1373,9 @@ document.getElementById("btn-check-upd").onclick = async () => {
 document.getElementById("btnUpdateLater").onclick = hideUpdateBanner;
 document.getElementById("btnUpdateNow").onclick = async () => {
   if (!confirm("下载并校验升级包，完成后自动重启替换，确定继续？")) return;
+  // UPDFEED-20261205：updateNow 是同步 RPC（下载 22MB 期间请求挂起），
+  // 必须先落一条状态，否则点击后数分钟无任何反馈 = "没反应"
+  updResult("正在后台下载升级包（约 22MB，完成后自动校验并重启替换）…", false);
   try {
     const res = await rpc("xdownload.updateNow");
     updResult("升级进行中：" + res, true);
