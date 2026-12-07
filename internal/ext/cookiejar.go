@@ -10,6 +10,9 @@ import (
 	"strings"
 	"sync"
 	"time"
+	"unicode/utf8"
+
+	"golang.org/x/net/publicsuffix"
 )
 
 // StoredCookie is one jar entry: a simplified RFC 6265 subset (name/value,
@@ -191,6 +194,13 @@ func storedCookie(u *url.URL, c *http.Cookie) (*StoredCookie, bool) {
 		if d != host && !strings.HasSuffix(host, "."+d) {
 			return nil, false // 拒绝为不相关域种 cookie
 		}
+		// 公共后缀拦截（RFC 6265bis §5.5.3 同款语义，R-20261207-008）：
+		// Domain 属性不得落在 PSL 上——否则 evil.github.io 可为整个
+		// github.io 域种 cookie，同后缀所有住户共享读取。host-only
+		// cookie（无 Domain 属性）绑定响应主机本身，无全域效应，不在此拦。
+		if err := checkScopeDomain(d); err != nil {
+			return nil, false
+		}
 		sc.Domain, sc.HostOnly = d, false
 	} else {
 		sc.Domain, sc.HostOnly = host, true // host-only cookie 固定绑定响应主机
@@ -298,6 +308,48 @@ func cookiePathMatches(cookiePath, reqPath string) bool {
 	return false
 }
 
+// checkScopeDomain 裁定"把 cookie 作用域设为域 d"能否放行（R-20261207-008，
+// RFC 6265bis §5.5.3 同款语义）：nil = 放行，否则返回拒绝原因。两条写入路径
+// 共用——Set-Cookie 的 Domain 属性（storedCookie）与 ctx.cookies.set 手动路径
+// （SetManual）——evil.github.io 不得为 github.io 种 jar-wide cookie。
+//
+// 裁定前先把 d 规约到 PSL 查询形态（小写、去首尾点）：PSL 按 canonicalized
+// domain 匹配规则，裸查尾点形态查不到规则会被当成可注册域放行——
+// evil.github.io. 响应 `Domain=github.io.` 即可给全部 *.github.io. 宿主种
+// cookie（终审变异验证实测绕过）。规约后仍含非 ASCII 字符的域同样拒绝：
+// RFC 6265 的 domain-attribute 文法本就是 ASCII（let-dig），而 PSL 规则是
+// A-label 形态，Unicode 形态的 IDN 公共后缀（"网络.cn" = xn--io0a7i.cn）查不
+// 到规则会漏判，改用 punycode 形态即可得到正确裁定。
+//
+// 按 PSL 算法默认 "*" 规则，无命中规则的末标号即公共后缀——单标号主机
+// （"localhost"）同属拦截面（Firefox 同款严格语义）；IP 字面量不进 PSL
+// 判定，显式豁免。
+func checkScopeDomain(d string) error {
+	d = strings.ToLower(strings.Trim(d, "."))
+	if d == "" || isIPHost(d) {
+		return nil
+	}
+	if !isASCII(d) {
+		return fmt.Errorf("domain %q is not ASCII (give IDN in punycode/A-label form); jar-wide cookie scoping is refused", d)
+	}
+	ps, _ := publicsuffix.PublicSuffix(d)
+	if ps != "" && ps == d {
+		return fmt.Errorf("domain %q is a public suffix; jar-wide cookie scoping is refused", d)
+	}
+	return nil
+}
+
+// isASCII reports whether every byte of s is below utf8.RuneSelf（PSL 规则库
+// 与 RFC 6265 domain-attribute 文法都是 ASCII）。
+func isASCII(s string) bool {
+	for i := 0; i < len(s); i++ {
+		if s[i] >= utf8.RuneSelf {
+			return false
+		}
+	}
+	return true
+}
+
 func isIPHost(host string) bool {
 	return net.ParseIP(host) != nil
 }
@@ -334,6 +386,15 @@ func (s *CookieStore) SetManual(name, value string, opts ManualCookieOpts) error
 		d = host // host:port / "[::1]:8080" → 裸主机
 	} else {
 		d = strings.Trim(d, "[]") // 带方括号的 IPv6 字面量 "[::1]" → "::1"
+	}
+	// 作用域域裁定（R-20261207-008）：与 Set-Cookie 的 Domain 属性同语义。
+	// ctx.cookies.set(domain:"github.io") 与服务端种 Domain=github.io 一样
+	// 会产生同后缀全域共享的 cookie，显式给出 domain 的手动路径一并拒绝；
+	// domain 为空（get-only）不经过该检查。
+	if d != "" {
+		if err := checkScopeDomain(d); err != nil {
+			return fmt.Errorf("ext: cookies.set: %w", err)
+		}
 	}
 	c := &StoredCookie{
 		Name:     name,

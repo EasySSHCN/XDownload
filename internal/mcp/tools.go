@@ -9,6 +9,7 @@ import (
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 	"github.com/xdownload/xdownload/internal/core/scheduler"
+	"golang.org/x/net/http/httpguts"
 )
 
 // ---------- 输入/输出 schema（结构体 + SDK 反射生成 jsonschema）----------
@@ -71,7 +72,8 @@ type getTaskStatusIn struct {
 type createTaskIn struct {
 	URI    string            `json:"uri" jsonschema:"下载地址：http/https 直链（.m3u8 自动走 HLS 引擎；磁力链接需启用 BT 子系统）"`
 	Dir    string            `json:"dir,omitempty" jsonschema:"保存目录；省略用调度器默认下载目录"`
-	Header map[string]string `json:"header,omitempty" jsonschema:"自定义 HTTP 请求头（当前仅做键值格式校验；下载核心逐任务请求头注入为预留项）"`
+	Out    string            `json:"out,omitempty" jsonschema:"输出文件名（纯文件名，不可含路径分隔符）；省略由 URL/服务端推导"`
+	Header map[string]string `json:"header,omitempty" jsonschema:"自定义 HTTP 请求头（如 Referer/Cookie/UA），逐请求透传给下载引擎（BT/磁力任务不消费）"`
 	Pause  bool              `json:"pause,omitempty" jsonschema:"为 true 时只创建不启动（之后用 continue_task 启动）；缺省创建后立即开始下载"`
 }
 
@@ -177,7 +179,12 @@ func registerTools(s *mcp.Server, sched *scheduler.Scheduler) {
 		if err := validateHeader(in.Header); err != nil {
 			return nil, createTaskOut{}, err
 		}
-		t, err := sched.AddURI([]string{uri}, in.Dir, "")
+		// R-20261207-008 ⑤：header 经 AddURIOpts 真实透传到任务级请求头
+		// （此前受理不生效）；out 同步透传（终审 B5 缺 out 参数）。
+		if err := validateOut(in.Out); err != nil {
+			return nil, createTaskOut{}, err
+		}
+		t, err := sched.AddURIOpts([]string{uri}, in.Dir, in.Out, scheduler.TaskOpts{Header: in.Header})
 		if err != nil {
 			return nil, createTaskOut{}, fmt.Errorf("创建任务失败: %w", err)
 		}
@@ -315,34 +322,23 @@ func detailFromTask(t *scheduler.Task) taskDetail {
 	}
 }
 
-// validateHeader 校验自定义请求头键值格式：键为合法 RFC 7230 token，
-// 值不含 CR/LF/NUL（防注入）。核心逐任务请求头注入为预留项（见实施报告）。
+// validateHeader 校验自定义请求头键值格式，口径与 net/http 传输层同源
+// （golang.org/x/net/http/httpguts，R-20261207-008 终审收敛：header 自本批起
+// 真实透传到下载引擎，此前私有副本只拒 CR/LF/NUL，值含 \x01/\x7f 等其余
+// 控制字符会放行，任务在 net/http 层整体报错并被 probe failed 掩盖——与
+// internal/rpc/rpc.go#buildTaskOpts 共用同一裁定，不留第二份拷贝）。
+// Agent 直连面选择"严格报错"而非 rpc 的"宽松丢弃"：让调用方拿到可修正的
+// 明确错误。
 func validateHeader(h map[string]string) error {
 	for k, v := range h {
-		if !validHeaderName(k) {
+		if !httpguts.ValidHeaderFieldName(k) {
 			return fmt.Errorf("非法请求头名 %q（仅允许 RFC 7230 token 字符）", k)
 		}
-		if strings.ContainsAny(v, "\r\n\x00") {
-			return fmt.Errorf("请求头 %q 的值含非法换行/空字符", k)
+		if !httpguts.ValidHeaderFieldValue(v) {
+			return fmt.Errorf("请求头 %q 的值含非法控制字符（换行/NUL/DEL 等）", k)
 		}
 	}
 	return nil
-}
-
-// validHeaderName 判断是否合法 header 字段名（RFC 7230 token）。
-func validHeaderName(name string) bool {
-	if name == "" {
-		return false
-	}
-	for _, r := range name {
-		switch {
-		case r >= 'a' && r <= 'z', r >= 'A' && r <= 'Z', r >= '0' && r <= '9':
-		case strings.ContainsRune("!#$%&'*+-.^_`|~", r):
-		default:
-			return false
-		}
-	}
-	return true
 }
 
 // pathContained 判断 path 是否严格落在 dir 内（防 Out 携带 .. 越目录删除）。
@@ -350,4 +346,22 @@ func pathContained(dir, path string) bool {
 	cleanDir := filepath.Clean(dir) + string(os.PathSeparator)
 	cleanPath := filepath.Clean(path)
 	return cleanPath != filepath.Clean(dir) && strings.HasPrefix(cleanPath, cleanDir)
+}
+
+// validateOut 校验 create_task 的 out 参数为纯文件名（R-20261207-008 ⑤）：
+// 禁路径分隔符/盘符/父目录分量，防 out 携带 ../ 或绝对路径把产物写越出下载目录。
+// 空串合法（由 URL/服务端推导默认名）。
+func validateOut(out string) error {
+	if out == "" {
+		return nil
+	}
+	if out != filepath.Base(filepath.Clean(out)) ||
+		strings.ContainsAny(out, `/\`) || strings.ContainsRune(out, ':') {
+		return fmt.Errorf("非法输出文件名 %q（out 必须为纯文件名，不可含路径分隔符/盘符/..）", out)
+	}
+	switch out {
+	case ".", "..":
+		return fmt.Errorf("非法输出文件名 %q", out)
+	}
+	return nil
 }

@@ -34,6 +34,7 @@ import (
 	"github.com/xdownload/xdownload/internal/sysutil"
 	"github.com/xdownload/xdownload/internal/ui"
 	"github.com/xdownload/xdownload/internal/update"
+	"github.com/xdownload/xdownload/internal/webhook"
 	"github.com/xdownload/xdownload/internal/webui"
 )
 
@@ -263,6 +264,15 @@ func mainRun() {
 	sched.SetVerifyConfig(cfg.Download.VerifySHA256, cfg.Download.VerifyBlocks)
 	// P8 IDXHUB（R-20261129-014）：镜像索引服务客户端（endpoint 空=禁用）
 	sched.SetIndexHub(indexhub.New(cfg.IndexHub.Endpoint))
+	// R-20261207-008 ③（终审更正配方）：任务终态通知无条件注入——Notifier 内部
+	// URL 空判零行为（Notify 的 POST 段自身 no-op），按 URL!="" 门控会让"只配
+	// on_success_cmd/on_error_cmd 不配 URL"的下载后脚本永不执行。
+	sched.SetNotifier(webhook.New(cfg.Webhook))
+	// R-20261207-008 ③：扩展启动加载（扫描 <dataDir>/extensions/，author/name
+	// 白名单校验防路径穿越；单个扩展失败只记日志，不阻断启动）。
+	if n := loadExtensions(dataDir, logf); n > 0 {
+		logf("ext: 启动加载扩展 %d 个", n)
+	}
 	// BT/磁力子系统（桌面模式启用；失败不阻断 HTTP 引擎）
 	btDataDir := dataDir
 	if cacheDir != "" {
@@ -781,7 +791,7 @@ func mainRun() {
 				writeAdminJSON(w, http.StatusOK, map[string]any{
 					"usedBytes": used, "quotaBytes": rpcSrv.QuotaBytes,
 					"diskFreeBytes": free, "paused": adminState.Paused,
-					"tasks": map[string]any{"total": total, "active": active, "done": done},
+					"tasks":         map[string]any{"total": total, "active": active, "done": done},
 					"engineVersion": version,
 				})
 			case r.URL.Path == "/admin/quota" && r.Method == http.MethodPost:
@@ -959,6 +969,8 @@ func mainRun() {
 		sched.SetVerifyConfig(cfg.Download.VerifySHA256, cfg.Download.VerifyBlocks)
 		// P8 IDXHUB（R-20261129-014）：endpoint 热更
 		sched.SetIndexHub(indexhub.New(cfg.IndexHub.Endpoint))
+		// R-20261207-008 ③：webhook 配置热更（无条件注入，与启动路径同配方）
+		sched.SetNotifier(webhook.New(cfg.Webhook))
 		// SEEDCTL-20261205：做种开关 + 做种期上行总带宽热更
 		sched.SetSeedEnabled(cfg.BT.SeedEnabled)
 		if btMgr != nil {

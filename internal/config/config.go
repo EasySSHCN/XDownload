@@ -1,4 +1,4 @@
-// Package config implements the three-layer configuration model
+﻿// Package config implements the three-layer configuration model
 // (defaults → user file → CLI flags, design §5).
 package config
 
@@ -108,9 +108,10 @@ type AccelCfg struct {
 }
 
 // WebhookCfg R-20261207-004（gopeed 融合批次）：任务终态 Webhook + 下载后脚本。
-// URL 空=整段禁用（零行为差异）。
+// URL 空=不做 POST 外呼；OnSuccessCmd/OnErrorCmd 仍无条件生效
+// （终审更正配方 2026-12-07：接线无条件 SetNotifier，Notifier 内部按字段判零行为）。
 type WebhookCfg struct {
-	URL          string `json:"url"`            // 终态 POST 目标（空=禁用）
+	URL          string `json:"url"`            // 终态 POST 目标（空=禁用 POST 外呼）
 	Events       string `json:"events"`         // 触发终态集：all(默认)/success/fail/seed-stop 逗号分隔
 	TimeoutMs    int    `json:"timeout_ms"`     // 单次 POST 超时（默认 5000ms）
 	Retries      int    `json:"retries"`        // 失败重试次数（默认 3，指数退避）

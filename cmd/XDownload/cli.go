@@ -311,8 +311,16 @@ func normalizeAddURI(raw string) string {
 	if err != nil {
 		return raw
 	}
-	u := &url.URL{Scheme: "file", Path: filepath.ToSlash(abs)}
-	return u.String()
+	// 必须生成 RFC 8089 三斜杠形态 file:///C:/x（host 为空、path 带前导 /）。
+	// url.URL{Path:"C:/x"} 会拼出 file://C:/x：服务端 url.Parse 回读时盘符变成
+	// host、路径丢失盘符，hls.fetchBytes 只认 u.Path → 读不到文件。含空格/中文
+	// 路径由 String() 做 percent-escape（R-20261207-008 ①，与 cmd/xd-tools
+	// 终审修法同款）。
+	slash := filepath.ToSlash(abs)
+	if !strings.HasPrefix(slash, "/") {
+		slash = "/" + slash
+	}
+	return (&url.URL{Scheme: "file", Path: slash}).String()
 }
 
 // cliTasks 全量任务表（活动中/暂停/已结束 三段）。
@@ -603,8 +611,10 @@ func probeFilename(raw, disposition string) string {
 			val = strings.TrimSpace(val)
 			switch key {
 			case "filename*": // charset''percent-encoded-name（RFC 5987）
+				// PathUnescape 而非 QueryUnescape：RFC 5987 只做百分号解码，
+				// 字面 '+' 是文件名的一部分（QueryUnescape 会把它变成空格）。
 				if _, name, ok := strings.Cut(val, "''"); ok {
-					if u, derr := url.QueryUnescape(name); derr == nil && u != "" {
+					if u, derr := url.PathUnescape(name); derr == nil && u != "" {
 						return u
 					}
 				}

@@ -192,13 +192,11 @@ func TestFetchArrayBuffer(t *testing.T) {
 	}
 }
 
-// TestFetchTimeout covers the total-timeout guard (test shrinks the
-// package timeout instead of sleeping real 15s).
+// TestFetchTimeout covers the total-timeout guard. Since R-20261207-008 the
+// deadline is an Extension-level field: the test shrinks the loaded
+// instance's timeout instead of mutating a package global (no shared test
+// seam, no cleanup dance).
 func TestFetchTimeout(t *testing.T) {
-	old := fetchTotalTimeout
-	fetchTotalTimeout = 150 * time.Millisecond
-	t.Cleanup(func() { fetchTotalTimeout = old })
-
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		time.Sleep(2 * time.Second)
 		_, _ = w.Write([]byte("too late"))
@@ -214,15 +212,67 @@ func TestFetchTimeout(t *testing.T) {
 				ctx.res.files = [{url: "probe", name: "ERR:" + e.message}];
 			}
 		}`, srv.URL+"/slow")
-	probe, _, err := runFetchProbe(t, NewEngine(nil), script, "https://trigger.local/x")
+	dir := writeExt(t,
+		`{"name":"p","author":"xd","version":"1","match":[{"event":"onResolve","pattern":"."}]}`,
+		script)
+	eng := NewEngine(nil)
+	ext, err := eng.LoadExtension(dir)
+	if err != nil {
+		t.Fatalf("LoadExtension = %v, want nil", err)
+	}
+	ext.fetchTimeout = 150 * time.Millisecond
+	res, _, err := eng.RunOnResolve(ext, &ResourceRequest{URL: "https://trigger.local/x"})
 	if err != nil {
 		t.Fatalf("RunOnResolve = %v, want nil (timeout must surface via catch)", err)
 	}
+	if res == nil || len(res.Files) != 1 {
+		t.Fatalf("res = %+v, want exactly 1 probe file", res)
+	}
+	probe := res.Files[0].Name
 	if !strings.HasPrefix(probe, "ERR:") {
 		t.Fatalf("probe = %q, want ERR:... (fetch must fail on timeout)", probe)
 	}
 	if !strings.Contains(probe, "Timeout") && !strings.Contains(probe, "deadline") {
 		t.Fatalf("probe = %q, want timeout-flavored message", probe)
+	}
+}
+
+// TestFetchTimeoutDefaultsPerInstance：超时是实例级——新加载的扩展拿默认
+// 15s，收窄只影响被改的那个实例（包级测试缝消除后的语义回归）。
+func TestFetchTimeoutDefaultsPerInstance(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		_, _ = w.Write([]byte("ok"))
+	}))
+	defer srv.Close()
+
+	dir := writeExt(t,
+		`{"name":"p","author":"xd","version":"1","match":[{"event":"onResolve","pattern":"."}]}`,
+		fmt.Sprintf(`function onResolve(ctx) {
+			ctx.res.files = [{url: "probe", name: ctx.fetch(%q).text()}];
+		}`, srv.URL+"/fast"))
+	eng := NewEngine(nil)
+	a, err := eng.LoadExtension(dir)
+	if err != nil {
+		t.Fatalf("LoadExtension(a) = %v", err)
+	}
+	b, err := eng.LoadExtension(dir)
+	if err != nil {
+		t.Fatalf("LoadExtension(b) = %v", err)
+	}
+	if a.fetchTimeout != defaultFetchTimeout || b.fetchTimeout != defaultFetchTimeout {
+		t.Fatalf("initial timeouts = %v/%v, want %v both", a.fetchTimeout, b.fetchTimeout, defaultFetchTimeout)
+	}
+	a.fetchTimeout = time.Nanosecond
+	if b.fetchTimeout != defaultFetchTimeout {
+		t.Fatalf("shrinking instance a leaked into instance b: %v", b.fetchTimeout)
+	}
+	// b 不受 a 影响，fetch 照常成功（1ns 超时只作用于 a）。
+	res, _, err := eng.RunOnResolve(b, &ResourceRequest{URL: "https://trigger.local/x"})
+	if err != nil {
+		t.Fatalf("RunOnResolve(b) = %v", err)
+	}
+	if res == nil || len(res.Files) != 1 || res.Files[0].Name != "ok" {
+		t.Fatalf("b probe = %+v, want ok", res)
 	}
 }
 

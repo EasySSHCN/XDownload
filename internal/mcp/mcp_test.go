@@ -234,7 +234,6 @@ func TestResolveTaskValidation(t *testing.T) {
 func TestTaskLifecycleHappyPath(t *testing.T) {
 	ts, data := fileServer(t, 256*1024+7)
 	sched, _, cs := newTestServer(t)
-	_ = sched
 	dir := t.TempDir()
 
 	// 1) create_task（立即启动）
@@ -288,6 +287,21 @@ func TestTaskLifecycleHappyPath(t *testing.T) {
 	}
 	callTool(t, cs, "continue_task", map[string]any{"gid": created2.GID})
 	waitTaskState(t, cs, created2.GID, "done")
+
+	// 4.5) 等后台校验收敛再删文件（Windows 抖动加固，R-20261207-008）：
+	// delete_task 的 withFiles 是一次性 os.Remove——任务进入 done 后，
+	// 后台 SHA256 校验（P5 时序：Done 先于 Verified）可能仍持有文件句柄，
+	// Windows 下 Remove 报 sharing violation → FilesError 非空、断言抖挂。
+	// 有界轮询 Fingerprint 落定 = integrity.SHA256File 已返回 = 句柄已关闭
+	//（scheduler.go 校验先读后置字段的实现保证）。修法参照终审在
+	// rpc/taskstatus_sha_test.go 的同款有界轮询。
+	fpDeadline := time.Now().Add(20 * time.Second)
+	for time.Now().Before(fpDeadline) {
+		if tk := sched.Get(created.GID); tk != nil && tk.Fingerprint != nil && tk.Fingerprint.SHA256 != "" {
+			break
+		}
+		time.Sleep(20 * time.Millisecond)
+	}
 
 	// 5) delete_task 连文件删除
 	full := filepath.Join(d.Dir, "file.bin")

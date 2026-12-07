@@ -159,7 +159,11 @@ type Scheduler struct {
 	verifySHA    bool
 	verifyBlocks bool
 	// P8 IDXHUB（R-20261129-014）：镜像索引服务客户端（nil/未启用=零行为差异）
-	indexhub *indexhub.Client
+	// R-20261207-008 ②：设置页热更（SaveConfig → SetIndexHub）与任务 goroutine
+	// 的并发读取（AddURI 分支判定）竞争同一裸指针，indexHubMu 保护——与
+	// notifierMu/verifyMu/btCfgMu/limitMu 同款：热更字段一律加锁（终审遗留收敛）。
+	indexHubMu sync.Mutex
+	indexhub   *indexhub.Client
 	// R-20261207-004：任务终态通知回调（nil = 未启用，零行为差异）。
 	// 设置页热更（SetNotifier）与任务 goroutine 的终态读取并发，notifierMu
 	// 保护——与 verifyMu/btCfgMu/limitMu 同款：热更字段一律加锁，裸指针写读
@@ -202,8 +206,21 @@ func (s *Scheduler) snapshotBTCfg() config.BTCfg {
 	return s.btCfg
 }
 
-// SetIndexHub 注入镜像索引服务客户端（P8）；nil = 禁用。
-func (s *Scheduler) SetIndexHub(c *indexhub.Client) { s.indexhub = c }
+// SetIndexHub 注入镜像索引服务客户端（P8）；nil = 禁用。可热更。
+// R-20261207-008 ②：与 SetNotifier 同款加锁——热更裸写与任务 goroutine 的
+// 裸读并发即数据竞争（终审遗留收敛）。
+func (s *Scheduler) SetIndexHub(c *indexhub.Client) {
+	s.indexHubMu.Lock()
+	s.indexhub = c
+	s.indexHubMu.Unlock()
+}
+
+// indexHubSnapshot 返回当前镜像索引客户端（与热更并发安全）。
+func (s *Scheduler) indexHubSnapshot() *indexhub.Client {
+	s.indexHubMu.Lock()
+	defer s.indexHubMu.Unlock()
+	return s.indexhub
+}
 
 // WebhookNotifier 任务终态通知回调接口（R-20261207-004）。
 // 生产实现：webhook.Notifier（结构化类型天然匹配，本包不依赖其内部细节）。
@@ -423,7 +440,7 @@ func (s *Scheduler) AddURIOpts(uris []string, dir, out string, opts TaskOpts) (*
 
 	// P8 IDXHUB（R-20261129-014）：并行后台查询镜像索引，结果以 suggested
 	// 信任级并入源池；3s 超时/失败静默降级（不阻塞、不报错、零行为差异当禁用）。
-	if ih := s.indexhub; ih != nil && ih.Enabled() {
+	if ih := s.indexHubSnapshot(); ih != nil && ih.Enabled() {
 		s.wg.Add(1)
 		go func() {
 			defer s.wg.Done()

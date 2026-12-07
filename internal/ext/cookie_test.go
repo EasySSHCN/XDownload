@@ -375,3 +375,165 @@ func TestManualCookieExpiryGetAndIPv6(t *testing.T) {
 		}
 	}
 }
+
+// TestCookieJarPublicSuffixGuard：公共后缀全域种 cookie 必须被拦——
+// evil.github.io 不得为整个 github.io 种 cookie（R-20261207-008，用
+// golang.org/x/net/publicsuffix 做域裁定）。覆盖两条写入路径：Set-Cookie
+// 的 Domain 属性（storedCookie）与 ctx.cookies.set 手动路径（SetManual）；
+// 并回归正常语义不被误伤——自身可注册域（Domain=evil.github.io）与正常
+// 子域共享（Domain=example.com from svc.example.com）仍然放行。
+func TestCookieJarPublicSuffixGuard(t *testing.T) {
+	store := NewCookieStore("")
+	seed := func(raw, target string) {
+		t.Helper()
+		u, err := url.Parse(target)
+		if err != nil {
+			t.Fatalf("parse url: %v", err)
+		}
+		h := http.Header{}
+		h.Add("Set-Cookie", raw)
+		if err := store.HandleResponse(u, h); err != nil {
+			t.Fatalf("HandleResponse(%q): %v", raw, err)
+		}
+	}
+	has := func(target, name string) bool {
+		t.Helper()
+		u, _ := url.Parse(target)
+		for _, c := range store.CookiesForURL(u) {
+			if c.Name == name {
+				return true
+			}
+		}
+		return false
+	}
+
+	// 公共后缀种 cookie：两条路径都必须拒绝（含 .github.io 前导点归一）。
+	seed(`park=p1; Domain=github.io; Path=/`, "https://evil.github.io/a")
+	seed(`park2=p2; Domain=.co.uk; Path=/`, "https://attack.co.uk/a")
+	seed(`good=g1; Domain=example.com; Path=/`, "https://svc.example.com/a") // 正常子域共享
+	seed(`self=s1; Domain=evil.github.io; Path=/`, "https://evil.github.io/a")
+
+	if got := store.Len(); got != 2 {
+		t.Fatalf("live jar size = %d, want 2 (good/self; park*/必须被拒)", got)
+	}
+	for _, target := range []string{"https://github.io/a", "https://good.github.io/a", "https://other.github.io/a"} {
+		if has(target, "park") {
+			t.Fatalf("cookie parked for %s must not leak to any github.io host", target)
+		}
+	}
+	if has("https://example.co.uk/a", "park2") {
+		t.Fatal("cookie parked for .co.uk must not leak")
+	}
+	if !has("https://other.example.com/a", "good") {
+		t.Fatal("Domain=example.com subdomain sharing must keep working (guard must not over-block)")
+	}
+	if !has("https://evil.github.io/a", "self") {
+		t.Fatal("Domain=evil.github.io (registrable domain itself) must stay allowed")
+	}
+
+	// 手动路径：公共后缀显式报错，可注册域放行。
+	if err := store.SetManual("parked", "1", ManualCookieOpts{Domain: "github.io"}); err == nil {
+		t.Fatal("SetManual(Domain=github.io) = nil, want error (public suffix)")
+	} else if !strings.Contains(err.Error(), "public suffix") {
+		t.Fatalf("SetManual(public suffix) error = %v, want 公共后缀语义", err)
+	}
+	if err := store.SetManual("scoped", "2", ManualCookieOpts{Domain: "evil.github.io"}); err != nil {
+		t.Fatalf("SetManual(Domain=evil.github.io) = %v, want nil", err)
+	}
+	if !has("https://evil.github.io/a", "scoped") {
+		t.Fatal("manual registrable-domain cookie missing")
+	}
+	// 单标号主机按 PSL "＊" 默认规则也是公共后缀（无命中规则时末标号即
+	// eTLD）——与 Firefox 同款的严格语义；IP 字面量不进 PSL 判定，保持可用。
+	if err := store.SetManual("local", "3", ManualCookieOpts{Domain: "localhost"}); err == nil {
+		t.Fatal("SetManual(Domain=localhost) = nil, want error (single-label host is a public suffix by the * rule)")
+	}
+	if err := store.SetManual("loop", "4", ManualCookieOpts{Domain: "127.0.0.1"}); err != nil {
+		t.Fatalf("SetManual(Domain=127.0.0.1) = %v, want nil (IP literal, no PSL judgement)", err)
+	}
+}
+
+// TestCookieJarPublicSuffixGuardCanonicalForm：公共后缀拦截必须按规约形态
+// （小写、去首尾点、ASCII）裁定。裸查 PSL 有两个实测可绕过的形态（终审
+// R-20261207-008 变异验证）：
+//   - 尾点 FQDN：evil.github.io. 响应 `Domain=github.io.` —— 规则库按
+//     canonicalized domain 匹配，"github.io." 查不到规则被当成可注册域放行，
+//     等于给全部 *.github.io. 宿主种 jar-wide cookie；
+//   - Unicode 形态 IDN 公共后缀：手动路径 cookies.set(domain:"网络.cn") ——
+//     其 A-label xn--io0a7i.cn 在 PSL 上，Unicode 形态查不到规则漏判。
+func TestCookieJarPublicSuffixGuardCanonicalForm(t *testing.T) {
+	store := NewCookieStore("")
+	seed := func(raw, target string) {
+		t.Helper()
+		u, err := url.Parse(target)
+		if err != nil {
+			t.Fatalf("parse url: %v", err)
+		}
+		h := http.Header{}
+		h.Add("Set-Cookie", raw)
+		if err := store.HandleResponse(u, h); err != nil {
+			t.Fatalf("HandleResponse(%q): %v", raw, err)
+		}
+	}
+	has := func(target, name string) bool {
+		t.Helper()
+		u, _ := url.Parse(target)
+		for _, c := range store.CookiesForURL(u) {
+			if c.Name == name {
+				return true
+			}
+		}
+		return false
+	}
+
+	// Set-Cookie 路径：尾点形态的公共后缀 Domain 属性必须被拒（jar 不增长、
+	// 任何 github.io. 宿主不可见）。
+	seed(`park=p1; Domain=github.io.; Path=/`, "https://evil.github.io./a")
+	seed(`park2=p2; Domain=.co.uk.; Path=/`, "https://attack.co.uk./a")
+	if got := store.Len(); got != 0 {
+		t.Fatalf("live jar size = %d, want 0 (trailing-dot public suffix must be refused)", got)
+	}
+	for _, target := range []string{"https://github.io./a", "https://good.github.io./a", "https://other.co.uk./a"} {
+		if has(target, "park") || has(target, "park2") {
+			t.Fatalf("cookie parked via trailing-dot form leaked to %s", target)
+		}
+	}
+	// 不误伤：同一尾点宿主下可注册域自身的 Domain 属性照常放行。
+	seed(`own=o1; Domain=evil.github.io.; Path=/`, "https://evil.github.io./a")
+	if store.Len() != 1 || !has("https://sub.evil.github.io./a", "own") {
+		t.Fatalf("registrable domain in trailing-dot form must stay allowed (jar=%d)", store.Len())
+	}
+
+	// Set-Cookie 路径：非 ASCII Domain 属性——标准库解析即丢弃该属性（降级为
+	// host-only），无论解析口径如何变化都不得产生跨宿主可见的条目。
+	seed(`uni=u1; Domain=网络.cn; Path=/`, "https://evil.网络.cn/a")
+	if has("https://other.网络.cn/a", "uni") {
+		t.Fatal("non-ASCII Domain attr must never become a jar-wide cookie")
+	}
+
+	// 手动路径：尾点/大小写/多点前导/Unicode 形态一律按公共后缀（或非 ASCII）
+	// 拒绝；同一 IDN 的 A-label 形态得到正确裁定。
+	for d, want := range map[string]string{
+		"github.io.":  "public suffix", // 尾点
+		"GitHub.IO":   "public suffix", // 大小写
+		"..github.io": "public suffix", // 多点前导
+		"网络.cn":       "not ASCII",     // Unicode 形态 IDN 公共后缀：漏判面封死
+	} {
+		if err := store.SetManual("m_"+d, "1", ManualCookieOpts{Domain: d}); err == nil {
+			t.Fatalf("SetManual(Domain=%q) = nil, want error", d)
+		} else if !strings.Contains(err.Error(), want) {
+			t.Fatalf("SetManual(Domain=%q) error = %v, want %q semantics", d, err, want)
+		}
+	}
+	if err := store.SetManual("idn", "2", ManualCookieOpts{Domain: "xn--io0a7i.cn"}); err == nil ||
+		!strings.Contains(err.Error(), "public suffix") {
+		t.Fatalf("SetManual(Domain=xn--io0a7i.cn) = %v, want public suffix error (A-label of 网络.cn)", err)
+	}
+	if err := store.SetManual("idnok", "3", ManualCookieOpts{Domain: "evil.xn--io0a7i.cn"}); err != nil {
+		t.Fatalf("SetManual(Domain=evil.xn--io0a7i.cn) = %v, want nil (registrable IDN)", err)
+	}
+	// IP 字面量带尾点仍是 IP（先规约再判 IP），保持豁免。
+	if err := store.SetManual("loop", "4", ManualCookieOpts{Domain: "127.0.0.1."}); err != nil {
+		t.Fatalf("SetManual(Domain=127.0.0.1.) = %v, want nil (IP literal)", err)
+	}
+}

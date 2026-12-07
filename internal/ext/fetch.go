@@ -17,10 +17,12 @@ import (
 // heap.
 const fetchMaxBodyBytes = 10 << 20
 
-// fetchTotalTimeout is the whole-exchange deadline (connect + headers +
-// body read). It is a package variable only so tests can shrink it instead
-// of sleeping out real 15s timeouts; production code must leave it alone.
-var fetchTotalTimeout = 15 * time.Second
+// defaultFetchTimeout is the default whole-exchange deadline (connect +
+// headers + body read) applied to every extension fetch. The deadline lives
+// as an Extension-level field (see Extension.fetchTimeout), not a package
+// variable: R-20261207-008 removed the package-global test seam so tests
+// shrink one instance's timeout without touching shared mutable state.
+const defaultFetchTimeout = 15 * time.Second
 
 // jsFetch implements ctx.fetch(url, opts). Synchronous by design: the hook
 // runs inside the extension's serialized goja call, so the whole engine is
@@ -72,7 +74,7 @@ func (ext *Extension) jsFetch(call goja.FunctionCall) goja.Value {
 	// 302 等中间跳）的 Set-Cookie 回写 jar。登录 POST 302 + Set-Cookie 这一最
 	// 常见形态的会话 cookie 因此不丢（R-20261207-010 终审修正：此前手工
 	// "首跳携带 + 仅最终响应回写"，中间跳的 Set-Cookie 被丢弃）。
-	client := &http.Client{Timeout: fetchTotalTimeout, Jar: ext.cookies}
+	client := &http.Client{Timeout: ext.fetchTimeout, Jar: ext.cookies}
 	resp, err := client.Do(req)
 	if err != nil {
 		jsThrow(rt, fmt.Errorf("fetch %s failed: %w", rawURL, err))

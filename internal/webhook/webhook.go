@@ -1,8 +1,9 @@
 // Package webhook 任务终态 Webhook 通知 + 下载后本地命令（R-20261207-004，
 // gopeed 融合批次 P-05）。gopeed 的 webhook 事件外呼 + 下载后脚本自动化。
 //
-// 装配关系：cmd/XDownload/main.go 在 cfg.Webhook.URL 非空时构造 Notifier 并
-// sched.SetNotifier(...)；URL 空 = 整段禁用（零行为差异）。本包只依赖
+// 装配关系：cmd/XDownload/main.go 无条件构造 Notifier 并 sched.SetNotifier(...)
+// （R-20261207-008 终审更正配方）：URL 空只禁用 POST 段，on_success_cmd /
+// on_error_cmd 本地命令不受 URL 门控。本包只依赖
 // internal/config 与标准库，不反向依赖 scheduler（接口在 scheduler 侧定义，
 // 结构化类型天然匹配）。
 package webhook
@@ -12,6 +13,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"log"
 	"net/http"
 	"strings"
 	"time"
@@ -38,7 +40,8 @@ type TaskEvent struct {
 
 const defaultTimeoutMs = 5000 // 用户显式写 0/负值时兜底，与 config.Defaults 对齐
 
-// Notifier 任务终态 Webhook 通知器。URL 空 = 整段禁用（零行为差异）。
+// Notifier 任务终态 Webhook 通知器。URL 空 = POST 段禁用；on_success_cmd /
+// on_error_cmd 本地命令各自按配置独立生效（全空 = 零行为差异）。
 type Notifier struct {
 	cfg    config.WebhookCfg
 	client *http.Client
@@ -67,7 +70,7 @@ func defaultBackoff(attempt int) time.Duration {
 	return time.Duration(1<<uint(attempt)) * time.Second
 }
 
-// Enabled 报告 webhook 是否启用（URL 非空）。
+// Enabled 报告 webhook POST 是否启用（URL 非空）；本地命令钩子不受此门控。
 func (n *Notifier) Enabled() bool { return n.cfg.URL != "" }
 
 // matches 按 cfg.Events（逗号分隔：all / success / fail / seed-stop）过滤
@@ -88,9 +91,23 @@ func (n *Notifier) matches(state string) bool {
 // Notify 按 Events 过滤后 POST JSON 到 cfg.URL；失败按 cfg.Retries 次指数
 // 退避重试（2xx=成功，传输错误与非 2xx 同样计入）。同步阻塞（每次尝试受
 // client.Timeout 约束），调用方（scheduler 挂点）自行异步派发。
-// URL 为空或事件不在订阅集 → 直接返回 nil（零行为）。
+// URL 为空或事件不在订阅集 → POST 段直接 no-op（零行为）。
+//
+// R-20261207-008 ④：fail 终态额外触发 OnErrorCmd 本地命令——与 POST 双路独立
+// （fire-and-forget goroutine，不拖住外呼、不被 URL 空门控；URL 空、只配
+// on_error_cmd 的部署同样生效）。命令失败不参与 POST 重试，仅记日志。
 func (n *Notifier) Notify(evt TaskEvent) error {
-	if !n.Enabled() || !n.matches(evt.State) {
+	if !n.matches(evt.State) {
+		return nil
+	}
+	if evt.State == StateFail && strings.TrimSpace(n.cfg.OnErrorCmd) != "" {
+		go func() {
+			if err := n.RunOnErrorCmd(evt.Name, evt.TotalBytes, evt.Error); err != nil {
+				log.Printf("[webhook] 任务 %s 的失败后命令执行失败: %v", evt.ID, err)
+			}
+		}()
+	}
+	if !n.Enabled() {
 		return nil
 	}
 	body, err := json.Marshal(evt)

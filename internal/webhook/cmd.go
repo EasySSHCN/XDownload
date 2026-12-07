@@ -45,6 +45,33 @@ func (n *Notifier) RunOnSuccessCmd(path string, size int64) error {
 	return cmd.Run()
 }
 
+// RunOnErrorCmd 任务失败终态的本地命令钩子（R-20261207-008 ④）：与
+// OnSuccessCmd 同款黑名单校验 + 占位符替换 + exec.CommandContext 参数化执行
+// （不经 shell）。占位符 {{path}}/{{size}} 语义同 success 路径，另支持
+// {{error}}（失败原因，可含空格——分词后逐 token 替换，单参数不拆分）。
+//
+// 与 success 路径的两点差异（终审遗留收敛的口径说明）：
+//  1. {{path}} 取输出文件名（TaskEvent.Name 同口径）而非完整路径——失败终态
+//     产物可能不存在/不完整，事件 wire 载荷本就只含 name 字段；
+//  2. cmd.Dir 不绑定下载目录（钩子入参拿不到任务目录），继承进程工作目录。
+func (n *Notifier) RunOnErrorCmd(name string, size int64, errMsg string) error {
+	raw := strings.TrimSpace(n.cfg.OnErrorCmd)
+	if raw == "" {
+		return nil
+	}
+	argv, err := BuildArgs(raw, name, size)
+	if err != nil {
+		return err
+	}
+	for i := range argv {
+		argv[i] = strings.ReplaceAll(argv[i], "{{error}}", errMsg)
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), cmdTimeout)
+	defer cancel()
+	cmd := exec.CommandContext(ctx, argv[0], argv[1:]...)
+	return cmd.Run()
+}
+
 // BuildArgs 解析命令串为 argv（空白分词 + 双引号分组），并逐 token 替换
 // {{path}}/{{size}} 占位符。含禁用字符或未闭合引号即报错，绝不执行。
 func BuildArgs(line, path string, size int64) ([]string, error) {

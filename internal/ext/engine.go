@@ -9,6 +9,7 @@ import (
 	"regexp"
 	"strings"
 	"sync"
+	"time"
 
 	"github.com/dop251/goja"
 )
@@ -57,6 +58,10 @@ type Extension struct {
 	// 回写，ctx.cookies 手动读写；持久化位置随数据目录绑定（见
 	// LoadExtensionWithStorage），跨扩展结构性隔离。
 	cookies *CookieStore
+	// fetchTimeout 是 ctx.fetch 的整次交换超时（连接+响应头+读体）。实例级
+	// 字段（R-20261207-008）：测试收窄单实例超时不再需要可变的包级全局，
+	// 消除包级测试缝；生产路径恒为 defaultFetchTimeout。
+	fetchTimeout time.Duration
 	// mu 串行化钩子调用：goja.Runtime 非线程安全，并发 RunOnResolve/RunOnDone
 	// 是数据竞争（R-20261207 终审补强；宿主覆写 Settings 仍须避开钩子执行期）。
 	mu sync.Mutex
@@ -116,12 +121,13 @@ func (e *Engine) loadExtension(dir, cookiePath string) (*Extension, error) {
 	}
 
 	ext := &Extension{
-		Dir:      dir,
-		Manifest: m,
-		Settings: defaultSettings(m),
-		logger:   NewLogger(e.out, m.Author, m.Name),
-		rules:    rules,
-		cookies:  NewCookieStore(cookiePath),
+		Dir:          dir,
+		Manifest:     m,
+		Settings:     defaultSettings(m),
+		logger:       NewLogger(e.out, m.Author, m.Name),
+		rules:        rules,
+		cookies:      NewCookieStore(cookiePath),
+		fetchTimeout: defaultFetchTimeout,
 	}
 	if cookiePath != "" {
 		if err := ext.cookies.Load(); err != nil {
