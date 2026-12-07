@@ -521,3 +521,17 @@
 - 2026-12-05 09:22:00 v1.3.10 Gitee Release 发布完成（id=1409240）
 - 2026-12-05 09:22:01 v1.3.10 需求池回写跳过（release-request.json 不存在）
 - 2026-12-05 09:22:01 v1.3.10 发布流程完成 ✓（v1.3.10 / 官网 v1.4.10）
+- 2026-12-05 21:59:02 [dev-machine] v1.4.0 冒烟门禁: PASS
+- 2026-12-05 23:42:41 [dev-machine] v1.4.0 冒烟门禁: PASS
+- 2026-12-05 23:49:46 v1.4.0 官网门禁(Local) PASS
+- 2026-12-05 23:51:34 [dev-machine] v1.4.0 冒烟门禁: PASS
+- 2026-12-05 23:51:34 v1.4.0 OTA 清单生成（sha256=f19f8a5c253e…，url=官网直链）
+- 2026-12-05 23:51:35 v1.4.0 官网内容回写提示: GD 融合批次 v1.4.0：新增 CLI 命令行族(ghd 对标)/浏览器 TLS 指纹模拟(utls)/M3U8-HLS 下载引擎(纯Go 自研)/GitHub·HuggingFace 镜像加速/同名文件冲突三策略/任务分段进度条/校验和粘贴对比/更新日志 Markdown/.torrent·.m3u8 文件关联双击接管；修复 aria2 token 形态兼容/--add 单实例转发/同名冲突目录误判/带 BOM 配置静默丢设置。Windows CLI 内测 9/9 实测通过，报告 docs/release/内测测试报告-GD批次-20261205.md
+- 2026-12-05 23:51:35 v1.4.0 官网门禁(Local) PASS
+- 2026-12-05 23:57:03 v1.4.0 网关 OTA 清单部署完成（releases/versions/latest.json，纯 Manifest+Ed25519 清单签名，sig 线上验签通过）
+- 2026-12-05 23:57:10 v1.4.0 官网部署节点完成（远端备份后缀 .bak-202612052354）
+- 2026-12-05 23:57:37 v1.4.0 官网门禁(Remote) PASS
+- 2026-12-06 00:00:16 v1.4.0 发布流程完成 ✓（v1.4.0 / 官网 v1.5.0）GD 融合批次：CLI 子命令族/TLS 指纹/HLS 引擎/镜像加速/冲突策略/分段进度/校验对比/MD 日志/文件关联；内测拦截 6 缺陷修复；线上门禁 PASS；GitHub id=470451145 / Gitee id=1412681
+- 2026-12-07 09:31:40 [server] 官网三下载入口失效热修（用户报告 download.html 全 404/获取失败）：①token.php DL_DATA_DIR 为 easyssh.cn 迁移残留（dirname(__DIR__,3).'/data'=/www/wwwroot/data，不在 FPM open_basedir 白名单），12-03 加限流读文件后必炸 403——改对齐 file.php 的 /www/wwwroot/xdownload-data（download-secret.txt 原位复用，已签发 token 不失效）；②token.php 仅读 \ 而页面 JS 发 JSON body→\ 恒空 403（自 11-28 上线即存在，Windows 按钮 token 链从未端到端通过）——加 php://input JSON 解析兜底（L109，form 表单兼容保留）；③download.html zh/en 移动端卡片文件名误写主程序版本 1.3.4（Android/Harmony 壳 versionName 实为 1.3.1/1030100）+ 线上 SHA 为手抄错值（与服务器实测逐字符近似多位不符）——文件名改 1.3.1 重新部署（本地页面 SHA 本就是实测正确值 4a5c7111…/d8aa7a3a…）；④服务器与本地 dist/v1.4.0/SHA256SUMS.txt 补 1.3.1 apk/hap 两条。验收：token JSON POST 200+ok、file.php Range GET 206/1024B、apk/hap 直链 200、线上 zh/en 均为 1.3.1、SUMS 与页面 SHA 一致；备份 token.php/download.html/en/download.html *.bak-fix-20261207
+- 2026-12-07 09:36:12 [server] 官网下载失效热修(二):用户报告 Agent 四卡与历史版本 7 链全失效——服务器实测 downloads/ 文件齐全(agent 6 包 12-03 已上传、历史版本 exe/zip/src 1.1.2→1.4.0 全在),外网端到端复测 11/11 全通(token 签发+file.php Range 206)。用户侧'获取失败'根因=token.php DL_RATE_PER_HOUR 30 次/h/IP,页面连点测试烧穿配额后 429 与 403 统一显示'获取失败'——放宽至 120/h(token.php.bak-rate-20261207);SHA256SUMS.txt 补 agent 6 包条目(服务器+本地 dist 源同步,页面四卡 SHA 与实测逐字符一致无需改页面);注:外网复测首轮假 FAIL 系测试脚本 PowerShell→curl.exe JSON 引号转义丢失所致,非站点问题,换 form-encoded 复测确认
+- 2026-12-07 10:28:07 [docs] 官网 HarmonyOS HAP 卡片文案核查（用户提议顺手改）：页面'AGC 发布证书正式签名'经实锤为准确——本地 entry-default-signed.hap 与服务器 XDownload-1.3.1-harmony.hap 内嵌签名 profile 均为 app-distribution-type:app_gallery（AGC 发布证书）且 uuid 相同（91ec6b49-0b02-4aae-aa42-2a085555733e），与 harmony/build-profile.json5 products.default→signingConfig:release（XDownload-releaseRelease.p7b）互证；entry-default-signed 中 default 为产品名非签名类型，勿再据此误判为调试签名。Android 卡'调试签名构建'与 app-debug.apk（debug keystore）一致。Agent 卡'附 x86_64 模拟器包，见 SHA256SUMS.txt'自 SUMS 补 agent 六包后成立。结论：两处文案零修改
