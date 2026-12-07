@@ -58,6 +58,9 @@ type TaskRow struct {
 	UpdatedAt  int64               `json:"updated_at"`
 	FinishedAt int64                       `json:"finished_at,omitempty"` // 终态/暂停冻结点（已用时长用）
 	Segments   []segmenter.Segment         `json:"segments,omitempty"`
+	// R-20261205-007：任务类型标记（"" = 普通 HTTP；"hls" = HLS/M3U8 引擎任务）。
+	// 沿用现有行结构的最小扩展——旧 rows 无此字段反序列化为空串，语义不变。
+	Type string `json:"type,omitempty"`
 	// BTERR-20261202：任务失败原因落盘（与 Task.ErrMsg 同源）。
 	// 修复重启后 error 任务看不到失败原因（如"磁力元数据超时"）的问题。
 	ErrorMessage string `json:"errorMessage,omitempty"`

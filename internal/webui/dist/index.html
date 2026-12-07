@@ -38,7 +38,7 @@ try {
     .boot-halo .boot-logo{animation:none;}
   }
 </style>
-<link rel="stylesheet" href="app.css?v=1.3.10.20261205090511">
+<link rel="stylesheet" href="app.css?v=1.4.0.20261205235100">
 
 </head>
 <body class="xd-boot">
@@ -99,12 +99,16 @@ try {
   <button id="btn-new" class="primary">+ 新建下载</button>
 </header>
 
-<!-- UPDBANNER-20261128：发现新版本时的顶部横幅（参照 EasySSH updateBanner） -->
-<div id="updateBanner" style="display:none;align-items:center;gap:10px;padding:6px 12px;margin:6px 8px 0;border:1px solid var(--a);border-radius:8px;background:rgba(34,197,94,.12);font-size:13px;">
+<!-- UPDBANNER-20261128：发现新版本时的顶部横幅（参照 EasySSH updateBanner）。
+     R-20261205-012：追加「更新说明」折叠按钮与 Markdown 展开区（flex-wrap 换行铺满），
+     notes 渲染走 renderMarkdown（escapeHtml 先行 + 白名单标签，原文 HTML 不可直出）。 -->
+<div id="updateBanner" style="display:none;flex-wrap:wrap;align-items:center;gap:10px;padding:6px 12px;margin:6px 8px 0;border:1px solid var(--a);border-radius:8px;background:rgba(34,197,94,.12);font-size:13px;">
   <span id="updateBannerText">发现新版本</span>
   <span style="flex:1"></span>
+  <button id="btnUpdNotes" class="mini" style="display:none;">更新说明</button>
   <button id="btnUpdateNow" class="mini primary">立即升级</button>
   <button id="btnUpdateLater" class="mini">稍后</button>
+  <div id="updNotes" class="md-body" style="display:none;flex-basis:100%;margin-top:6px;padding:8px 12px;border:1px solid var(--bd-soft);border-radius:8px;background:var(--xd-surface);color:var(--xd-text);max-height:260px;overflow:auto;"></div>
 </div>
 
 <!-- GWSRV-QUOTA-20261203：网关存储配额条（quotaBytes=0 不限时由 JS 保持隐藏；
@@ -181,6 +185,16 @@ try {
         <div class="srow"><div><div class="fl">开机自启动</div><div class="fh">随 Windows 登录自动运行 XDownload</div></div><button class="switch" data-cfg="autolaunch" role="switch"></button></div>
         <div class="srow"><div><div class="fl">桌面快捷方式</div><div class="fh">在桌面创建 XDownload.lnk</div></div><button type="button" class="mini" id="sc-desktop">添加</button></div>
         <div class="srow"><div><div class="fl">快捷启动栏快捷方式</div><div class="fh">在 Windows 快捷启动栏（Quick Launch）创建 XDownload.lnk</div></div><button type="button" class="mini" id="sc-quicklaunch">添加</button></div>
+        <!-- R-20261205-013：系统集成——.torrent/.m3u8 文件关联（HKCU 级，无需管理员）。
+             经 JSON-RPC xd.fileassoc.register / xd.fileassoc.unregister 触发，方法缺失
+             （网关/旧引擎）时前端 toast「需要桌面端支持」容错。 -->
+        <h2>系统集成</h2>
+        <div class="srow"><div><div class="fl">注册 .torrent/.m3u8 文件关联</div><div class="fh">双击种子/HLS 清单文件直接唤起 XDownload 建任务</div></div>
+          <div style="display:flex;gap:8px;">
+            <button type="button" class="mini" id="fa-register">注册关联</button>
+            <button type="button" class="mini" id="fa-unregister">取消关联</button>
+          </div>
+        </div>
       </section>
 
       <section id="sec-appearance" class="ssection hidden">
@@ -203,6 +217,15 @@ try {
             <input type="text" data-cfg="download.cache_dir" id="set-cache-dir" style="flex:1;" placeholder="（默认 data\db）">
             <button type="button" class="mini" id="set-cache-browse">浏览…</button>
           </div>
+        </div>
+        <!-- R-20261205-009：同名文件冲突策略（全局默认）。rename=追加 (1)；overwrite=覆盖旧文件；
+             ask=创建任务遇同名时弹窗三选一（本次选择优先于全局默认）。读写 download.conflict_policy。 -->
+        <div class="srow"><div><div class="fl">同名文件</div><div class="fh">新任务目标文件已存在时的处理方式（询问 = 每次弹窗确认）</div></div>
+          <select data-cfg="download.conflict_policy">
+            <option value="rename">重命名</option>
+            <option value="overwrite">覆盖</option>
+            <option value="ask">询问</option>
+          </select>
         </div>
         <h2>并发与分段</h2>
         <div class="srow"><div><div class="fl">最大并发任务数</div></div><input type="number" data-cfg="download.max_concurrent" min="1" max="20"></div>
@@ -235,6 +258,19 @@ try {
         <div class="srow"><div><div class="fl">HTTP 代理</div><div class="fh">如 http://127.0.0.1:7890，留空直连</div></div><input type="text" data-cfg="net.proxy"></div>
         <h2>安全</h2>
         <div class="srow"><div><div class="fl">TLS 证书校验</div><div class="fh">关闭后下载不再校验服务器证书（不推荐）</div></div><button class="switch" data-cfg="net.verify_tls" role="switch"></button></div>
+        <!-- R-20261205-008：镜像加速（GD-04）。仅 GitHub / HuggingFace 域命中下载生效，
+             其余下载零影响；镜像列表留空使用引擎内置默认列表。列表为字符串数组，
+             textarea 每行一条，读写走 data-cfg-list（数组特判，与标量 data-cfg 分离）。 -->
+        <h2>镜像加速</h2>
+        <div class="srow"><div><div class="fl">启用镜像加速</div><div class="fh">仅 GitHub / HuggingFace 下载生效；并发测速自动选用最快镜像</div></div><button class="switch" data-cfg="accel.enabled" role="switch"></button></div>
+        <div class="srow"><div><div class="fl">GitHub 镜像列表</div><div class="fh">每行一个镜像前缀，留空使用内置默认</div></div>
+          <textarea id="accel-github" data-cfg-list="accel.github_mirrors" rows="4" style="max-width:560px;width:100%;resize:vertical;font-size:12px;" placeholder="https://mirror.example.com/gh&#10;https://ghfast.top/"></textarea>
+        </div>
+        <div class="srow"><div><div class="fl">HuggingFace 镜像列表</div><div class="fh">每行一个镜像前缀，留空使用内置默认</div></div>
+          <textarea id="accel-hf" data-cfg-list="accel.hf_mirrors" rows="3" style="max-width:560px;width:100%;resize:vertical;font-size:12px;" placeholder="https://hf-mirror.com/"></textarea>
+        </div>
+        <div class="srow"><div><div class="fl">测速超时 (ms)</div><div class="fh">镜像探测单次超时，超时镜像不参与选优</div></div><input type="number" data-cfg="accel.probe_timeout_ms" min="200" step="100"></div>
+        <div class="srow"><div><div class="fl">生效范围</div><div class="fh">仅 GitHub / HuggingFace 域名下载生效，其余下载不受影响</div></div></div>
       </section>
 
       <section id="sec-upgrade" class="ssection hidden">
@@ -244,6 +280,9 @@ try {
         <div class="srow"><div><div class="fl">自动下载升级包</div></div><button class="switch" data-cfg="update.auto_download" role="switch"></button></div>
         <div class="srow"><div><div class="fl">立即检查</div></div><button class="mini" id="btn-check-upd">检查更新</button></div>
         <div id="upd-check-result" style="margin:8px 0 0;padding:8px 12px;border:1px solid var(--a);border-radius:8px;font-size:13px;display:none;"></div>
+        <!-- R-20261205-012：升级页更新说明（Markdown 渲染；notes 兼容 string 与 {lang:text} map） -->
+        <h2 style="margin-top:18px;">更新说明</h2>
+        <div id="sec-upd-notes" class="md-body" style="padding:8px 12px;border:1px solid var(--bd-soft);border-radius:8px;font-size:13px;color:var(--xd-muted);">检查更新后显示新版本更新说明。</div>
       </section>
 
       <section id="sec-about" class="ssection hidden">
@@ -284,6 +323,19 @@ try {
     <button type="button" id="del-cancel">取消</button>
     <button type="button" id="del-record">仅删除记录</button>
     <button type="button" id="del-both" class="danger">删除记录和文件</button>
+  </div>
+</dialog>
+
+<!-- R-20261205-009：同名文件冲突三选一对话框（后端 ask 策略错误应答 -32001/file-exists）。
+     全局默认策略对应的按钮以 .pre-sel 描边高亮（预选），Enter 直接触发预选项。 -->
+<dialog id="dlg-conflict">
+  <h3 data-i18n="conflict.dlg_title">同名文件冲突</h3>
+  <p data-i18n="conflict.exists_hint" style="margin:10px 0 6px;color:var(--xd-muted);font-size:13px;">目标文件已存在，请选择本次处理方式：</p>
+  <code id="conflict-path" style="display:block;background:var(--bd-soft);padding:6px 10px;border-radius:6px;font-size:12px;word-break:break-all;max-height:96px;overflow:auto;"></code>
+  <div class="dlg-actions" style="margin-top:14px;">
+    <button type="button" id="conflict-cancel" data-i18n="conflict.choose_cancel">取消</button>
+    <button type="button" id="conflict-overwrite" data-i18n="conflict.choose_overwrite">本次覆盖</button>
+    <button type="button" id="conflict-rename" class="primary" data-i18n="conflict.choose_rename">本次重命名</button>
   </div>
 </dialog>
 
@@ -343,7 +395,7 @@ try {
   <span id="ver">XDownload v1.3.1 · © 2026 XDownload Contributors · MIT License</span>
 </footer>
 
-<script src="app.js?v=1.3.10.20261205090511"></script>
+<script src="app.js?v=1.4.0.20261205235100"></script>
 </body>
 </html>
 

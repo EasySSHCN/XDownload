@@ -8,50 +8,60 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"fmt"
+	"log"
 	"net/http"
 	"os"
 	"path/filepath"
-	"strings"
 	"sort"
+	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"github.com/xdownload/xdownload/internal/config"
 	"github.com/xdownload/xdownload/internal/core/bt"
+	"github.com/xdownload/xdownload/internal/core/hls"
 	"github.com/xdownload/xdownload/internal/core/indexhub"
 	"github.com/xdownload/xdownload/internal/core/integrity"
 	"github.com/xdownload/xdownload/internal/core/limit"
 	"github.com/xdownload/xdownload/internal/core/multiuri"
 	"github.com/xdownload/xdownload/internal/core/persist"
 	"github.com/xdownload/xdownload/internal/core/segmenter"
+	"github.com/xdownload/xdownload/internal/webhook"
 )
 
 // TaskState enumerates task lifecycle states.
 type TaskState string
 
 const (
-	StateProbing  TaskState = "probing"
-	StateRunning  TaskState = "running"
-	StateMerging  TaskState = "merging"
-	StatePaused   TaskState = "paused"
-	StateError    TaskState = "error"
-	StateDone     TaskState = "done"
+	StateProbing TaskState = "probing"
+	StateRunning TaskState = "running"
+	StateMerging TaskState = "merging"
+	StatePaused  TaskState = "paused"
+	StateError   TaskState = "error"
+	StateDone    TaskState = "done"
 )
+
+// Kind 任务类型标记（R-20261205-007）："" = 普通 HTTP/BT；KindHLS = HLS/M3U8。
+const KindHLS = "hls"
 
 // Task is the scheduler-facing task record exposed to RPC/WebUI.
 type Task struct {
-	ID       string            `json:"gid"`
-	URIs     []string          `json:"uris"`
-	State    TaskState         `json:"status"`
-	Dir      string            `json:"dir"`
-	Out      string            `json:"out"`
-	Total    int64             `json:"totalLength"`
-	Done     int64             `json:"completedLength"`
-	Speed    int64             `json:"downloadSpeed"`
-	ETag     string            `json:"-"`
-	LastMod  string            `json:"-"`
-	ErrMsg   string            `json:"errorMessage,omitempty"`
+	ID       string              `json:"gid"`
+	URIs     []string            `json:"uris"`
+	State    TaskState           `json:"status"`
+	Dir      string              `json:"dir"`
+	Out      string              `json:"out"`
+	Total    int64               `json:"totalLength"`
+	Done     int64               `json:"completedLength"`
+	Speed    int64               `json:"downloadSpeed"`
+	ETag     string              `json:"-"`
+	LastMod  string              `json:"-"`
+	ErrMsg   string              `json:"errorMessage,omitempty"`
 	Segments []segmenter.Segment `json:"-"`
+	// Kind 任务类型（R-20261205-007）："" = 普通 HTTP；"hls" = HLS 引擎任务。
+	// HLS 任务的 Total/Done 语义 = 总片数/已完成片数（映射现有字段，规格指定）。
+	Kind string `json:"-"`
 	// BTPHASE-20261202：BT/磁力任务元数据发现阶段的细分提示（"正在发现节点…"）。
 	// 空串 = 无细分阶段（HTTP 任务恒空；BT 拿到元数据或失败后清空）。
 	// 与 aria2 兼容层无关的扩展字段，仅 WebUI 展示。
@@ -74,6 +84,9 @@ type Task struct {
 	// 已用时长 = finished(非零)-created，否则 now-created；避免已完成任务
 	// 时长持续增长。
 	finished time.Time
+	// R-20261205-007：HLS 任务的真实字节进度（引擎回调累计；Total/Done 被片数
+	// 语义占用，完整性校验指纹需要真实字节数）。
+	hlsBytes atomic.Int64
 }
 
 // Created 返回任务创建时间（RPC/WS 已用时长展示用）。
@@ -85,6 +98,15 @@ func (t *Task) ElapsedSec() int64 {
 		return int64(time.Since(t.created).Seconds())
 	}
 	return int64(t.finished.Sub(t.created).Seconds())
+}
+
+// ElapsedMs 返回已用时长（毫秒，R-20261207-004 webhook 载荷用）。终态/暂停
+// 按冻结点计算，运行中实时计算（与 ElapsedSec 同口径，保留毫秒精度）。
+func (t *Task) ElapsedMs() int64 {
+	if t.finished.IsZero() {
+		return time.Since(t.created).Milliseconds()
+	}
+	return t.finished.Sub(t.created).Milliseconds()
 }
 
 // finishAt 在进入终态/暂停时冻结时长；幂等（首个冻结点生效）。
@@ -109,32 +131,38 @@ func (t *Task) ConnHub() *segmenter.ConnHub { return t.connHub }
 
 // Scheduler owns tasks, workers and persistence.
 type Scheduler struct {
-	mu       sync.Mutex
-	tasks    map[string]*Task
-	order    []string
-	store    *persist.Store
-	client   *http.Client
-	dataDir  string
-	maxConc  int
+	mu      sync.Mutex
+	tasks   map[string]*Task
+	order   []string
+	store   *persist.Store
+	client  *http.Client
+	dataDir string
+	maxConc int
 	// DirOverride 非空时作为未指定 dir 的任务的默认保存目录（设置页可改，重启生效）
 	DirOverride string
-	BT       *bt.Manager // 可选：BT/磁力子系统（桌面模式注入）
-	btCfg    config.BTCfg
+	BT          *bt.Manager // 可选：BT/磁力子系统（桌面模式注入）
+	btCfg       config.BTCfg
 	// SEEDCTL-20261205：btCfg 现含做种开关/限速且设置页可热更，读写加锁
 	btCfgMu sync.Mutex
 	// LIMIT-20261129-009：三级限速下行两级（KB/s，0=不限速），设置页可热更
-	limitMu        sync.Mutex
-	globalDownKB   int64
-	taskDownKB     int64
+	limitMu      sync.Mutex
+	globalDownKB int64
+	taskDownKB   int64
 	// P5 INTEGRITY（R-20261129-012 ①）：设置页校验开关（默认整文件开/分块关）
-	verifyMu    sync.Mutex
-	verifySHA   bool
+	verifyMu     sync.Mutex
+	verifySHA    bool
 	verifyBlocks bool
 	// P8 IDXHUB（R-20261129-014）：镜像索引服务客户端（nil/未启用=零行为差异）
 	indexhub *indexhub.Client
-	ctx      context.Context
-	cancel   context.CancelFunc
-	wg       sync.WaitGroup
+	// R-20261207-004：任务终态通知回调（nil = 未启用，零行为差异）。
+	// 设置页热更（SetNotifier）与任务 goroutine 的终态读取并发，notifierMu
+	// 保护——与 verifyMu/btCfgMu/limitMu 同款：热更字段一律加锁，裸指针写读
+	// 在 Go 内存模型下即数据竞争（R-20261207 终审修正）。
+	notifierMu sync.Mutex
+	notifier   WebhookNotifier
+	ctx        context.Context
+	cancel     context.CancelFunc
+	wg         sync.WaitGroup
 }
 
 // SetVerifyConfig 热更校验开关（整文件 SHA-256 / 4MB 分块校验）。
@@ -142,6 +170,15 @@ func (s *Scheduler) SetVerifyConfig(shaOn, blocksOn bool) {
 	s.verifyMu.Lock()
 	s.verifySHA, s.verifyBlocks = shaOn, blocksOn
 	s.verifyMu.Unlock()
+}
+
+// SetNetClient 热更传输客户端（GD-006/R-20261205-006）：设置页改
+// net.tls_fingerprint / net.verify_tls 后即时生效。运行中任务继续持有
+// 旧 client（Download 已按值传入），新任务用新 client。s.mu 保护 client 字段。
+func (s *Scheduler) SetNetClient(n config.NetCfg) {
+	s.mu.Lock()
+	s.client = segmenter.NewHTTPClientWithNet(n)
+	s.mu.Unlock()
 }
 
 // SetSeedEnabled 热更做种开关（SEEDCTL-20261205）：false=任务下载完成后立即
@@ -161,6 +198,70 @@ func (s *Scheduler) snapshotBTCfg() config.BTCfg {
 
 // SetIndexHub 注入镜像索引服务客户端（P8）；nil = 禁用。
 func (s *Scheduler) SetIndexHub(c *indexhub.Client) { s.indexhub = c }
+
+// WebhookNotifier 任务终态通知回调接口（R-20261207-004）。
+// 生产实现：webhook.Notifier（结构化类型天然匹配，本包不依赖其内部细节）。
+type WebhookNotifier interface {
+	// Notify 投递终态事件（实现方按 Events 过滤 + POST + 退避重试）。
+	Notify(evt webhook.TaskEvent) error
+	// RunOnSuccessCmd success 终态的可选本地命令（占位符/白名单见 webhook 包）。
+	RunOnSuccessCmd(path string, size int64) error
+}
+
+// SetNotifier 注入任务终态通知器（R-20261207-004）；nil = 禁用。可热更。
+func (s *Scheduler) SetNotifier(n WebhookNotifier) {
+	s.notifierMu.Lock()
+	s.notifier = n
+	s.notifierMu.Unlock()
+}
+
+// notifierSnapshot 返回当前通知器（与热更并发安全）。
+func (s *Scheduler) notifierSnapshot() WebhookNotifier {
+	s.notifierMu.Lock()
+	defer s.notifierMu.Unlock()
+	return s.notifier
+}
+
+// notifyTerminal 任务终态外呼挂点（只加挂点不重构）：异步派发事件，永不
+// 阻塞状态机；success 终态额外触发 OnSuccessCmd 本地命令。notifier 为 nil
+// 时零开销直返（webhook.URL 为空时实现侧同样零行为）。
+//
+// webhook POST 与本地命令是两路独立副作用，各起一个 goroutine 互不阻塞：
+// webhook 端点故障时的退避重试（1s/2s/4s + 每次超时）不能拖住"下载后脚本"，
+// 反过来 60s 脚本上限也不拖住外呼（R-20261207 终审修正）。失败一律记日志——
+// 静默丢弃会让配置错的 webhook URL / 脚本无从排查。两路均不入 s.wg：
+// Shutdown 的 10s 窗不等待 fire-and-forget 外呼（实施报告已知边界 1）。
+func (s *Scheduler) notifyTerminal(t *Task, state string, errMsg string) {
+	n := s.notifierSnapshot()
+	if n == nil {
+		return
+	}
+	total := t.Total
+	if t.Kind == KindHLS {
+		total = t.hlsBytes.Load() // HLS Total/Done 是片数语义，载荷用真实字节量（verifyTask 同口径）
+	}
+	evt := webhook.TaskEvent{
+		ID:         t.ID,
+		Name:       t.Out,
+		TotalBytes: total,
+		ElapsedMs:  t.ElapsedMs(),
+		State:      state,
+		Error:      errMsg,
+	}
+	path := filepath.Join(t.Dir, t.Out)
+	go func() {
+		if err := n.Notify(evt); err != nil {
+			log.Printf("[webhook] 任务 %s 的 %s 事件通知失败: %v", evt.ID, evt.State, err)
+		}
+	}()
+	if state == webhook.StateSuccess {
+		go func() {
+			if err := n.RunOnSuccessCmd(path, evt.TotalBytes); err != nil {
+				log.Printf("[webhook] 任务 %s 的下载后命令失败: %v", evt.ID, err)
+			}
+		}()
+	}
+}
 
 // ApplyLimits 热更新全局下行/任务级下行限速（KB/s，0=不限速）。
 // 已在跑的任务下一个 tick 起按新值生效（每任务限速器每秒重建）。
@@ -198,15 +299,20 @@ func NewWithCfg(dataDir string, maxConcurrent int, btCfg *config.BTCfg, cacheDir
 		btCfg = &defaultCfg
 	}
 	s := &Scheduler{
-		tasks:   map[string]*Task{},
-		store:   store,
-		client:  segmenter.NewHTTPClient(true),
-		dataDir: dataDir,
-		maxConc: maxConcurrent,
-		btCfg:   *btCfg,
+		tasks:     map[string]*Task{},
+		store:     store,
+		client:    segmenter.NewHTTPClient(true),
+		dataDir:   dataDir,
+		maxConc:   maxConcurrent,
+		btCfg:     *btCfg,
 		verifySHA: true, // P5 ①：设置页校验开关默认开
-		ctx:     ctx,
-		cancel:  cancel,
+		ctx:       ctx,
+		cancel:    cancel,
+	}
+	// GD-006（R-20261205-006）beta-1 修复：NewWithCfg 构造 client 时 SetNetConfig
+	// 尚未注入会固化 verify_tls=true/go 指纹——若进程级网络配置已就位则重建。
+	if n := segmenter.NetConfig(); n != nil {
+		s.client = segmenter.NewHTTPClientWithNet(*n)
 	}
 	s.restore()
 	// R-20261129-010：统一 5s 节拍落盘。所有 persist(Upsert) 只更新内存，
@@ -234,6 +340,8 @@ func (s *Scheduler) restore() {
 			pool: multiuri.NewPool(uris),
 			// BTERR-20261202：恢复落盘的失败原因，重启后 UI 可见
 			ErrMsg: row.ErrorMessage,
+			// R-20261205-007：恢复任务类型（Start 按此路由 HLS 引擎）
+			Kind: row.Type,
 		}
 		if row.FinishedAt > 0 {
 			t.finished = time.Unix(row.FinishedAt, 0)
@@ -261,6 +369,12 @@ func newGID() string {
 func (s *Scheduler) AddURI(uris []string, dir, out string) (*Task, error) {
 	if len(uris) == 0 {
 		return nil, fmt.Errorf("no uri")
+	}
+	// R-20261205-007：.m3u8 直链（后缀判定，忽略 query）自动建 HLS 任务。
+	// Content-Type 探测识别在 rpc.addUri 层完成，AddURI 保持零网络请求。
+	// CLI --add 直连 AddURI 的链路由此自动获得 m3u8 后缀识别。
+	if hls.IsM3U8URI(uris[0]) {
+		return s.AddHLS(uris, dir, out)
 	}
 	if dir == "" {
 		dir = s.DirOverride
@@ -307,6 +421,35 @@ func (s *Scheduler) AddURI(uris []string, dir, out string) (*Task, error) {
 	return t, nil
 }
 
+// AddHLS 创建 HLS/M3U8 类型任务（R-20261205-007）：与 AddURI 同一任务体系，
+// Kind=hls 标记，Start 走 runHLSTask；输出名经 hls.OutputName 推导（.m3u8
+// 清单直链 → .ts 媒体文件），镜像索引查找对清单无意义故跳过。
+func (s *Scheduler) AddHLS(uris []string, dir, out string) (*Task, error) {
+	if len(uris) == 0 {
+		return nil, fmt.Errorf("no uri")
+	}
+	if dir == "" {
+		dir = s.DirOverride
+		if dir == "" {
+			dir = filepath.Join(s.dataDir, "downloads")
+		}
+	}
+	os.MkdirAll(dir, 0o755)
+	if out == "" {
+		out = hls.OutputName(uris[0], "")
+	}
+	t := &Task{
+		ID: newGID(), URIs: uris, State: StateProbing, Dir: dir, Out: out,
+		created: time.Now(), pool: multiuri.NewPool(uris), Kind: KindHLS,
+	}
+	s.mu.Lock()
+	s.tasks[t.ID] = t
+	s.order = append(s.order, t.ID)
+	s.mu.Unlock()
+	s.persist(t)
+	return t, nil
+}
+
 // runBTTask 执行 BT/磁力下载生命周期。
 func (s *Scheduler) runBTTask(t *Task, magnet string) {
 	ctx, cancel := context.WithCancel(s.ctx)
@@ -324,7 +467,8 @@ func (s *Scheduler) runBTTask(t *Task, magnet string) {
 		t.State, t.ErrMsg = StateError, err.Error()
 		t.finishAt()
 		s.persist(t)
-		s.store.Flush() // R-20261129-010：错误终态立即落盘
+		s.store.Flush()                                  // R-20261129-010：错误终态立即落盘
+		s.notifyTerminal(t, webhook.StateFail, t.ErrMsg) // R-20261207-004
 		return
 	}
 	t.bt = btT
@@ -345,10 +489,11 @@ func (s *Scheduler) runBTTask(t *Task, magnet string) {
 			t.Speed = read - prevRead
 			prevRead = read
 			if done >= total && total > 0 {
-			t.State, t.Done, t.Speed = StateDone, t.Total, 0
+				t.State, t.Done, t.Speed = StateDone, t.Total, 0
 				t.finishAt()
 				s.persist(t)
-				s.store.Flush() // R-20261129-010：终态立即落盘
+				s.store.Flush()                               // R-20261129-010：终态立即落盘
+				s.notifyTerminal(t, webhook.StateSuccess, "") // R-20261207-004：BT 下载完成
 				// SEEDCTL-20261205：做种开关 + 做种期上行总带宽。
 				// 关：完成立即 Drop，断开全部节点，不再产生任何对外上传；
 				// 开：进入做种限速域（BT 上行总带宽切到 seed_rate_limit，0=不限），
@@ -358,6 +503,7 @@ func (s *Scheduler) runBTTask(t *Task, magnet string) {
 				// 导致"做种 60 分钟"退化为完成约 30 秒即停；现改用上行字节。
 				if cfg := s.snapshotBTCfg(); !cfg.SeedEnabled {
 					s.BT.Drop(btT)
+					s.notifyTerminal(t, webhook.StateSeedStop, "") // R-20261207-004：完成即停，节点立即断开
 				} else {
 					go func() {
 						endSeed := s.BT.BeginSeed() // 做种限速域（引用计数，退出恢复 up_limit）
@@ -373,6 +519,7 @@ func (s *Scheduler) runBTTask(t *Task, magnet string) {
 							}
 						}
 						s.BT.Drop(btT)
+						s.notifyTerminal(t, webhook.StateSeedStop, "") // R-20261207-004：做种会话自然结束
 					}()
 				}
 				return
@@ -431,10 +578,11 @@ func (s *Scheduler) persist(t *Task) {
 		ID: t.ID, URIs: string(uris), State: string(t.State),
 		Dir: t.Dir, Out: t.Out, Total: t.Total, Done: t.Done,
 		ETag: t.ETag, LastMod: t.LastMod, CreatedAt: t.created.Unix(),
-		FinishedAt: finishedUnix(t.finished),
-		Segments:   t.Segments,
-		Fingerprint: t.Fingerprint, // P5 ③：本地指纹随任务落盘
-		ErrorMessage: t.ErrMsg,     // BTERR-20261202：失败原因落盘
+		FinishedAt:   finishedUnix(t.finished),
+		Segments:     t.Segments,
+		Fingerprint:  t.Fingerprint, // P5 ③：本地指纹随任务落盘
+		ErrorMessage: t.ErrMsg,      // BTERR-20261202：失败原因落盘
+		Type:         t.Kind,        // R-20261205-007：任务类型（hls / ""）
 	})
 }
 
@@ -468,6 +616,19 @@ func (s *Scheduler) Start(id string) error {
 		go func() {
 			defer s.wg.Done()
 			s.runBTTask(t, t.URIs[0])
+		}()
+		return nil
+	}
+	// R-20261205-007：HLS 任务恢复走 HLS 引擎（分片完成集由临时分片文件重建）。
+	if t.Kind == KindHLS {
+		ctx, cancel := context.WithCancel(s.ctx)
+		t.cancel = cancel
+		t.State = StateProbing
+		t.resume()
+		s.wg.Add(1)
+		go func() {
+			defer s.wg.Done()
+			s.runHLSTask(ctx, t)
 		}()
 		return nil
 	}
@@ -526,6 +687,10 @@ func (s *Scheduler) Remove(id string) error {
 			s.BT.RemoveData(t.Out)
 		}
 	}
+	// R-20261205-007：HLS 任务删除时清掉分片临时目录（成品文件与 HTTP 同语义保留）。
+	if t != nil && t.Kind == KindHLS && t.Out != "" {
+		os.RemoveAll(hls.TempDirFor(filepath.Join(t.Dir, t.Out)))
+	}
 	s.store.Remove(id)
 	s.store.Flush() // R-20261129-010：删除立即落盘
 	return nil
@@ -583,7 +748,8 @@ func (s *Scheduler) runTask(ctx context.Context, t *Task) {
 		t.State, t.ErrMsg = StateError, fmt.Sprintf("probe failed on all %d uri(s)", len(urls))
 		t.finishAt()
 		s.persist(t)
-		s.store.Flush() // R-20261129-010：错误终态立即落盘
+		s.store.Flush()                                  // R-20261129-010：错误终态立即落盘
+		s.notifyTerminal(t, webhook.StateFail, t.ErrMsg) // R-20261207-004
 		return
 	}
 	t.Total = probe.TotalSize
@@ -668,6 +834,12 @@ func (s *Scheduler) runTask(ctx context.Context, t *Task) {
 	}
 	s.persist(t)
 	s.store.Flush() // R-20261129-010：终态立即落盘
+	// R-20261207-004：HTTP 任务终态外呼（成功/失败）
+	if err != nil {
+		s.notifyTerminal(t, webhook.StateFail, t.ErrMsg)
+	} else {
+		s.notifyTerminal(t, webhook.StateSuccess, "")
+	}
 
 	// P5 ①④：终态后台异步校验，不阻塞 UI/状态机
 	if err == nil {
@@ -687,7 +859,12 @@ func (s *Scheduler) verifyTask(t *Task, dst string, tracker *integrity.Tracker) 
 	s.verifyMu.Lock()
 	shaOn, blocksOn := s.verifySHA, s.verifyBlocks
 	s.verifyMu.Unlock()
-	if !shaOn || t.Total <= 0 {
+	// R-20261205-007：HLS 任务 Total/Done 是片数语义，指纹用真实字节量。
+	total := t.Total
+	if t.Kind == KindHLS {
+		total = t.hlsBytes.Load()
+	}
+	if !shaOn || total <= 0 {
 		return
 	}
 	finish := func() { s.persist(t); s.store.Flush() }
@@ -702,7 +879,7 @@ func (s *Scheduler) verifyTask(t *Task, dst string, tracker *integrity.Tracker) 
 	// ① 强 ETag（quoted 32/64-hex）即视为整文件摘要，零读取校验
 	if hexSha := integrity.StrongETagHex(t.ETag); hexSha != "" {
 		mtime := fileMTime(dst)
-		t.Fingerprint = &integrity.Fingerprint{Path: dst, Size: t.Total, SHA256: hexSha, MTime: mtime}
+		t.Fingerprint = &integrity.Fingerprint{Path: dst, Size: total, SHA256: hexSha, MTime: mtime}
 		t.Verified = true
 		finish()
 		return
@@ -714,7 +891,7 @@ func (s *Scheduler) verifyTask(t *Task, dst string, tracker *integrity.Tracker) 
 		return
 	}
 	mtime := fileMTime(dst)
-	t.Fingerprint = &integrity.Fingerprint{Path: dst, Size: t.Total, SHA256: sha, MTime: mtime}
+	t.Fingerprint = &integrity.Fingerprint{Path: dst, Size: total, SHA256: sha, MTime: mtime}
 
 	// ② BCID 式分块校验：坏块仅重拉对应 4MB span
 	if blocksOn && tracker != nil && tracker.Complete() {

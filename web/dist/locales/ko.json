@@ -121,5 +121,23 @@
  "quota.disk_free": "디스크 여유 %s",
  "quota.exceeded_hint": "할당량 초과: 완료된 작업을 삭제하면 공간이 확보됩니다." ,
  "settings.seed_enabled": "다운로드 완료 후 시딩" ,
- "settings.seed_rate_limit": "시딩 업로드 제한 (KB/s)"
+ "settings.seed_rate_limit": "시딩 업로드 제한 (KB/s)",
+ "conflict.dlg_title": "중복 파일 충돌",
+ "conflict.exists_hint": "대상 파일이 이미 있습니다. 이번 처리 방식을 선택하세요:",
+ "conflict.choose_rename": "이번만 이름 변경",
+ "conflict.choose_overwrite": "이번만 덮어쓰기",
+ "conflict.choose_cancel": "취소",
+ "hash.title": "체크섬 비교",
+ "hash.expected_ph": "예상 해시 붙여넣기 (32~64자리 16진수)",
+ "hash.ok": "✓ 일치",
+ "hash.mismatch": "✗ 불일치",
+ "hash.bad_format": "형식 오류",
+ "hash.none_hint": "이 작업에는 아직 계산된 해시가 없습니다",
+ "update.notes_expand": "릴리스 노트",
+ "update.notes_collapse": "접기",
+ "update.no_notes": "릴리스 노트가 없습니다.",
+ "sysassoc.unsupported": "데스크톱 클라이언트 지원 필요",
+ "sysassoc.fail_prefix": "작업 실패: ",
+ "sysassoc.register_ok": "파일 연결이 등록되었습니다 ✓",
+ "sysassoc.unregister_ok": "파일 연결이 해제되었습니다 ✓"
 }

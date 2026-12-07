@@ -3,12 +3,15 @@
 package rpc
 
 import (
+	"context"
+	"crypto/subtle"
 	"encoding/base64"
 	"encoding/json"
 	"fmt"
 	"io"
 	"net"
 	"net/http"
+	"net/url"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -18,6 +21,8 @@ import (
 	"sync"
 	"time"
 
+	"github.com/xdownload/xdownload/internal/config"
+	"github.com/xdownload/xdownload/internal/core/hls"
 	"github.com/xdownload/xdownload/internal/core/scheduler"
 	"github.com/xdownload/xdownload/internal/core/segmenter"
 	"github.com/xdownload/xdownload/internal/sysutil"
@@ -77,6 +82,16 @@ type Server struct {
 	// GWSRV-ADMIN-20261203：网关管理端点注入的暂停开关（nil = 永不暂停）。
 	// paused=true 时 addUri 一律拒绝（现有任务继续跑完），由 /admin/pause 控制。
 	GatewayPaused func() bool
+
+	// R-20261205-009 契约A：全局同名冲突策略 hook（main 接线
+	// `rpcSrv.ConflictPolicy = func() string { return cfg.Download.ConflictPolicy }`；
+	// 未接线时回退 config.Defaults() 的 "rename"）。任务级 xd-conflict 选项优先。
+	ConflictPolicy func() string
+
+	// R-20261205-013 契约B：文件关联 RPC 接线（nil 时直调 sysutil 导出实现；
+	// 测试可注入 mock 验证方法注册与错误透传）。
+	RegisterFileAssoc   func() error
+	UnregisterFileAssoc func() error
 }
 
 // errGatewayPaused 供 addUri 入口返回统一错误码。
@@ -89,9 +104,12 @@ type jsonRpcRequest struct {
 	Params []json.RawMessage `json:"params,omitempty"`
 }
 
+// jsonRpcError aria2 线格式错误对象；R-20261205-009 契约A起支持 data 载荷
+//（file-exists 冲突应答），不带 data 的旧错误形态不受影响。
 type jsonRpcError struct {
 	Code    int    `json:"code"`
 	Message string `json:"message"`
+	Data    any    `json:"data,omitempty"`
 }
 
 type jsonRpcResponse struct {
@@ -262,19 +280,25 @@ func fmtSize(n int64) string {
 	return fmt.Sprintf("%.1f %s", v, u[i])
 }
 
+// tokenEqual compares secrets in constant time (R-20261207-007,参照
+// gopeed constantTimeTokenEqual 思路自研)以消除 token 比较的时序侧信道。
+func tokenEqual(a, b string) bool {
+	return subtle.ConstantTimeCompare([]byte(a), []byte(b)) == 1
+}
+
 func (s *Server) authorized(r *http.Request, params []json.RawMessage) bool {
 	// Header Bearer
-	if h := r.Header.Get("Authorization"); h == "Bearer "+s.token {
+	if h := r.Header.Get("Authorization"); tokenEqual(h, "Bearer "+s.token) {
 		return true
 	}
 	// aria2 compat: ?token=xxx
-	if r.URL.Query().Get("token") == s.token {
+	if tokenEqual(r.URL.Query().Get("token"), s.token) {
 		return true
 	}
 	// params[0] == "token:xxx"
 	if len(params) > 0 {
 		var p string
-		if json.Unmarshal(params[0], &p) == nil && p == "token:"+s.token {
+		if json.Unmarshal(params[0], &p) == nil && tokenEqual(p, "token:"+s.token) {
 			return true
 		}
 	}
@@ -325,7 +349,11 @@ func (s *Server) dispatch(r *http.Request, req *jsonRpcRequest) (resp *jsonRpcRe
 	fail := func(code int, msg string) *jsonRpcResponse {
 		return &jsonRpcResponse{ID: req.ID, Error: &jsonRpcError{Code: code, Message: msg}}
 	}
-	mutating := !strings.HasPrefix(req.Method, "tell") && req.Method != "getGlobalStat"
+	// 契约C（一行级修正）：写操作判定先剥 "aria2." 前缀再判断——
+	// 旧写法对 "aria2.tellStatus"/"aria2.getGlobalStat" 前缀形态误判为写操作，
+	// 导致 aria2 兼容前端匿名读被要求 token；xdownload.* 自有方法语义不变。
+	m := strings.TrimPrefix(req.Method, "aria2.")
+	mutating := !strings.HasPrefix(m, "tell") && m != "getGlobalStat"
 	// AUTH-READ-20261202：AuthRead 开启时（--rpc-token 显式注入），读接口同样要求
 	// token；未开启时保持旧行为（仅 mutating 鉴权，本机无 token 依赖场景不回归）。
 	needAuth := mutating || s.AuthRead
@@ -333,7 +361,10 @@ func (s *Server) dispatch(r *http.Request, req *jsonRpcRequest) (resp *jsonRpcRe
 		return fail(-32600, "unauthorized")
 	}
 	params := req.Params
-	if needAuth && len(params) > 0 {
+	// beta-1 内测修复（aria2 官方 token 形态兼容）：params[0]="token:xxx" 的剥离
+	// 与 needAuth 无关——读方法（tellStatus 等）不鉴权但同样要剥，否则
+	// getStr(0) 把 "token:xxx" 当 gid 查任务（实测 aria2.tellStatus 全数 gid not found）。
+	if len(params) > 0 {
 		var p string
 		if json.Unmarshal(params[0], &p) == nil && strings.HasPrefix(p, "token:") {
 			params = params[1:]
@@ -355,6 +386,7 @@ func (s *Server) dispatch(r *http.Request, req *jsonRpcRequest) (resp *jsonRpcRe
 		}
 		var uris []string
 		dir, out := "", ""
+		conflict := ""
 		if len(params) > 0 {
 			// aria2 协议：params[0]=uris 数组，params[1]=opts 对象（含 dir/out）
 			json.Unmarshal(params[0], &uris)
@@ -366,6 +398,10 @@ func (s *Server) dispatch(r *http.Request, req *jsonRpcRequest) (resp *jsonRpcRe
 					}
 					if v, ok := opts["out"].(string); ok {
 						out = v
+					}
+					// R-20261205-009 契约A：任务级同名冲突策略（未传用全局策略）
+					if v, ok := opts["xd-conflict"].(string); ok {
+						conflict = v
 					}
 				}
 			}
@@ -384,7 +420,18 @@ func (s *Server) dispatch(r *http.Request, req *jsonRpcRequest) (resp *jsonRpcRe
 		if err := s.quotaCheck(uris); err != nil {
 			return fail(-32001, err.Error())
 		}
-		t, err := s.sched.AddURI(uris, dir, out)
+		// R-20261205-009 契约A + R-20261205-007：同名冲突预检 + m3u8 识别/改名
+		finalOut, isHLS, conflictResp := s.prepareAdd(req.ID, uris, dir, out, conflict)
+		if conflictResp != nil {
+			return conflictResp
+		}
+		var t *scheduler.Task
+		var err error
+		if isHLS {
+			t, err = s.sched.AddHLS(uris, dir, finalOut) // 探测识别的 m3u8（无后缀形态）
+		} else {
+			t, err = s.sched.AddURI(uris, dir, finalOut) // 后缀识别在 AddURI 内自动路由 AddHLS
+		}
 		if err != nil {
 			return fail(-1, err.Error())
 		}
@@ -566,9 +613,10 @@ func (s *Server) dispatch(r *http.Request, req *jsonRpcRequest) (resp *jsonRpcRe
 		}
 		// 专用方法：params[0] = {"urls":[...],"dir":"...","out":"..."}（显式结构，无 opts 兼容歧义）
 		var addReq struct {
-			Urls []string `json:"urls"`
-			Dir  string   `json:"dir"`
-			Out  string   `json:"out"`
+			Urls       []string `json:"urls"`
+			Dir        string   `json:"dir"`
+			Out        string   `json:"out"`
+			XdConflict string   `json:"xd-conflict"` // R-20261205-009 契约A：任务级冲突策略
 		}
 		if len(params) > 0 {
 			json.Unmarshal(params[0], &addReq)
@@ -581,7 +629,18 @@ func (s *Server) dispatch(r *http.Request, req *jsonRpcRequest) (resp *jsonRpcRe
 		if err := s.quotaCheck(addReq.Urls); err != nil {
 			return fail(-32001, err.Error())
 		}
-		t, err := s.sched.AddURI(addReq.Urls, addReq.Dir, addReq.Out)
+		// R-20261205-009 契约A + R-20261205-007：同名冲突预检 + m3u8 识别/改名
+		finalOut, isHLS, conflictResp := s.prepareAdd(req.ID, addReq.Urls, addReq.Dir, addReq.Out, addReq.XdConflict)
+		if conflictResp != nil {
+			return conflictResp
+		}
+		var t *scheduler.Task
+		var err error
+		if isHLS {
+			t, err = s.sched.AddHLS(addReq.Urls, addReq.Dir, finalOut)
+		} else {
+			t, err = s.sched.AddURI(addReq.Urls, addReq.Dir, finalOut)
+		}
 		if err != nil {
 			return fail(-1, err.Error())
 		}
@@ -799,6 +858,26 @@ func (s *Server) dispatch(r *http.Request, req *jsonRpcRequest) (resp *jsonRpcRe
 			return fail(-1, "gid not found")
 		}
 		return ok(req.ID, taskDetail(t))
+	case "xd.fileassoc.register", "xd.fileassoc.unregister":
+		// R-20261205-013 契约B：文件关联注册/注销（HKCU，无需管理员）。
+		// 实现在 internal/sysutil（fileassoc_windows.go，非 Windows 为错误桩）；
+		// 成功返回 "ok"，失败透传错误信息。Server 字段为测试注入点，nil 直调 sysutil。
+		register := req.Method == "xd.fileassoc.register"
+		fn := s.RegisterFileAssoc
+		if !register {
+			fn = s.UnregisterFileAssoc
+		}
+		if fn == nil {
+			if register {
+				fn = sysutil.RegisterFileAssoc
+			} else {
+				fn = sysutil.UnregisterFileAssoc
+			}
+		}
+		if err := fn(); err != nil {
+			return fail(-1, err.Error())
+		}
+		return ok(req.ID, "ok")
 	case "aria2.changeGlobalOption", "aria2.changeUri", "aria2.shutdown":
 		if req.Method == "aria2.shutdown" {
 			go s.sched.Shutdown()
@@ -820,12 +899,142 @@ func writeErr(w http.ResponseWriter, id json.RawMessage, code int, msg string) {
 	json.NewEncoder(w).Encode(jsonRpcResponse{Error: &jsonRpcError{Code: code, Message: msg}})
 }
 
+// statusList maps a task slice into aria2-style status objects.
 func statusList(tasks []*scheduler.Task) []any {
 	out := make([]any, 0, len(tasks))
 	for _, t := range tasks {
 		out = append(out, taskStatus(t))
 	}
 	return out
+}
+
+// globalConflictPolicy 返回生效的全局冲突策略（R-20261205-009 契约A）：
+// ConflictPolicy hook 优先（main 注入 cfg.Download.ConflictPolicy）；
+// 未接线回退出厂默认 "rename"（config.Defaults 与现网默认一致）。
+func (s *Server) globalConflictPolicy() string {
+	if s.ConflictPolicy != nil {
+		if v := strings.ToLower(strings.TrimSpace(s.ConflictPolicy())); v != "" {
+			return v
+		}
+	}
+	return config.Defaults().Download.ConflictPolicy
+}
+
+// prepareAdd 任务创建前置处理（R-20261205-009 契约A + R-20261205-007）：
+//  1. m3u8 识别：URI 后缀 .m3u8（忽略 query）或轻量 GET 探测 Content-Type
+//     含 mpegurl（磁力/BT/file:// 恒跳过探测）→ 按 HLS 任务输出名推导
+//     （清单直链 .m3u8 → .ts 媒体产物），冲突预检与调度层共用同一推导；
+//  2. 同名冲突（仅 HTTP/HLS 单文件落盘型任务；BT/磁力跳过）：
+//     rename → 追加 " (1)"/" (2)"…（保留扩展名）；overwrite → 删除旧文件；
+//     skip → JSON-RPC 错误 -32001 + data={"code":"file-exists","path":<绝对路径>,"policy":"ask"}。
+//
+// 返回 (最终 out, 是否 HLS 任务, 冲突失败响应)；冲突失败响应已带 ID，直接 return 即可。
+func (s *Server) prepareAdd(id json.RawMessage, uris []string, dir, out, policy string) (string, bool, *jsonRpcResponse) {
+	if len(uris) == 0 {
+		return out, false, nil
+	}
+	first := strings.TrimSpace(uris[0])
+	low := strings.ToLower(first)
+	if strings.HasPrefix(low, "magnet:") || strings.HasPrefix(low, "bitcoin:") {
+		return out, false, nil // BT/磁力任务跳过（多文件落盘，无单文件同名语义）
+	}
+	// m3u8 识别：后缀直判；非 http(s)/file 后缀不匹配时做 Content-Type 探测
+	isHLS := hls.IsM3U8URI(first)
+	if !isHLS && (strings.HasPrefix(low, "http://") || strings.HasPrefix(low, "https://")) {
+		isHLS = hls.ProbeIsM3U8(context.Background(), first, nil)
+	}
+	if isHLS {
+		out = hls.OutputName(first, out)
+	}
+	// R-20261205-009 beta-1 缺陷修复（内测实测发现）：out 为空时必须先从 URI 推导
+	// 默认文件名，否则 target=filepath.Join(dir,"")=dir 目录本身，os.Stat 恒存在 →
+	// rename 产出「目录名 (N)」（URL basename 全丢）/ skip 使任何 --dir 添加全量误拒 /
+	// overwrite 可能 os.Remove 掉下载目录本身。
+	if out == "" && !isHLS {
+		out = defaultOutFromURI(first)
+	}
+	if out == "" {
+		return out, isHLS, nil // 推导不出（保持旧行为，引擎侧自行处理文件名）
+	}
+	if policy == "" {
+		policy = s.globalConflictPolicy()
+	}
+	switch policy {
+	case "rename", "overwrite", "skip", "ask":
+	default:
+		policy = "rename" // 未知取值宽松回退默认
+	}
+	if dir == "" {
+		dir = s.sched.DefaultDir()
+	}
+	target := filepath.Join(dir, out)
+	if _, err := os.Stat(target); err != nil {
+		return out, isHLS, nil // 无同名 → 直接放行
+	}
+	switch policy {
+	case "overwrite":
+		// 防呆：与 xdownload.removeFile 同一系统目录黑名单
+		lowerTarget := strings.ToLower(filepath.Clean(target))
+		for _, denied := range []string{"c:\\windows", "c:\\program files", "c:\\programdata"} {
+			if strings.HasPrefix(lowerTarget, denied) {
+				return out, isHLS, failWithData(id, -1, "refused: overwrite target in system directory", nil)
+			}
+		}
+		if err := os.Remove(target); err != nil && !os.IsNotExist(err) {
+			return out, isHLS, failWithData(id, -1, err.Error(), nil)
+		}
+	case "skip", "ask":
+		// beta-1 内测修复：全局策略 "ask" 此前落入 default 被静默当 rename——
+		// 契约语义：ask 时目标存在 → -32001 让前端弹三选一；不存在 → 放行。
+		abs, _ := filepath.Abs(target)
+		pol := policy
+		if pol != "skip" && pol != "ask" {
+			pol = "ask"
+		}
+		return out, isHLS, failWithData(id, -32001, "file exists: "+abs,
+			map[string]any{"code": "file-exists", "path": abs, "policy": pol})
+	default: // rename：追加 " (1)"/" (2)"…，保留扩展名
+		out = filepath.Base(uniquePath(target))
+	}
+	return out, isHLS, nil
+}
+
+// defaultOutFromURI 从 http(s)/file URI 路径末段推导默认输出文件名
+// （url.Parse 的 Path 已去 query/fragment）；推导不出返回 ""，冲突检查随即放行。
+func defaultOutFromURI(uri string) string {
+	low := strings.ToLower(strings.TrimSpace(uri))
+	if !strings.HasPrefix(low, "http://") && !strings.HasPrefix(low, "https://") && !strings.HasPrefix(low, "file://") {
+		return ""
+	}
+	u, err := url.Parse(strings.TrimSpace(uri))
+	if err != nil || u.Path == "" {
+		return ""
+	}
+	base := u.Path[strings.LastIndexByte(u.Path, '/')+1:]
+	if base == "" || base == "/" || base == "." {
+		return ""
+	}
+	return base
+}
+
+// failWithData 带载荷的失败形态（R-20261205-009 契约A）：file-exists 冲突应答
+// data={"code","path","policy"}；前端按 data.code === "file-exists" 区分，
+// 与 fail() 既有 -32001 用法（gateway paused/错误转发，无 data 字段）不冲突。
+func failWithData(id json.RawMessage, code int, msg string, data any) *jsonRpcResponse {
+	return &jsonRpcResponse{ID: id, Error: &jsonRpcError{Code: code, Message: msg, Data: data}}
+}
+
+// uniquePath 为已占用路径生成第一个不存在的 "base (n).ext" 候选。
+func uniquePath(path string) string {
+	ext := filepath.Ext(path)
+	base := strings.TrimSuffix(path, ext)
+	for i := 1; i < 10000; i++ {
+		cand := fmt.Sprintf("%s (%d)%s", base, i, ext)
+		if _, err := os.Stat(cand); err != nil {
+			return cand
+		}
+	}
+	return fmt.Sprintf("%s (%d)%s", base, time.Now().UnixNano(), ext)
 }
 
 // taskDetail 汇总单任务详情（R-20261129-002）：链接、目录、时间统计、
@@ -860,6 +1069,16 @@ func taskDetail(t *scheduler.Task) map[string]any {
 		"remaining":       fmt.Sprint(remaining),
 		"eta":             fmt.Sprint(eta),
 		"isBT":            isBT,
+	}
+	// GD-07（R-20261205-011）数据源暴露：完成校验后的本地指纹（前端校验粘贴对比
+	// 按 d.sha256 → d.integrity.sha256 兜底链读取，beta-1 实测此前字段缺失）。
+	if t.Fingerprint != nil && t.Fingerprint.SHA256 != "" {
+		out["sha256"] = t.Fingerprint.SHA256
+		out["integrity"] = map[string]any{
+			"sha256":   t.Fingerprint.SHA256,
+			"size":     fmt.Sprint(t.Fingerprint.Size),
+			"verified": true,
+		}
 	}
 	if isBT {
 		if session := t.BTSession(); session != nil {
@@ -914,7 +1133,7 @@ func taskDetail(t *scheduler.Task) map[string]any {
 }
 
 func taskStatus(t *scheduler.Task) map[string]any {
-	return map[string]any{
+	st := map[string]any{
 		"gid": t.ID, "status": string(t.State),
 		"totalLength": fmt.Sprint(t.Total), "completedLength": fmt.Sprint(t.Done),
 		"downloadSpeed": fmt.Sprint(t.Speed), "connections": "1",
@@ -928,4 +1147,21 @@ func taskStatus(t *scheduler.Task) map[string]any {
 		"errorMessage": t.ErrMsg,
 		"statusText":   t.StatusText, // BTPHASE-20261202：BT 发现阶段细分提示
 	}
+	// R-20261205-007：HLS 任务的分片粒度进度自定义键（数值以字符串承载，
+	// 与 aria2 数值字段口径一致）。Total/Done 同时承载片数语义（规格映射）。
+	if t.Kind == scheduler.KindHLS {
+		st["pieces_total"] = fmt.Sprint(t.Total)
+		st["pieces_done"] = fmt.Sprint(t.Done)
+	}
+	// GD-07（R-20261205-011）数据源暴露：完成校验后的本地指纹（前端校验粘贴对比
+	// 按 d.sha256 → d.integrity.sha256 兜底链读取；beta-1 实测此前字段缺失）。
+	if t.Fingerprint != nil && t.Fingerprint.SHA256 != "" {
+		st["sha256"] = t.Fingerprint.SHA256
+		st["integrity"] = map[string]any{
+			"sha256":   t.Fingerprint.SHA256,
+			"size":     fmt.Sprint(t.Fingerprint.Size),
+			"verified": t.Verified,
+		}
+	}
+	return st
 }

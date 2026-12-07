@@ -15,3 +15,6 @@ scripts/keys/*/private.key
 
 # 仓库卫生（R-20261203-002 关联）：机密需求池禁入库（历史含 257a782 泄露，已重写清除+换钥）
 reqpool/
+
+# graft's local graph cache — regenerable, not committed (run `graft build`).
+/graft/

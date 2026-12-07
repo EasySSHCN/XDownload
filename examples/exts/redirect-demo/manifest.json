@@ -1,0 +1,16 @@
+{
+  "name": "redirect-demo",
+  "author": "xdownload",
+  "version": "0.1.0",
+  "match": [
+    { "event": "onResolve", "pattern": "^https://origin\\.example\\.com/" }
+  ],
+  "settings": [
+    {
+      "name": "mirrorPrefix",
+      "type": "string",
+      "label": "Mirror prefix",
+      "default": "https://mirror.example.net"
+    }
+  ]
+}

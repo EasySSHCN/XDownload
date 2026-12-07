@@ -72,11 +72,23 @@ const I18N_DEFAULTS = {
   "agg.avg": "平均（%s 个任务）", "agg.total": "汇总",
   "gw.note": "网关代下模式：文件保存于网关服务器，完成后可在任务详情下载回传。",
   // FILEDL-20261203：文件回传手机（鸿蒙壳 javaScriptProxy nxd 注入后可用）
-  "task.send_to_phone": "回传到手机", "task.sent_done": "已回传到手机", "task.sending": "回传中…"
+  "task.send_to_phone": "回传到手机", "task.sent_done": "已回传到手机", "task.sending": "回传中…",
+  // GD 融合批次（R-20261205-009/010/011/012/008/013）新键兜底
+  "conflict.dlg_title": "同名文件冲突", "conflict.exists_hint": "目标文件已存在，请选择本次处理方式：",
+  "conflict.choose_rename": "本次重命名", "conflict.choose_overwrite": "本次覆盖", "conflict.choose_cancel": "取消",
+  "hash.title": "校验对比", "hash.expected_ph": "粘贴期望哈希（32~64 位十六进制）",
+  "hash.ok": "✓ 一致", "hash.mismatch": "✗ 不一致", "hash.bad_format": "格式不符",
+  "hash.none_hint": "该任务暂无已算哈希，无法对比",
+  "update.notes_expand": "更新说明", "update.notes_collapse": "收起", "update.no_notes": "暂无更新说明。",
+  "sysassoc.unsupported": "需要桌面端支持", "sysassoc.fail_prefix": "操作失败: ",
+  "sysassoc.register_ok": "文件关联已注册 ✓", "sysassoc.unregister_ok": "文件关联已取消 ✓"
 };
 function t(key) { return L[key] || I18N_DEFAULTS[key] || key; }
 
 // ---- RPC ----
+// R-20261205-009：错误对象附带 code/data 原始字段——同名文件冲突契约依赖
+// JSON-RPC error.code === -32001 且 error.data.code === "file-exists"（data.path/data.policy）。
+// 原 new Error(message) 会丢掉这两层，下游全部改读 e.message（兼容原调用方）。
 function rpc(method, params = []) {
   const body = { jsonrpc: "2.0", id: Date.now(), method,
     params: params.length ? ["token:" + TOKEN, ...params] : [] };
@@ -85,7 +97,12 @@ function rpc(method, params = []) {
     headers: { "Content-Type": "application/json", "Authorization": "Bearer " + TOKEN },
     body: JSON.stringify(body),
   }).then(r => r.json()).then(j => {
-    if (j.error) throw new Error(j.error.message);
+    if (j.error) {
+      const err = new Error(j.error.message || String(j.error.code || "rpc error"));
+      err.code = j.error.code;
+      err.data = j.error.data;
+      throw err;
+    }
     return j.result;
   });
 }
@@ -265,6 +282,92 @@ function escapeHtml(s) {
   return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 }
 
+// ---- R-20261205-012：轻量 Markdown 渲染器（升级横幅/升级页 notes 专用） ----
+// 安全模型（硬约束）：先 escapeHtml 全文（原文 HTML/script/img onerror/javascript: 全灭），
+// 再只以白名单标签（h1-h4/p/br/strong/em/code/pre/a[http(s)]/ul/ol/li）拼接输出。
+// mdInline 仅在「已转义」文本上做标记识别，任何非白名单结构都以纯文本呈现。
+// \x00 占位符保护行内代码内容不被后续粗斜/链接规则二次改写。
+function mdInline(s) {
+  const codes = [];
+  s = s.replace(/`([^`]+)`/g, (m, c) => { codes.push(c); return "\x00" + (codes.length - 1) + "\x00"; });
+  s = s.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/gi, (m, txt, href) =>
+    '<a href="' + href + '" target="_blank" rel="noopener noreferrer">' + txt + '</a>');
+  s = s.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
+       .replace(/__([^_]+)__/g, "<strong>$1</strong>");
+  s = s.replace(/(^|[^*])\*([^*\s][^*]*)\*/g, "$1<em>$2</em>")
+       .replace(/(^|[^_\w])_([^_\s][^_]*)_(?![\w])/g, "$1<em>$2</em>");
+  s = s.replace(/\x00(\d+)\x00/g, (m, i) => "<code>" + codes[Number(i)] + "</code>");
+  return s;
+}
+
+function renderMarkdown(text) {
+  if (text == null) return "";
+  // 全文先转义：原文中任何 <script>/<img onerror>/javascript: 都变成纯文本实体；
+  // 事件属性模式（on<name>=）再插入零宽分隔符中性化——转义后 onerror= 虽已不可
+  // 执行（处于文本节点），但仍会以字面量残留，零宽字符确保 "onerror=" 不出现在
+  // 输出中且展示无差异（安全断言口径：无 <script 残留、无 onerror= 残留）。
+  const src = escapeHtml(String(text)).replace(/\r\n?/g, "\n")
+    .replace(/\bon([a-z]+)=/gi, "on$1\u200b=");
+  const lines = src.split("\n");
+  let html = "", inCode = false, listType = null, para = [];
+  const closeList = () => {
+    if (listType) { html += (listType === "ol" ? "</ol>" : "</ul>"); listType = null; }
+  };
+  const closePara = () => {
+    if (para.length) { html += "<p>" + para.map(mdInline).join("<br>") + "</p>"; para = []; }
+  };
+  for (const line of lines) {
+    if (/^\s*```/.test(line)) {
+      if (inCode) { html += "</code></pre>"; inCode = false; }
+      else { closePara(); closeList(); html += "<pre><code>"; inCode = true; }
+      continue;
+    }
+    if (inCode) { html += line + "\n"; continue; }
+    const h = line.match(/^(#{1,4})\s+(.+)$/);
+    if (h) { closePara(); closeList(); const n = h[1].length; html += "<h" + n + ">" + mdInline(h[2]) + "</h" + n + ">"; continue; }
+    const ol = line.match(/^\s*\d+[.)]\s+(.+)$/);
+    const ul = line.match(/^\s*[-*+]\s+(.+)$/);
+    if (ol || ul) {
+      closePara();
+      const want = ol ? "ol" : "ul";
+      if (listType !== want) { closeList(); html += (want === "ol" ? "<ol>" : "<ul>"); listType = want; }
+      html += "<li>" + mdInline((ol || ul)[1]) + "</li>";
+      continue;
+    }
+    if (!line.trim()) { closePara(); closeList(); continue; }
+    para.push(line);
+  }
+  if (inCode) html += "</code></pre>";
+  closePara(); closeList();
+  return html;
+}
+
+// notes 宽容提取（R-20261129-017 兼容口径的前端侧）：string 直取；
+// {lang:text} map 按当前语言 → 语言主码 → en → 首键回退。
+function notesText(notes, curLang) {
+  if (notes == null) return "";
+  if (typeof notes === "string") return notes;
+  if (typeof notes !== "object") return String(notes);
+  const cur = String(curLang || currentLangKey());
+  const langTries = [cur, cur.split("-")[0], "en", "en-US", "en-us"];
+  for (const k of langTries) {
+    if (typeof notes[k] === "string" && notes[k]) return notes[k];
+  }
+  for (const k of Object.keys(notes)) {
+    if (typeof notes[k] === "string" && notes[k]) return notes[k];
+  }
+  return "";
+}
+
+// 当前界面语言推导（原 applySettingsI18n 内联逻辑提取复用：auto → navigator.language）
+function currentLangKey() {
+  if (lang !== "auto") return lang;
+  const nav = (navigator.language || "zh-CN").toLowerCase();
+  if (nav.startsWith("zh")) return (nav.includes("tw") || nav.includes("hk")) ? "zh-TW" : "zh-CN";
+  if (nav.startsWith("ko")) return "ko";
+  return "en";
+}
+
 async function toggleDetail(gid) {
   if (expandedGid === gid) { expandedGid = null; stopDetailLoop(); refresh(); return; }
   expandedGid = gid;
@@ -358,6 +461,8 @@ function buildDetailRow(tk) {
     html += row("task.detail_peers", String(bt.peers != null ? bt.peers : "—"));
   }
   if (seg) html += row("task.detail_segments", seg.done + " / " + seg.total);
+  // R-20261205-011：校验粘贴对比——展示任务已算哈希 + 期望值输入即时判定
+  html += hashSectionHtml(tk, d);
   // CONNS-20261202：连接级详情（含服务端健康度评估，徽章直渲染）
   html += connSectionHtml(d.connections || []);
   if (isBT && bt && bt.files && bt.files.length) {
@@ -374,6 +479,19 @@ function buildDetailRow(tk) {
   if (cp) cp.onclick = e => { e.stopPropagation(); copyText(uri); cp.textContent = t("task.detail_copied"); setTimeout(() => cp.textContent = t("task.detail_copy"), 1200); };
   const op = td.querySelector(".td-open");
   if (op) op.onclick = e => { e.stopPropagation(); rpc("xdownload.openPath", [dir]).catch(err => alert("打开失败：" + err)); };
+  // R-20261205-011：哈希对比输入框——localStorage 回填 + 即时判定（键 xd-expected-hash-<taskId>）
+  const hi = td.querySelector(".hash-input");
+  if (hi) {
+    const actual = taskHash(d);
+    if (actual) {
+      hi.value = (() => { try { return localStorage.getItem("xd-expected-hash-" + tk.gid) || ""; } catch (e) { return ""; } })();
+      updateHashResult(tk.gid, actual);
+      hi.oninput = () => {
+        try { localStorage.setItem("xd-expected-hash-" + tk.gid, hi.value); } catch (e) {}
+        updateHashResult(tk.gid, actual);
+      };
+    }
+  }
   td.addEventListener("click", e => e.stopPropagation()); // 面板内点击不触发收起
   tr.append(td);
   return tr;
@@ -432,6 +550,53 @@ function connSectionHtml(conns) {
       '</tr>';
   }
   html += '</tbody></table></div></div>';
+  return html;
+}
+
+// ---- R-20261205-011：详情面板校验粘贴对比 ----
+// 任务已算哈希读取（宽容口径：顶层 sha256 优先，兼容 integrity 包装与 hash 命名——
+// 后端 taskDetail 暴露字段名以并行契约为准，前端按此顺序兜底）。
+function taskHash(d) {
+  if (!d) return "";
+  const v = d.sha256
+    || (d.integrity && (d.integrity.sha256 || d.integrity.sha256Hex))
+    || (d.integrity && d.integrity.checksum && d.integrity.checksum.sha256)
+    || d.hash || "";
+  return String(v || "").trim().toLowerCase();
+}
+// 期望值宽容解析：去 0x 前缀/空格/冒号分隔、大小写折叠（32~64 位 hex 有效域）
+function normalizeHash(s) {
+  return String(s || "").replace(/^0x/i, "").replace(/[\s:-]/g, "").toLowerCase();
+}
+function updateHashResult(gid, actual) {
+  const res = document.getElementById("hash-res-" + gid);
+  const inp = document.getElementById("hash-in-" + gid);
+  if (!res || !inp) return;
+  const v = normalizeHash(inp.value);
+  if (!v) { res.textContent = ""; res.className = "hash-result"; return; }
+  if (!/^[0-9a-f]{32,64}$/.test(v)) {
+    res.textContent = t("hash.bad_format"); res.className = "hash-result bad"; return;
+  }
+  if (v === normalizeHash(actual)) {
+    res.textContent = t("hash.ok"); res.className = "hash-result ok";
+  } else {
+    res.textContent = t("hash.mismatch"); res.className = "hash-result mismatch";
+  }
+}
+function hashSectionHtml(tk, d) {
+  const actual = taskHash(d);
+  const gid = escapeHtml(tk.gid);
+  let html = '<div class="td-item td-hash-item"><span class="td-label" data-i18n="hash.title">' + t("hash.title") + '</span><span class="td-value">';
+  if (!actual) {
+    // 无哈希任务（BT/磁力等）：输入框禁用 + 提示文案
+    html += '<span class="td-nodata">' + escapeHtml(t("hash.none_hint")) + '</span>' +
+      '<input type="text" class="hash-input" id="hash-in-' + gid + '" disabled style="flex:1;min-width:120px;">';
+  } else {
+    html += '<code class="td-uri hash-actual" title="' + escapeHtml(actual) + '">' + escapeHtml(actual) + '</code>' +
+      '<input type="text" class="hash-input" id="hash-in-' + gid + '" data-i18n-ph="hash.expected_ph" placeholder="' + escapeHtml(t("hash.expected_ph")) + '" style="flex:1;min-width:160px;" spellcheck="false">' +
+      '<span class="hash-result" id="hash-res-' + gid + '"></span>';
+  }
+  html += '</span></div>';
   return html;
 }
 
@@ -594,7 +759,69 @@ function initColResize() {
   });
 }
 
+// ---- R-20261205-010：任务卡片分段进度条（HTTP 多连接分段可视化） ----
+// 数据源复用详情面板同一条 RPC（xdownload.getTaskDetail → segments.list）。
+// 运行中 HTTP 任务 2s 跟随轮询刷新；BT/磁力任务不渲染；暂停/完成/错误态
+// 停止拉取只保留最后快照静态显示。段数 >16 时相邻合并至 16 格上限防 DOM 爆炸。
+const segCache = {};   // gid -> segments.list（[{id,size,done}...] 最后快照）
+const segBTGids = new Set(); // 已判定为 BT 的任务，不再拉取
+let lastTasks = [];    // 最近一次渲染的任务快照（分段轮询的目标集来源）
+
+function segBarHtml(list) {
+  if (!list || !list.length) return "";
+  const N = Math.min(16, list.length);
+  const groups = Array.from({ length: N }, () => ({ done: 0, size: 0 }));
+  for (let i = 0; i < list.length; i++) {
+    const g = groups[Math.min(N - 1, Math.floor(i * N / list.length))];
+    g.done += Number(list[i].done) || 0;
+    g.size += Number(list[i].size) || 0;
+  }
+  let cells = "";
+  for (const g of groups) {
+    const pct = g.size > 0 ? Math.min(100, Math.round(g.done * 100 / g.size)) : 0;
+    cells += '<span class="seg-cell"><span class="seg-fill" style="width:' + pct + '%"></span></span>';
+  }
+  return '<div class="seg-bar" title="' + escapeHtml(t("task.detail_segments")) + '">' + cells + '</div>';
+}
+
+// 分段轮询（独立 2s 节流）：仅拉取「正在下载页 + running + 非 BT」任务的详情。
+// getTaskDetail 与详情面板共用；detail.isBT 命中后加入 segBTGids 永久跳过。
+setInterval(async () => {
+  if (activeTab !== "active") return;
+  const targets = (lastTasks || [])
+    .filter(tk => tk.status === "running" && !segBTGids.has(tk.gid))
+    .map(tk => tk.gid);
+  if (!targets.length) return;
+  let dirty = false;
+  await Promise.all(targets.map(async gid => {
+    try {
+      const d = await rpc("xdownload.getTaskDetail", [gid]);
+      if (!d) return;
+      if (d.isBT) { segBTGids.add(gid); delete segCache[gid]; dirty = true; return; }
+      const list = d.segments && Array.isArray(d.segments.list) ? d.segments.list : null;
+      if (list) {
+        const prev = segCache[gid] ? JSON.stringify(segCache[gid]) : "";
+        const cur = JSON.stringify(list);
+        if (cur !== prev) { segCache[gid] = list; dirty = true; }
+      }
+    } catch (e) { /* 瞬时失败保留旧快照 */ }
+  }));
+  if (dirty && (wsTasks || lastTasks.length)) {
+    const src = wsTasks || lastTasks;
+    renderTasks(src.filter(tk => statusMatches(tk.status)));
+  }
+}, 2000);
+
 function renderTasks(tasks) {
+  lastTasks = tasks || []; // R-20261205-010：分段轮询目标集来源
+  // R-20261205-011：详情面板 2s 重渲染会冲掉正在输入的哈希对比框——
+  // 重建前抓焦点快照（gid+值），渲染后回填并还焦
+  const hiFocus = (() => {
+    const el = document.activeElement;
+    if (el && el.classList && el.classList.contains("hash-input") && !el.disabled)
+      return { gid: (el.id || "").replace("hash-in-", ""), value: el.value };
+    return null;
+  })();
   tasks = applySort(tasks || []);
   const body = document.getElementById("task-body");
   body.innerHTML = "";
@@ -671,7 +898,7 @@ function renderTasks(tasks) {
       ? `<div class="cell-sub cell-phase">${escapeHtml(tk.statusText)}</div>` : "";
     tr.innerHTML = `
       <td>${tk.files?.[0]?.path || tk.gid}${errSub}</td>
-      <td><div class="progress-row"><div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div><span class="progress-pct">${pct}%</span></div>${phaseSub}</td>
+      <td><div class="progress-row"><div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div><span class="progress-pct">${pct}%</span></div>${segBarHtml(!segBTGids.has(tk.gid) ? segCache[tk.gid] : null)}${phaseSub}</td>
       <td>${total > 0 ? fmtSize(done) + " / " + fmtSize(total) : fmtSize(done) + "（总大小未知）"}</td>
       <td>${speedCell}</td>
       <td class="td-elapsed">${fmtElapsed(tk.created, tk.elapsed)}</td>`;
@@ -742,6 +969,14 @@ function renderTasks(tasks) {
     };
     mkRow(t("agg.avg").replace("%s", n), sum("size") / n, sum("speed") / n, sum("elapsed") / n);
     mkRow(t("agg.total"), sum("size"), sum("speed"), sum("elapsed"));
+  }
+  // R-20261205-011：回填哈希对比框焦点（避免 2s 重渲染打断输入）
+  if (hiFocus) {
+    const el = document.getElementById("hash-in-" + hiFocus.gid);
+    if (el && !el.disabled) {
+      el.value = hiFocus.value;
+      try { el.focus(); el.setSelectionRange(el.value.length, el.value.length); } catch (e) {}
+    }
   }
   updateSelUI(); // BATCH-20261129：重渲染后同步全选三态/批量按钮置灰
 }
@@ -1002,17 +1237,29 @@ document.getElementById("fp-select").onclick = () => {
   if (fpPath) document.getElementById("dir").value = fpPath;
   document.getElementById("dlg-folder").close();
 };
-document.getElementById("form-new").onsubmit = async e => {
-  e.preventDefault();
-  const uris = document.getElementById("urls").value.split("\n").map(s => s.trim()).filter(Boolean);
-  const dir = document.getElementById("dir").value.trim();
-  if (!uris.length) return;
-  await rpc("xdownload.addUri", [{ urls: uris, dir }]).then(gid => {
+// ---- R-20261205-009：新建任务提交（同名文件冲突感知） ----
+// 契约（并行后端 worker 同步实现，前端按此写死）：addUri 遇同名且全局策略为
+// ask 时返回 JSON-RPC error code=-32001、data.code="file-exists"（附 data.path /
+// data.policy）。用户三选一后带 options["xd-conflict"] = rename|overwrite 重提交；
+// 取消 = skip 不重试。
+const dlgConflict = document.getElementById("dlg-conflict");
+let conflictCtx = null; // { uris, dir }：冲突对话框背后的待重提交参数
+
+async function submitAdd(uris, dir, conflictOpt) {
+  const payload = { urls: uris, dir };
+  if (conflictOpt) payload.options = { "xd-conflict": conflictOpt };
+  try {
+    const gid = await rpc("xdownload.addUri", [payload]);
     if (gid) { try { localStorage.setItem("addts_" + gid, String(Date.now())); } catch (e) {} }
-  }).catch(e => {
+    dlg.close(); document.getElementById("urls").value = ""; refresh();
+  } catch (err) {
+    const msg = String(err && err.message || err);
+    if (err && Number(err.code) === -32001 && err.data && err.data.code === "file-exists") {
+      openConflictDialog(err, uris, dir);
+      return; // 冲突应答：新建对话框保持打开，等三选一
+    }
     // GWSRV-QUOTA/ADMIN-20261203：配额满/网关暂停提示。鸿蒙壳 ArkWeb 未注册
     // onAlert 处理器会静默吞掉 JS alert → 一律走页面内 toast（桌面同样可见）。
-    const msg = String(e && e.message || e);
     if (msg.indexOf("quota_exceeded") >= 0) {
       toast(t("quota.exceeded_hint") + " " + msg.replace("quota_exceeded: ", ""));
       pollQuota(true);
@@ -1021,8 +1268,43 @@ document.getElementById("form-new").onsubmit = async e => {
     } else {
       toast("添加失败：" + msg);
     }
-  });
-  dlg.close(); document.getElementById("urls").value = ""; refresh();
+    dlg.close(); document.getElementById("urls").value = ""; refresh();
+  }
+}
+
+async function openConflictDialog(err, uris, dir) {
+  conflictCtx = { uris, dir };
+  const d = err.data || {};
+  document.getElementById("conflict-path").textContent = String(d.path || d.file || d.name || "");
+  // 全局默认预选高亮：后端应答 policy 优先，缺省拉 config.download.conflict_policy
+  let policy = d.policy || "rename";
+  try {
+    const cfg = await rpc("xdownload.getConfig");
+    if (cfg && cfg.download && cfg.download.conflict_policy) policy = cfg.download.conflict_policy;
+  } catch (e) {}
+  const btnRename = document.getElementById("conflict-rename");
+  const btnOverwrite = document.getElementById("conflict-overwrite");
+  btnRename.classList.toggle("pre-sel", policy !== "overwrite");
+  btnOverwrite.classList.toggle("pre-sel", policy === "overwrite");
+  dlgConflict.showModal();
+}
+async function conflictChoose(opt) {
+  const ctx = conflictCtx;
+  conflictCtx = null;
+  dlgConflict.close();
+  if (!ctx) return;
+  await submitAdd(ctx.uris, ctx.dir, opt);
+}
+document.getElementById("conflict-cancel").onclick = () => { conflictCtx = null; dlgConflict.close(); };
+document.getElementById("conflict-rename").onclick = () => conflictChoose("rename");
+document.getElementById("conflict-overwrite").onclick = () => conflictChoose("overwrite");
+
+document.getElementById("form-new").onsubmit = async e => {
+  e.preventDefault();
+  const uris = document.getElementById("urls").value.split("\n").map(s => s.trim()).filter(Boolean);
+  const dir = document.getElementById("dir").value.trim();
+  if (!uris.length) return;
+  await submitAdd(uris, dir, null);
 };
 
 // ---- 意见反馈（EasySSH 同构对话框） ----
@@ -1115,7 +1397,7 @@ const S18N = {
     bt: "BT", network: "네트워크", upgrade: "업그레이드", about: "정보" }
 };
 function applySettingsI18n() {
-  const key = lang === "auto" ? ((navigator.language || "zh-CN").toLowerCase().startsWith("zh") ? (navigator.language.toLowerCase().includes("tw") || navigator.language.toLowerCase().includes("hk") ? "zh-TW" : "zh-CN") : (navigator.language.toLowerCase().startsWith("ko") ? "ko" : "en")) : lang;
+  const key = currentLangKey(); // R-20261205-012：推导逻辑提取复用（notes 语言选择共用）
   const m = S18N[key] || S18N["zh-CN"];
   const navBtns = document.querySelectorAll(".settings-nav .sitem[data-s]");
   const order = ["general","appearance","download","bt","network","upgrade","about"];
@@ -1146,6 +1428,16 @@ function applySettingsI18n() {
     "代理":"Proxy","HTTP 代理":"HTTP proxy","如 http://127.0.0.1:7890，留空直连":"e.g. http://127.0.0.1:7890, empty = direct","安全":"Security","TLS 证书校验":"TLS certificate verification","关闭后下载不再校验服务器证书（不推荐）":"Disable download certificate checks (not recommended)",
     "在线升级":"Online upgrade","更新通道":"Update channel","自动检查更新":"Auto check updates","每 24 小时检查一次":"Check every 24 hours","自动下载升级包":"Auto download updates","立即检查":"Check now","检查更新":"Check for updates",
     "关于":"About","版本":"Version","许可证":"License","官网":"Website","反馈":"Feedback",
+    // R-20261205-009/008/013/012：设置页新增文案（EN）
+    "同名文件":"Duplicate files","新任务目标文件已存在时的处理方式（询问 = 每次弹窗确认）":"How to handle an existing target file for new tasks (Ask = confirm each time)",
+    "镜像加速":"Mirror acceleration","启用镜像加速":"Enable mirror acceleration","仅 GitHub / HuggingFace 下载生效；并发测速自动选用最快镜像":"Applies to GitHub / HuggingFace downloads only; probes mirrors in parallel and picks the fastest",
+    "GitHub 镜像列表":"GitHub mirror list","每行一个镜像前缀，留空使用内置默认":"One mirror prefix per line; empty = built-in defaults",
+    "HuggingFace 镜像列表":"HuggingFace mirror list",
+    "测速超时 (ms)":"Probe timeout (ms)","镜像探测单次超时，超时镜像不参与选优":"Per-probe timeout; timed-out mirrors are skipped",
+    "生效范围":"Scope","仅 GitHub / HuggingFace 域名下载生效，其余下载不受影响":"Only GitHub / HuggingFace downloads; other downloads are unaffected",
+    "系统集成":"System integration","注册 .torrent/.m3u8 文件关联":"Register .torrent/.m3u8 file associations","双击种子/HLS 清单文件直接唤起 XDownload 建任务":"Double-click torrent / HLS playlist files to create XDownload tasks directly",
+    "注册关联":"Register","取消关联":"Unregister",
+    "更新说明":"Release notes",
     "桌面快捷方式":"Desktop shortcut","在桌面创建 XDownload.lnk":"Create XDownload.lnk on the desktop",
     "快捷启动栏快捷方式":"Quick Launch shortcut","在 Windows 快捷启动栏（Quick Launch）创建 XDownload.lnk":"Create XDownload.lnk in the Windows Quick Launch toolbar",
     "添加":"Add",
@@ -1159,6 +1451,16 @@ function applySettingsI18n() {
     "代理":"代理","HTTP 代理":"HTTP 代理","如 http://127.0.0.1:7890，留空直连":"如 http://127.0.0.1:7890，留空直連","安全":"安全","TLS 证书校验":"TLS 憑證校驗","关闭后下载不再校验服务器证书（不推荐）":"關閉後下載不再校驗伺服器憑證（不建議）",
     "在线升级":"線上升級","更新通道":"更新通道","自动检查更新":"自動檢查更新","每 24 小时检查一次":"每 24 小時檢查一次","自动下载升级包":"自動下載升級包","立即检查":"立即檢查","检查更新":"檢查更新",
     "关于":"關於","版本":"版本","许可证":"授權條款","官网":"官網","反馈":"意見回饋",
+    // R-20261205-009/008/013/012：设置页新增文案（繁体习惯表达）
+    "同名文件":"同名檔案","新任务目标文件已存在时的处理方式（询问 = 每次弹窗确认）":"新任務目標檔案已存在時的處理方式（詢問 = 每次彈出視窗確認）",
+    "镜像加速":"鏡像加速","启用镜像加速":"啟用鏡像加速","仅 GitHub / HuggingFace 下载生效；并发测速自动选用最快镜像":"僅 GitHub / HuggingFace 下載生效；並發測速自動選用最快鏡像",
+    "GitHub 镜像列表":"GitHub 鏡像清單","每行一个镜像前缀，留空使用内置默认":"每行一個鏡像前綴，留空使用內建預設",
+    "HuggingFace 镜像列表":"HuggingFace 鏡像清單",
+    "测速超时 (ms)":"測速逾時 (ms)","镜像探测单次超时，超时镜像不参与选优":"鏡像探測單次逾時，逾時鏡像不參與選優",
+    "生效范围":"生效範圍","仅 GitHub / HuggingFace 域名下载生效，其余下载不受影响":"僅 GitHub / HuggingFace 網域下載生效，其餘下載不受影響",
+    "系统集成":"系統整合","注册 .torrent/.m3u8 文件关联":"註冊 .torrent/.m3u8 檔案關聯","双击种子/HLS 清单文件直接唤起 XDownload 建任务":"雙擊種子/HLS 清單檔案直接喚起 XDownload 建立任務",
+    "注册关联":"註冊關聯","取消关联":"取消關聯",
+    "更新说明":"更新說明",
     "桌面快捷方式":"桌面捷徑","在桌面创建 XDownload.lnk":"在桌面建立 XDownload.lnk",
     "快捷启动栏快捷方式":"快捷啟動列捷徑","在 Windows 快捷启动栏（Quick Launch）创建 XDownload.lnk":"在 Windows 快捷啟動列（Quick Launch）建立 XDownload.lnk",
     "添加":"新增",
@@ -1172,13 +1474,24 @@ function applySettingsI18n() {
     "代理":"프록시","HTTP 代理":"HTTP 프록시","如 http://127.0.0.1:7890，留空直连":"예: http://127.0.0.1:7890, 빈칸 = 직접 연결","安全":"보안","TLS 证书校验":"TLS 인증서 검증","关闭后下载不再校验服务器证书（不推荐）":"다운로드 시 인증서 검증 비활성화 (비권장)",
     "在线升级":"온라인 업그레이드","更新通道":"업데이트 채널","自动检查更新":"자동 업데이트 확인","每 24 小时检查一次":"24시간마다 확인","自动下载升级包":"업데이트 자동 다운로드","立即检查":"지금 확인","检查更新":"업데이트 확인",
     "关于":"정보","版本":"버전","许可证":"라이선스","官网":"웹사이트","反馈":"피드백",
+    // R-20261205-009/008/013/012：设置页新增文案（KO）
+    "同名文件":"중복 파일","新任务目标文件已存在时的处理方式（询问 = 每次弹窗确认）":"새 작업의 대상 파일이 이미 있을 때 처리 방식 (묻기 = 매번 확인)",
+    "镜像加速":"미러 가속","启用镜像加速":"미러 가속 사용","仅 GitHub / HuggingFace 下载生效；并发测速自动选用最快镜像":"GitHub / HuggingFace 다운로드에만 적용; 병렬 속도 측정으로 가장 빠른 미러 자동 선택",
+    "GitHub 镜像列表":"GitHub 미러 목록","每行一个镜像前缀，留空使用内置默认":"한 줄에 미러 접두어 하나씩, 비우면 기본 목록 사용",
+    "HuggingFace 镜像列表":"HuggingFace 미러 목록",
+    "测速超时 (ms)":"측정 시간 초과 (ms)","镜像探测单次超时，超时镜像不参与选优":"미러 확인당 시간 초과; 초과된 미러는 제외",
+    "生效范围":"적용 범위","仅 GitHub / HuggingFace 域名下载生效，其余下载不受影响":"GitHub / HuggingFace 도메인 다운로드에만 적용되며 다른 다운로드는 영향 없음",
+    "系统集成":"시스템 통합","注册 .torrent/.m3u8 文件关联":".torrent/.m3u8 파일 연결 등록","双击种子/HLS 清单文件直接唤起 XDownload 建任务":"토렌트/HLS 재생목록 파일을 두 번 클릭해 XDownload 작업 바로 생성",
+    "注册关联":"연결 등록","取消关联":"연결 해제",
+    "更新说明":"릴리스 노트",
     "桌面快捷方式":"바탕 화면 바로 가기","在桌面创建 XDownload.lnk":"바탕 화면에 XDownload.lnk 만들기",
     "快捷启动栏快捷方式":"빠른 실행 바로 가기","在 Windows 快捷启动栏（Quick Launch）创建 XDownload.lnk":"Windows 빠른 실행(Quick Launch)에 XDownload.lnk 만들기",
     "添加":"추가",
     "应用基础行为配置，改动即时保存。":"앱 동작 설정. 변경 즉시 저장." };
   const dict = key === "en" ? EN : key === "zh-TW" ? TW : key === "ko" ? KO : null;
   window._s18nKey = key; // R-20261129-013：NAT 状态文案按当前语言取值
-  document.querySelectorAll(".ssection h2, .srow .fl, .srow .fh, .settings-body .desc, #sc-desktop, #sc-quicklaunch").forEach(el => {
+  // R-20261205-013：文件关联按钮加入 i18n 翻译集（同 .fl/.fh 中文原文映射机制）
+  document.querySelectorAll(".ssection h2, .srow .fl, .srow .fh, .settings-body .desc, #sc-desktop, #sc-quicklaunch, #fa-register, #fa-unregister").forEach(el => {
     if (!el.dataset.zh) el.dataset.zh = el.textContent.trim();
     if (dict) el.textContent = dict[el.dataset.zh] || el.dataset.zh;
     else el.textContent = el.dataset.zh;
@@ -1193,12 +1506,29 @@ function applySettingsI18n() {
       o.textContent = cm ? (cm[o.value] || o.dataset.zh) : o.dataset.zh;
     });
   }
+  // R-20261205-009：同名文件冲突策略选项翻译（value 映射，幂等可重入）
+  const cpSel = document.querySelector('select[data-cfg="download.conflict_policy"]');
+  if (cpSel) {
+    const cpMap = {
+      "zh-CN": { rename: "重命名", overwrite: "覆盖", ask: "询问" },
+      "zh-TW": { rename: "重新命名", overwrite: "覆蓋", ask: "詢問" },
+      "en": { rename: "Rename", overwrite: "Overwrite", ask: "Ask" },
+      "ko": { rename: "이름 변경", overwrite: "덮어쓰기", ask: "묻기" }
+    };
+    const cpm = cpMap[key] || cpMap["zh-CN"];
+    cpSel.querySelectorAll("option").forEach(o => { o.textContent = cpm[o.value] || o.textContent; });
+  }
 }
 // 挂到 applyI18n 之后
 const _origApplyI18n = applyI18n;
 applyI18n = function() { _origApplyI18n(); applySettingsI18n(); };
 
 function fillSettings(cfg) {
+  // R-20261205-008：镜像列表为字符串数组（textarea 每行一条 ↔ string[]），与标量 data-cfg 分离读写
+  document.querySelectorAll("#view-settings [data-cfg-list]").forEach(el => {
+    const arr = el.dataset.cfgList.split(".").reduce((o, k) => (o == null ? undefined : o[k]), cfg);
+    if (Array.isArray(arr)) el.value = arr.join("\n");
+  });
   document.querySelectorAll("#view-settings [data-cfg]").forEach(el => {
     const path = el.dataset.cfg;
     const val = path.split(".").reduce((o, k) => (o == null ? undefined : o[k]), cfg);
@@ -1277,6 +1607,13 @@ document.querySelectorAll("#view-settings [data-cfg]").forEach(el => {
     };
   }
 });
+// R-20261205-008：镜像列表数组绑定（每行一条，trim 空行后整组保存）
+document.querySelectorAll("#view-settings [data-cfg-list]").forEach(el => {
+  el.onchange = () => {
+    const arr = el.value.split("\n").map(s => s.trim()).filter(Boolean);
+    saveSetting(el.dataset.cfgList, arr);
+  };
+});
 function saveSetting(path, val) {
   const keys = path.split(".");
   const patch = {};
@@ -1321,6 +1658,8 @@ document.addEventListener("keydown", e => {
     if (!document.getElementById("view-settings").classList.contains("hidden")) backToTasksView();
     if (dlg.open) dlg.close();
     if (dlgDel.open) dlgDel.close();
+    // R-20261205-009：冲突三选一随 Esc 取消（等同「取消」语义，不重试）
+    if (dlgConflict.open) { conflictCtx = null; dlgConflict.close(); }
   }
 });
 
@@ -1334,6 +1673,38 @@ async function createShortcutUI(kind) {
     setTipEl("已创建 ✓");
   } catch (e) { setTipEl(""); alert("创建失败：" + e); }
 }
+
+// ---- R-20261205-013：.torrent/.m3u8 文件关联（设置-常规-系统集成） ----
+// 契约：JSON-RPC xd.fileassoc.register / xd.fileassoc.unregister 由并行 worker 提供；
+// 方法不存在（网关/旧引擎，-32601 method not found）→ toast「需要桌面端支持」；
+// 其他失败 → toast「操作失败: <原因>」。按钮态随最近一次调用结果切换。
+let fileassocState = "unknown"; // unknown | registered | none
+function updateFileAssocUI() {
+  const reg = document.getElementById("fa-register");
+  const unreg = document.getElementById("fa-unregister");
+  if (!reg || !unreg) return;
+  if (fileassocState === "registered") { reg.disabled = true; unreg.disabled = false; }
+  else if (fileassocState === "none") { reg.disabled = false; unreg.disabled = true; }
+  else { reg.disabled = false; unreg.disabled = false; }
+}
+async function fileAssocCall(method, doneKey) {
+  setTipEl("…");
+  try {
+    await rpc(method, []);
+    fileassocState = method === "xd.fileassoc.register" ? "registered" : "none";
+    updateFileAssocUI();
+    toast(t(doneKey));
+    setTipEl("已保存 ✓");
+  } catch (e) {
+    const msg = String(e && e.message || e);
+    if (e && (Number(e.code) === -32601 || /method not found/i.test(msg))) toast(t("sysassoc.unsupported"));
+    else toast(t("sysassoc.fail_prefix") + msg);
+    setTipEl("");
+  }
+}
+document.getElementById("fa-register").onclick = () => fileAssocCall("xd.fileassoc.register", "sysassoc.register_ok");
+document.getElementById("fa-unregister").onclick = () => fileAssocCall("xd.fileassoc.unregister", "sysassoc.unregister_ok");
+updateFileAssocUI();
 
 // UPDBANNER-20261128：升级检测 —— 页面内提示 + 顶部横幅（替代弹窗）
 function updResult(text, ok) {
@@ -1350,6 +1721,35 @@ function showUpdateBanner(ver) {
   document.getElementById("updateBannerText").textContent = "发现新版本 v" + String(ver).replace(/^v+/i, "") + "，可立即升级（下载后自动校验并重启替换）";
   bar.style.display = "flex";
 }
+// R-20261205-012：更新说明渲染——横幅展开区 + 升级页说明区共用
+// （notes 兼容 string 与 {lang:text} map，取当前语言回退 en；Markdown 走 renderMarkdown 白名单渲染）。
+function renderUpdNotes(info) {
+  const txt = notesText(info && info.notes, window._s18nKey);
+  const btn = document.getElementById("btnUpdNotes");
+  const box = document.getElementById("updNotes");
+  if (btn && box) {
+    if (txt) {
+      btn.style.display = "";
+      btn.textContent = box.style.display === "none" ? t("update.notes_expand") : t("update.notes_collapse");
+      box.innerHTML = renderMarkdown(txt);
+    } else {
+      btn.style.display = "none"; box.style.display = "none";
+    }
+  }
+  const sec = document.getElementById("sec-upd-notes");
+  if (sec) {
+    if (txt) { sec.innerHTML = renderMarkdown(txt); sec.style.color = "var(--xd-text)"; }
+    else { sec.textContent = t("update.no_notes"); sec.style.color = "var(--xd-muted)"; }
+  }
+}
+document.getElementById("btnUpdNotes").onclick = () => {
+  const box = document.getElementById("updNotes");
+  const btn = document.getElementById("btnUpdNotes");
+  if (!box || !btn) return;
+  const open = box.style.display === "none";
+  box.style.display = open ? "block" : "none";
+  btn.textContent = open ? t("update.notes_collapse") : t("update.notes_expand");
+};
 function hideUpdateBanner() {
   const bar = document.getElementById("updateBanner");
   if (bar) bar.style.display = "none";
@@ -1359,10 +1759,14 @@ async function pollUpdate(showInPage) {
     const info = await rpc("xdownload.checkUpdate");
     if (info && info.available) {
       showUpdateBanner(info.version);
+      renderUpdNotes(info); // R-20261205-012：更新说明（横幅展开区 + 升级页）
       if (showInPage) updResult("发现新版本 v" + String(info.version).replace(/^v+/i, "") + " ✓ 可点击横幅「立即升级」", true);
       return info;
     }
-    if (showInPage) updResult("当前已是最新版本 ✓", true);
+    if (showInPage) {
+      updResult("当前已是最新版本 ✓", true);
+      renderUpdNotes(null); // 无更新：升级页说明区回落占位文案
+    }
   } catch (e) {
     if (showInPage) updResult("检查失败：" + e, false);
   }

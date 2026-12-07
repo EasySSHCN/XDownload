@@ -121,5 +121,23 @@
  "quota.disk_free": "磁碟可用 %s",
  "quota.exceeded_hint": "配額已滿：刪除已完成任務可釋放空間。" ,
  "settings.seed_enabled": "任務完成後做種" ,
- "settings.seed_rate_limit": "做種上傳限速 (KB/s)"
+ "settings.seed_rate_limit": "做種上傳限速 (KB/s)",
+ "conflict.dlg_title": "同名檔案衝突",
+ "conflict.exists_hint": "目標檔案已存在，請選擇本次處理方式：",
+ "conflict.choose_rename": "本次重新命名",
+ "conflict.choose_overwrite": "本次覆蓋",
+ "conflict.choose_cancel": "取消",
+ "hash.title": "校驗對比",
+ "hash.expected_ph": "貼上期望雜湊（32~64 位十六進位）",
+ "hash.ok": "✓ 一致",
+ "hash.mismatch": "✗ 不一致",
+ "hash.bad_format": "格式不符",
+ "hash.none_hint": "該任務暫無已算雜湊，無法對比",
+ "update.notes_expand": "更新說明",
+ "update.notes_collapse": "收起",
+ "update.no_notes": "暫無更新說明。",
+ "sysassoc.unsupported": "需要桌面端支援",
+ "sysassoc.fail_prefix": "操作失敗: ",
+ "sysassoc.register_ok": "檔案關聯已註冊 ✓",
+ "sysassoc.unregister_ok": "檔案關聯已取消 ✓"
 }

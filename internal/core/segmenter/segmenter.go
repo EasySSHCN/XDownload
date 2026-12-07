@@ -12,7 +12,6 @@ package segmenter
 
 import (
 	"context"
-	"crypto/tls"
 	"fmt"
 	"io"
 	"math"
@@ -22,9 +21,12 @@ import (
 	"path/filepath"
 	"sort"
 	"sync"
+	"sync/atomic"
 	"time"
 
+	"github.com/xdownload/xdownload/internal/config"
 	"github.com/xdownload/xdownload/internal/core/integrity"
+	"github.com/xdownload/xdownload/internal/core/tlsfp"
 )
 
 const (
@@ -88,6 +90,11 @@ type ProbeResult struct {
 
 // Probe performs a HEAD (fallback ranged GET) and reports capabilities.
 func Probe(ctx context.Context, uri string, client *http.Client) (*ProbeResult, error) {
+	// R-20261205-006：探测阶段视作一个独立任务（random 指纹按任务抽签）；派生可取消
+	// ctx 保证返回时任务级连接池被回收。上游 ctx 已带任务标记则沿用同一身份。
+	pctx, cancel := context.WithCancel(ctx)
+	defer cancel()
+	ctx = tlsfp.WithTask(pctx)
 	req, err := http.NewRequestWithContext(ctx, http.MethodHead, uri, nil)
 	if err != nil {
 		return nil, err
@@ -209,16 +216,33 @@ type Bitmap struct {
 	Version  int       `json:"version,omitempty"` // BitmapVersion; 0 = legacy pre-P4 bitmap (④)
 }
 
-// Client builds a hardened HTTP client (TLS verify on, design §5.4).
+// netDefaults 是进程级传输参数（由 SetNetConfig 注入）。未注入时
+// NewHTTPClient 仅按 verifyTLS 参数构建原生 go 栈客户端（历史行为）。
+var netDefaults atomic.Pointer[config.NetCfg]
+
+// SetNetConfig 注入进程级网络配置（net.tls_fingerprint / net.verify_tls），
+// 之后由 NewHTTPClient 构建的客户端按该配置选择 TLS 指纹
+// （默认 go = 原生 crypto/tls 栈，与历史版本行为零差异）。
+// 应在创建调度器前调用一次（config.Load 之后）。
+func SetNetConfig(n config.NetCfg) { netDefaults.Store(&n) }
+
+// NetConfig 读回进程级网络配置（未注入返回 nil）——调度器构造时据此重建 client。
+func NetConfig() *config.NetCfg { return netDefaults.Load() }
+
+// NewHTTPClient 构建 HTTP 客户端。R-20261205-006：传输层统一经 tlsfp 构建——
+// 已调用 SetNetConfig 时按配置构建（含浏览器 TLS 指纹）；否则保持历史语义：
+// 原生 go 栈（TLSClientConfig.InsecureSkipVerify=!verifyTLS、ProxyFromEnvironment、
+// ForceAttemptHTTP2），与改造前逐字段一致。
 func NewHTTPClient(verifyTLS bool) *http.Client {
-	return &http.Client{
-		Transport: &http.Transport{
-			TLSClientConfig:   &tls.Config{InsecureSkipVerify: !verifyTLS}, //nolint:gosec // task-level opt-out
-			Proxy:             http.ProxyFromEnvironment,
-			ForceAttemptHTTP2: true,
-		},
+	if n := netDefaults.Load(); n != nil {
+		return tlsfp.NewClientCompat(*n)
 	}
+	return tlsfp.NewClientCompat(config.NetCfg{VerifyTLS: verifyTLS})
 }
+
+// NewHTTPClientWithNet 按显式网络配置构建客户端（不读进程级默认值）。
+// 指纹名非法时回退原生 go 栈，保证引擎始终可用。
+func NewHTTPClientWithNet(n config.NetCfg) *http.Client { return tlsfp.NewClientCompat(n) }
 
 // speedWindow is one connection's sliding-window byte counter. Rotate()
 // finalises a window once at least speedWindowDur has elapsed since the
@@ -398,8 +422,11 @@ func Download(
 
 	// P0-CLASSIFY-20261203：内部派生 ctx——终局错误（写盘失败等）时取消全部
 	// worker 的在途请求与退避睡眠；外部 ctx（暂停/关停）经父取消继续生效。
-	dctx, dcancel := context.WithCancel(ctx)
+	base, dcancel := context.WithCancel(ctx)
 	defer dcancel()
+	// R-20261205-006：本次下载即一个"任务"——random TLS 指纹按此抽签，任务级
+	// 连接池在 dcancel()（下载结束 / 暂停 / 出错）时回收。
+	dctx := tlsfp.WithTask(base)
 	// fatalErr 非 nil 表示某连接遇到终局错误，任务整体立即失败（不再重试）。
 	var fatalErr error
 

@@ -121,5 +121,23 @@
  "quota.disk_free": "Disk free %s",
  "quota.exceeded_hint": "Quota full: delete finished tasks to free space." ,
  "settings.seed_enabled": "Seed after download" ,
- "settings.seed_rate_limit": "Seed upload limit (KB/s)"
+ "settings.seed_rate_limit": "Seed upload limit (KB/s)",
+ "conflict.dlg_title": "Duplicate File Conflict",
+ "conflict.exists_hint": "Target file already exists — choose how to handle it this time:",
+ "conflict.choose_rename": "Rename this time",
+ "conflict.choose_overwrite": "Overwrite this time",
+ "conflict.choose_cancel": "Cancel",
+ "hash.title": "Checksum Compare",
+ "hash.expected_ph": "Paste expected hash (32~64 hex chars)",
+ "hash.ok": "✓ Match",
+ "hash.mismatch": "✗ Mismatch",
+ "hash.bad_format": "Invalid format",
+ "hash.none_hint": "No computed hash for this task yet",
+ "update.notes_expand": "Release notes",
+ "update.notes_collapse": "Collapse",
+ "update.no_notes": "No release notes.",
+ "sysassoc.unsupported": "Desktop client support required",
+ "sysassoc.fail_prefix": "Operation failed: ",
+ "sysassoc.register_ok": "File associations registered ✓",
+ "sysassoc.unregister_ok": "File associations removed ✓"
 }

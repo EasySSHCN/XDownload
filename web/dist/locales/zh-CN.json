@@ -121,5 +121,23 @@
  "quota.disk_free": "磁盘可用 %s",
  "quota.exceeded_hint": "配额已满：删除已完成任务可释放空间。" ,
  "settings.seed_enabled": "任务完成后做种" ,
- "settings.seed_rate_limit": "做种上传限速 (KB/s)"
+ "settings.seed_rate_limit": "做种上传限速 (KB/s)",
+ "conflict.dlg_title": "同名文件冲突",
+ "conflict.exists_hint": "目标文件已存在，请选择本次处理方式：",
+ "conflict.choose_rename": "本次重命名",
+ "conflict.choose_overwrite": "本次覆盖",
+ "conflict.choose_cancel": "取消",
+ "hash.title": "校验对比",
+ "hash.expected_ph": "粘贴期望哈希（32~64 位十六进制）",
+ "hash.ok": "✓ 一致",
+ "hash.mismatch": "✗ 不一致",
+ "hash.bad_format": "格式不符",
+ "hash.none_hint": "该任务暂无已算哈希，无法对比",
+ "update.notes_expand": "更新说明",
+ "update.notes_collapse": "收起",
+ "update.no_notes": "暂无更新说明。",
+ "sysassoc.unsupported": "需要桌面端支持",
+ "sysassoc.fail_prefix": "操作失败: ",
+ "sysassoc.register_ok": "文件关联已注册 ✓",
+ "sysassoc.unregister_ok": "文件关联已取消 ✓"
 }

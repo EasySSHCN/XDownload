@@ -12,13 +12,24 @@
 //     backup-only (failover, never parallel-mixed);
 //   - PickURL for the dispatcher (parallel-eligible best source),
 //     FallbackURL for failover (backups included).
+//
+// R-20261205-008（GD-04 镜像加速）additions:
+//   - NewPool 在构建源池后按 accel 快照做域命中检查（GitHub/HF 族且 enabled）：
+//     命中即异步测速（绝不阻塞任务创建），胜出镜像经 InjectMirror 插入列表
+//     头部参与 EWMA 竞速，原 URL 保留作后备；禁用/非命中/全失败 = 零注入
+//     零 goroutine。恢复历史任务等不希望触发探测的场景请改用 NewPoolStatic。
+//   - InjectMirror 实现 accel.Injector：头插 + TrustSuggested（永不作一致性
+//     锚点）+ 去重 + scheme 合法性校验。
 package multiuri
 
 import (
 	"math"
+	neturl "net/url"
 	"sort"
 	"sync"
 	"time"
+
+	"github.com/xdownload/xdownload/internal/core/accel"
 )
 
 const (
@@ -46,14 +57,14 @@ type URI struct {
 	LastSuccess time.Time `json:"last_success"`
 
 	// P4 MULTI-SRC state
-	ETag         string    `json:"etag,omitempty"`          // probe anchor facts ③
-	Size         int64     `json:"size,omitempty"`          // probe Content-Length ③
-	Trust        string    `json:"trust,omitempty"`         // ""=trusted; suggested = indexhub-discovered (P8)
-	BackupOnly   bool      `json:"backup_only,omitempty"`   // ETag/Size mismatch ⇒ failover-only ③
+	ETag          string    `json:"etag,omitempty"`           // probe anchor facts ③
+	Size          int64     `json:"size,omitempty"`           // probe Content-Length ③
+	Trust         string    `json:"trust,omitempty"`          // ""=trusted; suggested = indexhub-discovered (P8)
+	BackupOnly    bool      `json:"backup_only,omitempty"`    // ETag/Size mismatch ⇒ failover-only ③
 	CooldownUntil time.Time `json:"cooldown_until,omitempty"` // exponential cooldown ②
-	CDGeneration int       `json:"cd_gen,omitempty"`        // cooldown doubling exponent
-	TrialActive  bool      `json:"trial_active,omitempty"`  // post-cooldown probe in progress
-	InFlight     int       `json:"-"`                       // segments currently bound (load spread)
+	CDGeneration  int       `json:"cd_gen,omitempty"`         // cooldown doubling exponent
+	TrialActive   bool      `json:"trial_active,omitempty"`   // post-cooldown probe in progress
+	InFlight      int       `json:"-"`                        // segments currently bound (load spread)
 
 	mu sync.Mutex `json:"-"`
 }
@@ -65,7 +76,19 @@ type Pool struct {
 }
 
 // NewPool builds a pool from raw URLs.
+//
+// R-20261205-008：构建后按 accel 快照检查域命中（GitHub/HF 族且 enabled），
+// 命中即异步测速并注入最优镜像源（不阻塞调用方；零行为差异当禁用/非命中）。
+// 注意：调度器 restore 恢复历史任务也会走到这里（含终态任务，探测结果无
+// 消费方，仅产生毫秒级 HEAD 流量）；如需完全规避，恢复路径可改用 NewPoolStatic。
 func NewPool(urls []string) *Pool {
+	p := NewPoolStatic(urls)
+	accel.MaybeStart(p, urls)
+	return p
+}
+
+// NewPoolStatic 与 NewPool 相同，但不触发 accel 镜像探测（恢复/测试专用）。
+func NewPoolStatic(urls []string) *Pool {
 	p := &Pool{}
 	for _, u := range urls {
 		p.uris = append(p.uris, &URI{URL: u})
@@ -106,6 +129,24 @@ func (p *Pool) AddSuggested(urls []string) int {
 		added++
 	}
 	return added
+}
+
+// InjectMirror 实现 accel.Injector（R-20261205-008）：accel 测速胜出的镜像
+// 源插入源列表头部，参与 EWMA 竞速调度；原 URL 保留在列表内作后备。
+// 信任级 TrustSuggested（同 indexhub 镜像：参与并行调度，永不作一致性锚点）。
+// 安全：仅接受 http/https；与任一现有源相同（去重）则跳过。返回是否插入。
+func (p *Pool) InjectMirror(url string) bool {
+	if u, err := neturl.Parse(url); err != nil ||
+		(u.Scheme != "http" && u.Scheme != "https") {
+		return false
+	}
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	if p.find(url) != nil {
+		return false
+	}
+	p.uris = append([]*URI{{URL: url, Trust: TrustSuggested}}, p.uris...)
+	return true
 }
 
 // Trust reports the trust level of url ("" when unknown, treated as trusted).

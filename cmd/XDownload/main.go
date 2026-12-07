@@ -24,9 +24,11 @@ import (
 	"time"
 
 	"github.com/xdownload/xdownload/internal/config"
+	"github.com/xdownload/xdownload/internal/core/accel"
 	"github.com/xdownload/xdownload/internal/core/bt"
 	"github.com/xdownload/xdownload/internal/core/indexhub"
 	"github.com/xdownload/xdownload/internal/core/scheduler"
+	"github.com/xdownload/xdownload/internal/core/segmenter"
 	"github.com/xdownload/xdownload/internal/i18n"
 	"github.com/xdownload/xdownload/internal/rpc"
 	"github.com/xdownload/xdownload/internal/sysutil"
@@ -152,6 +154,7 @@ func mainRun() {
 	applyUpdate := flag.String("apply-update", "", "内部升级器：新 exe 路径")
 	applyTarget := flag.String("apply-target", "", "内部升级器：被替换的旧 exe 路径")
 	applyPid := flag.Int("apply-pid", 0, "内部升级器：旧进程 PID")
+	cliRegisterFlags() // R-20261205-005/013：CLI 子命令族与文件关联 flag（见 cli.go）
 	flag.Parse()
 
 	// 升级自替换模式：等旧进程退出 → 换文件 → 重启新版
@@ -166,6 +169,12 @@ func mainRun() {
 
 	if *showVer {
 		fmt.Println(version)
+		return
+	}
+
+	// R-20261205-005/013：CLI 子命令（add/tasks/task/pause/start/remove/wait/probe）
+	// 与文件关联参数分派。CLI 模式不进入 GUI/headless，经 RPC 控制运行中实例。
+	if cliRun() {
 		return
 	}
 
@@ -240,6 +249,10 @@ func mainRun() {
 	if cacheDir != "" {
 		os.MkdirAll(cacheDir, 0o755)
 	}
+	// GD-006（R-20261205-006）：TLS 指纹配置注入引擎（net.tls_fingerprint/net.verify_tls，默认 go=原生零变化）
+	segmenter.SetNetConfig(cfg.Net)
+	// GD-008（R-20261205-008）：GitHub/HF 镜像加速配置快照（域命中才生效，未接线时同源默认值）
+	accel.ApplyAll(cfg)
 	sched, err := scheduler.NewWithCfg(dataDir, cfg.Download.MaxConcurrent, &cfg.BT, cacheDir)
 	if err != nil {
 		fatal("scheduler: %v", err)
@@ -273,6 +286,18 @@ func mainRun() {
 
 	if *add != "" {
 		uris := splitLines(*add)
+		// GD-09（R-20261205-013）beta-1 修复：本地 .torrent/.m3u8 参数先规范化为
+		// file:// URI（与 CLI add 子命令同规则），已有运行实例时经 RPC 转发由
+		// 主实例接管——此前任务加进调用进程自建引擎（隐形进程下载到完才退出，
+		// 主实例无感知），双击接管语义断裂。
+		for i := range uris {
+			uris[i] = normalizeAddURI(uris[i])
+		}
+		if c := cliTryConnect(); c != nil {
+			if _, ferr := c.AddUri(uris, *dir, ""); ferr == nil {
+				return // 转发成功：主实例接管，本进程即退
+			}
+		}
 		t, err := sched.AddURI(uris, *dir, "")
 		if err != nil {
 			fatal("add: %v", err)
@@ -940,9 +965,16 @@ func mainRun() {
 			btMgr.SetUploadRate(cfg.BT.UpLimit)
 			btMgr.SetSeedRateLimit(cfg.BT.SeedRateLimit)
 		}
+		// GD-006（R-20261205-006）：TLS 指纹热更（进程级默认 + 调度器现役 client 双更新）
+		segmenter.SetNetConfig(cfg.Net)
+		sched.SetNetClient(cfg.Net)
+		// GD-008（R-20261205-008）：镜像加速热更
+		accel.ApplyAll(cfg)
 		return config.Save(cfgPath, cfg)
 	}
 	rpcSrv.SetAutoLaunch = func(on bool) error { return setAutoLaunch(on, exePath) }
+	// GD-009（R-20261205-009）：同名文件冲突策略全局默认值注入（未传 xd-conflict 时的全局策略）
+	rpcSrv.ConflictPolicy = func() string { return cfg.Download.ConflictPolicy }
 	// SC-20261128：设置页「添加桌面/快捷启动栏快捷方式」——WScript.Shell COM 建 .lnk
 	rpcSrv.CreateShortcut = func(kind string) error {
 		return createShortcut(kind, exePath, dataDir)
