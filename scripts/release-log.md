@@ -538,3 +538,30 @@
 - 2026-12-07 10:55:41 [site] 官网 v1.5.1 上线（修好就上线）：①docs/官网更新历史记录.md 顶部新增 v1.5.1 条目（4 items：下载链路全站修复/移动端卡片纠错/限频放宽/SUMS 补全）；②assets/data/site-updates.json 手工增量（current=1.5.1/updatedAt=2026-12-07/total=75，versions 头插 1.5.1）——tools/gen-site-updates.js 现行正则与 md 条目形态（『## 日期 官网 vX.Y.Z』）不匹配，dry-run 实测解析 0 条，重跑会清空 29 版历史，故本次手工增量+脚本头部加 DRIFT-20261207 警示注释，正则兼容化收敛另行立项；③assets/js/main.js SITE_VERSION v1.5.0→v1.5.1（SOFTWARE_VERSION 保持 v1.4.0 不动，本批未发客户端）。部署：main.js/site-updates.json 两文件远端备份 .bak-sitever-20261207 后上传+chown www:www+644；线上验证 SITE_VERSION=v1.5.1、json current=1.5.1 双检通过；admin.html『官网更新记录』标签页为 site-updates.json 数据源展示面，自动跟随
 - 2026-12-07 11:19:24 [lead] R-20261207 三项裁决（用户批准'按建议执行'）：①MPL-2.0 口径=允许引入（hashicorp/golang-lru 等文件级弱 copyleft,静态链接无整程序义务,不在手册 GPL/AGPL 禁令内）——口径已落《XDownload软件开发手册.md》开源合规行;②hook-impl 超任务书改动 scheduler_hls.go(HLS 成功/失败终态钩子 2 处)=追认,属'任务终态'范围合理延伸且报告已注明;③mcp-impl go.mod +5 indirect(go-sdk v1.7.0 传递闭包,刻意未 tidy 以保 lead 预置 goja require)=接受。第一批 worker 结果:R-002/003/004/005 交付(测试全绿+报告落盘),R-001/006 worker 失败无半成品已重派(workflow-62f2a06effcf4923),终审(GLM-5.4)串行覆盖全批六项
 - 2026-12-07 12:14:14 [lead] R-20261207 融合批次收官:重派批次 R-001(internal/ext 全新增,12 用例)+R-006(xd-tools --format json,21 例)交付;GLM-5.4 终审完成(docs/dev/R-20261207-终审报告.md):R-001/002/004/006 四项 FIXED→PASS(正则预编译/共享探测客户端+响应体释放/资源释放/SetNotifier 加锁与双路派发/尾随 flag 解析顺序/file:// 三斜杠丢盘符等 12+ 处修复),R-003/005 调研 PASS;三项裁决与 lead 拍板一致(MPL-2.0 允许 B 档+锁版本+rar 默认关+NOTICES 义务;scheduler_hls.go 追认;go.mod indirect 接受+披露 x/time v0.15 上收);回归:build/vet 全绿,七包 128 用例全过,PowerShell 5.1 e2e 7/7,go mod verify 过;终审 §五 遗留打包入池 R-20261207-008,config 契约键 onErrorCmd 由 lead 补落;未 commit/push 待用户指令
+- 2026-12-07 14:13:39 [dev-machine] v1.4.1 冒烟门禁: PASS
+- 2026-12-07 14:13:40 v1.4.1 OTA 清单生成（sha256=855e18e8b5d7…，url=官网直链）
+- 2026-12-07 14:13:40 v1.4.1 官网内容回写提示: RPC 鉴权常时时间比较加固;xd-tools 新增 --format json 机器输出;内部预留扩展/MCP/Webhook 模块(未接线)
+- 2026-12-07 14:13:40 v1.4.1 官网门禁(Local) FAIL: [G5] 历史行 = v1.4.0,v1.3.10,v1.3.9 ; [G6] main.js SOFTWARE_VERSION = v1.4.1 ; [G6] main.js SITE_VERSION = v1.5.2 ; [G6] site-updates.json current = 1.5.1（后台管理官网更新记录同步） ; [G6] site-updates 最新条目 ver = 1.5.2
+- 2026-12-07 14:18:33 v1.4.1 官网门禁(Local) FAIL: [G5] 历史行 = v1.4.1,v1.4.0,v1.3.10 ; [G6] main.js SOFTWARE_VERSION = v1.4.1
+- 2026-12-07 14:19:47 v1.4.1 官网门禁(Local) FAIL: [G2] 版本残留 index.html → 1 处 ; [G2] 版本残留 download.html → 7 处 ; [G2] 版本残留 en\index.html → 1 处 ; [G2] 版本残留 en\download.html → 10 处
+- 2026-12-07 14:21:22 v1.4.1 官网门禁(Local) FAIL: [G5] 历史行 = v1.4.1,v1.4.1,v1.3.10
+- 2026-12-07 14:22:54 v1.4.1 官网门禁(Local) PASS
+- 2026-12-07 14:23:41 [dev-machine] v1.4.1 冒烟门禁: SKIPPED — 原因: 应急发布，人工负责
+- 2026-12-07 14:23:42 v1.4.1 OTA 清单生成（sha256=855e18e8b5d7…，url=官网直链）
+- 2026-12-07 14:23:42 v1.4.1 官网内容回写提示: RPC 鉴权常时时间比较加固;xd-tools 新增 --format json 机器输出;内部预留扩展/MCP/Webhook 模块(未接线)
+- 2026-12-07 14:23:42 v1.4.1 官网门禁(Local) PASS
+- 2026-12-07 14:26:49 [dev-machine] v1.4.1 冒烟门禁: SKIPPED — 原因: 应急发布，人工负责
+- 2026-12-07 14:26:50 v1.4.1 OTA 清单生成（sha256=855e18e8b5d7…，url=官网直链）
+- 2026-12-07 14:26:50 v1.4.1 官网内容回写提示: RPC 鉴权常时时间比较加固;xd-tools 新增 --format json 机器输出;内部预留扩展/MCP/Webhook 模块(未接线)
+- 2026-12-07 14:26:50 v1.4.1 官网门禁(Local) PASS
+- 2026-12-07 14:30:30 [dev-machine] v1.4.1 冒烟门禁: SKIPPED — 原因: 应急发布，人工负责
+- 2026-12-07 14:30:32 v1.4.1 OTA 清单生成（sha256=855e18e8b5d7…，url=官网直链）
+- 2026-12-07 14:30:32 v1.4.1 官网内容回写提示: RPC 鉴权常时时间比较加固;xd-tools 新增 --format json 机器输出;内部预留扩展/MCP/Webhook 模块(未接线)
+- 2026-12-07 14:30:32 v1.4.1 官网门禁(Local) PASS
+- 2026-12-07 14:33:41 v1.4.1 网关 OTA 清单部署完成（releases/versions/latest.json，纯 Manifest+Ed25519 清单签名，sig 线上验签通过）
+- 2026-12-07 14:33:46 v1.4.1 官网部署节点完成（远端备份后缀 .bak-202612071430）
+- 2026-12-07 14:33:58 v1.4.1 官网门禁(Remote) PASS
+- 2026-12-07 14:36:02 v1.4.1 GitHub Release 发布/补传完成
+- 2026-12-07 14:36:31 v1.4.1 Gitee Release 发布完成（id=1418593）
+- 2026-12-07 14:36:31 v1.4.1 需求池回写跳过（release-request.json 不存在）
+- 2026-12-07 14:36:31 v1.4.1 发布流程完成 ✓（v1.4.1 / 官网 v1.5.2）

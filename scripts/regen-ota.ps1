@@ -98,9 +98,12 @@ try {
     if ($LASTEXITCODE -ne 0) { throw '清单验签失败：发布机私钥与客户端内嵌公钥不配对或清单被改——禁止部署' }
 
     Write-Host '==> 上传发布包到网关 releases/<ver>/'
-    $pkgs = @("XDownload-$Version-portable.exe", "XDownload-$Version-portable.exe.sig",
-              "XDownload-$Version-win32-x64-portable.zip", "XDownload-src-$Version.tar.gz")
+    # PKG-ONLY-20261207:必需 exe+sig;zip/src 可选(存在即传)
+    $pkgs = @("XDownload-$Version-portable.exe", "XDownload-$Version-portable.exe.sig")
     $locals = @(); foreach ($p in $pkgs) { $f = Join-Path $dist $p; if (-not (Test-Path $f)) { throw "包缺失: $p" }; $locals += $f }
+    foreach ($opt in @("XDownload-$Version-win32-x64-portable.zip", "XDownload-src-$Version.tar.gz")) {
+        $f = Join-Path $dist $opt; if (Test-Path $f) { $locals += $f }
+    }
     & scp @sshOpts $locals ("${Remote}:$DataDir/releases/v$Version/")
     if ($LASTEXITCODE -ne 0) { throw '包上传失败' }
 

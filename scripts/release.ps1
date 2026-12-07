@@ -208,12 +208,15 @@ Step '8/9 GitHub + Gitee Release（幂等）' {
             $rel = Invoke-RestMethod -Uri 'https://api.github.com/repos/EasySSHCN/XDownload/releases' -Method Post -Headers $h -ContentType 'application/json; charset=utf-8' -Body ([Text.Encoding]::UTF8.GetBytes($payload))
         }
         $have = @($rel.assets | ForEach-Object { $_.name })
+        # PKG-ONLY-20261207:存在才上传(zip 已停产,src 可选)
         foreach ($f in @("XDownload-$Version-portable.exe", "XDownload-$Version-portable.exe.sig",
-                         "XDownload-$Version-win32-x64-portable.zip", "XDownload-src-$Version.tar.gz",
-                         'latest.json', 'SHA256SUMS.txt')) {
+                         'latest.json', 'SHA256SUMS.txt', "XDownload-src-$Version.tar.gz",
+                         "XDownload-$Version-win32-x64-portable.zip")) {
             if ($have -contains $f) { continue }
+            $lf = Join-Path $dist $f
+            if (-not (Test-Path $lf)) { Write-Host "    - 跳过(未产出): $f"; continue }
             $up = ($rel.upload_url -replace '\{\?.*','') + "?name=$f"
-            Invoke-RestMethod -Uri $up -Method Post -Headers $h -ContentType 'application/octet-stream' -InFile (Join-Path $dist $f) | Out-Null
+            Invoke-RestMethod -Uri $up -Method Post -Headers $h -ContentType 'application/octet-stream' -InFile $lf | Out-Null
         }
         RLog 'GitHub Release 发布/补传完成'
     } else { RLog 'GitHub Release 跳过（token 失效）' }
@@ -225,9 +228,12 @@ Step '8/9 GitHub + Gitee Release（幂等）' {
             $gb = @{ access_token = $ge; tag_name = $tag; target_commitish = 'main'; name = "XDownload $tag"; body = $body } | ConvertTo-Json
             $gr = Invoke-RestMethod -Uri 'https://gitee.com/api/v5/repos/easyssh/XDownload/releases' -Method Post -Headers @{ 'Content-Type'='application/json; charset=utf-8' } -Body ([Text.Encoding]::UTF8.GetBytes($gb))
         }
+        # PKG-ONLY-20261207:存在才上传(zip 已停产,src 可选)
         foreach ($f in @("XDownload-$Version-portable.exe", "XDownload-$Version-portable.exe.sig",
-                         "XDownload-$Version-win32-x64-portable.zip")) {
-            & curl.exe -s -X POST -F "access_token=$ge" -F "file=@$(Join-Path $dist $f)" "https://gitee.com/api/v5/repos/easyssh/XDownload/releases/$($gr.id)/attach_files" | Out-Null
+                         "XDownload-src-$Version.tar.gz", "XDownload-$Version-win32-x64-portable.zip")) {
+            $lf = Join-Path $dist $f
+            if (-not (Test-Path $lf)) { Write-Host "    - 跳过(未产出): $f"; continue }
+            & curl.exe -s -X POST -F "access_token=$ge" -F "file=@$lf" "https://gitee.com/api/v5/repos/easyssh/XDownload/releases/$($gr.id)/attach_files" | Out-Null
         }
         RLog ("Gitee Release 发布完成（id=$($gr.id)）")
     } else { RLog 'Gitee Release 跳过（token 失效）' }

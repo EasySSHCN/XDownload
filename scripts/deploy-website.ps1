@@ -99,10 +99,14 @@ try {
 
     if (-not $SkipPackages) {
         Write-Host '==> 上传发布包（downloads/）'
+        # PKG-ONLY-20261207:REL-20261205 起发布批次仅产出 portable.exe——
+        # 必需 4 件 = exe + sig + latest.json + SHA256SUMS.txt;zip/src 可选(存在即传,兼容源码包惯例)
         $pkgs = @("XDownload-$Version-portable.exe", "XDownload-$Version-portable.exe.sig",
-                  "XDownload-$Version-win32-x64-portable.zip", "XDownload-src-$Version.tar.gz",
                   'latest.json', 'SHA256SUMS.txt')
         $locals = @(); foreach ($p in $pkgs) { $f = Join-Path $dist $p; if (-not (Test-Path $f)) { throw "包缺失: $p" }; $locals += $f }
+        foreach ($opt in @("XDownload-$Version-win32-x64-portable.zip", "XDownload-src-$Version.tar.gz")) {
+            $f = Join-Path $dist $opt; if (Test-Path $f) { $locals += $f }
+        }
         Invoke-Scp $locals "$WebRoot/downloads/"
     }
 
@@ -118,9 +122,13 @@ try {
     $own = @('index.html','download.html','changelog.html','version.txt',
              'versions/latest.json','downloads/SHA256SUMS.txt',
              "downloads/XDownload-$Version-portable.exe","downloads/XDownload-$Version-portable.exe.sig",
-             "downloads/XDownload-$Version-win32-x64-portable.zip","downloads/XDownload-src-$Version.tar.gz",
              'assets/img/app-screenshot.webp','assets/img/app-screenshot.png',
-             'assets/data/site-updates.json','assets/js/main.js') -join ' '
+             'assets/data/site-updates.json','assets/js/main.js')
+    # PKG-ONLY-20261207:zip/src 存在才列入 chown(可选产物)
+    foreach ($opt in @("downloads/XDownload-$Version-win32-x64-portable.zip","downloads/XDownload-src-$Version.tar.gz")) {
+        $f = Join-Path $WebRoot $opt; if (Test-Path $f) { $own += $opt }
+    }
+    $own = $own -join ' '
     # R-20261203-002：chown 列表移除服务器侧 PHP 遗迹路径 API/update/check（信封重封链，
     # 下线步骤见 docs/release/服务器侧待下线清单-OTA信封遗迹-R-20261203-002.md）
     $cmd = 'cd WEBROOT; chown www:www OWN; chmod 644 OWN'
