@@ -568,3 +568,21 @@
 - 2026-12-07 17:40:29 [lead] R-20261207-009/010 网盘支持批收官:addUri 三键(user-agent/referer/header[])+任务头贯穿(探测/分片/HLS 全链,persist headers,omitempty 旧档零行为);扩展二期 fetch(同步 15s/10MiB 上限)+扩展隔离 CookieJar(http.CookieJar 逐跳,修 302 会话 cookie 丢失功能缺陷)+网盘解析示例;GLM-5.4 终审 13 项修复全部回归绿(R-009 新增 20 例,R-010 34 函数);池两状态流转已开发(pool-update-R-20261207-9-10.py)。终审待 lead 五项处置口径:①镜像源凭据头=保持 aria2 --header 同语义不剥离(口径记录,后续可选敏感头剥离);②public suffix 加固=x/net/publicsuffix 已在依赖树,ext 迭代批处理;③cookie-store.json/headers 权限=随 DPAPI 加密批(R-010 报告 §四.5);④fetchTotalTimeout 改 Extension 级字段=下批重构;⑤mcp TestTaskLifecycleHappyPath Windows 文件占用抖动=既有,下批测试加固批
 - 2026-12-07 17:41:02 [verify] 池状态显式复核:R-20261207-009/010 status=已开发(utf-8-sig 读回确认)
 - 2026-12-07 22:07:19 [lead] R-20261207-008 收敛批收官:终审 11 点(6 FIXED)+4 专项(3 PASS+1 FIXED)——public suffix 两处绕过(尾点/Unicode IDN)已规约后判定修复、NOTICES 两缺陷(go-sdk 嵌测试源码/GBK 乱码)已修至 89/89 权威全文、MCP 头校验同源 httpguts、ext 日志进主程序日志;回归 gofmt/build/vet/test 全绿(segmenter TestMultiSourceAggregation 为负载敏感抖动单独复跑过)。终审待 lead 七项处置:①delete_task withFiles 句柄竞争生产侧有界重试→下批;②cookies.set 单标号主机拒=保持 Firefox 同款严格语义(安全默认);③OnErrorCmd goroutine 位置=保持现状;④validateOut 未拒 NUL/COM1 保留设备名→下批修复;⑤config.go 过时注释=lead 已更正(无条件注入配方);⑥NOTICES 确定性生成脚本入库→下批;⑦normalizeAddURI 抽共享/loadExtensions 时序→下批
+- 2026-12-07 22:15:15 [dev-machine] v1.4.2 冒烟门禁: PASS
+- 2026-12-07 22:15:16 v1.4.2 OTA 清单生成（sha256=1c4413e35b0e…，url=官网直链）
+- 2026-12-07 22:15:16 v1.4.2 官网内容回写提示: 终审遗留收敛:主程序本地文件任务 file:/// 修复、任务 Webhook/下载后脚本正式接线(成功/失败双路)、扩展系统启动加载、SetIndexHub 加锁;网盘支持批:addUri 标准 header/user-agent/referer、扩展 fetch+Cookie(网盘解析地基);CookieJar public suffix 加固;THIRD-PARTY-NOTICES 首次随发布
+- 2026-12-07 22:15:17 v1.4.2 官网门禁(Local) FAIL: [G2] 版本残留 index.html → 4 处 ; [G2] 版本残留 download.html → 7 处 ; [G2] 版本残留 en\index.html → 4 处 ; [G2] 版本残留 en\download.html → 9 处 ; [G5] 历史行 = v1.4.1,v1.4.0,v1.3.10 ; [G6] main.js SOFTWARE_VERSION = v1.4.2 ; [G6] main.js SITE_VERSION = v1.5.3 ; [G6] site-updates.json current = 1.5.2（后台管理官网更新记录同步） ; [G6] site-updates 最新条目 ver = 1.5.3
+- 2026-12-07 22:20:05 v1.4.2 官网门禁(Local) FAIL: [G2] 版本残留 index.html → 1 处 ; [G2] 版本残留 en\index.html → 1 处 ; [G5] 历史行 = v1.4.2,v1.4.2,v1.4.0
+- 2026-12-07 22:20:23 v1.4.2 官网门禁(Local) PASS
+- 2026-12-07 22:20:58 [dev-machine] v1.4.2 冒烟门禁: SKIPPED — 原因: 应急发布，人工负责
+- 2026-12-07 22:20:59 v1.4.2 OTA 清单生成（sha256=1c4413e35b0e…，url=官网直链）
+- 2026-12-07 22:20:59 v1.4.2 官网内容回写提示: 终审遗留收敛:主程序本地文件任务 file:/// 修复、任务 Webhook/下载后脚本正式接线(成功/失败双路)、扩展系统启动加载、SetIndexHub 加锁;网盘支持批:addUri 标准 header/user-agent/referer、扩展 fetch+Cookie(网盘解析地基);CookieJar public suffix 加固;THIRD-PARTY-NOTICES 首次随发布
+- 2026-12-07 22:21:00 v1.4.2 官网门禁(Local) PASS
+- 2026-12-07 22:24:00 v1.4.2 网关 OTA 清单部署完成（releases/versions/latest.json，纯 Manifest+Ed25519 清单签名，sig 线上验签通过）
+- 2026-12-07 22:24:07 v1.4.2 官网部署节点完成（远端备份后缀 .bak-202612072221）
+- 2026-12-07 22:24:30 v1.4.2 官网门禁(Remote) PASS
+- 2026-12-07 22:25:10 v1.4.2 GitHub Release 发布/补传完成
+- 2026-12-07 22:25:20 v1.4.2 Gitee Release 发布完成（id=1420579）
+- 2026-12-07 22:25:20 v1.4.2 需求池回写跳过（release-request.json 不存在）
+- 2026-12-07 22:25:20 v1.4.2 发布流程完成 ✓（v1.4.2 / 官网 v1.5.3）
+- 2026-12-07 22:26:56 [lead] v1.4.2 收尾:src-1.4.2 tar 补产+官网补传(节点 8 正确跳过未产出项);池 R-20261207-008/009/010 流转完成发布 v1.4.2;体积关注:exe 24.2→30.1MB(MCP SDK+goja+三新包),超 GD 清单 20MB 参考线,体积瘦身批待立项
