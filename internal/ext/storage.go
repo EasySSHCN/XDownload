@@ -58,25 +58,31 @@ func (s *Storage) Save() error {
 }
 
 func (s *Storage) saveLocked() error {
-	if dir := filepath.Dir(s.path); dir != "" {
+	return atomicWriteJSON(s.path, s.data)
+}
+
+// atomicWriteJSON 以 tmp+rename 原子落盘 JSON——KV Storage 与 CookieStore
+// 共用的唯一落盘实现（R-20261207-010 终审修正：CookieStore 曾整段复制本函数）。
+// 直接 WriteFile 目标文件是"先截断后写"，崩溃/断电落在中间会留下半个 JSON，
+// 下次 Load 整表报错——与"崩溃零丢失"的设计承诺相悖（R-20261207 终审修正）。
+// 父目录按需创建；半截临时文件不残留。
+func atomicWriteJSON(path string, v any) error {
+	if dir := filepath.Dir(path); dir != "" {
 		if err := os.MkdirAll(dir, 0o755); err != nil {
-			return fmt.Errorf("ext: storage mkdir %s: %w", dir, err)
+			return fmt.Errorf("ext: mkdir %s: %w", dir, err)
 		}
 	}
-	raw, err := json.MarshalIndent(s.data, "", "  ")
+	raw, err := json.MarshalIndent(v, "", "  ")
 	if err != nil {
-		return fmt.Errorf("ext: storage marshal: %w", err)
+		return fmt.Errorf("ext: marshal %s: %w", path, err)
 	}
-	// 原子落盘（与 config.Save / persist 同款）：先写 .tmp 再 rename。直接
-	// WriteFile 目标文件是"先截断后写"，崩溃/断电落在中间会留下半个 JSON，
-	// 下次 Load 整表报错——与"崩溃零丢失"的设计承诺相悖（R-20261207 终审修正）。
-	tmp := s.path + ".tmp"
+	tmp := path + ".tmp"
 	if err := os.WriteFile(tmp, raw, 0o644); err != nil {
 		_ = os.Remove(tmp) // 半截临时文件不残留
-		return fmt.Errorf("ext: storage save %s: %w", tmp, err)
+		return fmt.Errorf("ext: save %s: %w", tmp, err)
 	}
-	if err := os.Rename(tmp, s.path); err != nil {
-		return fmt.Errorf("ext: storage save %s: %w", s.path, err)
+	if err := os.Rename(tmp, path); err != nil {
+		return fmt.Errorf("ext: save %s: %w", path, err)
 	}
 	return nil
 }

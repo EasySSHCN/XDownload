@@ -67,6 +67,10 @@ type TaskRow struct {
 	// Fingerprint 本地指纹表（R-20261129-012 ③：path,size,sha256,mtime，
 	// 为离线秒传/网盘 API 预留；mtime 变化即失效重算）
 	Fingerprint *integrity.Fingerprint `json:"fingerprint,omitempty"`
+	// R-20261207-009：任务级 HTTP 请求头（aria2 addUri options
+	// user-agent/referer/header 解析产物，键 canonical 化）。旧存档无此字段
+	// → 反序列化为 nil，续传恢复零行为（请求头与历史版本一致）。
+	Headers map[string]string `json:"headers,omitempty"`
 }
 
 // Store persists tasks as an atomic JSON file in the data dir.

@@ -2,6 +2,8 @@ package ext
 
 import (
 	"fmt"
+	"net/http"
+	"net/http/httptest"
 	"os"
 	"path/filepath"
 	"strings"
@@ -428,5 +430,87 @@ func TestRunOnResolveConcurrent(t *testing.T) {
 	close(errs)
 	for err := range errs {
 		t.Fatal(err)
+	}
+}
+
+// TestExamplePanResolveDemo 真实跑通 examples/exts/pan-resolve-demo：httptest
+// 扮演同源"网盘"（分享页 + login Set-Cookie + vip 回显），验证
+// fetch 拉页 → 正则展开文件列表 → cookie get/set 全链路（R-20261207-010）。
+func TestExamplePanResolveDemo(t *testing.T) {
+	var logBuf strings.Builder
+	var srv *httptest.Server
+	srv = httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/share/demo123":
+			w.Header().Set("Content-Type", "text/html; charset=utf-8")
+			fmt.Fprintf(w, `<html><body>
+<h1>Share demo123</h1>
+<a class="dl" href="%s/d/movie.mkv" data-name="movie.mkv">movie.mkv</a>
+<a class="dl" href="%s/d/album.zip" data-name="album.zip">album.zip</a>
+</body></html>`, srv.URL, srv.URL)
+		case "/login":
+			w.Header().Set("Set-Cookie", "pan_token=tok999; Path=/")
+			_, _ = w.Write([]byte("ok"))
+		case "/vip":
+			_, _ = w.Write([]byte("vip-cookie:" + r.Header.Get("Cookie")))
+		case "/d/movie.mkv", "/d/album.zip":
+			_, _ = w.Write([]byte("binary"))
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer srv.Close()
+
+	eng := NewEngine(&logBuf)
+	ext, err := eng.LoadExtension(filepath.Join("..", "..", "examples", "exts", "pan-resolve-demo"))
+	if err != nil {
+		t.Fatalf("LoadExtension(pan-resolve-demo) = %v, want nil", err)
+	}
+	if ext.Manifest.Name != "pan-resolve-demo" || ext.Manifest.Author != "xdownload" {
+		t.Fatalf("manifest identity = %s/%s, want xdownload/pan-resolve-demo",
+			ext.Manifest.Author, ext.Manifest.Name)
+	}
+	// 宿主覆写 baseURL 指向同源测试服务器（manifest 默认是占位域名）。
+	ext.Settings["baseURL"] = srv.URL
+
+	res, skipped, err := eng.RunOnResolve(ext, &ResourceRequest{
+		URL: srv.URL + "/share/demo123",
+	})
+	if err != nil || skipped {
+		t.Fatalf("RunOnResolve = %v/skipped=%v, want nil/false", err, skipped)
+	}
+	if len(res.Files) != 2 {
+		t.Fatalf("files = %+v, want 2 direct links", res.Files)
+	}
+	want := map[string]string{
+		srv.URL + "/d/movie.mkv": "movie.mkv",
+		srv.URL + "/d/album.zip": "album.zip",
+	}
+	for _, f := range res.Files {
+		if name, ok := want[f.URL]; !ok || name != f.Name {
+			t.Fatalf("file = %+v, want entry of %v", f, want)
+		}
+	}
+	// cookie 演示链路：Set-Cookie 回写可读；手动 vip cookie 随 fetch 上行。
+	log := logBuf.String()
+	if !strings.Contains(log, "pan-resolve: pan_token = tok999") {
+		t.Fatalf("log missing Set-Cookie write-back read, log = %q", log)
+	}
+	if !strings.Contains(log, "vip-cookie:pan_token=tok999") || !strings.Contains(log, "vip=1") {
+		t.Fatalf("log missing vip echo with both cookies, log = %q", log)
+	}
+}
+
+// TestExamplePanResolveDemoRejectsForeignPages: match 规则限定 demo 只对
+// http(s) 分享页触发，其余 URL skip 不报错。
+func TestExamplePanResolveDemoRejectsForeignPages(t *testing.T) {
+	eng := NewEngine(nil)
+	ext, err := eng.LoadExtension(filepath.Join("..", "..", "examples", "exts", "pan-resolve-demo"))
+	if err != nil {
+		t.Fatalf("LoadExtension = %v, want nil", err)
+	}
+	_, skipped, err := eng.RunOnResolve(ext, &ResourceRequest{URL: "ftp://share.example/x"})
+	if err != nil || !skipped {
+		t.Fatalf("RunOnResolve(ftp) = %v/skipped=%v, want nil/true", err, skipped)
 	}
 }

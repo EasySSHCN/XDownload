@@ -1,6 +1,7 @@
 package ext
 
 import (
+	"errors"
 	"fmt"
 	"io"
 	"os"
@@ -52,6 +53,10 @@ type Extension struct {
 	// rules 按事件预编译的 match 正则（LoadExtension 一次编译，钩子调用零重编译；
 	// R-20261207 终审修正：此前 matchHit 每次调用都重新 regexp.Compile）。
 	rules map[string][]*regexp.Regexp
+	// cookies 是本扩展私有的 cookie jar（R-20261207-010）：fetch 自动携带/
+	// 回写，ctx.cookies 手动读写；持久化位置随数据目录绑定（见
+	// LoadExtensionWithStorage），跨扩展结构性隔离。
+	cookies *CookieStore
 	// mu 串行化钩子调用：goja.Runtime 非线程安全，并发 RunOnResolve/RunOnDone
 	// 是数据竞争（R-20261207 终审补强；宿主覆写 Settings 仍须避开钩子执行期）。
 	mu sync.Mutex
@@ -74,8 +79,25 @@ func NewEngine(out io.Writer) *Engine {
 }
 
 // LoadExtension reads dir/manifest.json and dir/index.js, validates both
-// and compiles the script into a fresh goja runtime.
+// and compiles the script into a fresh goja runtime. The extension gets an
+// in-memory cookie jar (no persistence); use LoadExtensionWithStorage to
+// bind a data directory.
 func (e *Engine) LoadExtension(dir string) (*Extension, error) {
+	return e.loadExtension(dir, "")
+}
+
+// LoadExtensionWithStorage loads an extension bound to a persistent data
+// directory: the cookie jar hydrates from dataDir/cookie-store.json and
+// every jar mutation is persisted back (atomic tmp+rename, same scheme as
+// the KV Storage). dataDir is created on demand by the first save.
+func (e *Engine) LoadExtensionWithStorage(dir, dataDir string) (*Extension, error) {
+	if dataDir == "" {
+		return nil, fmt.Errorf("ext: LoadExtensionWithStorage: dataDir is required (use LoadExtension for memory-only jars)")
+	}
+	return e.loadExtension(dir, filepath.Join(dataDir, "cookie-store.json"))
+}
+
+func (e *Engine) loadExtension(dir, cookiePath string) (*Extension, error) {
 	manifestRaw, err := os.ReadFile(filepath.Join(dir, "manifest.json"))
 	if err != nil {
 		return nil, fmt.Errorf("ext: load extension %s: %w", dir, err)
@@ -99,6 +121,12 @@ func (e *Engine) LoadExtension(dir string) (*Extension, error) {
 		Settings: defaultSettings(m),
 		logger:   NewLogger(e.out, m.Author, m.Name),
 		rules:    rules,
+		cookies:  NewCookieStore(cookiePath),
+	}
+	if cookiePath != "" {
+		if err := ext.cookies.Load(); err != nil {
+			return nil, err
+		}
 	}
 	ext.runtime, err = e.initRuntime(ext)
 	if err != nil {
@@ -177,7 +205,8 @@ func setStringMap(rt *goja.Runtime, target *goja.Object, key string, m map[strin
 	_ = target.Set(key, obj)
 }
 
-// buildCtx assembles the hook context object.
+// buildCtx assembles the hook context object. R-20261207-010 adds the
+// network surface: ctx.fetch(url, opts) and ctx.cookies {get,set}.
 func (ext *Extension) buildCtx() *goja.Object {
 	rt := ext.runtime
 	ctx := rt.NewObject()
@@ -188,7 +217,49 @@ func (ext *Extension) buildCtx() *goja.Object {
 		}
 		return st
 	}())
+	ctx.Set("fetch", func(call goja.FunctionCall) goja.Value {
+		return ext.jsFetch(call)
+	})
+	ctx.Set("cookies", ext.buildCookiesAPI())
 	return ctx
+}
+
+// buildCookiesAPI exposes the manual cookie surface: get(name) -> value|null
+// and set(name, value, opts{domain,path,maxAge}).
+func (ext *Extension) buildCookiesAPI() *goja.Object {
+	rt := ext.runtime
+	api := rt.NewObject()
+	_ = api.Set("get", func(call goja.FunctionCall) goja.Value {
+		if len(call.Arguments) < 1 {
+			return goja.Null()
+		}
+		if v, ok := ext.cookies.Get(jsString(call.Arguments[0].Export())); ok {
+			return rt.ToValue(v)
+		}
+		return goja.Null()
+	})
+	_ = api.Set("set", func(call goja.FunctionCall) goja.Value {
+		if len(call.Arguments) < 2 {
+			jsThrow(rt, errors.New("cookies.set: name and value are required"))
+		}
+		name := jsString(call.Arguments[0].Export())
+		value := jsString(call.Arguments[1].Export())
+		var opts ManualCookieOpts
+		if len(call.Arguments) >= 3 && !goja.IsUndefined(call.Arguments[2]) && !goja.IsNull(call.Arguments[2]) {
+			raw, ok := call.Arguments[2].Export().(map[string]interface{})
+			if !ok {
+				jsThrow(rt, errors.New("cookies.set: opts must be an object"))
+			}
+			opts.Domain = jsString(raw["domain"])
+			opts.Path = jsString(raw["path"])
+			opts.MaxAge = jsInt64(raw["maxAge"])
+		}
+		if err := ext.cookies.SetManual(name, value, opts); err != nil {
+			jsThrow(rt, err)
+		}
+		return goja.Undefined()
+	})
+	return api
 }
 
 // exportFiles converts res.files (JS array of {url,name,size}) into Go

@@ -11,6 +11,7 @@ import (
 	"io"
 	"net"
 	"net/http"
+	"net/textproto"
 	"net/url"
 	"os"
 	"os/exec"
@@ -26,6 +27,7 @@ import (
 	"github.com/xdownload/xdownload/internal/core/scheduler"
 	"github.com/xdownload/xdownload/internal/core/segmenter"
 	"github.com/xdownload/xdownload/internal/sysutil"
+	"golang.org/x/net/http/httpguts"
 )
 
 // Server is the RPC endpoint bound to 127.0.0.1 by default.
@@ -182,8 +184,10 @@ func dirSize(root string) int64 {
 // ① 物理磁盘水位硬保护：downloads 所在盘剩余 < 1GB 无条件拒绝（防配额外写满）；
 // ② 配额：已用 + 新任务预估 > 配额 → 拒绝。预估 = 首个可测 HTTP URI 的远端
 //    Content-Length（HEAD / Range GET 双探）；BT/磁力与无法探测的按 0 计。
+// R-20261207-009：探测请求携带任务级自定义头（防盗链直链的配额预估同样需要
+// Referer/UA）；headers 为 nil/空时缺省仍用原 UA，零行为。
 // 返回错误消息已含已用/预估/配额数字与释放指引，WebUI 直接展示。
-func (s *Server) quotaCheck(uris []string) error {
+func (s *Server) quotaCheck(uris []string, taskHeaders map[string]string) error {
 	if s.QuotaBytes <= 0 || s.QuotaDir == "" {
 		return nil // 不限（桌面默认）
 	}
@@ -191,7 +195,7 @@ func (s *Server) quotaCheck(uris []string) error {
 		return fmt.Errorf("disk almost full: only %d MB free on server — download refused", free>>20)
 	}
 	used := dirSize(s.QuotaDir)
-	est := estimateRemoteSize(uris)
+	est := estimateRemoteSize(uris, taskHeaders)
 	if used+est > s.QuotaBytes {
 		return fmt.Errorf("quota_exceeded: server storage used %s (+%s new task) / quota %s — delete finished tasks to free space",
 			fmtSize(used), fmtSize(est), fmtSize(s.QuotaBytes))
@@ -203,7 +207,9 @@ func (s *Server) quotaCheck(uris []string) error {
 // Content-Length / Content-Range，失败降级 GET Range bytes=0-0 取总长。
 // BT/磁力（magnet: 等）与非 HTTP 协议按 0 计；4s 超时、探测失败不阻断
 // 创建（仅退化为「已用 ≥ 配额」水位语义）。
-func estimateRemoteSize(uris []string) int64 {
+// R-20261207-009：先叠加任务级自定义头，未携带 User-Agent 时缺省仍用原 UA
+//（"XDownload/1.3"，历史命名 UA 放行行为不变）；Range 控制头后置优先。
+func estimateRemoteSize(uris []string, taskHeaders map[string]string) int64 {
 	client := &http.Client{Timeout: 4 * time.Second}
 	for _, raw := range uris {
 		u := strings.TrimSpace(raw)
@@ -217,7 +223,11 @@ func estimateRemoteSize(uris []string) int64 {
 		if req, err := http.NewRequest(http.MethodHead, u, nil); err == nil {
 			// 命名 UA：部分测速/静态源（如 download.thinkbroadband.com）对 Go 默认
 			// UA 直接 403，命名 UA 放行（实测 200 + Content-Length）。
-			req.Header.Set("User-Agent", "XDownload/1.3 (+https://xdownload.cn)")
+			// R-20261207-009：任务携带 User-Agent 时覆盖缺省命名 UA。
+			segmenter.ApplyTaskHeaders(req.Header, taskHeaders)
+			if req.Header.Get("User-Agent") == "" {
+				req.Header.Set("User-Agent", "XDownload/1.3 (+https://xdownload.cn)")
+			}
 			if resp, err := client.Do(req); err == nil {
 				_, _ = io.Copy(io.Discard, io.LimitReader(resp.Body, 1))
 				resp.Body.Close()
@@ -230,11 +240,15 @@ func estimateRemoteSize(uris []string) int64 {
 			}
 		}
 		if req, err := http.NewRequest(http.MethodGet, u, nil); err == nil {
-			req.Header.Set("User-Agent", "XDownload/1.3 (+https://xdownload.cn)")
+			segmenter.ApplyTaskHeaders(req.Header, taskHeaders)
+			if req.Header.Get("User-Agent") == "" {
+				req.Header.Set("User-Agent", "XDownload/1.3 (+https://xdownload.cn)")
+			}
 			// 三级降级：Range GET（206/Content-Range）→ 服务器拒绝 Range（403 等）
 			// 时直接普通 GET——多数反探测端点（如 cloudflare speed）对 HEAD/Range
 			// 403 但放行普通 GET，200 + Content-Length 即总长；LimitReader(64)
-			// 读 64 字节即断开，带宽代价一次 RTT。
+			// 读 64 字节即断开，带宽代价一次 RTT。（历史实现：单个普通 GET，
+			// 无 Range 头——保持零行为。）
 			if resp, err := client.Do(req); err == nil {
 				_, _ = io.Copy(io.Discard, io.LimitReader(resp.Body, 64))
 				resp.Body.Close()
@@ -387,6 +401,7 @@ func (s *Server) dispatch(r *http.Request, req *jsonRpcRequest) (resp *jsonRpcRe
 		var uris []string
 		dir, out := "", ""
 		conflict := ""
+		topts := scheduler.TaskOpts{}
 		if len(params) > 0 {
 			// aria2 协议：params[0]=uris 数组，params[1]=opts 对象（含 dir/out）
 			json.Unmarshal(params[0], &uris)
@@ -403,6 +418,20 @@ func (s *Server) dispatch(r *http.Request, req *jsonRpcRequest) (resp *jsonRpcRe
 					if v, ok := opts["xd-conflict"].(string); ok {
 						conflict = v
 					}
+					// R-20261207-009：aria2 标准 options 三键（user-agent/referer/
+					// header）解析为任务级请求头；不带这些键的 addUri 解析结果
+					// 为空 TaskOpts，与原有路径零行为差异（AriaNg 兼容）。
+					ua, _ := opts["user-agent"].(string)
+					ref, _ := opts["referer"].(string)
+					var headerList []string
+					if arr, ok := opts["header"].([]any); ok {
+						for _, it := range arr {
+							if sv, ok2 := it.(string); ok2 {
+								headerList = append(headerList, sv)
+							}
+						}
+					}
+					topts = buildTaskOpts(ua, ref, headerList)
 				}
 			}
 		}
@@ -416,21 +445,23 @@ func (s *Server) dispatch(r *http.Request, req *jsonRpcRequest) (resp *jsonRpcRe
 			}
 		}
 		// GWSRV-QUOTA-20261203：创建入口配额/磁盘水位前置检查（解析出 uris 后——
-		// HTTP 任务按远端 Content-Length 预估计入配额）
-		if err := s.quotaCheck(uris); err != nil {
+		// HTTP 任务按远端 Content-Length 预估计入配额；R-20261207-009：探测
+		// 请求携带任务级自定义头，防盗链直链的配额预估计同样需要 Referer/UA）
+		if err := s.quotaCheck(uris, topts.Header); err != nil {
 			return fail(-32001, err.Error())
 		}
 		// R-20261205-009 契约A + R-20261205-007：同名冲突预检 + m3u8 识别/改名
-		finalOut, isHLS, conflictResp := s.prepareAdd(req.ID, uris, dir, out, conflict)
+		//（R-20261207-009：识别探测携带任务头，防盗链清单直链同样可识别）
+		finalOut, isHLS, conflictResp := s.prepareAdd(req.ID, uris, dir, out, conflict, topts.Header)
 		if conflictResp != nil {
 			return conflictResp
 		}
 		var t *scheduler.Task
 		var err error
 		if isHLS {
-			t, err = s.sched.AddHLS(uris, dir, finalOut) // 探测识别的 m3u8（无后缀形态）
+			t, err = s.sched.AddHLSOpts(uris, dir, finalOut, topts) // 探测识别的 m3u8（无后缀形态）
 		} else {
-			t, err = s.sched.AddURI(uris, dir, finalOut) // 后缀识别在 AddURI 内自动路由 AddHLS
+			t, err = s.sched.AddURIOpts(uris, dir, finalOut, topts) // 后缀识别在 AddURI 内自动路由 AddHLS
 		}
 		if err != nil {
 			return fail(-1, err.Error())
@@ -612,11 +643,16 @@ func (s *Server) dispatch(r *http.Request, req *jsonRpcRequest) (resp *jsonRpcRe
 			return fail(-32001, errGatewayPaused)
 		}
 		// 专用方法：params[0] = {"urls":[...],"dir":"...","out":"..."}（显式结构，无 opts 兼容歧义）
+		// R-20261207-009：与 aria2.addUri 同口径的 user-agent/referer/header
+		// 三键（可选；header 为 ["K: V",...] 数组）。不传 = 零行为。
 		var addReq struct {
 			Urls       []string `json:"urls"`
 			Dir        string   `json:"dir"`
 			Out        string   `json:"out"`
 			XdConflict string   `json:"xd-conflict"` // R-20261205-009 契约A：任务级冲突策略
+			UserAgent  string   `json:"user-agent"`  // R-20261207-009
+			Referer    string   `json:"referer"`     // R-20261207-009
+			Header     []string `json:"header"`      // R-20261207-009
 		}
 		if len(params) > 0 {
 			json.Unmarshal(params[0], &addReq)
@@ -624,22 +660,23 @@ func (s *Server) dispatch(r *http.Request, req *jsonRpcRequest) (resp *jsonRpcRe
 		if len(addReq.Urls) == 0 {
 			return fail(-1, "no uri")
 		}
+		topts := buildTaskOpts(addReq.UserAgent, addReq.Referer, addReq.Header)
 		// GWSRV-QUOTA-20261203：配额/水位前置检查（解析出 urls 后——HTTP 任务
 		// 按远端 Content-Length 预估计入配额）
-		if err := s.quotaCheck(addReq.Urls); err != nil {
+		if err := s.quotaCheck(addReq.Urls, topts.Header); err != nil {
 			return fail(-32001, err.Error())
 		}
 		// R-20261205-009 契约A + R-20261205-007：同名冲突预检 + m3u8 识别/改名
-		finalOut, isHLS, conflictResp := s.prepareAdd(req.ID, addReq.Urls, addReq.Dir, addReq.Out, addReq.XdConflict)
+		finalOut, isHLS, conflictResp := s.prepareAdd(req.ID, addReq.Urls, addReq.Dir, addReq.Out, addReq.XdConflict, topts.Header)
 		if conflictResp != nil {
 			return conflictResp
 		}
 		var t *scheduler.Task
 		var err error
 		if isHLS {
-			t, err = s.sched.AddHLS(addReq.Urls, addReq.Dir, finalOut)
+			t, err = s.sched.AddHLSOpts(addReq.Urls, addReq.Dir, finalOut, topts)
 		} else {
-			t, err = s.sched.AddURI(addReq.Urls, addReq.Dir, finalOut)
+			t, err = s.sched.AddURIOpts(addReq.Urls, addReq.Dir, finalOut, topts)
 		}
 		if err != nil {
 			return fail(-1, err.Error())
@@ -920,16 +957,59 @@ func (s *Server) globalConflictPolicy() string {
 	return config.Defaults().Download.ConflictPolicy
 }
 
+// buildTaskOpts 归并 aria2 标准 options 三键为任务级请求头（R-20261207-009
+// 核心纯函数，aria2.addUri 与 xdownload.addUri 共用）：
+//   - userAgent / referer：独立键（string）；
+//   - headerList：header 数组，每项形如 "Key: Value"（首个冒号切分，两侧
+//     空白裁剪；无冒号或空键的项宽松忽略）。
+//
+// 合并口径：数组项先入 map，独立键后覆盖——独立键与数组同键时独立键优先
+//（aria2 语义：user-agent/referer 是 header 的具名快捷方式）。键名经
+// http.Header.Set 落键 canonical 化（"user-agent" → "User-Agent"，大小写
+// 不敏感同键）。全部为空时返回零值 TaskOpts（Header=nil，零行为）；
+// 非法类型/空值宽松忽略不报错（对 AriaNg 等前端零打扰）。
+//
+// 合法性（终审修正）：头名/头值按 net/http 传输层同一口径校验
+//（httpguts：RFC 9110 token / 可见字节 + SP/HTAB），不合法的项同样宽松
+// 丢弃——否则该头会让探测/分片的每一个请求都在 net/http 层整体报错
+//（"invalid header field name/value"），任务全败且真实原因被
+// "probe failed on all N uri(s)" 掩盖。含换行的值（头注入形态）一并丢弃。
+func buildTaskOpts(userAgent, referer string, headerList []string) scheduler.TaskOpts {
+	h := map[string]string{}
+	for _, item := range headerList {
+		k, v, ok := strings.Cut(item, ":")
+		k, v = strings.TrimSpace(k), strings.TrimSpace(v)
+		if !ok || !httpguts.ValidHeaderFieldName(k) || !httpguts.ValidHeaderFieldValue(v) {
+			continue // 无冒号 / 非法头名 / 非法头值：宽松忽略
+		}
+		if ck := textproto.CanonicalMIMEHeaderKey(k); ck != "" {
+			h[ck] = v
+		}
+	}
+	if ua := strings.TrimSpace(userAgent); ua != "" && httpguts.ValidHeaderFieldValue(ua) {
+		h["User-Agent"] = ua // 独立键覆盖数组同键
+	}
+	if ref := strings.TrimSpace(referer); ref != "" && httpguts.ValidHeaderFieldValue(ref) {
+		h["Referer"] = ref
+	}
+	if len(h) == 0 {
+		return scheduler.TaskOpts{}
+	}
+	return scheduler.TaskOpts{Header: h}
+}
+
 // prepareAdd 任务创建前置处理（R-20261205-009 契约A + R-20261205-007）：
 //  1. m3u8 识别：URI 后缀 .m3u8（忽略 query）或轻量 GET 探测 Content-Type
 //     含 mpegurl（磁力/BT/file:// 恒跳过探测）→ 按 HLS 任务输出名推导
 //     （清单直链 .m3u8 → .ts 媒体产物），冲突预检与调度层共用同一推导；
+//     R-20261207-009：识别探测携带任务级自定义头（防盗链清单直链同样可识别），
+//     headers 为 nil 时与历史行为零差异；
 //  2. 同名冲突（仅 HTTP/HLS 单文件落盘型任务；BT/磁力跳过）：
 //     rename → 追加 " (1)"/" (2)"…（保留扩展名）；overwrite → 删除旧文件；
 //     skip → JSON-RPC 错误 -32001 + data={"code":"file-exists","path":<绝对路径>,"policy":"ask"}。
 //
 // 返回 (最终 out, 是否 HLS 任务, 冲突失败响应)；冲突失败响应已带 ID，直接 return 即可。
-func (s *Server) prepareAdd(id json.RawMessage, uris []string, dir, out, policy string) (string, bool, *jsonRpcResponse) {
+func (s *Server) prepareAdd(id json.RawMessage, uris []string, dir, out, policy string, taskHeaders map[string]string) (string, bool, *jsonRpcResponse) {
 	if len(uris) == 0 {
 		return out, false, nil
 	}
@@ -941,7 +1021,7 @@ func (s *Server) prepareAdd(id json.RawMessage, uris []string, dir, out, policy 
 	// m3u8 识别：后缀直判；非 http(s)/file 后缀不匹配时做 Content-Type 探测
 	isHLS := hls.IsM3U8URI(first)
 	if !isHLS && (strings.HasPrefix(low, "http://") || strings.HasPrefix(low, "https://")) {
-		isHLS = hls.ProbeIsM3U8(context.Background(), first, nil)
+		isHLS = hls.ProbeIsM3U8Headers(context.Background(), first, nil, taskHeaders) // R-20261207-009
 	}
 	if isHLS {
 		out = hls.OutputName(first, out)

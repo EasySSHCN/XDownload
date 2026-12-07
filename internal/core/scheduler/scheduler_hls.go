@@ -59,6 +59,7 @@ func (s *Scheduler) runHLSTask(ctx context.Context, t *Task) {
 	err := hls.Download(ctx, t.URIs[0], dst, hls.Options{
 		Client:     s.client,
 		OnProgress: prog,
+		Header:     t.Header, // R-20261207-009：任务级自定义头下发引擎全链路请求
 	})
 	close(done)
 

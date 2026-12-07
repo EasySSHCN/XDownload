@@ -565,3 +565,5 @@
 - 2026-12-07 14:36:31 v1.4.1 Gitee Release 发布完成（id=1418593）
 - 2026-12-07 14:36:31 v1.4.1 需求池回写跳过（release-request.json 不存在）
 - 2026-12-07 14:36:31 v1.4.1 发布流程完成 ✓（v1.4.1 / 官网 v1.5.2）
+- 2026-12-07 17:40:29 [lead] R-20261207-009/010 网盘支持批收官:addUri 三键(user-agent/referer/header[])+任务头贯穿(探测/分片/HLS 全链,persist headers,omitempty 旧档零行为);扩展二期 fetch(同步 15s/10MiB 上限)+扩展隔离 CookieJar(http.CookieJar 逐跳,修 302 会话 cookie 丢失功能缺陷)+网盘解析示例;GLM-5.4 终审 13 项修复全部回归绿(R-009 新增 20 例,R-010 34 函数);池两状态流转已开发(pool-update-R-20261207-9-10.py)。终审待 lead 五项处置口径:①镜像源凭据头=保持 aria2 --header 同语义不剥离(口径记录,后续可选敏感头剥离);②public suffix 加固=x/net/publicsuffix 已在依赖树,ext 迭代批处理;③cookie-store.json/headers 权限=随 DPAPI 加密批(R-010 报告 §四.5);④fetchTotalTimeout 改 Extension 级字段=下批重构;⑤mcp TestTaskLifecycleHappyPath Windows 文件占用抖动=既有,下批测试加固批
+- 2026-12-07 17:41:02 [verify] 池状态显式复核:R-20261207-009/010 status=已开发(utf-8-sig 读回确认)

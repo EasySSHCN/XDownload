@@ -4,6 +4,8 @@
 package segmenter
 
 import (
+	"net/http"
+
 	"github.com/xdownload/xdownload/internal/core/integrity"
 	"github.com/xdownload/xdownload/internal/core/limit"
 	"github.com/xdownload/xdownload/internal/core/multiuri"
@@ -16,6 +18,11 @@ type downloadOpts struct {
 	tracker  *integrity.Tracker // R-20261129-012: block-hash tracker on the write path
 	connHub  *ConnHub           // CONNS-20261202: per-second connection snapshot sink
 	maxConns int                // P1-CLIMB-20261203: 并发硬上限（0 = MaxConns 默认）
+	// headers 任务级自定义 HTTP 请求头（R-20261207-009：aria2 addUri options
+	// user-agent/referer/header 注入链）。nil/空 = 零行为（请求头与历史版本一致）。
+	// 注入点在 runSeg 请求构造处：先设任务头再设 Range/If-Range——
+	// 引擎控制头（Range/If-Range）优先不被任务头覆盖。
+	headers map[string]string
 }
 
 // DownloadOption mutates optional Download settings.
@@ -46,4 +53,27 @@ func WithPool(p *multiuri.Pool) DownloadOption {
 // 接进引擎（P3 常量单一权威点）。
 func WithConnCeiling(n int) DownloadOption {
 	return func(o *downloadOpts) { o.maxConns = n }
+}
+
+// WithHeaders 注入任务级自定义 HTTP 请求头（R-20261207-009）：
+// 每个分片 GET 请求先叠加这些头，再由引擎设置 Range/If-Range——
+// 引擎控制头优先（任务头中同名键被覆盖）。nil/空 map = 零行为。
+func WithHeaders(h map[string]string) DownloadOption {
+	return func(o *downloadOpts) { o.headers = h }
+}
+
+// ApplyTaskHeaders 把任务级自定义头叠加到请求（R-20261207-009 唯一注入点）。
+// 经 http.Header.Set 落键，键名按 MIME 规范 canonical 化（大小写不敏感）；
+// 调用方在此之后设置引擎控制头（Range/If-Range）即天然优先。
+// task 为 nil/空时零开销直返（历史请求头零差异）。
+//
+// 导出供同链路的其他请求点复用（rpc 配额预估探测、scheduler 坏块修复请求）——
+// 终审修正：此前同一循环在 rpc / scheduler 各有一份拷贝。
+func ApplyTaskHeaders(h http.Header, task map[string]string) {
+	for k, v := range task {
+		if k == "" {
+			continue
+		}
+		h.Set(k, v)
+	}
 }

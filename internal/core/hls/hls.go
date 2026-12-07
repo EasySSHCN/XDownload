@@ -46,6 +46,11 @@ type Options struct {
 	OnProgress func(done, total int, bytesDone int64)
 	// TempDir 分片临时目录（默认 TempDirFor(dst)）。
 	TempDir string
+	// Header 任务级自定义 HTTP 请求头（R-20261207-009：防盗链 UA/Referer 等，
+	// 叠加到 playlist/key/init/分片全部请求）。nil/空 = 零行为（缺省 UA 仍为
+	// hlsUA，请求头与历史版本一致）。Range 分片控制头后置设置优先不被覆盖；
+	// 任务头携带 User-Agent 时覆盖引擎默认 UA。
+	Header map[string]string
 }
 
 // TempDirFor 返回目标文件对应的分片临时目录（调度层 Remove 清理与引擎默认值
@@ -77,6 +82,13 @@ func IsM3U8URI(uri string) bool {
 // 仅 http(s)；磁力/BT/file:// 恒 false。探测失败/无 Content-Type → false
 //（按普通 HTTP 任务处理）。默认客户端 3s 超时，探测不阻塞任务创建体验。
 func ProbeIsM3U8(ctx context.Context, uri string, client *http.Client) bool {
+	return ProbeIsM3U8Headers(ctx, uri, client, nil)
+}
+
+// ProbeIsM3U8Headers 同 ProbeIsM3U8，但探测请求携带任务级自定义头
+//（R-20261207-009：防盗链站点的清单识别探测同样需要 Referer/UA）。
+// headers 为 nil/空时零行为（缺省 UA 仍为 XDownload/1.4）。
+func ProbeIsM3U8Headers(ctx context.Context, uri string, client *http.Client, headers map[string]string) bool {
 	u, err := url.Parse(strings.TrimSpace(uri))
 	if err != nil {
 		return false
@@ -93,7 +105,10 @@ func ProbeIsM3U8(ctx context.Context, uri string, client *http.Client) bool {
 	if err != nil {
 		return false
 	}
-	req.Header.Set("User-Agent", "XDownload/1.4 (+https://xdownload.cn)")
+	applyTaskHeaders(req.Header, headers)
+	if req.Header.Get("User-Agent") == "" {
+		req.Header.Set("User-Agent", hlsUA)
+	}
 	resp, err := client.Do(req)
 	if err != nil {
 		return false

@@ -388,7 +388,7 @@ func (e *engine) fetchWithRetry(ctx context.Context, rawURL, rangeHdr string) ([
 			case <-time.After(backoff):
 			}
 		}
-		data, err := fetchBytes(ctx, e.client, rawURL, rangeHdr)
+		data, err := fetchBytes(ctx, e.client, rawURL, rangeHdr, e.opt.Header)
 		if err == nil {
 			return data, nil
 		}
@@ -534,7 +534,22 @@ func renameRetry(from, to string) error {
 
 const hlsUA = "XDownload/1.4 (+https://xdownload.cn)"
 
-func fetchBytes(ctx context.Context, client *http.Client, rawURL, rangeHdr string) ([]byte, error) {
+// applyTaskHeaders 把任务级自定义头叠加到请求（hls 包两处请求点共用：清单
+// 识别探测 ProbeIsM3U8Headers + 引擎 fetchBytes；终审修正：此前两处各一份
+// 拷贝）。调用方随后设置 Range 控制头即天然优先；task 为 nil/空时零行为。
+func applyTaskHeaders(h http.Header, task map[string]string) {
+	for k, v := range task {
+		if k != "" {
+			h.Set(k, v)
+		}
+	}
+}
+
+// fetchBytes 拉取一个 HTTP(S) 资源（playlist/key/分片共用）。
+// R-20261207-009：先叠加任务级自定义头（headers），缺省 UA（hlsUA）仅在任务
+// 未携带 User-Agent 时补齐——零行为口径：headers 空 ⇒ 请求头与历史版本一致。
+// Range 分片控制头在任务头之后设置，同名任务键被覆盖（控制头优先）。
+func fetchBytes(ctx context.Context, client *http.Client, rawURL, rangeHdr string, taskHeaders map[string]string) ([]byte, error) {
 	u, err := url.Parse(rawURL)
 	if err != nil {
 		return nil, err
@@ -555,7 +570,10 @@ func fetchBytes(ctx context.Context, client *http.Client, rawURL, rangeHdr strin
 	if err != nil {
 		return nil, err
 	}
-	req.Header.Set("User-Agent", hlsUA)
+	applyTaskHeaders(req.Header, taskHeaders)
+	if req.Header.Get("User-Agent") == "" {
+		req.Header.Set("User-Agent", hlsUA)
+	}
 	if rangeHdr != "" {
 		req.Header.Set("Range", rangeHdr)
 	}

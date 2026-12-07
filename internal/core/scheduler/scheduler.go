@@ -62,6 +62,12 @@ type Task struct {
 	// Kind 任务类型（R-20261205-007）："" = 普通 HTTP；"hls" = HLS 引擎任务。
 	// HLS 任务的 Total/Done 语义 = 总片数/已完成片数（映射现有字段，规格指定）。
 	Kind string `json:"-"`
+	// Header 任务级 HTTP 请求头（R-20261207-009：aria2 addUri options
+	// user-agent/referer/header 的解析产物，注入探测/分片/HLS 全链路请求）。
+	// 创建后只读（AddURIOpts/AddHLSOpts 写入一次，此后无写者），并发读取
+	// 沿用 Task 既有模式（与 URIs/Dir/Out 同级：创建期写入 + 只读共享）。
+	// BT/磁力任务写入但生命周期不消费（header 对 BT 无意义，忽略语义）。
+	Header map[string]string `json:"-"`
 	// BTPHASE-20261202：BT/磁力任务元数据发现阶段的细分提示（"正在发现节点…"）。
 	// 空串 = 无细分阶段（HTTP 任务恒空；BT 拿到元数据或失败后清空）。
 	// 与 aria2 兼容层无关的扩展字段，仅 WebUI 展示。
@@ -342,6 +348,9 @@ func (s *Scheduler) restore() {
 			ErrMsg: row.ErrorMessage,
 			// R-20261205-007：恢复任务类型（Start 按此路由 HLS 引擎）
 			Kind: row.Type,
+			// R-20261207-009：恢复任务级自定义头（旧存档无 headers 字段 →
+			// row.Headers 为 nil，续传请求头与历史版本零差异）
+			Header: row.Headers,
 		}
 		if row.FinishedAt > 0 {
 			t.finished = time.Unix(row.FinishedAt, 0)
@@ -365,8 +374,24 @@ func newGID() string {
 	return hex.EncodeToString(b)
 }
 
+// TaskOpts 任务级下载选项（R-20261207-009）：aria2 标准 options 注入链。
+// Header = 任务级自定义 HTTP 请求头（含 user-agent/referer 独立键归并结果），
+// 由调度器下发到探测（ProbeHeaders）/分片（segmenter.WithHeaders）/
+// HLS 引擎（hls.Options.Header）三个注入点；nil/空 = 零行为。
+type TaskOpts struct {
+	Header map[string]string
+}
+
 // AddURI queues a new download.
+// 兼容签名（R-20261207-009 口径：保留旧签名，全调用方零适配）；
+// 需要任务级 header 时使用 AddURIOpts。
 func (s *Scheduler) AddURI(uris []string, dir, out string) (*Task, error) {
+	return s.AddURIOpts(uris, dir, out, TaskOpts{})
+}
+
+// AddURIOpts 带 TaskOpts 的 AddURI 变体（R-20261207-009）。
+// BT/磁力分支照常记录 Header 字段但不消费（header 对 BT 无意义）。
+func (s *Scheduler) AddURIOpts(uris []string, dir, out string, opts TaskOpts) (*Task, error) {
 	if len(uris) == 0 {
 		return nil, fmt.Errorf("no uri")
 	}
@@ -374,7 +399,7 @@ func (s *Scheduler) AddURI(uris []string, dir, out string) (*Task, error) {
 	// Content-Type 探测识别在 rpc.addUri 层完成，AddURI 保持零网络请求。
 	// CLI --add 直连 AddURI 的链路由此自动获得 m3u8 后缀识别。
 	if hls.IsM3U8URI(uris[0]) {
-		return s.AddHLS(uris, dir, out)
+		return s.AddHLSOpts(uris, dir, out, opts)
 	}
 	if dir == "" {
 		dir = s.DirOverride
@@ -389,6 +414,7 @@ func (s *Scheduler) AddURI(uris []string, dir, out string) (*Task, error) {
 	t := &Task{
 		ID: newGID(), URIs: uris, State: StateProbing, Dir: dir, Out: out,
 		created: time.Now(), pool: multiuri.NewPool(uris),
+		Header: opts.Header, // R-20261207-009：任务级自定义头（BT 分支不消费）
 	}
 	s.mu.Lock()
 	s.tasks[t.ID] = t
@@ -424,7 +450,14 @@ func (s *Scheduler) AddURI(uris []string, dir, out string) (*Task, error) {
 // AddHLS 创建 HLS/M3U8 类型任务（R-20261205-007）：与 AddURI 同一任务体系，
 // Kind=hls 标记，Start 走 runHLSTask；输出名经 hls.OutputName 推导（.m3u8
 // 清单直链 → .ts 媒体文件），镜像索引查找对清单无意义故跳过。
+// 兼容签名（R-20261207-009 口径：保留旧签名，全调用方零适配）。
 func (s *Scheduler) AddHLS(uris []string, dir, out string) (*Task, error) {
+	return s.AddHLSOpts(uris, dir, out, TaskOpts{})
+}
+
+// AddHLSOpts 带 TaskOpts 的 AddHLS 变体（R-20261207-009）：Header 下发到
+// HLS 引擎全部请求（playlist/key/init/分片）。
+func (s *Scheduler) AddHLSOpts(uris []string, dir, out string, opts TaskOpts) (*Task, error) {
 	if len(uris) == 0 {
 		return nil, fmt.Errorf("no uri")
 	}
@@ -441,6 +474,7 @@ func (s *Scheduler) AddHLS(uris []string, dir, out string) (*Task, error) {
 	t := &Task{
 		ID: newGID(), URIs: uris, State: StateProbing, Dir: dir, Out: out,
 		created: time.Now(), pool: multiuri.NewPool(uris), Kind: KindHLS,
+		Header: opts.Header, // R-20261207-009
 	}
 	s.mu.Lock()
 	s.tasks[t.ID] = t
@@ -583,6 +617,7 @@ func (s *Scheduler) persist(t *Task) {
 		Fingerprint:  t.Fingerprint, // P5 ③：本地指纹随任务落盘
 		ErrorMessage: t.ErrMsg,      // BTERR-20261202：失败原因落盘
 		Type:         t.Kind,        // R-20261205-007：任务类型（hls / ""）
+		Headers:      t.Header,      // R-20261207-009：任务级自定义头落盘（续传恢复）
 	})
 }
 
@@ -706,7 +741,9 @@ func (s *Scheduler) runTask(ctx context.Context, t *Task) {
 	var probe *segmenter.ProbeResult
 	anchor := ""
 	for _, u := range urls {
-		pr, err := segmenter.Probe(ctx, u, s.client)
+		// R-20261207-009：探测请求携带任务级自定义头（防盗链站点探测同样
+		// 需要 UA/Referer）；Header 为 nil 时 ProbeHeaders 与 Probe 零差异。
+		pr, err := segmenter.ProbeHeaders(ctx, u, s.client, t.Header)
 		if err != nil {
 			t.pool.Demote(u) // failed source stays a penalised candidate
 			continue
@@ -728,7 +765,7 @@ func (s *Scheduler) runTask(ctx context.Context, t *Task) {
 	// anchor but can never become it — mismatch ⇒ backup-only, match ⇒
 	// SetProbe (they join P4 parallel scheduling from the pool anyway).
 	for _, u := range t.pool.PickSuggested() {
-		pr, err := segmenter.Probe(ctx, u, s.client)
+		pr, err := segmenter.ProbeHeaders(ctx, u, s.client, t.Header) // R-20261207-009
 		if err != nil {
 			t.pool.Demote(u)
 			continue
@@ -802,6 +839,7 @@ func (s *Scheduler) runTask(ctx context.Context, t *Task) {
 	opts := []segmenter.DownloadOption{
 		segmenter.WithLimiter(s.downLimiter()), // LIMIT-20261129-009: 三级限速注入
 		segmenter.WithPool(t.pool),             // R-20261129-011: 多源 dispatcher 注入
+		segmenter.WithHeaders(t.Header),        // R-20261207-009: 任务级自定义头（nil = 零行为）
 	}
 	// CONNS-20261202：连接快照集散点（每任务新实例，RPC 详情面板读取）
 	connHub := &segmenter.ConnHub{}
@@ -945,7 +983,7 @@ func (s *Scheduler) repairSpan(t *Task, dst string, sp integrity.Span) bool {
 	const triesPerSource = 2
 	for _, u := range candidates {
 		for try := 0; try < triesPerSource; try++ {
-			if repairRange(s.ctx, u, dst, sp, t.ETag, s.client) {
+			if repairRange(s.ctx, u, dst, sp, t.ETag, s.client, t.Header) { // R-20261207-009
 				t.pool.Report(u, sp.End-sp.Start, 0, false)
 				return true
 			}
@@ -956,7 +994,9 @@ func (s *Scheduler) repairSpan(t *Task, dst string, sp integrity.Span) bool {
 }
 
 // repairRange fetches exactly [sp.Start, sp.End) and writes it at offset.
-func repairRange(ctx context.Context, url, dst string, sp integrity.Span, etag string, client *http.Client) bool {
+// R-20261207-009：坏块修复请求同样携带任务级自定义头（复用 segmenter.ApplyTaskHeaders）；
+// Range/If-Range 控制头后置设置，优先不被任务头覆盖。
+func repairRange(ctx context.Context, url, dst string, sp integrity.Span, etag string, client *http.Client, taskHeaders map[string]string) bool {
 	f, err := os.OpenFile(dst, os.O_WRONLY, 0o644)
 	if err != nil {
 		return false
@@ -966,6 +1006,7 @@ func repairRange(ctx context.Context, url, dst string, sp integrity.Span, etag s
 	if err != nil {
 		return false
 	}
+	segmenter.ApplyTaskHeaders(req.Header, taskHeaders)
 	req.Header.Set("Range", fmt.Sprintf("bytes=%d-%d", sp.Start, sp.End-1))
 	if etag != "" {
 		req.Header.Set("If-Range", etag)

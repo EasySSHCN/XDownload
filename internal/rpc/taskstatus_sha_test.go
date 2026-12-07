@@ -7,6 +7,7 @@ import (
 	"os"
 	"path/filepath"
 	"testing"
+	"time"
 )
 
 // beta-1 内测回归（GD-07 R-20261205-011）：完成任务后 taskStatus 必须暴露
@@ -26,7 +27,17 @@ func TestTaskStatusExposesSHA256(t *testing.T) {
 	}
 	gid := fmt.Sprint(resp.Result)
 	tk := waitTaskDone(t, sched, gid)
-	if tk.Fingerprint == nil || tk.Fingerprint.SHA256 == "" {
+	// 指纹由终态后的后台异步校验落定（P5 ①④：Done 先于 Verified——与
+	// scheduler 包 TestBackgroundVerify... 同一时序）。全量并行跑时校验常晚于
+	// done 到达，裸断言是既有时序抖动（R-20261207-009/010 终审加固：有界轮询）。
+	deadline := time.Now().Add(20 * time.Second)
+	for time.Now().Before(deadline) {
+		if tk = sched.Get(gid); tk != nil && tk.Fingerprint != nil && tk.Fingerprint.SHA256 != "" {
+			break
+		}
+		time.Sleep(20 * time.Millisecond)
+	}
+	if tk == nil || tk.Fingerprint == nil || tk.Fingerprint.SHA256 == "" {
 		t.Fatal("fingerprint missing after done")
 	}
 	st := taskStatus(tk)

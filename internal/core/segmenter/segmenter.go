@@ -90,6 +90,14 @@ type ProbeResult struct {
 
 // Probe performs a HEAD (fallback ranged GET) and reports capabilities.
 func Probe(ctx context.Context, uri string, client *http.Client) (*ProbeResult, error) {
+	return ProbeHeaders(ctx, uri, client, nil)
+}
+
+// ProbeHeaders 同 Probe，但探测请求携带任务级自定义头（R-20261207-009）：
+// 防盗链站点的 HEAD/Range 探测同样需要 Referer/UA 才能通过。headers 为
+// nil/空时零行为（请求头与历史版本一致）。探测自身的 Range: bytes=0-0
+// 控制头后置设置，优先不被任务头覆盖。
+func ProbeHeaders(ctx context.Context, uri string, client *http.Client, headers map[string]string) (*ProbeResult, error) {
 	// R-20261205-006：探测阶段视作一个独立任务（random 指纹按任务抽签）；派生可取消
 	// ctx 保证返回时任务级连接池被回收。上游 ctx 已带任务标记则沿用同一身份。
 	pctx, cancel := context.WithCancel(ctx)
@@ -99,6 +107,7 @@ func Probe(ctx context.Context, uri string, client *http.Client) (*ProbeResult, 
 	if err != nil {
 		return nil, err
 	}
+	ApplyTaskHeaders(req.Header, headers)
 	resp, err := client.Do(req)
 	if err == nil && resp.StatusCode == http.StatusOK {
 		defer resp.Body.Close()
@@ -117,6 +126,7 @@ func Probe(ctx context.Context, uri string, client *http.Client) (*ProbeResult, 
 	if err != nil {
 		return nil, err
 	}
+	ApplyTaskHeaders(req.Header, headers)
 	req.Header.Set("Range", "bytes=0-0")
 	resp, err = client.Do(req)
 	if err != nil {
@@ -712,6 +722,10 @@ func Download(
 			if err != nil {
 				return
 			}
+			// R-20261207-009：任务级自定义头先叠加（防盗链 UA/Referer/凭据），
+			// 引擎控制头 Range/If-Range 随后设置——同名任务键被覆盖，控制头优先。
+			// 头只在请求构造处按 map 落键（O(键数)），解析已在 rpc 层一次性完成。
+			ApplyTaskHeaders(req.Header, cfg.headers)
 			req.Header.Set("Range", fmt.Sprintf("bytes=%d-%d", start, seg.End))
 			if etag != "" {
 				req.Header.Set("If-Range", etag)
