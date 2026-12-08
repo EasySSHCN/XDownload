@@ -1136,7 +1136,7 @@ func taskDetail(t *scheduler.Task) map[string]any {
 	isBT := len(t.URIs) > 0 && strings.HasPrefix(t.URIs[0], "magnet:")
 	out := map[string]any{
 		"gid":             t.ID,
-		"status":          string(t.State),
+		"status":          ariaStatus(t.State), // R-20261207-014：aria2 标准词表透出
 		"uris":            t.URIs,
 		"dir":             t.Dir,
 		"out":             t.Out,
@@ -1212,9 +1212,29 @@ func taskDetail(t *scheduler.Task) map[string]any {
 	return out
 }
 
+// ariaStatus 内部任务状态 → aria2 标准状态词表（R-20261207-014）。
+// 内部完成态 done 映射为 aria2 标准 "complete"；probing/running/merging
+// 同属活动下载，统一透出 "active"；paused/error 同名词透出。仅作用于
+// RPC 透出层（taskStatus/taskDetail/WS 快照）：任务对象与 persist 落盘
+// 仍保留内部词表（done/running/probing/merging/...），入站与存储不受影响。
+// 未知状态原样透传（向前兼容调度器新增态）。
+func ariaStatus(st scheduler.TaskState) string {
+	switch st {
+	case scheduler.StateDone:
+		return "complete"
+	case scheduler.StateProbing, scheduler.StateRunning, scheduler.StateMerging:
+		return "active"
+	case scheduler.StatePaused:
+		return "paused"
+	case scheduler.StateError:
+		return "error"
+	}
+	return string(st)
+}
+
 func taskStatus(t *scheduler.Task) map[string]any {
 	st := map[string]any{
-		"gid": t.ID, "status": string(t.State),
+		"gid": t.ID, "status": ariaStatus(t.State),
 		"totalLength": fmt.Sprint(t.Total), "completedLength": fmt.Sprint(t.Done),
 		"downloadSpeed": fmt.Sprint(t.Speed), "connections": "1",
 		"created": fmt.Sprint(t.Created().Unix()),

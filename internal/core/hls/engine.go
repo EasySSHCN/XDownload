@@ -224,7 +224,7 @@ func (e *engine) run(ctx context.Context, root, dst string) error {
 				if rerr == nil {
 					// 不删除临时分片：它是「分片完成集」的持久化载体，
 					// 暂停后恢复靠重放这些文件续传；清理统一发生在
-					// VOD 成功收尾（RemoveAll）与恢复重放（replayAndInit）。
+					// VOD 成功收尾（RemoveAll）；恢复重放（replayAndInit）只回写不删除。
 					written.Add(1)
 					// R-20261207-012：字节计数点=拼接写出（bytesDone ≡ 实落盘
 					// 字节；跨轮在途分片产物由本轮 writer 落盘，取回点计数漏计）。
@@ -514,6 +514,9 @@ func (e *engine) replayAndInit(ctx context.Context, out *os.File, media *Media, 
 			return 0, err
 		}
 		bytesDone.Add(int64(len(initData)))
+		// R-20261207-013 终审：init 段字节同时入 bytesTotal 账——它恒在 bytesDone
+		// 里，不入账则 fMP4 运行期 bytesTotal 恒比 bytesDone 少一段 init。
+		e.bytesTotalExpected.Add(int64(len(initData)))
 	}
 	entries, err := os.ReadDir(e.tempDir)
 	if err != nil {
@@ -542,22 +545,54 @@ func (e *engine) replayAndInit(ctx context.Context, out *os.File, media *Media, 
 	// ≤ 水位的分片，seg0 既未重放也未重取 → 产物缺段且乱序。现只消费
 	// [MediaSequence, X] 连续前缀；非连续 .done 留在磁盘，由 dispatch 跳过
 	//（分片已在）+ writer 按 SeqNo 顺序消费，恢复产物恒完整有序。
+	//
+	// R-20261207-013 终审补强（滑窗历史回写）：直播清单刷新会使
+	// MediaSequence 前移，上一轮已录得、seq < MediaSequence 的分片已滑出
+	// 窗口、不在当前清单内——它们是本 dst 已录制的内容，dispatch 永远不会再
+	// 派发它们，若不在此回写，O_TRUNC 重开后即丢录。故 seq < MediaSequence
+	// 的 .done 全量按序回写（历史段），再从 MediaSequence 起消费连续前缀。
 	expect := media.MediaSequence
 	for _, seq := range seqs {
-		if seq != expect {
+		isHistory := seq < media.MediaSequence
+		if !isHistory && seq != expect {
 			break // 断档：其后（含本文件）交还 dispatch/writer 路径按序补齐
 		}
 		b, err := readFileRetry(donePath(e.tempDir, seq))
 		if err != nil {
+			if isHistory {
+				continue // 历史段读失败：清单内已无此分片可补，跳过（尽力保录）
+			}
 			break // 读失败同上：文件留在磁盘，不消费不计水位
 		}
 		if _, err := out.Write(b); err != nil {
 			return last, err
 		}
-		os.Remove(donePath(e.tempDir, seq))
+		// R-20261207-013：重放消费后保留 .done 文件（旧实现此处 os.Remove，
+		// 与 writer 拼接路径「不删临时分片」口径相悖）。每轮 run 以 O_TRUNC
+		// 重开输出文件，上一轮重放进输出的字节随 TRUNC 丢失，临时分片文件是
+		// 完成集唯一持久化载体——消费即删会让下一轮重放扫描自 MediaSequence
+		// 起步必然断档（前缀文件已不在目录），重放集为空、replayed 基准回落
+		// 为 MediaSequence-1，已完成分片被重新派发取回（重放缓存失效，多轮
+		// 暂停下逐轮放大）。保留文件后每轮重放 = 全部已完成前缀回写（磁盘
+		// 命中，零网络请求）；清理统一在 VOD 成功收尾（RemoveAll）。
+		//
+		// R-20261207-013 终审：重放字节同步入 bytesTotal 账。它计入 bytesDone
+		// 却不入账时，恢复轮 bytesTotal 只含本轮新取回分片，bytesDone >
+		// bytesTotal（completedLength > totalLength），破坏 R-012 的
+		// bytesTotal ≥ bytesDone 不变量；dispatch 对 ≤ replayed 的分片直接
+		// 跳过不再入账，故入账点只能在此。
 		bytesDone.Add(int64(len(b)))
+		e.bytesTotalExpected.Add(int64(len(b)))
 		last = seq
-		expect++
+		if !isHistory {
+			expect++
+		}
+	}
+	if last < media.MediaSequence-1 {
+		// 历史段与当前窗口之间留有未录缺口（暂停期间窗口滑过）：缺口分片
+		// 已不在清单内无从补取，拼接游标直接对齐窗口起点（尽力保录，不让
+		// writer 悬挂等一个永远不会出现的 .done）。
+		last = media.MediaSequence - 1
 	}
 	return last, nil
 }

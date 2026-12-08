@@ -47,8 +47,10 @@ func (s *Server) snapshotJSON() []byte {
 	tasks := make([]map[string]any, 0, len(all))
 	for _, t := range all {
 		tasks = append(tasks, map[string]any{
-			"gid":             t.ID,
-			"status":          string(t.State),
+			"gid": t.ID,
+			// R-20261207-014：WS 快照与 aria2 RPC 同词表透出（done→complete、
+			// probing/running/merging→active），WebUI 状态字面量已同步。
+			"status":          ariaStatus(t.State),
 			"totalLength":     fmt2s(t.Total),
 			"completedLength": fmt2s(t.Done),
 			"downloadSpeed":   fmt2s(t.Speed),

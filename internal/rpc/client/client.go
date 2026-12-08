@@ -160,6 +160,8 @@ func (c *Client) AddUri(uris []string, dir, out string) (string, error) {
 // TellStatus 查询单任务状态（aria2.tellStatus）。
 // 结果字段与 internal/rpc.taskStatus 对齐：gid/status/totalLength/completedLength/
 // downloadSpeed/dir/files/errorMessage/statusText（数值均为字符串）。
+// R-20261207-014：服务端 status 为 aria2 标准词表，此处规整回内部词表
+// （complete→done/active→running/waiting→paused）供 CLI 契约消费。
 func (c *Client) TellStatus(gid string) (map[string]any, error) {
 	return c.taskMap("aria2.tellStatus", []any{gid})
 }
@@ -244,6 +246,34 @@ func (c *Client) Unpause(gid string) error {
 	return err
 }
 
+// normalizeStatus aria2 标准状态 → 内部状态词表（R-20261207-014）。
+// 服务端透出层自本需求起按 aria2 标准词表输出（done→complete、
+// probing/running/merging→active），而 CLI（cmd/**，按内部词表 done/running/
+// paused/error 分支与展示）依赖入站为内部词表——客户端层统一规整：
+// complete→done、active→running、waiting→paused（真实 aria2 队列态的对称映射）；
+// error/paused 及历史内部词表（done/running/probing/merging，兼容老实例）原样透传。
+func normalizeStatus(s string) string {
+	switch s {
+	case "complete":
+		return "done"
+	case "active":
+		return "running"
+	case "waiting":
+		return "paused"
+	}
+	return s
+}
+
+// normalizeTaskStatus 原位规整任务对象 status 字段（缺失/非字符串跳过）。
+func normalizeTaskStatus(m map[string]any) {
+	if m == nil {
+		return
+	}
+	if v, ok := m["status"].(string); ok {
+		m["status"] = normalizeStatus(v)
+	}
+}
+
 // taskMap 调用返回单个任务对象的方法。
 func (c *Client) taskMap(method string, params []any) (map[string]any, error) {
 	raw, err := c.call(method, params)
@@ -254,6 +284,7 @@ func (c *Client) taskMap(method string, params []any) (map[string]any, error) {
 	if err := json.Unmarshal(raw, &m); err != nil {
 		return nil, fmt.Errorf("RPC 结果解析失败: %w", err)
 	}
+	normalizeTaskStatus(m) // R-20261207-014：aria2 标准词表 → 内部词表
 	return m, nil
 }
 
@@ -266,6 +297,9 @@ func (c *Client) taskList(method string) ([]map[string]any, error) {
 	var list []map[string]any
 	if err := json.Unmarshal(raw, &list); err != nil {
 		return nil, fmt.Errorf("RPC 结果解析失败: %w", err)
+	}
+	for _, m := range list {
+		normalizeTaskStatus(m) // R-20261207-014：aria2 标准词表 → 内部词表
 	}
 	return list, nil
 }

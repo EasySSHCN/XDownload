@@ -309,3 +309,59 @@ func TestListFilesNoFiles(t *testing.T) {
 		t.Fatalf("files = %v, 期望空数组", files)
 	}
 }
+
+// TestStatusNormalization R-20261207-014 回归：服务端透出口已改 aria2 标准
+// 词表（complete/active/waiting），客户端入站统一规整回内部词表（done/running/
+// paused），cmd/** CLI（wait 子命令按 done/error 分支、statusCN 中文标签）契约
+// 不变；error/paused 与历史内部词表（done/running/probing/merging，兼容老实例）
+// 原样透传。
+func TestStatusNormalization(t *testing.T) {
+	cases := []struct{ server, want string }{
+		{"complete", "done"},   // 新服务端完成态
+		{"active", "running"},  // 新服务端活动态
+		{"waiting", "paused"},  // 真实 aria2 队列态对称映射
+		{"error", "error"},     // 同名词透传
+		{"paused", "paused"},   // 同名词透传
+		{"done", "done"},       // 老实例内部词表透传
+		{"running", "running"}, // 老实例内部词表透传
+		{"probing", "probing"}, // 老实例内部词表透传
+		{"merging", "merging"}, // 老实例内部词表透传
+	}
+	for _, c := range cases {
+		body := `{"gid":"g1","status":"` + c.server + `","totalLength":"100"}`
+		cl := newMock(t, http.StatusOK, body, func(capturedReq) {})
+		got, err := cl.TellStatus("g1")
+		if err != nil {
+			t.Fatalf("TellStatus(%s): %v", c.server, err)
+		}
+		if s, _ := got["status"].(string); s != c.want {
+			t.Fatalf("status %q → %q, want %q", c.server, s, c.want)
+		}
+	}
+
+	// tellStatus 缺 status 字段 → 规整为空串跳过语义（不 panic、不注入键）。
+	cl := newMock(t, http.StatusOK, `{"gid":"g3"}`, func(capturedReq) {})
+	got, err := cl.TellStatus("g3")
+	if err != nil {
+		t.Fatalf("TellStatus: %v", err)
+	}
+	if _, has := got["status"]; has {
+		t.Fatalf("缺失 status 字段不应被注入, 得 %v", got["status"])
+	}
+
+	// 任务列表（tellStopped 形态）：逐项规整。
+	cl2 := newMock(t, http.StatusOK,
+		`[{"gid":"a","status":"complete"},{"gid":"b","status":"error"},`+
+			`{"gid":"c","status":"active"},{"gid":"d","status":"waiting"}]`,
+		func(capturedReq) {})
+	list, err := cl2.TellStopped()
+	if err != nil {
+		t.Fatalf("TellStopped: %v", err)
+	}
+	want := []string{"done", "error", "running", "paused"}
+	for i, w := range want {
+		if s, _ := list[i]["status"].(string); s != w {
+			t.Fatalf("list[%d].status = %q, want %q", i, s, w)
+		}
+	}
+}

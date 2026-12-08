@@ -154,7 +154,9 @@ function applyI18n() {
 // ---- 任务列表渲染 ----
 let activeTab = "active";
 const tabMethods = { active: "aria2.tellActive", waiting: "aria2.tellWaiting", stopped: "aria2.tellStopped" };
-const tabStatuses = { active: ["running","probing"], waiting: ["paused"], stopped: ["done","error"] };
+// R-20261207-014：WS 快照/aria2 RPC 的 status 统一为 aria2 标准词表
+// （complete/active/paused/error），服务端把 probing/running/merging 归并为 active。
+const tabStatuses = { active: ["active"], waiting: ["paused"], stopped: ["complete","error"] };
 
 // ---- 表头点击排序 ----
 // sortState: {key, dir}；key=null 按默认（服务端）顺序
@@ -232,7 +234,7 @@ function connectWS() {
         if (sp > 0) {
           try { localStorage.setItem("spd_" + t.gid, String(sp)); } catch (e) {}
         }
-        if (t.status === "done" && !seenDone.has(t.gid)) {
+        if (t.status === "complete" && !seenDone.has(t.gid)) {
           seenDone.add(t.gid);
           if (wsSeenAny) toast("下载完成：" + (t.files?.[0]?.path || t.gid));
         }
@@ -789,7 +791,7 @@ function segBarHtml(list) {
 setInterval(async () => {
   if (activeTab !== "active") return;
   const targets = (lastTasks || [])
-    .filter(tk => tk.status === "running" && !segBTGids.has(tk.gid))
+    .filter(tk => tk.status === "active" && !segBTGids.has(tk.gid))
     .map(tk => tk.gid);
   if (!targets.length) return;
   let dirty = false;
@@ -869,7 +871,7 @@ function renderTasks(tasks) {
     let speedCell, spdNum;
     if (activeTab === "stopped") {
       let spd = Number(localStorage.getItem("spd_" + tk.gid) || 0);
-      if (!spd && tk.status === "done") {
+      if (!spd && tk.status === "complete") {
         const secs = Number(tk.elapsed) || 0;
         const addTs = Number(localStorage.getItem("addts_" + tk.gid) || 0);
         if (!secs && addTs && done > 0) {
@@ -914,7 +916,7 @@ function renderTasks(tasks) {
     // FILEDL-20261203：已完成任务「回传到手机」——经鸿蒙壳 javaScriptProxy nxd
     // （window.nxd.downloadTask）流式下载到 App filesDir/downloads；桌面浏览器
     // 无 nxd 注入时不渲染按钮（网关代下语义：文件在服务器，回传属手机壳能力）。
-    if (activeTab === "stopped" && tk.status === "done" &&
+    if (activeTab === "stopped" && tk.status === "complete" &&
         window.nxd && typeof window.nxd.downloadTask === "function") {
       const fullPath = (tk.files && tk.files[0] && tk.files[0].fullPath) || "";
       const fname = String(tk.files?.[0]?.path || tk.gid).split(/[\\/]/).pop() || tk.gid;
