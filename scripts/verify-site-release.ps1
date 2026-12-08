@@ -21,7 +21,7 @@ param(
     [string]$PrevAppVersion = '1.4.4'                 # 上一代 app 版本（G2 残留判据；随版本滚动 REL-20261202，G5 判据同源——v1.3.10 起为 1.3.9，此前从未滚动导致 v1.3.9 发布时 G5 碰巧 PASS）
 )
 $ErrorActionPreference = 'Stop'
-$root = Split-Path (Split-Path $PSScriptRoot -Parent) -Parent
+$root = Split-Path $PSScriptRoot -Parent   # 甲迁移 2026-12-08: 单仓上提后 scripts 父=仓库根（原两级上=外层根口径作废）
 $web  = Join-Path $root 'website'
 $dist = Join-Path $root "dist\v$Version"
 $fail = @()

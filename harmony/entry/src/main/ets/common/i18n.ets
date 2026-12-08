@@ -1,0 +1,142 @@
+/* XDownload 鸿蒙壳 UI 文案 · 四语言词条表（zh/en/ko；与桌面端四语言口径 zh/zh-TW/en/ko 对齐）。
+ *
+ * 模式参照 EasySSH harmony 壳 common/i18n.ets：默认跟随系统语言
+ * （@ohos.i18n getSystemLanguage，zh/ko 前缀匹配（zh-TW 归入 zh），未知回退 en）；
+ * 未知键回退 zh 词条（开发期可见，避免 UI 空白）。
+ * 覆盖范围（I18N-20261203）：Index.ets 配置页 + GatewayWebView 错误页 +
+ * 下载回传系统通知，全部 UI 硬编码文案并入本表；tf() 承载动态拼接文案
+ * （位置占位 {0}..{n}，ArkTS 严格模式用 string[] 位置参数）。
+ * securestore/EntryAbility 的 hilog 日志文案非 UI 文案，不纳入。
+ */
+
+import { i18n } from '@kit.LocalizationKit';
+import { hilog } from '@kit.PerformanceAnalysisKit';
+
+const TAG = 'xdownload-i18n';
+
+type Lang = 'zh' | 'en' | 'ko';
+
+type Dict = Record<string, string>;
+
+const ZH: Dict = {
+  'app.subtitle': '网关代下模式 · 连接远程下载引擎',
+  'cfg.urlLabel': '网关 WebUI 地址',
+  'cfg.tokenLabel': 'RPC Token（可选）',
+  'cfg.tokenPh': '网关启用 rpc-token 鉴权时填写',
+  'cfg.testBtn': '连接测试',
+  'cfg.testingBtn': '测试中…',
+  'cfg.saveBtn': '保存并进入',
+  'cfg.needUrl': '请先输入网关 WebUI 地址',
+  'cfg.testing': '正在连接 {0} …',
+  'cfg.reachable': '可达 · HTTP {0} · {1}ms',
+  'cfg.connFail': '连接失败 · {0} · {1}ms',
+  'cfg.emptyUrl': '地址为空，无法保存',
+  'cfg.footNote': '服务器需部署 xdownload-api --headless（见 deploy-gateway-linux.md）\n数据经网关转发，本机仅作远程操控面板',
+  'web.errLoad': '页面加载失败 · 网络或服务器不可达',
+  'web.cannotConnect': '无法连接网关',
+  'web.retryBtn': '重试',
+  'web.reconfigBtn': '重新配置',
+  'notice.dlDoneTitle': '下载回传完成',
+  'notice.dlDoneText': '{0} 已保存到应用目录 downloads',
+};
+
+const EN: Dict = {
+  'app.subtitle': 'Gateway download mode · remote download engine',
+  'cfg.urlLabel': 'Gateway WebUI URL',
+  'cfg.tokenLabel': 'RPC Token (optional)',
+  'cfg.tokenPh': 'Required when the gateway enables rpc-token auth',
+  'cfg.testBtn': 'Test connection',
+  'cfg.testingBtn': 'Testing…',
+  'cfg.saveBtn': 'Save and open',
+  'cfg.needUrl': 'Enter the gateway WebUI URL first',
+  'cfg.testing': 'Connecting {0} …',
+  'cfg.reachable': 'Reachable · HTTP {0} · {1}ms',
+  'cfg.connFail': 'Connect failed · {0} · {1}ms',
+  'cfg.emptyUrl': 'URL is empty, nothing to save',
+  'cfg.footNote': 'Server needs xdownload-api --headless (see deploy-gateway-linux.md)\nTraffic goes through the gateway; this device is only a remote control panel',
+  'web.errLoad': 'Page load failed · network or server unreachable',
+  'web.cannotConnect': 'Cannot reach the gateway',
+  'web.retryBtn': 'Retry',
+  'web.reconfigBtn': 'Reconfigure',
+  'notice.dlDoneTitle': 'Download hand-off complete',
+  'notice.dlDoneText': '{0} saved to the app downloads folder',
+};
+
+const KO: Dict = {
+  'app.subtitle': '게이트웨이 대리 다운로드 모드 · 원격 다운로드 엔진 연결',
+  'cfg.urlLabel': '게이트웨이 WebUI 주소',
+  'cfg.tokenLabel': 'RPC 토큰 (선택)',
+  'cfg.tokenPh': '게이트웨이에서 rpc-token 인증 활성화 시 입력',
+  'cfg.testBtn': '연결 테스트',
+  'cfg.testingBtn': '테스트 중…',
+  'cfg.saveBtn': '저장 후 열기',
+  'cfg.needUrl': '먼저 게이트웨이 WebUI 주소를 입력하세요',
+  'cfg.testing': '{0} 연결 중 …',
+  'cfg.reachable': '접근 가능 · HTTP {0} · {1}ms',
+  'cfg.connFail': '연결 실패 · {0} · {1}ms',
+  'cfg.emptyUrl': '주소가 비어 있어 저장할 수 없음',
+  'cfg.footNote': '서버에 xdownload-api --headless 배포 필요 (deploy-gateway-linux.md 참조)\n데이터는 게이트웨이를 통해 전달되며, 이 기기는 원격 제어 패널 역할만 함',
+  'web.errLoad': '페이지 로드 실패 · 네트워크 또는 서버 접근 불가',
+  'web.cannotConnect': '게이트웨이에 연결할 수 없음',
+  'web.retryBtn': '재시도',
+  'web.reconfigBtn': '다시 설정',
+  'notice.dlDoneTitle': '다운로드 전송 완료',
+  'notice.dlDoneText': '앱 downloads 폴더에 저장됨: {0}',
+};
+
+const DICTS: Record<string, Dict> = {};
+DICTS['zh'] = ZH;
+DICTS['en'] = EN;
+DICTS['ko'] = KO;
+
+let cachedLang: Lang | null = null;
+
+/** 系统语言 → 词条语言（zh/de/fr 精确前缀匹配，其余回退 en） */
+function detectLang(): Lang {
+  if (cachedLang !== null) {
+    return cachedLang;
+  }
+  let lang: Lang = 'en';
+  try {
+    const sys = i18n.System.getSystemLanguage();
+    if (sys.startsWith('zh')) {
+      lang = 'zh';
+    } else if (sys.startsWith('ko')) {
+      lang = 'ko';
+    }
+  } catch (e) {
+    hilog.warn(0, TAG, 'getSystemLanguage failed: %{public}s', (e as Error).message);
+  }
+  cachedLang = lang;
+  return lang;
+}
+
+/** 取词条；未知键回退 zh 词条（开发期可见，避免 UI 空白） */
+export function t(key: string): string {
+  const lang = detectLang();
+  const d = DICTS[lang];
+  if (d !== undefined && d[key] !== undefined) {
+    return d[key];
+  }
+  const z = DICTS['zh'];
+  return z[key] !== undefined ? z[key] : key;
+}
+
+/** 当前语言（zh/en/ko，进程缓存） */
+export function getLang(): string {
+  return detectLang();
+}
+
+/** 模板词条：位置占位替换（如 tf('cfg.reachable', [String(200), String(48)])），
+ *  模板中 {0}..{n} 按调用方数组顺序替换，未提供的占位符原样保留；未知键同 t() 回退。
+ *  （ArkTS 严格模式拒绝内联对象字面量实参，故用 string[] 而非 Record 命名参数。） */
+export function tf(key: string, params: string[]): string {
+  let s = t(key);
+  for (let i = 0; i < params.length; i++) {
+    const ph = `{${i}}`;
+    if (s.indexOf(ph) >= 0) {
+      s = s.split(ph).join(params[i]);
+    }
+  }
+  return s;
+}

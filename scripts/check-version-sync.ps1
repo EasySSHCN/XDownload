@@ -14,8 +14,8 @@ param(
     [ValidateSet("Software","All")][string]$Scope = "All"
 )
 $ErrorActionPreference = 'Stop'
-$root = Split-Path (Split-Path $PSScriptRoot -Parent) -Parent
-if (-not $GoDir)      { $GoDir      = Join-Path $root "xdownload" }
+$root = Split-Path $PSScriptRoot -Parent   # 甲迁移 2026-12-08: 单仓上提后 scripts 父=仓库根（原两级上=外层根口径作废）
+if (-not $GoDir)      { $GoDir      = $root }  # 甲迁移 2026-12-08: 上提后仓根即源码根
 if (-not $TauriDir)   { $TauriDir   = Join-Path $root "desktop\src-tauri" }
 if (-not $WebRoot)    { $WebRoot    = Join-Path $root "website" }
 if (-not $ReleaseRoot){ $ReleaseRoot = Join-Path $root "website" }

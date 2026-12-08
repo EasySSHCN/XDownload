@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 与引擎 WebUI 深色主题底色一致（main.go 内置主题变量 bg=#0f1115） -->
+    <color name="xd_bg">#0F1115</color>
+    <color name="xd_accent">#4F8CFF</color>
+    <color name="xd_text">#E5E7EB</color>
+    <color name="xd_muted">#9CA3AF</color>
+</resources>

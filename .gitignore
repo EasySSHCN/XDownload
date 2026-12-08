@@ -21,3 +21,27 @@ reqpool/
 
 # Python bytecode cache（tools/gen-notices.py 被导入时生成）— regenerable, not committed.
 __pycache__/
+
+# ── 甲迁移新增（2026-12-08）：外层非 git 区（物理原位保留，永不入库）──
+/dist/
+/软件端/
+/media-dev/
+/backups/
+/verify-r2/
+/网关端/
+/网站端/
+/logs/
+/FROZEN-*.md
+# ── 移动端工程缓存与产物（源码进仓，以下不入）──
+android-shell/.gradle/
+android-shell/.kotlin/
+android-shell/build/
+android-shell/app/build/
+harmony/.hvigor/
+harmony/.idea/
+harmony/.sign/
+harmony/entry/build/
+# ── 迁移过程暂存 ──
+docs-outer-staged/
+desktop-inner-build/
+pre-merge-backup-*/

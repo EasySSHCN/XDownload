@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Security Policy — XDownload</title>
+  <meta name="description" content="XDownload security policy: vulnerability reporting (security@xdownload.cn), supported versions, the Ed25519 upgrade signature / theme sandbox / RPC auth baseline, and data privacy notes.">
+<link rel="icon" href="../assets/img/icon.png" type="image/png">
+  <script>(function(){try{var t=localStorage.getItem("xd.site-theme");if(t!=="light"&&t!=="dark"){t=(window.matchMedia&&window.matchMedia("(prefers-color-scheme: light)").matches)?"light":"dark";}document.documentElement.setAttribute("data-theme",t);}catch(e){document.documentElement.setAttribute("data-theme","dark");}})();</script>
+  <link rel="stylesheet" href="../assets/css/style.css?v=41">
+  <link rel="canonical" href="https://xdownload.cn/en/security.html" />
+  <link rel="alternate" hreflang="x-default" href="https://xdownload.cn/en/security.html" />
+  <link rel="alternate" hreflang="zh-CN" href="https://xdownload.cn/security.html" />
+  <link rel="alternate" hreflang="en" href="https://xdownload.cn/en/security.html" />
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="XDownload">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:title" content="Security Policy — XDownload">
+  <meta property="og:description" content="XDownload security policy: vulnerability reporting (security@xdownload.cn), supported versions, the Ed25519 upgrade signature / theme sandbox / RPC auth baseline, and data privacy notes.">
+  <meta property="og:url" content="https://xdownload.cn/en/security.html">
+  <meta property="og:image" content="https://xdownload.cn/assets/img/og-cover.png">
+  <meta property="og:image:alt" content="XDownload">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Security Policy — XDownload">
+  <meta name="twitter:description" content="XDownload security policy: vulnerability reporting (security@xdownload.cn), supported versions, the Ed25519 upgrade signature / theme sandbox / RPC auth baseline, and data privacy notes.">
+  <meta name="twitter:image" content="https://xdownload.cn/assets/img/og-cover.png">
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="nav-inner">
+      <a class="logo" href="index.html" aria-label="XDownload home">
+        <img src="../assets/img/icon.png" width="30" height="30" alt="" style="display:block;border-radius:7px;">
+        XDownload <span class="ver-badge" data-version>v1.1.2</span>
+      </a>
+      <button class="nav-toggle" aria-label="Open menu" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+      <button class="theme-toggle" type="button" aria-label="切换到亮色主题" title="切换亮 / 暗 主题">
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+      <nav class="nav-links">
+        <a href="index.html">Home</a>
+        <a href="features.html">Features</a>
+        <a href="download.html">Download</a>
+        <a href="docs.html">Docs</a>
+        <a href="migrate.html">Migration Guide</a>
+        <a href="compare.html">Compare</a>
+
+        <a href="changelog.html">Changelog</a>
+        <a href="faq.html">FAQ</a>
+        <a href="security.html">Security</a>
+                <a href="../gw-admin.html">Cloud Gateway Portal</a>
+<a class="lang-switch" href="../index.html" hreflang="zh-CN" lang="zh-CN" title="切换到中文">中文</a>
+      </nav>
+    </div>
+  </header>
+  <section class="page-header">
+    <div class="container">
+      <h1>Security Policy</h1>
+      <p>We take the security of XDownload and its users seriously. Found a vulnerability? Report it privately through this page — please do not disclose publicly.</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <h2 class="section-title">Reporting vulnerabilities</h2>
+      <p style="margin:14px 0;"><code style="font-size:1rem;padding:6px 14px;">security@xdownload.cn</code> <span style="color:var(--text-dim);font-size:.88rem;">(placeholder mailbox; the project SECURITY.md prevails until it goes live)</span></p>
+      <p>Please include:</p>
+      <ul style="color:var(--text-dim);">
+        <li>Vulnerability type and impact assessment (remote exploitability, affected versions)</li>
+        <li>Reproduction steps and a minimal PoC</li>
+        <li>Your preferred disclosure timeline</li>
+      </ul>
+      <p style="margin:14px 0;"><strong>You can also report in-app</strong>: feedback submitted from the XDownload client reaches the team directly (transmitted as an <strong>encrypted envelope</strong>).</p>
+    </div>
+  </section>
+
+  <section class="section section-alt">
+    <div class="container">
+      <h2 class="section-title">Security baseline</h2>
+      <div class="table-wrap">
+        <table>
+          <tbody>
+            <tr><td>Upgrade path</td><td>Packages are verified with an <strong>Ed25519 signature</strong>; failures are rejected; self-replacement runs via a batch script and survives app exit</td></tr>
+            <tr><td>Transport</td><td>HTTPS for download tasks; feedback / telemetry uploaded as <strong>encrypted envelopes</strong></td></tr>
+            <tr><td>Theme sandbox</td><td>Theme packs (<code>override.css</code>) may only override <code>var(--xd-*)</code> variables — scripts, @import and external links are forbidden</td></tr>
+            <tr><td>RPC auth</td><td>Bearer / params token auth; the RPC listens on <code>127.0.0.1:16800</code> only</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <h2 class="section-title">Data &amp; privacy</h2>
+      <div class="table-wrap">
+        <table>
+          <tbody>
+            <tr><td>Data collection</td><td>Version and device statistics (CPU / memory / disk / GPU / language, completed in v1.0.3), uploaded as encrypted envelopes to improve the product</td></tr>
+            <tr><td>Feedback channel</td><td>In-app feedback entry, encrypted envelopes to the site backend</td></tr>
+            <tr><td>Local data</td><td>Download history, the resume DB and BT state live only in the local cache folder; credential-like data is never written in plain text</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="callout callout-warn">
+        XDownload is iterating quickly; avoid relying on it for critical production distribution just yet, and keep it up to date. Security advisories are published via the site changelog and this page.
+      </div>
+    </div>
+  </section>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a class="logo" href="index.html">
+            <img src="../assets/img/icon.png" width="26" height="26" alt="" style="display:block;border-radius:7px;">
+            XDownload
+          </a>
+          <p>A cross-platform multi-threaded download manager / download accelerator. Single-file Go + Tauri 2 architecture, MIT license — every download faster and under your control.</p>
+          <p class="footer-lang">中文版: <a href="../index.html" hreflang="zh-CN" lang="zh-CN">简体中文</a></p>
+        </div>
+        <div class="footer-col">
+          <h4>Product</h4>
+          <a href="index.html">Home</a>
+          <a href="features.html">Features</a>
+          <a href="download.html">Download</a>
+          <a href="changelog.html">Changelog</a>
+          <a href="docs.html">Documentation</a>
+        </div>
+        <div class="footer-col">
+          <h4>Resources</h4>
+          <a href="https://github.com/EasySSHCN/XDownload" target="_blank" rel="noopener">GitHub Repo ↗</a>
+          <a href="https://gitee.com/easyssh/XDownload" target="_blank" rel="noopener">Gitee Repo ↗</a>
+          <a href="https://xdownload.cn/en/download.html">Releases</a>
+          <a href="https://xdownload.cn/en/changelog.html">Release History</a>
+          <a href="docs.html">RPC API Docs</a>
+          <a href="migrate.html">Migration Guide</a>
+          <a href="compare.html">Compare</a>
+
+          <a href="faq.html">FAQ</a>
+          <a href="security.html">Security Policy</a>
+        </div>
+        <div class="footer-col">
+          <h4>Community</h4>
+          <a href="contributing.html">Contributing</a>
+          <a href="faq.html">Feedback</a>
+          <a href="docs.html">Docs &amp; Discussion</a>
+          <a href="license.html">MIT License</a>
+        </div>
+      </div>
+      
+      <div class="friend-links" style="border-top:1px solid var(--border);margin-top:16px;padding-top:12px;text-align:center;color:var(--text-dim);font-size:13px;">Friendly links: <a href="https://easyrdp.cn/" target="_blank" rel="noopener">EasyRDP</a> · <a href="https://easyssh.cn/" target="_blank" rel="noopener">EasySSH</a> · <a href="https://jmail.cn/" target="_blank" rel="noopener">Jmail</a></div>
+<div class="footer-bottom">
+        <span>© <span data-year>2026</span> XDownload Contributors · Released under the MIT license<span data-site-ver></span></span>
+        <span>ICP placeholder: 京ICP备XXXXXXXX号</span>
+      <a class="lang-switch" href="../index.html" style="color:var(--text-dim);text-decoration:none;">🌐 简体中文</a></div>
+    </div>
+  </footer>
+
+  <script src="../assets/js/main.js?v=51"></script>
+</body>
+</html>

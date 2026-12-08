@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Features — XDownload</title>
+  <meta name="description" content="XDownload feature domains: dynamic segmentation engine, WebUI & browser takeover, BitTorrent/magnet, aria2-compatible RPC, online upgrade and theme/config system, with an MVP / V1 / V2 roadmap for this open-source download manager.">
+<link rel="icon" href="../assets/img/icon.png" type="image/png">
+  <script>(function(){try{var t=localStorage.getItem("xd.site-theme");if(t!=="light"&&t!=="dark"){t=(window.matchMedia&&window.matchMedia("(prefers-color-scheme: light)").matches)?"light":"dark";}document.documentElement.setAttribute("data-theme",t);}catch(e){document.documentElement.setAttribute("data-theme","dark");}})();</script>
+  <link rel="stylesheet" href="../assets/css/style.css?v=41">
+  <link rel="canonical" href="https://xdownload.cn/en/features.html" />
+  <link rel="alternate" hreflang="x-default" href="https://xdownload.cn/en/features.html" />
+  <link rel="alternate" hreflang="zh-CN" href="https://xdownload.cn/features.html" />
+  <link rel="alternate" hreflang="en" href="https://xdownload.cn/en/features.html" />
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="XDownload">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:title" content="Features — XDownload">
+  <meta property="og:description" content="XDownload feature domains: dynamic segmentation engine, WebUI & browser takeover, BitTorrent/magnet, aria2-compatible RPC, online upgrade and theme/config system, with an MVP / V1 / V2 roadmap for this open-source download manager.">
+  <meta property="og:url" content="https://xdownload.cn/en/features.html">
+  <meta property="og:image" content="https://xdownload.cn/assets/img/og-cover.png">
+  <meta property="og:image:alt" content="XDownload">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Features — XDownload">
+  <meta name="twitter:description" content="XDownload feature domains: dynamic segmentation engine, WebUI & browser takeover, BitTorrent/magnet, aria2-compatible RPC, online upgrade and theme/config system, with an MVP / V1 / V2 roadmap for this open-source download manager.">
+  <meta name="twitter:image" content="https://xdownload.cn/assets/img/og-cover.png">
+  <script type="application/ld+json">
+  {"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "XDownload", "operatingSystem": "Windows 10/11", "applicationCategory": "UtilitiesApplication", "softwareVersion": "1.1.3", "license": "https://opensource.org/licenses/MIT", "description": "XDownload is a 100% open source (MIT) cross-platform multi-threaded download manager built on Go + Tauri 2. Windows build available now.", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "url": "https://xdownload.cn/en/"}
+  </script>
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="nav-inner">
+      <a class="logo" href="index.html" aria-label="XDownload home">
+        <img src="../assets/img/icon.png" width="30" height="30" alt="" style="display:block;border-radius:7px;">
+        XDownload <span class="ver-badge" data-version>v1.1.2</span>
+      </a>
+      <button class="nav-toggle" aria-label="Open menu" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+      <button class="theme-toggle" type="button" aria-label="切换到亮色主题" title="切换亮 / 暗 主题">
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+      <nav class="nav-links">
+        <a href="index.html">Home</a>
+        <a href="features.html">Features</a>
+        <a href="download.html">Download</a>
+        <a href="docs.html">Docs</a>
+        <a href="migrate.html">Migration Guide</a>
+        <a href="compare.html">Compare</a>
+
+        <a href="changelog.html">Changelog</a>
+        <a href="faq.html">FAQ</a>
+        <a href="security.html">Security</a>
+                <a href="../gw-admin.html">Cloud Gateway Portal</a>
+<a class="lang-switch" href="../index.html" hreflang="zh-CN" lang="zh-CN" title="切换到中文">中文</a>
+      </nav>
+    </div>
+  </header>
+  <section class="page-header">
+    <div class="container">
+      <h1>Features</h1>
+      <p>Six feature domains cover personal and power-user download scenarios: F1–F4 and F6 are shipped (see the roadmap below); remote frontend ecosystem and protocol expansions are scheduled for later versions.</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+
+      <div class="card" style="margin-bottom:22px;">
+        <div class="icon">🚀</div>
+        <h3>F1 · Dynamic Segmentation Engine</h3>
+        <p>
+          The engine is the core of XDownload: HTTP(S) / FTP tasks use <strong>IDM-style dynamic segmentation</strong>, adapting between 4 and 32 connections per task;
+          failed segments retry with <strong>exponential backoff</strong>; resume state is flushed to disk every 5 seconds — killed processes and power loss never lose progress.
+        </p>
+        <ul>
+          <li>Dynamic segmentation: adaptive 4→32 connections</li>
+          <li>Exponential-backoff retries survive network jitter</li>
+          <li>Resume state on disk every 5 s</li>
+          <li>Configurable download and cache folders (cache migration carries the resume DB and BT state)</li>
+        </ul>
+      </div>
+
+      <div class="card" style="margin-bottom:22px;">
+        <div class="icon">🖥</div>
+        <h3>F2 · WebUI &amp; Browser Takeover</h3>
+        <p>
+          A built-in <strong>WebUI</strong> ships dark / light themes and four languages (Simplified Chinese / Traditional Chinese / English / 한국어);
+          a companion <strong>MV3 browser extension</strong> takes over browser downloads in one click — download clicks on the web go straight to XDownload.
+        </p>
+        <ul>
+          <li>Built-in WebUI: dark &amp; light themes, four languages</li>
+          <li>MV3 extension: one-click browser takeover</li>
+          <li>Task management: pause / resume / delete, open download folder</li>
+        </ul>
+      </div>
+
+      <div class="card" style="margin-bottom:22px;">
+        <div class="icon">🧲</div>
+        <h3>F3 · BitTorrent / Magnet</h3>
+        <p>
+          The BT layer uses the anacrolix engine: <strong>DHT / LPD / PEX</strong> all enabled, magnet links added directly;
+          magnets automatically merge 8 public trackers to speed up metadata; the seeding ratio is configurable.
+        </p>
+        <ul>
+          <li>Direct magnet adding</li>
+          <li>Automatic public-tracker merging (faster metadata)</li>
+          <li>Configurable seeding ratio</li>
+          <li>Folder picker: disk label / capacity display, sortable columns</li>
+        </ul>
+      </div>
+
+      <div class="card" style="margin-bottom:22px;">
+        <div class="icon">🔌</div>
+        <h3 id="f4">F4 · aria2-Compatible RPC</h3>
+        <p>
+          A built-in <strong>aria2-compatible RPC subset</strong> (<code>http://127.0.0.1:16800/jsonrpc</code>):
+          existing frontends like AriaNg and Motrix drive XDownload directly, with task state pushed live over WebSocket.
+        </p>
+        <ul>
+          <li>Methods: addUri / remove / pause / unpause / tellActive / tellWaiting / tellStopped / getGlobalStat</li>
+          <li>Auth: Bearer token or params[0] = "token:&lt;token&gt;"</li>
+          <li>Live WebSocket push</li>
+          <li>📖 See <a href="docs.html">Docs · RPC</a></li>
+        </ul>
+      </div>
+
+      <div class="card" style="margin-bottom:22px;">
+        <div class="icon">⬆</div>
+        <h3>F5 · Online Upgrade <span class="badge badge-blue">Shipped</span></h3>
+        <p>
+          The upgrade path is safe by construction: packages are verified with an <strong>Ed25519 signature</strong>, then the single file
+          <strong>self-replaces</strong> — no reinstall required; the site's latest channel always serves the newest stable build.
+        </p>
+        <ul>
+          <li>Ed25519 signature verification</li>
+          <li>Single-file self-replacement (stable OTA flow)</li>
+          <li>Site-side version sync gate</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <div class="icon">🎨</div>
+        <h3>F6 · Themes &amp; Config as Code</h3>
+        <p>
+          Theme packs follow a <strong>simplified spec v1.0</strong>: <code>themes/&lt;name&gt;/override.css</code> may only override
+          <code>var(--xd-*)</code> variables — scripts and external links are forbidden; configuration merges three layers (defaults → user → CLI).
+        </p>
+        <ul>
+          <li>Theme packs: override.css, var(--xd-*) only; no script / @import / external links</li>
+          <li>themes/active.txt selects the active theme (default = built-in)</li>
+          <li>Three-layer config merge: defaults → user → CLI</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Roadmap ===== -->
+  <section class="section">
+    <div class="container">
+      <h2 class="section-title">Roadmap</h2>
+      <p class="section-desc">Progress is organized by feature domain (F1–F6): the MVP scope is fully shipped; V1/V2 enhancements roll out in batches (see badges).</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Domain</th><th>MVP (v1.1.2)</th><th>V1</th><th>V2</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>F1 Segmentation engine</td><td><span class="badge badge-green">✅ Shipped</span> 4→32 split / resume on disk</td><td><span class="badge badge-blue">v1.1.2</span> Speed limits &amp; scheduling</td><td><span class="badge badge-blue">Planned</span> More protocols (ed2k …)</td></tr>
+            <tr><td>F2 WebUI &amp; takeover</td><td><span class="badge badge-green">✅ Shipped</span> WebUI + MV3 extension</td><td><span class="badge badge-blue">v1.1.2</span> Bulk task operations</td><td><span class="badge badge-blue">Planned</span> Rule-based auto sorting</td></tr>
+            <tr><td>F3 BT / magnet</td><td><span class="badge badge-green">✅ Shipped</span> DHT/LPD/PEX + tracker merging</td><td><span class="badge badge-blue">v1.1.2</span> Configurable seeding</td><td><span class="badge badge-blue">Planned</span> Torrent library management</td></tr>
+            <tr><td>F4 aria2 RPC</td><td><span class="badge badge-green">✅ Shipped</span> RPC subset + WS push</td><td><span class="badge badge-blue">v1.1.2</span> More aria2 methods</td><td><span class="badge badge-blue">Planned</span> Remote RPC (cross-machine)</td></tr>
+            <tr><td>F5 Online upgrade</td><td><span class="badge badge-green">✅ Shipped</span> Ed25519 verify + self-replace</td><td><span class="badge badge-blue">v1.1.2</span> Incremental updates</td><td><span class="badge badge-blue">Planned</span> Channels (stable / beta)</td></tr>
+            <tr><td>F6 Themes &amp; config</td><td><span class="badge badge-green">✅ Shipped</span> Theme spec v1.0 + 3-layer merge</td><td><span class="badge badge-blue">v1.1.2</span> In-app theme install</td><td><span class="badge badge-blue">Planned</span> Config cloud sync</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="callout">
+        The roadmap is planning material and may change with community feedback. Suggestions on priorities are welcome via the app's feedback entry or the site pages.
+      </div>
+    </div>
+  </section>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a class="logo" href="index.html">
+            <img src="../assets/img/icon.png" width="26" height="26" alt="" style="display:block;border-radius:7px;">
+            XDownload
+          </a>
+          <p>A cross-platform multi-threaded download manager / download accelerator. Single-file Go + Tauri 2 architecture, MIT license — every download faster and under your control.</p>
+          <p class="footer-lang">中文版: <a href="../index.html" hreflang="zh-CN" lang="zh-CN">简体中文</a></p>
+        </div>
+        <div class="footer-col">
+          <h4>Product</h4>
+          <a href="index.html">Home</a>
+          <a href="features.html">Features</a>
+          <a href="download.html">Download</a>
+          <a href="changelog.html">Changelog</a>
+          <a href="docs.html">Documentation</a>
+        </div>
+        <div class="footer-col">
+          <h4>Resources</h4>
+          <a href="https://github.com/EasySSHCN/XDownload" target="_blank" rel="noopener">GitHub Repo ↗</a>
+          <a href="https://gitee.com/easyssh/XDownload" target="_blank" rel="noopener">Gitee Repo ↗</a>
+          <a href="https://xdownload.cn/en/download.html">Releases</a>
+          <a href="https://xdownload.cn/en/changelog.html">Release History</a>
+          <a href="docs.html">RPC API Docs</a>
+          <a href="migrate.html">Migration Guide</a>
+          <a href="compare.html">Compare</a>
+
+          <a href="faq.html">FAQ</a>
+          <a href="security.html">Security Policy</a>
+        </div>
+        <div class="footer-col">
+          <h4>Community</h4>
+          <a href="contributing.html">Contributing</a>
+          <a href="faq.html">Feedback</a>
+          <a href="docs.html">Docs &amp; Discussion</a>
+          <a href="license.html">MIT License</a>
+        </div>
+      </div>
+      
+      <div class="friend-links" style="border-top:1px solid var(--border);margin-top:16px;padding-top:12px;text-align:center;color:var(--text-dim);font-size:13px;">Friendly links: <a href="https://easyrdp.cn/" target="_blank" rel="noopener">EasyRDP</a> · <a href="https://easyssh.cn/" target="_blank" rel="noopener">EasySSH</a> · <a href="https://jmail.cn/" target="_blank" rel="noopener">Jmail</a></div>
+<div class="footer-bottom">
+        <span>© <span data-year>2026</span> XDownload Contributors · Released under the MIT license<span data-site-ver></span></span>
+        <span>ICP placeholder: 京ICP备XXXXXXXX号</span>
+      <a class="lang-switch" href="../index.html" style="color:var(--text-dim);text-decoration:none;">🌐 简体中文</a></div>
+    </div>
+  </footer>
+
+  <script src="../assets/js/main.js?v=51"></script>
+</body>
+</html>

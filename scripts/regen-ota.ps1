@@ -32,14 +32,14 @@ param(
     [string]$ManifestPrivKey = ''
 )
 $ErrorActionPreference = 'Stop'
-$root = Split-Path (Split-Path $PSScriptRoot -Parent) -Parent
+$root = Split-Path $PSScriptRoot -Parent   # 甲迁移 2026-12-08: 单仓上提后 scripts 父=仓库根（原两级上=外层根口径作废）
 $dist = Join-Path $root "dist\v$Version"
 
 # --- go 工具链（xd-tools sign-manifest / verify-manifest 调用）---
 $env:GOTOOLCHAIN = 'auto'
 if (Get-Command go -ErrorAction SilentlyContinue) { $go = 'go' }
-$xdTools = Join-Path $root 'XDownload\xd-tools.exe'
-if (-not (Test-Path $xdTools)) { throw '未找到 XDownload\xd-tools.exe（先跑 build-single-portable 构建）' }
+$xdTools = Join-Path $root 'xd-tools.exe'  # 甲迁移 2026-12-08: 上提后仓根直取
+if (-not (Test-Path $xdTools)) { throw '未找到 xd-tools.exe（仓根，先跑 build-single-portable 构建）（先跑 build-single-portable 构建）' }
 
 if (-not $ManifestPrivKey) { $ManifestPrivKey = $env:XDOWNLOAD_OTA_MANIFEST_PRIVKEY }
 if (-not $ManifestPrivKey) {

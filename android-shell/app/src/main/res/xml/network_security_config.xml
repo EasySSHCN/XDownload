@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  网络安全配置：
+  - 仅 127.0.0.1（引擎内置 WebUI/RPC）允许明文 HTTP；
+  - 未声明 base-config → 平台默认（targetSdk>=28 为 cleartextTrafficPermitted=false），
+    即其余所有域名一律 HTTPS，明文请求被 WebView 直接拒绝。
+-->
+<network-security-config>
+    <domain-config cleartextTrafficPermitted="true">
+        <domain includeSubdomains="false">127.0.0.1</domain>
+    </domain-config>
+</network-security-config>

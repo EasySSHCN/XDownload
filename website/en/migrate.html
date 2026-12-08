@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Migration guide: IDM / FDM / Motrix / browser downloads to XDownload — XDownload</title>
+  <meta name="description" content="XDownload migration guide: bulk link import, seamless aria2-compatible RPC takeover of AriaNg/Motrix, one-click MV3 browser takeover — covering IDM / FDM / Motrix / browser download migration scenarios and FAQs.">
+<link rel="icon" href="../assets/img/icon.png" type="image/png">
+  <script>(function(){try{var t=localStorage.getItem("xd.site-theme");if(t!=="light"&&t!=="dark"){t=(window.matchMedia&&window.matchMedia("(prefers-color-scheme: light)").matches)?"light":"dark";}document.documentElement.setAttribute("data-theme",t);}catch(e){document.documentElement.setAttribute("data-theme","dark");}})();</script>
+  <link rel="stylesheet" href="../assets/css/style.css?v=41">
+  <link rel="canonical" href="https://xdownload.cn/en/migrate.html" />
+  <link rel="alternate" hreflang="x-default" href="https://xdownload.cn/en/migrate.html" />
+  <link rel="alternate" hreflang="zh-CN" href="https://xdownload.cn/migrate.html" />
+  <link rel="alternate" hreflang="en" href="https://xdownload.cn/en/migrate.html" />
+  <meta property="og:title" content="Migration guide: IDM / FDM / Motrix / browser downloads to XDownload — XDownload">
+  <meta property="og:description" content="XDownload migration guide: bulk task import, seamless RPC takeover, one-click browser takeover.">
+  <meta property="og:url" content="https://xdownload.cn/en/migrate.html">
+  <meta property="og:site_name" content="XDownload">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:image" content="https://xdownload.cn/assets/img/og-cover.png">
+  <meta property="og:image:alt" content="XDownload">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Migration guide: IDM / FDM / Motrix / browser downloads to XDownload — XDownload">
+  <meta name="twitter:description" content="XDownload migration guide: bulk link import, seamless aria2-compatible RPC takeover of AriaNg/Motrix, one-click MV3 browser takeover — covering IDM / FDM / Motrix / browser download migration scenarios and FAQs.">
+  <meta name="twitter:image" content="https://xdownload.cn/assets/img/og-cover.png">
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="nav-inner">
+      <a class="logo" href="index.html" aria-label="XDownload home">
+        <img src="../assets/img/icon.png" width="30" height="30" alt="" style="display:block;border-radius:7px;">
+        XDownload <span class="ver-badge" data-version>v1.1.2</span>
+      </a>
+      <button class="nav-toggle" aria-label="Open menu" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+      <button class="theme-toggle" type="button" aria-label="切换到亮色主题" title="切换亮 / 暗 主题">
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+      <nav class="nav-links">
+        <a href="index.html">Home</a>
+        <a href="features.html">Features</a>
+        <a href="download.html">Download</a>
+        <a href="docs.html">Docs</a>
+        <a href="migrate.html">Migration Guide</a>
+        <a href="compare.html">Compare</a>
+
+        <a href="changelog.html">Changelog</a>
+        <a href="faq.html">FAQ</a>
+        <a href="security.html">Security</a>
+                <a href="../gw-admin.html">Cloud Gateway Portal</a>
+<a class="lang-switch" href="../index.html" hreflang="zh-CN" lang="zh-CN" title="切换到中文">中文</a>
+      </nav>
+    </div>
+  </header>
+  <section class="page-header">
+    <div class="container">
+      <h1>Migration guide: from IDM / FDM / Motrix / browser downloads to XDownload</h1>
+      <p class="section-desc">Moving from IDM / FDM / Motrix / built-in browser downloads · bulk link import + seamless RPC takeover, your workflow stays intact</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <nav style="color:var(--text-dim);font-size:.92rem;margin-bottom:26px;">
+        <a href="#import">1. Tasks &amp; settings</a> ·
+        <a href="#browser">2. Browser takeover</a> ·
+        <a href="#rpc">3. RPC frontends</a> ·
+        <a href="#others">4. Notes for other tools</a>
+      </nav>
+      <p>XDownload is built on <strong>Go + Tauri 2</strong> as a portable Windows single file: dynamic multi-threaded segmentation (4→32 connections), resumable downloads (state on disk every 5 s),
+      BitTorrent / magnet (DHT / LPD / PEX), an <strong>aria2-compatible RPC</strong> and <strong>MV3 browser takeover</strong>.
+      With bulk link import and RPC frontend support, nearly every migration avoids manual re-entry.</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>From</th><th>Migration path</th><th>History migrated?</th></tr></thead>
+          <tbody>
+            <tr><td>IDM (Internet Download Manager)</td><td>No universal export format; bulk-paste site links into XDownload — segmentation behavior aligns (adaptive 4→32 connections)</td><td>History not migrated; new tasks get multi-threaded segmentation immediately</td></tr>
+            <tr><td>FDM (Free Download Manager)</td><td>Import links in bulk; re-add BT tasks via .torrent / magnet (DHT finds peers automatically)</td><td>HTTP links migrate; BT seeding state must be re-fetched</td></tr>
+            <tr><td>Motrix / Aria2</td><td>Zero cost: XDownload ships an aria2-compatible RPC — point AriaNg / Motrix at <code>127.0.0.1:16800</code></td><td>Seamless via RPC; your frontend habits are preserved</td></tr>
+            <tr><td>Built-in browser download</td><td>Install the MV3 extension for one-click takeover: download clicks on the web go to XDownload with multi-threading and resume</td><td>New downloads flow into XDownload automatically</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <h2 id="import">1. Tasks &amp; settings</h2>
+      <p>Most download managers have no universal task export, so XDownload's strategy is "bulk link import + behavior alignment":</p>
+      <ol>
+        <li><strong>Collect links</strong>: copy task URLs from the old tool (or browser history) and paste multiple lines into a new XDownload batch task.</li>
+        <li><strong>Configure paths</strong>: point the download folder at your old download directory in Settings — existing files slot right in; the cache folder is configurable too.</li>
+        <li><strong>Rely on resume</strong>: re-add unfinished tasks — dynamic segmentation + resumable downloads (state on disk every 5 s) recover progress quickly.</li>
+      </ol>
+      <div class="callout">💡 <strong>Coming from IDM</strong>: XDownload's engine follows the same "many connections per task, more connections on slow sources" strategy with zero manual tuning; browser takeover behaves like IDM's browser integration.</div>
+
+      <h2 id="browser">2. Browser takeover</h2>
+      <p>The companion <strong>MV3 extension</strong> takes over browser downloads in one click: big files enter the multi-threaded segmentation channel automatically and your browser's download list stops piling up half-finished files.</p>
+
+      <h2 id="rpc">3. RPC frontends</h2>
+      <p>Already using AriaNg / Motrix? Keep your habits: XDownload ships an <strong>aria2-compatible RPC</strong> (<code>http://127.0.0.1:16800/jsonrpc</code>) — point the frontend at local port 16800 and task state streams live over WebSocket.</p>
+<pre><span class="cm"># AriaNg / Motrix RPC settings</span>
+Host: 127.0.0.1   Port: 16800   Protocol: http   Path: /jsonrpc
+Auth: Token (see Settings)</pre>
+
+      <h2 id="others">4. Notes for other tools</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Your old habit</th><th>XDownload equivalent</th><th>Migration note</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Manual thread/connection counts</strong></td><td>Adaptive dynamic segmentation: 4→32 connections with exponential-backoff retries</td><td>No manual tuning; defaults are already optimal</td></tr>
+            <tr><td><strong>BT / magnet</strong></td><td>anacrolix engine, DHT / LPD / PEX on, direct magnets, automatic tracker merging</td><td>Seeding ratio configurable; BT state follows the cache folder</td></tr>
+            <tr><td><strong>Switching machines</strong></td><td>Portable single file: copy the exe + migrate the cache folder</td><td>Resume DB and BT state migrate with the cache folder</td></tr>
+            <tr><td><strong>Upgrade anxiety</strong></td><td>Online upgrade: Ed25519 signature + single-file self-replacement</td><td>No reinstall needed</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="callout callout-warn">⚠️ Some sites throttle multi-threaded downloads. XDownload adapts across 4→32 connections by default; against aggressive throttling, lower concurrency or fall back to a single connection per site rule.</div>
+    </div>
+  </section>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a class="logo" href="index.html">
+            <img src="../assets/img/icon.png" width="26" height="26" alt="" style="display:block;border-radius:7px;">
+            XDownload
+          </a>
+          <p>A cross-platform multi-threaded download manager / download accelerator. Single-file Go + Tauri 2 architecture, MIT license — every download faster and under your control.</p>
+          <p class="footer-lang">中文版: <a href="../index.html" hreflang="zh-CN" lang="zh-CN">简体中文</a></p>
+        </div>
+        <div class="footer-col">
+          <h4>Product</h4>
+          <a href="index.html">Home</a>
+          <a href="features.html">Features</a>
+          <a href="download.html">Download</a>
+          <a href="changelog.html">Changelog</a>
+          <a href="docs.html">Documentation</a>
+        </div>
+        <div class="footer-col">
+          <h4>Resources</h4>
+          <a href="https://github.com/EasySSHCN/XDownload" target="_blank" rel="noopener">GitHub Repo ↗</a>
+          <a href="https://gitee.com/easyssh/XDownload" target="_blank" rel="noopener">Gitee Repo ↗</a>
+          <a href="https://xdownload.cn/en/download.html">Releases</a>
+          <a href="https://xdownload.cn/en/changelog.html">Release History</a>
+          <a href="docs.html">RPC API Docs</a>
+          <a href="migrate.html">Migration Guide</a>
+          <a href="compare.html">Compare</a>
+
+          <a href="faq.html">FAQ</a>
+          <a href="security.html">Security Policy</a>
+        </div>
+        <div class="footer-col">
+          <h4>Community</h4>
+          <a href="contributing.html">Contributing</a>
+          <a href="faq.html">Feedback</a>
+          <a href="docs.html">Docs &amp; Discussion</a>
+          <a href="license.html">MIT License</a>
+        </div>
+      </div>
+      
+      <div class="friend-links" style="border-top:1px solid var(--border);margin-top:16px;padding-top:12px;text-align:center;color:var(--text-dim);font-size:13px;">Friendly links: <a href="https://easyrdp.cn/" target="_blank" rel="noopener">EasyRDP</a> · <a href="https://easyssh.cn/" target="_blank" rel="noopener">EasySSH</a> · <a href="https://jmail.cn/" target="_blank" rel="noopener">Jmail</a></div>
+<div class="footer-bottom">
+        <span>© <span data-year>2026</span> XDownload Contributors · Released under the MIT license<span data-site-ver></span></span>
+        <span>ICP placeholder: 京ICP备XXXXXXXX号</span>
+      <a class="lang-switch" href="../index.html" style="color:var(--text-dim);text-decoration:none;">🌐 简体中文</a></div>
+    </div>
+  </footer>
+
+  <script src="../assets/js/main.js?v=51"></script>
+</body>
+</html>

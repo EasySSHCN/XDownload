@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Download — XDownload v1.4.5</title>
+  <meta name="description" content="Download XDownload v1.4.5: Windows x64 portable single file (official direct link on api.xdownload.cn, ~22 MB), with SHA256 verification, the latest channel and Ed25519 signature verification.">
+<link rel="icon" href="../assets/img/icon.png" type="image/png">
+  <script>(function(){try{var t=localStorage.getItem("xd.site-theme");if(t!=="light"&&t!=="dark"){t=(window.matchMedia&&window.matchMedia("(prefers-color-scheme: light)").matches)?"light":"dark";}document.documentElement.setAttribute("data-theme",t);}catch(e){document.documentElement.setAttribute("data-theme","dark");}})();</script>
+  <link rel="stylesheet" href="../assets/css/style.css?v=42">
+  <link rel="canonical" href="https://xdownload.cn/en/download.html" />
+  <link rel="alternate" hreflang="x-default" href="https://xdownload.cn/en/download.html" />
+  <link rel="alternate" hreflang="zh-CN" href="https://xdownload.cn/download.html" />
+  <link rel="alternate" hreflang="en" href="https://xdownload.cn/en/download.html" />
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="XDownload">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:title" content="Download — XDownload v1.4.5">
+  <meta property="og:description" content="Download XDownload v1.4.5: Windows x64 portable single file (official direct link on api.xdownload.cn, ~22 MB), with SHA256 verification, the latest channel and Ed25519 signature verification.">
+  <meta property="og:url" content="https://xdownload.cn/en/download.html">
+  <meta property="og:image" content="https://xdownload.cn/assets/img/og-cover.png">
+  <meta property="og:image:alt" content="XDownload">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Download — XDownload v1.4.5">
+  <meta name="twitter:description" content="Download XDownload v1.4.5: Windows x64 portable single file (official direct link on api.xdownload.cn, ~22 MB), with SHA256 verification, the latest channel and Ed25519 signature verification.">
+  <meta name="twitter:image" content="https://xdownload.cn/assets/img/og-cover.png">
+  <script type="application/ld+json">
+  {"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "XDownload", "operatingSystem": "Windows 10/11", "applicationCategory": "UtilitiesApplication", "softwareVersion": "1.3.2", "license": "https://opensource.org/licenses/MIT", "description": "XDownload is a 100% open source (MIT) cross-platform multi-threaded download manager built on single-process Go + WebView2. Windows build available now.", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "url": "https://xdownload.cn/en/"}
+  </script>
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="nav-inner">
+      <a class="logo" href="index.html" aria-label="XDownload home">
+        <img src="../assets/img/icon.png" width="30" height="30" alt="" style="display:block;border-radius:7px;">
+        XDownload <span class="ver-badge" data-version>v1.4.5</span>
+      </a>
+      <button class="nav-toggle" aria-label="Open menu" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+      <button class="theme-toggle" type="button" aria-label="切换到亮色主题" title="切换亮 / 暗 主题">
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+      <nav class="nav-links">
+        <a href="index.html">Home</a>
+        <a href="features.html">Features</a>
+        <a href="download.html">Download</a>
+        <a href="docs.html">Docs</a>
+        <a href="migrate.html">Migration Guide</a>
+        <a href="compare.html">Compare</a>
+
+        <a href="changelog.html">Changelog</a>
+        <a href="faq.html">FAQ</a>
+        <a href="security.html">Security</a>
+                <a href="../gw-admin.html">Cloud Gateway Portal</a>
+<a class="lang-switch" href="../index.html" hreflang="zh-CN" lang="zh-CN" title="切换到中文">中文</a>
+      </nav>
+    </div>
+  </header>
+  <section class="page-header">
+    <div class="container">
+      <h1>Download XDownload</h1>
+      <p class="section-desc">Current version <strong data-version>v1.4.5</strong>: Windows x64 portable single file (~24.2 MB); other platforms planned — cadence on this page and in the changelog. Build instructions in <a href="contributing.html">Contributing</a>.</p>
+    </div>
+  </section>
+
+  <style>
+    /* Download cards: colors come from site :root variables, adapting to both themes */
+    .dl-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px; margin: 8px 0 18px; }
+    .dl-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px; padding: 22px 20px; display: flex; flex-direction: column; gap: 10px; transition: transform .15s ease, box-shadow .15s ease; }
+    .dl-card:hover { transform: translateY(-3px); box-shadow: 0 8px 24px rgba(0,0,0,.25); }
+    .dl-icon { font-size: 30px; line-height: 1; }
+    .dl-card h3 { margin: 2px 0 0; font-size: 16px; color: var(--text); }
+    .dl-file { font-family: var(--mono, Consolas, monospace); font-size: 12.5px; color: var(--text-dim); word-break: break-all; }
+    .dl-meta { font-size: 13px; color: var(--text-dim); }
+    .sha-box { display: flex; align-items: center; gap: 8px; margin-top: auto; padding: 8px 10px; background: var(--bg-soft); border: 1px solid var(--border); border-radius: 8px; }
+    .sha-box code { font-size: 11px; word-break: break-all; flex: 1; color: var(--text-dim); }
+    .copy-btn { flex-shrink: 0; border: 1px solid var(--border); background: transparent; color: var(--text); border-radius: 6px; padding: 3px 10px; font-size: 12px; cursor: pointer; }
+    .copy-btn:hover { background: var(--bg-card); }
+  </style>
+  <section class="section">
+    <div class="container">
+      <div class="dl-cards" id="dl-cards">
+<div class="dl-card" id="dl-card-portable">
+      <div class="dl-icon">🪟</div>
+      <h3>Windows single-file portable</h3>
+      <div class="dl-file">XDownload-1.4.5-portable.exe</div>
+      <div class="dl-meta">x86_64 · no install, double-click to run (single-process Go + WebView2; ships with Win10/11)</div>
+      <a class="btn btn-primary" href="#" data-dl="XDownload-1.4.5-portable.exe">⬇ Download from this site</a>
+      <div class="sha-box"><code data-sha="XDownload-1.4.5-portable.exe" data-sha-value="6b3b532d1fbc8c2dcff9243fbf5984f8e1ab9a2a9b60d29fbf8a45c0d8d4ff14">SHA256 loading…</code><button class="copy-btn" type="button">Copy</button></div>
+    </div>
+    <!-- REL-20261205: since REL-20261205, release batches ship the portable.exe only (single file = zero-install form); zip/source cards removed, older releases stay in the history table below -->
+    <!-- MOBILEDL-20261204: mobile downloads (Android APK / HarmonyOS HAP, direct links) -->
+    <div class="dl-card" id="dl-card-android">
+      <div class="dl-icon">🤖</div>
+      <h3>Android APK</h3>
+      <div class="dl-file">XDownload-1.3.1-android.apk</div>
+      <div class="dl-meta">debug-signed build · ~11.3 MB · allow "unknown sources" to install</div>
+      <a class="btn btn-primary" href="/downloads/android/XDownload-1.3.1-android.apk">⬇ Download from this site</a>
+      <div class="sha-box"><code>SHA256: 4a5c7111131b88fca489730f2b626d5476120355ce3e8445eb3cd7755c79c653</code><button class="copy-btn" type="button" data-copy="4a5c7111131b88fca489730f2b626d5476120355ce3e8445eb3cd7755c79c653">Copy</button></div>
+    </div>
+    <div class="dl-card" id="dl-card-harmony">
+      <div class="dl-icon">📱</div>
+      <h3>HarmonyOS HAP</h3>
+      <div class="dl-file">XDownload-1.3.1-harmony.hap</div>
+      <div class="dl-meta">AGC release-certificate signed · ~0.2 MB · AGC store review pending, sideload to try</div>
+      <a class="btn btn-primary" href="/downloads/harmony/XDownload-1.3.1-harmony.hap">⬇ Download from this site</a>
+      <div class="sha-box"><code>SHA256: d8aa7a3affff6dfda809f912cd23fe55dadd25cf662e08b23d703472d4c2126c</code><button class="copy-btn" type="button" data-copy="d8aa7a3affff6dfda809f912cd23fe55dadd25cf662e08b23d703472d4c2126c">Copy</button></div>
+    </div>
+  </div>
+    <p style="color:var(--text-dim);">🍎 macOS / 🐧 Linux builds: planned, not available yet (see this page and the changelog). The Windows build covers most download scenarios.</p>
+  <div class="callout">🟢 <strong>Portable, zero install</strong>: everything is a single file — no registry writes, no drivers, delete the file to uninstall completely.
+  </div>
+  <div class="callout callout-warn">
+        ⚠️ The client ships a built-in update channel (Settings → Update): packages are Ed25519-verified before self-replacement; code signing for the installer (removing SmartScreen warnings) arrives in a later version.
+      </div>
+    </div>
+  </section>
+  <section class="section">
+    <div class="container">
+      <h2 class="section-title">SHA256 verification</h2>
+      <p class="section-desc">SHA256 values on the cards come from <code>SHA256SUMS.txt</code> (refreshed with every release). After downloading, hash your local file and compare before use.</p>
+      <h3 style="margin-bottom:10px;">Windows (PowerShell)</h3>
+      <pre>Get-FileHash .\XDownload-1.4.5-portable.exe -Algorithm SHA256</pre>
+      <h3 style="margin-bottom:10px;">macOS / Linux</h3>
+      <pre>sha256sum XDownload-1.4.5-portable.exe
+shasum -a 256 XDownload-1.4.5-portable.exe   <span class="cm"># macOS</span></pre>
+      <div class="callout">
+        Do not run a package whose checksum mismatches: the transfer may be incomplete or tampered. Re-download or let us know via the site feedback channels.
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <h2 class="section-title">Release history</h2>
+      <div class="table-wrap">
+        <table>
+                    <thead>
+            <tr><th>Version</th><th>Date</th><th>Download (exe / zip / source)</th><th>exe size</th><th>zip size</th><th>source size</th></tr>
+          </thead>
+                    <tbody>
+          <tr><td>v1.4.5</td><td>Current stable</td><td><a href="#" data-dl="XDownload-1.4.5-portable.exe">exe</a> · zip/source packages are no longer shipped since this version</td><td>30.1</td><td>—</td><td>—</td></tr>
+          <tr><td>v1.4.4</td><td>2026-12-08</td><td><a href="#" data-dl="XDownload-1.4.4-portable.exe">exe</a> · zip/source packages are no longer shipped since this version</td><td>30.1 MB</td><td>—</td><td>—</td></tr>
+          <tr><td>v1.4.3</td><td>2026-12-08</td><td><a href="#" data-dl="XDownload-1.4.3-portable.exe">exe</a> · zip/source packages are no longer shipped since this version</td><td>30.1 MB</td><td>—</td><td>—</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p style="color:var(--text-dim);">For the full history see the <a href="changelog.html">changelog</a>; older installs can self-upgrade from Settings → Update.</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <h2 class="section-title">Source code</h2>
+      <p class="section-desc">XDownload is 100% open source (MIT). Build it yourself and send feedback through the app or the site.</p>
+      <div class="card-grid">
+        <div class="card">
+          <div class="icon">⬇</div>
+          <h3>Releases</h3>
+          <p>Official direct-link release channel:</p>
+          <p style="margin-top:10px;"><a href="#" data-dl="XDownload-1.4.5-portable.exe">api.xdownload.cn · v1.4.5 direct link ↗</a></p>
+          <p style="margin-top:6px;"><a href="#" data-dl="XDownload-1.4.5-portable.exe">latest channel (always newest stable) ↗</a></p>
+        </div>
+        <div class="card">
+          <div class="icon">🧾</div>
+          <h3>Checksums &amp; signing</h3>
+          <p>Every release ships a SHA256 manifest and an Ed25519 signature:</p>
+          <p style="margin-top:10px;"><a href="../downloads/SHA256SUMS.txt">SHA256SUMS.txt ↗</a></p>
+          <pre style="margin-top:12px;">certutil -hashfile XDownload-1.4.5-portable.exe SHA256</pre>
+        </div>
+        <div class="card">
+          <div class="icon">🔨</div>
+          <h3>Build from source</h3>
+          <p>Requires a stable Go toolchain and Node.js (frontend build), single-process Go build (frontend embedded, no Node needed):</p>
+          <pre style="margin-top:12px;"><span class="cm"># single-file portable build</span>
+go build -trimpath -ldflags "-s -w -H=windowsgui" -o XDownload.exe ./cmd/XDownload</pre>
+          <p>See the <a href="contributing.html">Contributing</a> guide.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a class="logo" href="index.html">
+            <img src="../assets/img/icon.png" width="26" height="26" alt="" style="display:block;border-radius:7px;">
+            XDownload
+          </a>
+          <p>A cross-platform multi-threaded download manager / download accelerator. Single-file Go + WebView2 architecture, MIT license — every download faster and under your control.</p>
+          <p class="footer-lang">中文版: <a href="../index.html" hreflang="zh-CN" lang="zh-CN">简体中文</a></p>
+        </div>
+        <div class="footer-col">
+          <h4>Product</h4>
+          <a href="index.html">Home</a>
+          <a href="features.html">Features</a>
+          <a href="download.html">Download</a>
+          <a href="changelog.html">Changelog</a>
+          <a href="docs.html">Documentation</a>
+        </div>
+        <div class="footer-col">
+          <h4>Resources</h4>
+          <a href="https://github.com/EasySSHCN/XDownload" target="_blank" rel="noopener">GitHub Repo ↗</a>
+          <a href="https://gitee.com/easyssh/XDownload" target="_blank" rel="noopener">Gitee Repo ↗</a>
+          <a href="https://xdownload.cn/en/download.html">Releases</a>
+          <a href="https://xdownload.cn/en/changelog.html">Release History</a>
+          <a href="docs.html">RPC API Docs</a>
+          <a href="migrate.html">Migration Guide</a>
+          <a href="compare.html">Compare</a>
+
+          <a href="faq.html">FAQ</a>
+          <a href="security.html">Security Policy</a>
+        </div>
+        <div class="footer-col">
+          <h4>Community</h4>
+          <a href="contributing.html">Contributing</a>
+          <a href="faq.html">Feedback</a>
+          <a href="docs.html">Docs &amp; Discussion</a>
+          <a href="license.html">MIT License</a>
+        </div>
+      </div>
+      
+      <div class="friend-links" style="border-top:1px solid var(--border);margin-top:16px;padding-top:12px;text-align:center;color:var(--text-dim);font-size:13px;">Friendly links: <a href="https://easyrdp.cn/" target="_blank" rel="noopener">EasyRDP</a> · <a href="https://easyssh.cn/" target="_blank" rel="noopener">EasySSH</a> · <a href="https://jmail.cn/" target="_blank" rel="noopener">Jmail</a></div>
+<div class="footer-bottom">
+        <span>© <span data-year>2026</span> XDownload Contributors · Released under the MIT license<span data-site-ver></span></span>
+        <span>ICP placeholder: 京ICP备XXXXXXXX号</span>
+      <a class="lang-switch" href="../index.html" style="color:var(--text-dim);text-decoration:none;">🌐 简体中文</a></div>
+    </div>
+  </footer>
+
+  <script src="../assets/js/main.js?v=51"></script>
+<script>
+/* FILEDL-CARDS: SHA256 card copy button; data-sha-value prefills the release manifest value */
+(function () {
+  function fill(sums) {
+    var map = {};
+    sums.split(/\r?\n/).forEach(function (line) {
+      var m = line.match(/^([0-9a-fA-F]{64})\s+\*?(.+)$/);
+      if (m) map[m[2].trim()] = m[1].toLowerCase();
+    });
+    document.querySelectorAll('.sha-box code[data-sha]').forEach(function (el) {
+      var f = el.getAttribute('data-sha');
+      var v = map[f] || el.getAttribute('data-sha-value');
+      if (v) {
+        el.textContent = 'SHA256: ' + v;
+        var btn = el.parentElement.querySelector('.copy-btn');
+        if (btn) btn.setAttribute('data-copy', v);
+      } else {
+        el.textContent = 'SHA256: not listed for ' + f;
+      }
+    });
+  }
+  fetch('../downloads/SHA256SUMS.txt', { cache: 'no-store' })
+    .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); })
+    .then(fill)
+    .catch(function () {
+      document.querySelectorAll('.sha-box code[data-sha]').forEach(function (el) {
+        var v = el.getAttribute('data-sha-value');
+        el.textContent = v ? 'SHA256: ' + v : 'SHA256: unavailable (manifest load failed)';
+        var btn = el.parentElement.querySelector('.copy-btn');
+        if (btn && v) btn.setAttribute('data-copy', v);
+      });
+    });
+  document.addEventListener('click', function (e) {
+    var btn = e.target.closest('.copy-btn[data-copy]');
+    if (!btn) return;
+    var v = btn.getAttribute('data-copy');
+    function done() {
+      var old = btn.textContent;
+      btn.textContent = 'Copied ✓';
+      setTimeout(function () { btn.textContent = old; }, 1500);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(v).then(done, done);
+    } else {
+      var t = document.createElement('textarea');
+      t.value = v; document.body.appendChild(t); t.select();
+      try { document.execCommand('copy'); } catch (err) {}
+      document.body.removeChild(t); done();
+    }
+  });
+})();
+</script>
+<script>
+/* XD-TOKEN-DL 2026-11-28 signed-token relay download: no real file URLs appear on the page.
+   click → ticket.php (attribution; silent fallback) → POST token.php { file, ticket }
+   → follow returned /API/download?token=... (HMAC + sliding window + IP binding,
+   streamed, never 30x to the real URL). On any failure show a hint on the button only. */
+(function () {
+  var links = document.querySelectorAll('a[data-dl]');
+  function fail(a) {
+    var old = a.textContent;
+    a.textContent = '⚠ Failed to fetch link, please retry';
+    a.disabled = true;
+    setTimeout(function () { a.textContent = old; a.disabled = false; }, 2500);
+  }
+  links.forEach(function (a) {
+    a.addEventListener('click', function (e) {
+      e.preventDefault();
+      if (a.disabled) return;
+      var file = a.getAttribute('data-dl');
+      var doToken = function (ticket) {
+        fetch('API/download/token.php', { method: 'POST', cache: 'no-store',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ file: file, ticket: ticket || '' }) })
+          .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+          .then(function (j) {
+            if (!j || !j.ok || !j.url || !/^\/API\/download\?token=/i.test(String(j.url))) throw new Error('bad token');
+            window.location.href = j.url;
+          })
+          .catch(function () { fail(a); });
+      };
+      fetch('API/download/ticket.php', { method: 'POST', cache: 'no-store' })
+        .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+        .then(function (j) {
+          if (!j || !j.ok || !(j.ticket_id || j.tok) || !/^[0-9a-f]{16,64}$/.test(j.ticket_id || j.tok)) throw new Error('bad ticket');
+          try { localStorage.setItem('xdownloadTicketId', j.ticket_id || j.tok); } catch (err) {}
+          doToken(j.ticket_id || j.tok);
+        })
+        .catch(function () { doToken(''); });
+    });
+  });
+})();
+</script>
+</body>
+</html>

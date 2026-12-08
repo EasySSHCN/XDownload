@@ -2,7 +2,7 @@
 
 Windows 单 exe 多协议下载器（HTTP/HTTPS/FTP 动态分段 + 断点续传 + aria2 兼容 RPC + 内嵌 WebUI + 四语言）。
 
-设计文档见 `../XDownload设计方案v2.md` 与 `../XDownload软件开发手册.md`。
+设计文档见 `docs/XDownload设计方案v2.md` 与 `docs/XDownload软件开发手册.md`。
 
 ## 快速开始
 ```

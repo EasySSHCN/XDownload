@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>下载 — XDownload</title>
+  <meta name="description" content="下载 XDownload v1.4.5：Windows x64 单文件绿色版（本站签名 Token 中转下载，约 30 MB），附 SHA256 校验说明、latest 通道与 Ed25519 签名校验说明。">
+<link rel="icon" href="assets/img/icon.png" type="image/png">
+  <script>(function(){try{var t=localStorage.getItem("xd.site-theme");if(t!=="light"&&t!=="dark"){t=(window.matchMedia&&window.matchMedia("(prefers-color-scheme: light)").matches)?"light":"dark";}document.documentElement.setAttribute("data-theme",t);}catch(e){document.documentElement.setAttribute("data-theme","dark");}})();</script>
+  <link rel="stylesheet" href="assets/css/style.css?v=42">
+  <link rel="canonical" href="https://xdownload.cn/download.html" />
+  <link rel="alternate" hreflang="x-default" href="https://xdownload.cn/download.html" />
+  <link rel="alternate" hreflang="zh-CN" href="https://xdownload.cn/download.html" />
+  <link rel="alternate" hreflang="en" href="https://xdownload.cn/en/download.html" />
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="XDownload">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:title" content="下载 — XDownload">
+  <meta property="og:description" content="下载 XDownload v1.4.5：Windows x64 单文件绿色版（本站签名 Token 中转下载，约 30 MB），附 SHA256 校验说明、latest 通道与 Ed25519 签名校验说明。">
+  <meta property="og:url" content="https://xdownload.cn/download.html">
+  <meta property="og:image" content="https://xdownload.cn/assets/img/og-cover.png">
+  <meta property="og:image:alt" content="XDownload">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="下载 — XDownload">
+  <meta name="twitter:description" content="下载 XDownload v1.4.5：Windows x64 单文件绿色版（本站签名 Token 中转下载，约 30 MB），附 SHA256 校验说明、latest 通道与 Ed25519 签名校验说明。">
+  <meta name="twitter:image" content="https://xdownload.cn/assets/img/og-cover.png">
+  <script type="application/ld+json">
+  {"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "XDownload", "operatingSystem": "Windows 10/11", "applicationCategory": "UtilitiesApplication", "softwareVersion": "1.3.2", "license": "https://opensource.org/licenses/MIT", "description": "XDownload 是一款 100% 开源（MIT）的跨平台多线程下载管理器 / 加速下载工具，基于 Go 单进程 + WebView2，当前提供 Windows 版。", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "CNY"}, "url": "https://xdownload.cn/"}
+  </script>
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="nav-inner">
+      <a class="logo" href="index.html" aria-label="XDownload 首页">
+        <img src="assets/img/icon.png" width="30" height="30" alt="" style="display:block;border-radius:7px;">
+        XDownload <span class="ver-badge" data-version>v1.4.5</span>
+      </a>
+      <button class="nav-toggle" aria-label="打开菜单" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+      <button class="theme-toggle" type="button" aria-label="切换到亮色主题" title="切换亮 / 暗 主题">
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+      <nav class="nav-links">
+        <a href="index.html">首页</a>
+        <a href="features.html">功能</a>
+        <a href="download.html">下载</a>
+        <a href="docs.html">文档</a>
+        <a href="manual/index.html">操作手册</a>
+        <a href="migrate.html">迁移指南</a>
+        <a href="compare.html">产品对比</a>
+
+        <a href="changelog.html">更新日志</a>
+        <a href="faq.html">FAQ</a>
+        <a href="security.html">安全</a>
+                <a href="gw-admin.html">云网关用户服务台</a>
+<a class="lang-switch" href="en/index.html" hreflang="en" lang="en" title="Switch to English">EN</a>
+      </nav>
+    </div>
+  </header>
+  <section class="page-header">
+    <div class="container">
+      <h1>下载 XDownload</h1>
+      <p class="section-desc">当前版本 <strong data-version>v1.4.5</strong>：Windows x64 绿色单文件（约 24.2 MB），其他平台规划中，发布节奏以本页与更新日志为准。构建方法见 <a href="contributing.html">参与贡献</a>。</p>
+    </div>
+  </section>
+
+  <style>
+    /* 下载卡片：配色全部取自站点 :root 变量，自动适配深浅主题 */
+    .dl-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px; margin: 8px 0 18px; }
+    .dl-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px; padding: 22px 20px; display: flex; flex-direction: column; gap: 10px; transition: transform .15s ease, box-shadow .15s ease; }
+    .dl-card:hover { transform: translateY(-3px); box-shadow: 0 8px 24px rgba(0,0,0,.25); }
+    .dl-icon { font-size: 30px; line-height: 1; }
+    .dl-card h3 { margin: 2px 0 0; font-size: 16px; color: var(--text); }
+    .dl-file { font-family: var(--mono, Consolas, monospace); font-size: 12.5px; color: var(--text-dim); word-break: break-all; }
+    .dl-meta { font-size: 13px; color: var(--text-dim); }
+    .sha-box { display: flex; align-items: center; gap: 8px; margin-top: auto; padding: 8px 10px; background: var(--bg-soft); border: 1px solid var(--border); border-radius: 8px; }
+    .sha-box code { font-size: 11px; word-break: break-all; flex: 1; color: var(--text-dim); }
+    .copy-btn { flex-shrink: 0; border: 1px solid var(--border); background: transparent; color: var(--text); border-radius: 6px; padding: 3px 10px; font-size: 12px; cursor: pointer; }
+    .copy-btn:hover { background: var(--bg-card); }
+  </style>
+  <section class="section">
+    <div class="container">
+      <div class="dl-cards" id="dl-cards">
+<div class="dl-card" id="dl-card-portable">
+      <div class="dl-icon">🪟</div>
+      <h3>Windows 单文件绿色版</h3>
+      <div class="dl-file">XDownload-1.4.5-portable.exe</div>
+      <div class="dl-meta">x86_64 · 单文件免安装，双击即用（Go 单进程 + WebView2，Win10/11 通常已内置）</div>
+      <a class="btn btn-primary" href="#" data-dl="XDownload-1.4.5-portable.exe">⬇ 本站下载</a>
+      <div class="sha-box"><code data-sha="XDownload-1.4.5-portable.exe" data-sha-value="6b3b532d1fbc8c2dcff9243fbf5984f8e1ab9a2a9b60d29fbf8a45c0d8d4ff14">SHA256 加载中…</code><button class="copy-btn" type="button">复制</button></div>
+    </div>
+    <!-- REL-20261205：REL-20261205 版起发布批次仅产出 portable.exe（单文件即 zip 的零安装形态），zip/源码包卡片移除，历史版本沿用历史行下载 -->
+    <!-- MOBILEDL-20261204：移动端下载（Android APK / HarmonyOS HAP，直链分发） -->
+    <div class="dl-card" id="dl-card-android">
+      <div class="dl-icon">🤖</div>
+      <h3>Android 版 APK</h3>
+      <div class="dl-file">XDownload-1.3.1-android.apk</div>
+      <div class="dl-meta">调试签名构建 · 约 11.3 MB · 安装需允许「未知来源应用」</div>
+      <a class="btn btn-primary" href="/downloads/android/XDownload-1.3.1-android.apk">⬇ 本站下载</a>
+      <div class="sha-box"><code>SHA256: 4a5c7111131b88fca489730f2b626d5476120355ce3e8445eb3cd7755c79c653</code><button class="copy-btn" type="button" data-copy="4a5c7111131b88fca489730f2b626d5476120355ce3e8445eb3cd7755c79c653">复制</button></div>
+    </div>
+    <div class="dl-card" id="dl-card-harmony">
+      <div class="dl-icon">📱</div>
+      <h3>HarmonyOS 版 HAP</h3>
+      <div class="dl-file">XDownload-1.3.1-harmony.hap</div>
+      <div class="dl-meta">AGC 发布证书正式签名 · 约 0.2 MB · AGC 上架审核中，可先行直装体验</div>
+      <a class="btn btn-primary" href="/downloads/harmony/XDownload-1.3.1-harmony.hap">⬇ 本站下载</a>
+      <div class="sha-box"><code>SHA256: d8aa7a3affff6dfda809f912cd23fe55dadd25cf662e08b23d703472d4c2126c</code><button class="copy-btn" type="button" data-copy="d8aa7a3affff6dfda809f912cd23fe55dadd25cf662e08b23d703472d4c2126c">复制</button></div>
+    </div>
+  </div>
+    <p style="color:var(--text-dim);">🍎 macOS / 🐧 Linux 版本：规划中，当前暂未提供（发布节奏以本页与更新日志为准）。Windows 版可满足绝大多数下载场景。</p>
+  <div class="callout">🟢 <strong>绿色免安装</strong>：单文件双击即用——不写注册表、不装驱动、删掉文件即完全卸载，可放 U 盘随身携带。
+  </div>
+  <div class="callout callout-warn">
+        ⚠️ 客户端内置自动更新通道（设置 → 更新）：升级包经签名校验后自替换；安装包代码签名（SmartScreen 提示消除）将在后续版本提供。
+      </div>
+    </div>
+  </section>
+  <!-- GW-AGENTDL-20261203：网关 Agent 四平台下载区（安装详情见 gw-admin.html 服务台） -->
+  <section class="section">
+    <div class="container">
+      <h2 class="section-title">网关 Agent（内网反向目标机）</h2>
+      <p class="section-desc">xdownload-agent 常驻目标机并主动外连云网关（WSS 443，仅出网），目标机<strong>无需公网 IP、无需端口转发</strong>，把本机 sshd（127.0.0.1:22）反向接入。使用流程：在<a href="gw-admin.html">云网关用户服务台</a>「登记资源」选内网反向 → 获得一次性 enrollment token（10 分钟）→ 目标机安装 Agent 并执行 <code>xdownload-agent --enroll &lt;token&gt;</code> 即自动上线。完整安装步骤（systemd / Windows 服务 / Termux / 鸿蒙）见 <a href="gw-admin.html#agent-card">服务台 · Agent 下载与安装</a>。</p>
+      <div class="dl-cards">
+        <div class="dl-card">
+          <div class="dl-icon">🪟</div>
+          <h3>Windows x64</h3>
+          <div class="dl-file">xdownload-agent-v0.1.0-win-x64.zip</div>
+          <div class="dl-meta">解压后 enroll，sc create 注册服务常驻</div>
+          <a class="btn btn-primary" href="#" data-dl="xdownload-agent-v0.1.0-win-x64.zip">⬇ 本站下载</a>
+          <div class="sha-box"><code>SHA256: a5760aa8ea16084455964b69add691f5b46126b67b7e7a9093c07cbd81bac475</code><button class="copy-btn" type="button" data-copy="a5760aa8ea16084455964b69add691f5b46126b67b7e7a9093c07cbd81bac475">复制</button></div>
+        </div>
+        <div class="dl-card">
+          <div class="dl-icon">🐧</div>
+          <h3>Linux x86_64（静态）</h3>
+          <div class="dl-file">xdownload-agent-v0.1.0-linux-x86_64.tar.gz</div>
+          <div class="dl-meta">静态单文件 + 配置样例 + systemd 服务单元</div>
+          <a class="btn btn-primary" href="#" data-dl="xdownload-agent-v0.1.0-linux-x86_64.tar.gz">⬇ 本站下载</a>
+          <div class="sha-box"><code>SHA256: 13cc050b1a505b3ebcfc0bc44e9f561ea80c7e33753190674cf213da1fff5943</code><button class="copy-btn" type="button" data-copy="13cc050b1a505b3ebcfc0bc44e9f561ea80c7e33753190674cf213da1fff5943">复制</button></div>
+        </div>
+        <div class="dl-card">
+          <div class="dl-icon">🤖</div>
+          <h3>Android arm64</h3>
+          <div class="dl-file">xdownload-agent-v0.1.0-android-arm64.tar.gz</div>
+          <div class="dl-meta">Termux 等终端环境运行（附 x86_64 模拟器包，见 SHA256SUMS.txt）</div>
+          <a class="btn btn-primary" href="#" data-dl="xdownload-agent-v0.1.0-android-arm64.tar.gz">⬇ 本站下载</a>
+          <div class="sha-box"><code>SHA256: 4bb9ba3e1b86df00e2fea80a89bb2c139e130f80ea4be680226536b317fc85cf</code><button class="copy-btn" type="button" data-copy="4bb9ba3e1b86df00e2fea80a89bb2c139e130f80ea4be680226536b317fc85cf">复制</button></div>
+        </div>
+        <div class="dl-card">
+          <div class="dl-icon">📱</div>
+          <h3>HarmonyOS arm64</h3>
+          <div class="dl-file">xdownload-agent-v0.1.0-ohos-arm64.tar.gz</div>
+          <div class="dl-meta">鸿蒙设备可执行 CLI 环境（附 x86_64 模拟器包，见 SHA256SUMS.txt）</div>
+          <a class="btn btn-primary" href="#" data-dl="xdownload-agent-v0.1.0-ohos-arm64.tar.gz">⬇ 本站下载</a>
+          <div class="sha-box"><code>SHA256: 8713d446377f735eb715b36644284af57d82e2910e97ee7771034a6c12cd9106</code><button class="copy-btn" type="button" data-copy="8713d446377f735eb715b36644284af57d82e2910e97ee7771034a6c12cd9106">复制</button></div>
+        </div>
+      </div>
+      <p style="color:var(--text-dim);">SHA256 清单：<a href="downloads/SHA256SUMS.txt">SHA256SUMS.txt</a>。⚠️ Agent 掉线 = SSH 会话中断（无法自动恢复），请务必配置开机自启。</p>
+    </div>
+  </section>
+  <section class="section">
+    <div class="container">
+      <h2 class="section-title">SHA256 校验说明</h2>
+      <p class="section-desc">上方卡片中的 SHA256 来自 <code>SHA256SUMS.txt</code>（随每次发布自动更新）。下载后请计算本地文件的 SHA256 并与卡片值比对，一致方可使用。</p>
+      <h3 style="margin-bottom:10px;">Windows（PowerShell）</h3>
+      <pre>Get-FileHash .\XDownload-1.4.5-portable.exe -Algorithm SHA256</pre>
+      <h3 style="margin-bottom:10px;">macOS / Linux</h3>
+      <pre>sha256sum XDownload-1.4.5-portable.exe
+shasum -a 256 XDownload-1.4.5-portable.exe   <span class="cm"># macOS</span></pre>
+      <div class="callout">
+        校验值不一致时请勿运行安装包：可能传输不完整或文件被篡改。请重新下载或通过官网反馈渠道告知我们。
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <h2 class="section-title">历史版本</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>版本</th><th>日期</th><th>下载（单文件 / zip / 源码）</th><th>单文件大小</th><th>zip 大小</th><th>源码大小</th></tr>
+          </thead>
+                    <tbody>
+          <tr><td>v1.4.5</td><td>当前稳定版</td><td><a href="#" data-dl="XDownload-1.4.5-portable.exe">单文件</a> · zip/源码包本版起不再单独发布</td><td>30.1</td><td>—</td><td>—</td></tr>
+          <tr><td>v1.4.4</td><td>2026-12-08</td><td><a href="#" data-dl="XDownload-1.4.4-portable.exe">单文件</a> · zip/源码包本版起不再单独发布</td><td>30.1 MB</td><td>—</td><td>—</td></tr>
+          <tr><td>v1.4.3</td><td>2026-12-08</td><td><a href="#" data-dl="XDownload-1.4.3-portable.exe">单文件</a> · zip/源码包本版起不再单独发布</td><td>30.1 MB</td><td>—</td><td>—</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p style="color:var(--text-dim);">完整版本历史请移步 <a href="changelog.html">更新日志</a>；历史版本升级可通过客户端内「设置 → 更新」自助完成。</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <h2 class="section-title">源代码</h2>
+      <p class="section-desc">XDownload 100% 开源（MIT 协议）。你可以获取源码自行构建，也欢迎通过反馈渠道提交 Issue 与建议。</p>
+      <div class="card-grid">
+        <div class="card">
+          <div class="icon">⬇</div>
+          <h3>版本发布</h3>
+          <p>官网直链发布渠道：</p>
+          <p style="margin-top:10px;"><a href="#" data-dl="XDownload-1.4.5-portable.exe">本站 Token 中转下载（v1.4.5 单文件）</a></p>
+          <p style="margin-top:6px;"><a href="#" data-dl="XDownload-1.4.5-portable.exe">本站 Token 中转下载（始终最新稳定版）</a></p>
+        </div>
+        <div class="card">
+          <div class="icon">🧾</div>
+          <h3>校验与签名</h3>
+          <p>每次发布附 SHA256 清单与 Ed25519 签名：</p>
+          <p style="margin-top:10px;"><a href="downloads/SHA256SUMS.txt">SHA256SUMS.txt ↗</a></p>
+          <pre style="margin-top:12px;">certutil -hashfile XDownload-1.4.5-portable.exe SHA256</pre>
+        </div>
+        <div class="card">
+          <div class="icon">🔨</div>
+          <h3>自行构建</h3>
+          <p>需要 Go 1.22+ 稳定工具链（前端资源已内嵌，无需 Node 构建）：</p>
+          <pre style="margin-top:12px;"><span class="cm"># 单进程便携版构建</span>
+go build -trimpath -ldflags "-s -w -H=windowsgui" -o XDownload.exe ./cmd/XDownload</pre>
+          <p>详见 <a href="contributing.html">参与贡献</a> 文档。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a class="logo" href="index.html">
+            <img src="assets/img/icon.png" width="26" height="26" alt="" style="display:block;border-radius:7px;">
+            XDownload
+          </a>
+          <p>跨平台多线程下载管理器 / 加速下载工具。Go 单进程 + WebView2 单文件架构，MIT 协议，让每一次下载都更快、更可控。</p>
+        </div>
+        <div class="footer-col">
+          <h4>产品</h4>
+          <a href="index.html">首页</a>
+          <a href="features.html">功能介绍</a>
+          <a href="download.html">下载</a>
+          <a href="changelog.html">更新日志</a>
+          <a href="docs.html">使用文档</a>
+        </div>
+        <div class="footer-col">
+          <h4>资源</h4>
+          <a href="https://github.com/EasySSHCN/XDownload" target="_blank" rel="noopener">GitHub 仓库 ↗</a>
+          <a href="https://gitee.com/easyssh/XDownload" target="_blank" rel="noopener">Gitee 仓库 ↗</a>
+          <a href="download.html">版本发布</a>
+          <a href="changelog.html">更新历史</a>
+          <a href="docs.html">RPC 接口文档</a>
+          <a href="migrate.html">迁移指南</a>
+          <a href="compare.html">产品对比</a>
+
+          <a href="faq.html">常见问题</a>
+          <a href="security.html">安全策略</a>
+        </div>
+        <div class="footer-col">
+          <h4>社区</h4>
+          <a href="contributing.html">参与贡献</a>
+          <a href="faq.html">问题反馈</a>
+          <a href="docs.html">讨论与文档</a>
+          <a href="license.html">MIT 协议</a>
+        </div>
+      </div>
+      
+      <div class="friend-links" style="border-top:1px solid var(--border);margin-top:16px;padding-top:12px;text-align:center;color:var(--text-dim);font-size:13px;">友情链接：<a href="https://easyrdp.cn/" target="_blank" rel="noopener">EasyRDP官网</a> · <a href="https://easyssh.cn/" target="_blank" rel="noopener">EasySSH官网</a> · <a href="https://jmail.cn/" target="_blank" rel="noopener">Jmail官网</a></div>
+<div class="footer-bottom">
+        <span>© <span data-year>2026</span> XDownload Contributors · 以 MIT 协议开源<span data-site-ver></span></span>
+      <a class="lang-switch" href="en/download.html" style="color:var(--text-dim);text-decoration:none;">🌐 English</a></div>
+    </div>
+  </footer>
+
+  <script src="assets/js/main.js?v=51"></script>
+<script>
+/* FILEDL-CARDS：SHA256 卡片复制按钮；data-sha-value 预填发布清单值，清单可用时以清单为准 */
+(function () {
+  function fill(sums) {
+    var map = {};
+    sums.split(/\r?\n/).forEach(function (line) {
+      var m = line.match(/^([0-9a-fA-F]{64})\s+\*?(.+)$/);
+      if (m) map[m[2].trim()] = m[1].toLowerCase();
+    });
+    document.querySelectorAll('.sha-box code[data-sha]').forEach(function (el) {
+      var f = el.getAttribute('data-sha');
+      var v = map[f] || el.getAttribute('data-sha-value');
+      if (v) {
+        el.textContent = 'SHA256: ' + v;
+        var btn = el.parentElement.querySelector('.copy-btn');
+        if (btn) btn.setAttribute('data-copy', v);
+      } else {
+        el.textContent = 'SHA256: 清单中未包含 ' + f;
+      }
+    });
+  }
+  fetch('downloads/SHA256SUMS.txt', { cache: 'no-store' })
+    .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); })
+    .then(fill)
+    .catch(function () {
+      document.querySelectorAll('.sha-box code[data-sha]').forEach(function (el) {
+        var v = el.getAttribute('data-sha-value');
+        el.textContent = v ? 'SHA256: ' + v : 'SHA256: 暂不可用（清单加载失败，可下载 SHA256SUMS.txt 比对）';
+        var btn = el.parentElement.querySelector('.copy-btn');
+        if (btn && v) btn.setAttribute('data-copy', v);
+      });
+    });
+  document.addEventListener('click', function (e) {
+    var btn = e.target.closest('.copy-btn[data-copy]');
+    if (!btn) return;
+    var v = btn.getAttribute('data-copy');
+    function done() {
+      var old = btn.textContent;
+      btn.textContent = '已复制 ✓';
+      setTimeout(function () { btn.textContent = old; }, 1500);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(v).then(done, done);
+    } else {
+      var t = document.createElement('textarea');
+      t.value = v; document.body.appendChild(t); t.select();
+      try { document.execCommand('copy'); } catch (err) {}
+      document.body.removeChild(t); done();
+    }
+  });
+})();
+</script>
+<script>
+/* XD-TOKEN-DL 2026-11-28 签名 Token 中转下载：页面不再出现真实文件 URL。
+   点击下载 → 1) 请求 API/download/ticket.php 归因票据（失败静默降级为无票据）
+   → 2) POST API/download/token.php { file, ticket } 换取 /API/download?token=...
+   → 3) 跳转 token 下载（服务端 HMAC + 滑动窗口 10 分钟 + IP 段绑定 + 并发记账，
+   流式输出，绝不 302 暴露真实 URL）。任何失败仅在按钮上提示，绝不回退直链。 */
+(function () {
+  var links = document.querySelectorAll('a[data-dl]');
+  function fail(a) {
+    var old = a.textContent;
+    a.textContent = '⚠ 获取失败，请稍后再试';
+    a.disabled = true;
+    setTimeout(function () { a.textContent = old; a.disabled = false; }, 2500);
+  }
+  links.forEach(function (a) {
+    a.addEventListener('click', function (e) {
+      e.preventDefault();
+      if (a.disabled) return;
+      var file = a.getAttribute('data-dl');
+      var doToken = function (ticket) {
+        fetch('API/download/token.php', { method: 'POST', cache: 'no-store',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ file: file, ticket: ticket || '' }) })
+          .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+          .then(function (j) {
+            if (!j || !j.ok || !j.url || String(j.url).indexOf('/API/download?token=') !== 0) throw new Error('bad token');
+            window.location.href = j.url;
+          })
+          .catch(function () { fail(a); });
+      };
+      fetch('API/download/ticket.php', { method: 'POST', cache: 'no-store' })
+        .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+        .then(function (j) {
+          if (!j || !j.ok || !j.ticket_id || !/^[0-9a-f]{16,64}$/.test(j.ticket_id)) throw new Error('bad ticket');
+          try { localStorage.setItem('xdownloadTicketId', j.ticket_id); } catch (err) {}
+          doToken(j.ticket_id);
+        })
+        .catch(function () { doToken(''); });
+    });
+  });
+})();
+</script>
+</body>
+</html>

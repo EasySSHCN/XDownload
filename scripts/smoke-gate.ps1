@@ -11,7 +11,7 @@ param(
     [switch]$SkipSmoke
 )
 $ErrorActionPreference = 'Stop'
-$root = Split-Path (Split-Path $PSScriptRoot -Parent) -Parent
+$root = Split-Path $PSScriptRoot -Parent   # 甲迁移 2026-12-08: 单仓上提后 scripts 父=仓库根（原两级上=外层根口径作废）
 if (-not $Exe) { $Exe = Join-Path $root "dist\v$Version\XDownload-$Version-portable.exe" }
 
 function Write-GateLog([string]$Stage, [string]$Result, [string]$Reason = '') {

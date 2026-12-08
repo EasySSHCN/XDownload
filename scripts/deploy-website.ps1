@@ -16,7 +16,7 @@ param(
     [switch]$DryRun
 )
 $ErrorActionPreference = 'Stop'
-$root = Split-Path (Split-Path $PSScriptRoot -Parent) -Parent
+$root = Split-Path $PSScriptRoot -Parent   # 甲迁移 2026-12-08: 单仓上提后 scripts 父=仓库根（原两级上=外层根口径作废）
 $web  = Join-Path $root 'website'
 $dist = Join-Path $root "dist\v$Version"
 

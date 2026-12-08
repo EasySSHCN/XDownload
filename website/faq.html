@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>常见问题 — XDownload</title>
+  <meta name="description" content="XDownload 常见问题解答：支持协议、浏览器下载接管、断点续传、AriaNg/Motrix RPC 直管、Ed25519 在线升级、SHA256 校验与皮肤包使用。">
+<link rel="icon" href="assets/img/icon.png" type="image/png">
+  <script>(function(){try{var t=localStorage.getItem("xd.site-theme");if(t!=="light"&&t!=="dark"){t=(window.matchMedia&&window.matchMedia("(prefers-color-scheme: light)").matches)?"light":"dark";}document.documentElement.setAttribute("data-theme",t);}catch(e){document.documentElement.setAttribute("data-theme","dark");}})();</script>
+  <link rel="stylesheet" href="assets/css/style.css?v=41">
+  <link rel="canonical" href="https://xdownload.cn/faq.html" />
+  <link rel="alternate" hreflang="x-default" href="https://xdownload.cn/faq.html" />
+  <link rel="alternate" hreflang="zh-CN" href="https://xdownload.cn/faq.html" />
+  <link rel="alternate" hreflang="en" href="https://xdownload.cn/en/faq.html" />
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"XDownload 是什么？免费吗？","acceptedAnswer":{"@type":"Answer","text":"XDownload 是一款 100% 开源（MIT）的跨平台多线程下载管理器 / 加速下载工具：动态分段多线程（4→32 连接自适应）、BT / 磁力、WebUI、浏览器接管与 aria2 兼容 RPC。完全免费，无功能付费与广告。"}},{"@type":"Question","name":"支持哪些协议？","acceptedAnswer":{"@type":"Answer","text":"当前支持 HTTP(S)、FTP（动态分段多线程 + 断点续传）与 BT / 磁力链接（DHT / LPD / PEX，磁力直加、公共 tracker 自动并入）。ed2k 等更多协议在路线图中。"}},{"@type":"Question","name":"如何接管浏览器下载？","acceptedAnswer":{"@type":"Answer","text":"安装配套的 MV3 浏览器扩展并开启「接管浏览器下载」即可：网页里点击下载直达 XDownload，自动进入多线程分段通道。也可手动把链接 / 磁力粘贴进 XDownload 新建任务。"}},{"@type":"Question","name":"断点续传可靠吗？","acceptedAnswer":{"@type":"Answer","text":"可靠：续传状态每 5 秒落盘一次，进程被杀、断电后重启都能从中断处继续；缓存路径迁移时续传库与 BT 状态一并迁移。"}},{"@type":"Question","name":"AriaNg / Motrix 能直管 XDownload 吗？","acceptedAnswer":{"@type":"Answer","text":"能。XDownload 内置 aria2 兼容 RPC（http://127.0.0.1:16800/jsonrpc，支持 addUri / tellActive 等方法与 WebSocket 实时推送），把 AriaNg / Motrix 的 RPC 地址指向本机 16800 端口即可直管。详见使用文档 · RPC。"}}]}
+  </script>
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="XDownload">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:title" content="常见问题 — XDownload">
+  <meta property="og:description" content="XDownload 常见问题解答：支持协议、浏览器下载接管、断点续传、AriaNg/Motrix RPC 直管、Ed25519 在线升级、SHA256 校验与皮肤包使用。">
+  <meta property="og:url" content="https://xdownload.cn/faq.html">
+  <meta property="og:image" content="https://xdownload.cn/assets/img/og-cover.png">
+  <meta property="og:image:alt" content="XDownload">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="常见问题 — XDownload">
+  <meta name="twitter:description" content="XDownload 常见问题解答：支持协议、浏览器下载接管、断点续传、AriaNg/Motrix RPC 直管、Ed25519 在线升级、SHA256 校验与皮肤包使用。">
+  <meta name="twitter:image" content="https://xdownload.cn/assets/img/og-cover.png">
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="nav-inner">
+      <a class="logo" href="index.html" aria-label="XDownload 首页">
+        <img src="assets/img/icon.png" width="30" height="30" alt="" style="display:block;border-radius:7px;">
+        XDownload <span class="ver-badge" data-version>v1.1.2</span>
+      </a>
+      <button class="nav-toggle" aria-label="打开菜单" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+      <button class="theme-toggle" type="button" aria-label="切换到亮色主题" title="切换亮 / 暗 主题">
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+      <nav class="nav-links">
+        <a href="index.html">首页</a>
+        <a href="features.html">功能</a>
+        <a href="download.html">下载</a>
+        <a href="docs.html">文档</a>
+        <a href="manual/index.html">操作手册</a>
+        <a href="migrate.html">迁移指南</a>
+        <a href="compare.html">产品对比</a>
+
+        <a href="changelog.html">更新日志</a>
+        <a href="faq.html">FAQ</a>
+        <a href="security.html">安全</a>
+                <a href="gw-admin.html">云网关用户服务台</a>
+<a class="lang-switch" href="en/index.html" hreflang="en" lang="en" title="Switch to English">EN</a>
+      </nav>
+    </div>
+  </header>
+  <section class="page-header">
+    <div class="container">
+      <h1>常见问题</h1>
+      <p>整理了安装、协议、接管、升级与安全等高频问题。未覆盖的问题请通过软件端「反馈」入口或官网页面反馈。</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <details class="faq-item">
+        <summary>XDownload 是什么？免费吗？</summary>
+        <div class="faq-body">
+          XDownload 是一款 100% 开源（MIT）的跨平台多线程下载管理器 / 加速下载工具：动态分段多线程（4→32 连接自适应）、BT / 磁力、WebUI、浏览器接管与 aria2 兼容 RPC。完全免费，无功能付费与广告。
+        </div>
+      </details>
+      <details class="faq-item">
+        <summary>支持哪些协议？</summary>
+        <div class="faq-body">
+          当前支持 HTTP(S)、FTP（动态分段多线程 + 断点续传）与 BT / 磁力链接（DHT / LPD / PEX，磁力直加、公共 tracker 自动并入）。ed2k 等更多协议在路线图中。
+        </div>
+      </details>
+      <details class="faq-item">
+        <summary>如何接管浏览器下载？</summary>
+        <div class="faq-body">
+          安装配套的 MV3 浏览器扩展并开启「接管浏览器下载」即可：网页里点击下载直达 XDownload，自动进入多线程分段通道。也可手动把链接 / 磁力粘贴进 XDownload 新建任务。
+        </div>
+      </details>
+      <details class="faq-item">
+        <summary>断点续传可靠吗？</summary>
+        <div class="faq-body">
+          可靠：续传状态每 5 秒落盘一次，进程被杀、断电后重启都能从中断处继续；缓存路径迁移时续传库与 BT 状态一并迁移。
+        </div>
+      </details>
+      <details class="faq-item">
+        <summary>AriaNg / Motrix 能直管 XDownload 吗？</summary>
+        <div class="faq-body">
+          能。XDownload 内置 aria2 兼容 RPC（<code>http://127.0.0.1:16800/jsonrpc</code>，支持 addUri / tellActive 等方法与 WebSocket 实时推送），把 AriaNg / Motrix 的 RPC 地址指向本机 16800 端口即可直管。详见<a href="docs.html">使用文档 · RPC</a>。
+        </div>
+      </details>
+      <details class="faq-item">
+        <summary>在线升级安全吗？会不会装坏？</summary>
+        <div class="faq-body">
+          升级包经 <strong>Ed25519 签名校验</strong>，校验通过后由批处理脚本完成单文件自替换，客户端进程退出不影响升级完成；官网侧另有版本同步门禁防止误报。校验失败的升级包会被拒绝执行。
+        </div>
+      </details>
+      <details class="faq-item">
+        <summary>如何校验下载文件的完整性？</summary>
+        <div class="faq-body">
+          下载页每张卡片都展示 SHA256（来自 <code>SHA256SUMS.txt</code>，随发布更新）。Windows 用 <code>Get-FileHash</code>、macOS / Linux 用 <code>sha256sum</code> 计算后与卡片值比对，一致方可使用。
+        </div>
+      </details>
+      <details class="faq-item">
+        <summary>下载某些站点很慢 / 被限速怎么办？</summary>
+        <div class="faq-body">
+          部分站点对多线程有限流策略。XDownload 默认 4→32 连接自适应；遇到限流可降低并发或改用单线程。若是源站本身慢，引擎会自动增加连接数并按指数退避重试。
+        </div>
+      </details>
+      <details class="faq-item">
+        <summary>如何更换皮肤？</summary>
+        <div class="faq-body">
+          按皮肤包简化规范 v1.0：<code>themes/&lt;name&gt;/override.css</code> 仅允许覆盖 <code>var(--xd-*)</code> 变量（禁止脚本与外链），在 <code>themes/active.txt</code> 写入皮肤名即可激活。内置深浅双主题开箱即用。
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a class="logo" href="index.html">
+            <img src="assets/img/icon.png" width="26" height="26" alt="" style="display:block;border-radius:7px;">
+            XDownload
+          </a>
+          <p>跨平台多线程下载管理器 / 加速下载工具。Go + Tauri 2 单文件架构，MIT 协议，让每一次下载都更快、更可控。</p>
+        </div>
+        <div class="footer-col">
+          <h4>产品</h4>
+          <a href="index.html">首页</a>
+          <a href="features.html">功能介绍</a>
+          <a href="download.html">下载</a>
+          <a href="changelog.html">更新日志</a>
+          <a href="docs.html">使用文档</a>
+        </div>
+        <div class="footer-col">
+          <h4>资源</h4>
+          <a href="https://github.com/EasySSHCN/XDownload" target="_blank" rel="noopener">GitHub 仓库 ↗</a>
+          <a href="https://gitee.com/easyssh/XDownload" target="_blank" rel="noopener">Gitee 仓库 ↗</a>
+          <a href="download.html">版本发布</a>
+          <a href="changelog.html">更新历史</a>
+          <a href="docs.html">RPC 接口文档</a>
+          <a href="migrate.html">迁移指南</a>
+          <a href="compare.html">产品对比</a>
+
+          <a href="faq.html">常见问题</a>
+          <a href="security.html">安全策略</a>
+        </div>
+        <div class="footer-col">
+          <h4>社区</h4>
+          <a href="contributing.html">参与贡献</a>
+          <a href="faq.html">问题反馈</a>
+          <a href="docs.html">讨论与文档</a>
+          <a href="license.html">MIT 协议</a>
+        </div>
+      </div>
+      
+      <div class="friend-links" style="border-top:1px solid var(--border);margin-top:16px;padding-top:12px;text-align:center;color:var(--text-dim);font-size:13px;">友情链接：<a href="https://easyrdp.cn/" target="_blank" rel="noopener">EasyRDP官网</a> · <a href="https://easyssh.cn/" target="_blank" rel="noopener">EasySSH官网</a> · <a href="https://jmail.cn/" target="_blank" rel="noopener">Jmail官网</a></div>
+<div class="footer-bottom">
+        <span>© <span data-year>2026</span> XDownload Contributors · 以 MIT 协议开源<span data-site-ver></span></span>
+      <a class="lang-switch" href="en/faq.html" style="color:var(--text-dim);text-decoration:none;">🌐 English</a></div>
+    </div>
+  </footer>
+
+  <script src="assets/js/main.js?v=51"></script>
+</body>
+</html>

@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FAQ — XDownload</title>
+  <meta name="description" content="XDownload FAQ: supported protocols, browser download takeover, resumable downloads, AriaNg/Motrix RPC, Ed25519 online upgrades, SHA256 verification and theme packs.">
+<link rel="icon" href="../assets/img/icon.png" type="image/png">
+  <script>(function(){try{var t=localStorage.getItem("xd.site-theme");if(t!=="light"&&t!=="dark"){t=(window.matchMedia&&window.matchMedia("(prefers-color-scheme: light)").matches)?"light":"dark";}document.documentElement.setAttribute("data-theme",t);}catch(e){document.documentElement.setAttribute("data-theme","dark");}})();</script>
+  <link rel="stylesheet" href="../assets/css/style.css?v=41">
+  <link rel="canonical" href="https://xdownload.cn/en/faq.html" />
+  <link rel="alternate" hreflang="x-default" href="https://xdownload.cn/en/faq.html" />
+  <link rel="alternate" hreflang="zh-CN" href="https://xdownload.cn/faq.html" />
+  <link rel="alternate" hreflang="en" href="https://xdownload.cn/en/faq.html" />
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="XDownload">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:title" content="FAQ — XDownload">
+  <meta property="og:description" content="XDownload FAQ: supported protocols, browser download takeover, resumable downloads, AriaNg/Motrix RPC, Ed25519 online upgrades, SHA256 verification and theme packs.">
+  <meta property="og:url" content="https://xdownload.cn/en/faq.html">
+  <meta property="og:image" content="https://xdownload.cn/assets/img/og-cover.png">
+  <meta property="og:image:alt" content="XDownload">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="FAQ — XDownload">
+  <meta name="twitter:description" content="XDownload FAQ: supported protocols, browser download takeover, resumable downloads, AriaNg/Motrix RPC, Ed25519 online upgrades, SHA256 verification and theme packs.">
+  <meta name="twitter:image" content="https://xdownload.cn/assets/img/og-cover.png">
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="nav-inner">
+      <a class="logo" href="index.html" aria-label="XDownload home">
+        <img src="../assets/img/icon.png" width="30" height="30" alt="" style="display:block;border-radius:7px;">
+        XDownload <span class="ver-badge" data-version>v1.1.2</span>
+      </a>
+      <button class="nav-toggle" aria-label="Open menu" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+      <button class="theme-toggle" type="button" aria-label="切换到亮色主题" title="切换亮 / 暗 主题">
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+      <nav class="nav-links">
+        <a href="index.html">Home</a>
+        <a href="features.html">Features</a>
+        <a href="download.html">Download</a>
+        <a href="docs.html">Docs</a>
+        <a href="migrate.html">Migration Guide</a>
+        <a href="compare.html">Compare</a>
+
+        <a href="changelog.html">Changelog</a>
+        <a href="faq.html">FAQ</a>
+        <a href="security.html">Security</a>
+                <a href="../gw-admin.html">Cloud Gateway Portal</a>
+<a class="lang-switch" href="../index.html" hreflang="zh-CN" lang="zh-CN" title="切换到中文">中文</a>
+      </nav>
+    </div>
+  </header>
+  <section class="page-header">
+    <div class="container">
+      <h1>FAQ</h1>
+      <p>High-frequency questions about installation, protocols, takeover, upgrades and security. Anything missing? Send feedback from the app or via the site.</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <details class="faq-item">
+        <summary>What is XDownload? Is it free?</summary>
+        <div class="faq-body">
+          XDownload is a 100% open-source (MIT) cross-platform multi-threaded download manager / download accelerator: dynamic segmentation (adaptive 4→32 connections), BitTorrent / magnet, WebUI, browser takeover and an aria2-compatible RPC. Completely free — no paid tiers, no ads.
+        </div>
+      </details>
+      <details class="faq-item">
+        <summary>Which protocols are supported?</summary>
+        <div class="faq-body">
+          HTTP(S) and FTP (dynamic multi-threaded segmentation + resumable downloads) and BitTorrent / magnet links (DHT / LPD / PEX, direct magnets, automatic public-tracker merging). More protocols such as ed2k are on the roadmap.
+        </div>
+      </details>
+      <details class="faq-item">
+        <summary>How do I take over browser downloads?</summary>
+        <div class="faq-body">
+          Install the companion MV3 extension and enable browser takeover: download clicks on the web go straight to XDownload and enter the multi-threaded channel. You can also paste links or magnets into a new task manually.
+        </div>
+      </details>
+      <details class="faq-item">
+        <summary>How reliable is resumable downloading?</summary>
+        <div class="faq-body">
+          Very: resume state is flushed to disk every 5 seconds, so killed processes and power loss resume where they left off; migrating the cache folder carries the resume DB and BT state along.
+        </div>
+      </details>
+      <details class="faq-item">
+        <summary>Can AriaNg / Motrix drive XDownload?</summary>
+        <div class="faq-body">
+          Yes. XDownload ships an aria2-compatible RPC (<code>http://127.0.0.1:16800/jsonrpc</code> with addUri / tellActive and more, plus live WebSocket push). Point AriaNg / Motrix at local port 16800. See <a href="docs.html">Docs · RPC</a>.
+        </div>
+      </details>
+      <details class="faq-item">
+        <summary>Is the online upgrade safe?</summary>
+        <div class="faq-body">
+          Upgrade packages are verified with an <strong>Ed25519 signature</strong> and then self-replaced via a batch script — the app exiting does not interrupt the upgrade; a site-side version sync gate prevents false prompts. Failed verification rejects the package.
+        </div>
+      </details>
+      <details class="faq-item">
+        <summary>How do I verify a downloaded file?</summary>
+        <div class="faq-body">
+          Each card on the download page shows its SHA256 (from <code>SHA256SUMS.txt</code>, refreshed per release). Compute it with <code>Get-FileHash</code> (Windows) or <code>sha256sum</code> (macOS/Linux) and compare before running.
+        </div>
+      </details>
+      <details class="faq-item">
+        <summary>Some sites are slow / throttle me — what now?</summary>
+        <div class="faq-body">
+          Some sites throttle multi-threaded downloads. XDownload adapts across 4→32 connections by default; against throttling, lower concurrency or use a single connection. Slow origin servers get extra connections and exponential-backoff retries automatically.
+        </div>
+      </details>
+      <details class="faq-item">
+        <summary>How do I change the theme?</summary>
+        <div class="faq-body">
+          Theme packs follow the simplified spec v1.0: <code>themes/&lt;name&gt;/override.css</code> may only override <code>var(--xd-*)</code> variables (no scripts or external links); write the theme name into <code>themes/active.txt</code> to activate. Dark and light themes are built in.
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a class="logo" href="index.html">
+            <img src="../assets/img/icon.png" width="26" height="26" alt="" style="display:block;border-radius:7px;">
+            XDownload
+          </a>
+          <p>A cross-platform multi-threaded download manager / download accelerator. Single-file Go + Tauri 2 architecture, MIT license — every download faster and under your control.</p>
+          <p class="footer-lang">中文版: <a href="../index.html" hreflang="zh-CN" lang="zh-CN">简体中文</a></p>
+        </div>
+        <div class="footer-col">
+          <h4>Product</h4>
+          <a href="index.html">Home</a>
+          <a href="features.html">Features</a>
+          <a href="download.html">Download</a>
+          <a href="changelog.html">Changelog</a>
+          <a href="docs.html">Documentation</a>
+        </div>
+        <div class="footer-col">
+          <h4>Resources</h4>
+          <a href="https://github.com/EasySSHCN/XDownload" target="_blank" rel="noopener">GitHub Repo ↗</a>
+          <a href="https://gitee.com/easyssh/XDownload" target="_blank" rel="noopener">Gitee Repo ↗</a>
+          <a href="https://xdownload.cn/en/download.html">Releases</a>
+          <a href="https://xdownload.cn/en/changelog.html">Release History</a>
+          <a href="docs.html">RPC API Docs</a>
+          <a href="migrate.html">Migration Guide</a>
+          <a href="compare.html">Compare</a>
+
+          <a href="faq.html">FAQ</a>
+          <a href="security.html">Security Policy</a>
+        </div>
+        <div class="footer-col">
+          <h4>Community</h4>
+          <a href="contributing.html">Contributing</a>
+          <a href="faq.html">Feedback</a>
+          <a href="docs.html">Docs &amp; Discussion</a>
+          <a href="license.html">MIT License</a>
+        </div>
+      </div>
+      
+      <div class="friend-links" style="border-top:1px solid var(--border);margin-top:16px;padding-top:12px;text-align:center;color:var(--text-dim);font-size:13px;">Friendly links: <a href="https://easyrdp.cn/" target="_blank" rel="noopener">EasyRDP</a> · <a href="https://easyssh.cn/" target="_blank" rel="noopener">EasySSH</a> · <a href="https://jmail.cn/" target="_blank" rel="noopener">Jmail</a></div>
+<div class="footer-bottom">
+        <span>© <span data-year>2026</span> XDownload Contributors · Released under the MIT license<span data-site-ver></span></span>
+        <span>ICP placeholder: 京ICP备XXXXXXXX号</span>
+      <a class="lang-switch" href="../index.html" style="color:var(--text-dim);text-decoration:none;">🌐 简体中文</a></div>
+    </div>
+  </footer>
+
+  <script src="../assets/js/main.js?v=51"></script>
+</body>
+</html>

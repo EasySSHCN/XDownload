@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>更新与自动升级 — XDownload 用户手册</title>
+  <meta name="description" content="XDownload 用户级操作手册：检查更新、在线升级与回滚。">
+  <script>(function(){try{var t=localStorage.getItem("xd.site-theme");if(t!=="light"&&t!=="dark"){t=(window.matchMedia&&window.matchMedia("(prefers-color-scheme: light)").matches)?"light":"dark";}document.documentElement.setAttribute("data-theme",t);}catch(e){document.documentElement.setAttribute("data-theme","dark");}})();</script>
+  <link rel="stylesheet" href="../assets/css/style.css?v=41">
+  <link rel="canonical" href="https://xdownload.cn/manual/update-notify.html" />
+  <link rel="alternate" hreflang="zh-CN" href="https://xdownload.cn/manual/update-notify.html" />
+  <link rel="alternate" hreflang="x-default" href="https://xdownload.cn/manual/update-notify.html" />
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="XDownload">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:title" content="更新与自动升级 — XDownload 用户手册">
+  <meta property="og:description" content="XDownload 用户级操作手册：检查更新、在线升级与回滚。">
+  <meta property="og:url" content="https://xdownload.cn/manual/update-notify.html">
+  <meta property="og:image" content="https://xdownload.cn/assets/img/og-cover.png">
+  <meta property="og:image:alt" content="XDownload">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="更新与自动升级 — XDownload 用户手册">
+  <meta name="twitter:description" content="XDownload 用户级操作手册：检查更新、在线升级与回滚。">
+  <meta name="twitter:image" content="https://xdownload.cn/assets/img/og-cover.png">
+  <script type="application/ld+json">
+  {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "首页", "item": "https://xdownload.cn/"}, {"@type": "ListItem", "position": 2, "name": "用户操作手册", "item": "https://xdownload.cn/manual/index.html"}, {"@type": "ListItem", "position": 3, "name": "更新与自动升级", "item": "https://xdownload.cn/manual/update-notify.html"}]}
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="nav-inner">
+      <a class="logo" href="index.html">
+        <img src="../assets/img/icon.png" width="30" height="30" alt="" style="display:block;border-radius:7px;">
+        XDownload <span class="ver-badge" data-version>v1.1.2</span>
+      </a>
+      <button class="nav-toggle" aria-label="打开菜单" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+      <button class="theme-toggle" type="button" aria-label="切换到亮色主题" title="切换亮 / 暗 主题">
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+      <nav class="nav-links">
+        <a href="../index.html">首页</a>
+        <a href="../download.html">下载</a>
+        <a href="../docs.html">文档</a>
+        <a href="index.html">操作手册</a>
+        <a href="../changelog.html">更新日志</a>
+        <a href="../features.html">皮肤</a>
+      </nav>
+    </div>
+  </header>
+  <div class="container" style="margin-top:10px;">
+    <p style="margin:0;"><a href="index.html">← 返回操作手册总目录</a></p>
+  </div>
+  <div class="container doc-layout">
+    <aside class="doc-toc">
+      <h4>操作手册目录</h4>
+            <a href="index.html">手册总目录</a>
+      <a href="quick-start.html">快速上手</a>
+      <a href="add-task.html">新建下载任务</a>
+      <a href="multi-thread.html">多线程分段加速</a>
+      <a href="bt-magnet.html">BT / 磁力下载</a>
+      <a href="browser-extension.html">浏览器接管</a>
+      <a href="webui-rpc.html">WebUI 与 RPC</a>
+      <a href="update-notify.html" class="active">更新与自动升级</a>
+      <a href="themes.html">主题皮肤</a>
+      <a href="settings.html">设置</a>
+      <a href="feedback.html">反馈</a>
+      <a href="faq.html">常见操作问题</a>
+    </aside>
+    <article class="doc-content">
+      <h1>更新与自动升级</h1>
+      <p>XDownload 支持在线升级：检查新版本 → 自动下载 → 签名校验 → 一键替换自身，全程不需要重新下载安装。</p>
+      <h2 id="entry">功能入口</h2>
+      <p>设置 → 「检查更新」按钮；默认每 24 小时自动检查一次（可在设置关闭）。</p>
+      <h2 id="params">参数说明</h2>
+      <ul>
+        <li><strong>自动检查</strong>：默认开启，24 小时周期；</li>
+        <li><strong>自动下载</strong>：默认关闭——发现新版本先提示，确认后才下载；</li>
+        <li><strong>校验</strong>：升级包先比 SHA-256，再验 Ed25519 官方签名，任一不符即拒绝安装；</li>
+        <li><strong>升级包下载</strong>：复用自家分段引擎，大升级包同样多线程加速。</li>
+      </ul>
+      <h2 id="usage">分步操作</h2>
+      <ol>
+        <li>设置 → 点「检查更新」；有新版本时显示版本号与更新说明；</li>
+        <li>点「下载升级包」，等待下载与自动校验完成；</li>
+        <li>出现「重启以完成升级」提示后，保存未完成的工作并点「立即升级」；</li>
+        <li>程序自动重启进入新版本，旧版本文件保留为 <code>.old</code> 备份，新版本首次启动后自动清理；</li>
+        <li>升级过程中任意一步失败，程序会自动回滚到升级前版本，任务与配置不受影响。</li>
+      </ol>
+      <div class="callout"><strong>小贴士</strong>：升级只替换程序本体，下载任务、分段进度与配置全部保留；若提示「当前版本过旧需强制升级」，按界面指引完成即可，期间只显示升级界面。历史版本见 <a href="../changelog.html">更新日志</a>。</div>
+      <p><img src="assets/img/manual/update-notify.png" alt="检查更新界面：新版本提示与升级进度" style="max-width:100%;border:1px solid var(--border);border-radius:10px;" loading="lazy" onerror="this.style.display='none'"></p>
+      <p>相关页面：<a href="index.html">操作手册总目录</a> · <a href="../docs.html">使用文档</a> · <a href="../download.html">下载</a></p>
+    </article>
+  </div>
+  <div class="container">
+    <div class="manual-pager" style="display:flex;justify-content:space-between;margin:18px 0 8px;">
+      <a class="pager-prev" href="webui-rpc.html">← 上一篇：WebUI 与 aria2 兼容 RPC</a>
+      <a class="pager-next" href="themes.html">下一篇：主题皮肤 →</a>
+    </div>
+  </div>
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a class="logo" href="../index.html">
+            <img src="../assets/img/icon.png" width="26" height="26" alt="" style="display:block;border-radius:7px;">
+            XDownload
+          </a>
+          <p>跨平台多线程下载管理器。绿色单文件，HTTP(S)/FTP 动态分段、BT/磁力、WebUI 与 aria2 兼容 RPC，MIT 协议开源。</p>
+        </div>
+        <div class="footer-col">
+          <h4>产品</h4>
+          <a href="../index.html">首页</a>
+          <a href="../download.html">下载</a>
+          <a href="../changelog.html">更新日志</a>
+          <a href="../features.html">皮肤</a>
+        </div>
+        <div class="footer-col">
+          <h4>资源</h4>
+          <a href="https://github.com/EasySSHCN/XDownload" target="_blank" rel="noopener">GitHub 仓库 ↗</a>
+          <a href="https://gitee.com/easyssh/XDownload" target="_blank" rel="noopener">Gitee 仓库 ↗</a>
+          <a href="../docs.html">使用文档</a>
+          <a href="index.html">操作手册</a>
+          <a href="faq.html">常见操作问题</a>
+        </div>
+        <div class="footer-col">
+          <h4>社区</h4>
+          <a href="feedback.html">使用反馈</a>
+          <a href="../download.html">获取最新版本</a>
+        </div>
+      </div>
+      
+      <div class="friend-links" style="border-top:1px solid var(--border);margin-top:16px;padding-top:12px;text-align:center;color:var(--text-dim);font-size:13px;">友情链接：<a href="https://easyrdp.cn/" target="_blank" rel="noopener">EasyRDP官网</a> · <a href="https://easyssh.cn/" target="_blank" rel="noopener">EasySSH官网</a> · <a href="https://jmail.cn/" target="_blank" rel="noopener">Jmail官网</a></div>
+<div class="footer-bottom">
+        <span>© <span data-year>2026</span> XDownload Contributors · 以 MIT 协议开源<span data-site-ver></span></span>
+      <a class="lang-switch" href="en/index.html" style="color:var(--text-dim);text-decoration:none;">🌐 English</a></div>
+    </div>
+  </footer>
+  <script src="../assets/js/main.js"></script>
+</body>
+</html>

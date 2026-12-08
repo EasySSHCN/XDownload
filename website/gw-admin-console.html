@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>网关代下管理台 — XDownload</title>
+  <meta name="description" content="XDownload 网关代下模式管理台：配置磁盘限额、暂停/恢复接单、清理已完成任务。仅限管理员本机使用。">
+  <meta name="robots" content="noindex, nofollow">
+  <!--
+    XDownload 网关代下模式 管理台（管理员侧）
+    引擎管理基址: https://api.xdownload.cn/gw/admin （nginx /gw/ → 引擎 127.0.0.1:16800，/gw/admin → /admin）
+    鉴权: 所有请求带 X-Admin-Key 头；页面域 xdownload.cn 与 API 域 api.xdownload.cn 跨域，引擎侧已配 CORS + OPTIONS 预检
+    接口契约:
+      GET  /admin/status  → {"usedBytes":n,"quotaBytes":n,"diskFreeBytes":n,"paused":bool,"tasks":{"total":n,"active":n,"done":n},"engineVersion":"v1.3.0"}
+      POST /admin/quota   body {"quotaGb":20}            → {"ok":true,"quotaBytes":...}
+      POST /admin/pause   body {"paused":true|false}     → {"ok":true,"paused":...}
+      POST /admin/cleanup body {"keepActive":true}       → {"ok":true,"removedTasks":n,"freedBytes":n}
+    错误约定: 401 = Admin Key 错误；其它非 2xx = 操作失败
+    安全提示: Admin Key 保存在浏览器 localStorage 中，本页仅限管理员本机使用，请勿在公共设备打开
+    本文件单文件自包含（内联 CSS/JS，无外链资源依赖），配色沿用官网 style.css 深色主题变量
+  -->
+  <style>
+    /* ---------- 配色与官网 style.css 保持一致（Dark Tech Theme） ---------- */
+    :root {
+      --bg: #0f1117;
+      --bg-soft: #151823;
+      --bg-card: #1a1e2b;
+      --border: #262c3d;
+      --text: #e5e9f0;
+      --text-dim: #9aa3b5;
+      --accent: #8b5cf6;
+      --accent-hover: #a78bfa;
+      --orange: #f59e0b;
+      --green: #22c55e;
+      --red: #ff6b6b;
+      --radius: 12px;
+      --maxw: 1100px;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      background: var(--bg); color: var(--text);
+      font-family: "PingFang SC", "Microsoft YaHei", "Segoe UI", -apple-system, sans-serif;
+      line-height: 1.7; font-size: 16px; min-height: 100vh;
+      display: flex; flex-direction: column;
+    }
+    a { color: var(--accent); text-decoration: none; transition: color .2s; }
+    a:hover { color: var(--accent-hover); }
+    .container { max-width: var(--maxw); margin: 0 auto; padding: 0 24px; width: 100%; }
+
+    /* ---------- 页头（同官网结构） ---------- */
+    .site-header {
+      position: sticky; top: 0; z-index: 100;
+      background: rgba(15,17,23,.88); backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-inner {
+      max-width: var(--maxw); margin: 0 auto; padding: 0 24px;
+      display: flex; align-items: center; justify-content: space-between; height: 64px;
+    }
+    .logo { display: flex; align-items: center; gap: 10px; color: var(--text); font-weight: 700; font-size: 1.15rem; letter-spacing: .5px; }
+    .logo svg { flex-shrink: 0; display: block; }
+    .logo .ver-badge {
+      font-size: .68rem; font-weight: 500; color: var(--accent);
+      background: rgba(139, 92, 246,.12); border: 1px solid rgba(139, 92, 246,.35);
+      border-radius: 20px; padding: 1px 9px; margin-left: 2px;
+    }
+    .nav-links { display: flex; gap: 4px; align-items: center; }
+    .nav-links a { color: var(--text-dim); padding: 8px 13px; border-radius: 8px; font-size: .93rem; }
+    .nav-links a:hover { color: var(--text); background: var(--bg-card); }
+
+    /* ---------- 提示条 ---------- */
+    #toast {
+      position: fixed; left: 50%; top: 76px; transform: translateX(-50%) translateY(-12px);
+      max-width: 92vw; padding: 10px 20px; border-radius: 10px; font-size: .92rem;
+      background: var(--bg-card); border: 1px solid var(--border); color: var(--text);
+      box-shadow: 0 8px 28px rgba(0,0,0,.45); opacity: 0; pointer-events: none;
+      transition: opacity .25s, transform .25s; z-index: 300;
+    }
+    #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    #toast.err { border-color: rgba(255,107,107,.6); color: var(--red); }
+    #toast.ok  { border-color: rgba(34,197,94,.6); color: var(--green); }
+    #toast.warn { border-color: rgba(245,158,11,.6); color: var(--orange); }
+
+    /* ---------- 主体 ---------- */
+    main { flex: 1; padding: 28px 0 72px; }
+    .page-title { font-size: 1.7rem; font-weight: 700; margin-bottom: 6px; }
+    .page-desc { color: var(--text-dim); margin-bottom: 18px; font-size: .95rem; }
+
+    .gw-card {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 26px; transition: border-color .15s ease;
+    }
+    .gw-card:hover { border-color: rgba(139, 92, 246,.5); }
+
+    /* ---------- 管理员本机使用警示条 ---------- */
+    .admin-warn {
+      display: flex; gap: 10px; align-items: flex-start;
+      background: rgba(245,158,11,.08); border: 1px solid rgba(245,158,11,.4);
+      border-radius: 10px; padding: 12px 16px; margin-bottom: 24px;
+      font-size: .85rem; color: var(--orange);
+    }
+    .admin-warn .w-icon { flex-shrink: 0; font-size: 1.05rem; line-height: 1.5; }
+    .admin-warn strong { color: var(--orange); }
+
+    /* ---------- 通用控件 ---------- */
+    .gw-card label { display: block; font-size: .88rem; color: var(--text-dim); margin: 14px 0 6px; }
+    .gw-card label:first-child { margin-top: 0; }
+    .gw-card input[type="text"], .gw-card input[type="password"], .gw-card input[type="number"], .gw-card input[type="url"] {
+      width: 100%; padding: 11px 13px; font-size: .95rem;
+      background: var(--bg); color: var(--text);
+      border: 1px solid var(--border); border-radius: 9px; outline: none; transition: border-color .2s;
+    }
+    .gw-card input:focus { border-color: var(--accent); }
+    .gw-card input.flash { border-color: var(--red); box-shadow: 0 0 0 3px rgba(255,107,107,.18); }
+    .form-hint { font-size: .8rem; color: var(--text-dim); margin-top: 5px; }
+    .key-wrap { position: relative; }
+    .key-wrap input { padding-right: 64px; font-family: Consolas, monospace; }
+    .key-wrap .eye {
+      position: absolute; right: 8px; top: 50%; transform: translateY(-50%);
+      padding: 5px 10px; font-size: .78rem; cursor: pointer;
+      background: transparent; color: var(--text-dim);
+      border: 1px solid var(--border); border-radius: 7px; transition: .15s;
+    }
+    .key-wrap .eye:hover { color: var(--accent); border-color: var(--accent); }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 11px 24px; border-radius: 10px; font-size: .95rem; font-weight: 600;
+      border: 1px solid transparent; cursor: pointer; transition: .2s;
+    }
+    .btn:disabled { opacity: .45; cursor: not-allowed; }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:hover:not(:disabled) { background: var(--accent-hover); box-shadow: 0 4px 20px rgba(139, 92, 246,.35); }
+    .btn-outline { border-color: var(--border); color: var(--text); background: transparent; }
+    .btn-outline:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+    .btn-danger { color: var(--red); border-color: rgba(255,107,107,.5); background: transparent; }
+    .btn-danger:hover:not(:disabled) { background: rgba(255,107,107,.12); border-color: var(--red); box-shadow: 0 0 14px rgba(255,107,107,.15); }
+    .btn-warn { color: var(--orange); border-color: rgba(245,158,11,.55); background: transparent; }
+    .btn-warn:hover:not(:disabled) { background: rgba(245,158,11,.1); border-color: var(--orange); }
+    .btn-sm { padding: 8px 18px; font-size: .87rem; border-radius: 8px; }
+
+    /* ---------- 连接配置卡 ---------- */
+    #conn-card { max-width: 560px; margin: 0 auto; }
+    .conn-row { display: flex; gap: 10px; margin-top: 20px; flex-wrap: wrap; }
+    #conn-msg { font-size: .84rem; margin-top: 12px; min-height: 1.2em; }
+    #conn-msg.err { color: var(--red); }
+    #conn-msg.ok { color: var(--green); }
+
+    /* ---------- 状态面板 ---------- */
+    #admin-area { display: none; }
+    .sec-title { font-size: 1.15rem; margin: 26px 0 14px; }
+    .sec-title .sub { font-size: .8rem; font-weight: 400; color: var(--text-dim); margin-left: 10px; }
+
+    .stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; }
+    .stat-cell {
+      background: var(--bg); border: 1px solid var(--border);
+      border-radius: 10px; padding: 14px 16px;
+    }
+    .stat-cell .k { font-size: .78rem; color: var(--text-dim); }
+    .stat-cell .v { font-size: 1.22rem; font-weight: 700; margin-top: 3px; word-break: break-all; }
+    .stat-cell .v.mono { font-family: Consolas, monospace; }
+    .stat-cell .v.dim { color: var(--text-dim); font-size: 1rem; }
+
+    /* 配额进度条卡片（宽栏） */
+    .quota-cell { grid-column: 1 / -1; }
+    .quota-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+    .quota-head .q-text { font-size: 1.05rem; font-weight: 700; font-family: Consolas, monospace; }
+    .quota-track {
+      height: 14px; margin-top: 10px;
+      background: var(--bg-soft); border: 1px solid var(--border);
+      border-radius: 999px; overflow: hidden;
+    }
+    .quota-fill {
+      height: 100%; width: 0%; min-width: 0;
+      background: linear-gradient(90deg, #8b5cf6, #a78bfa);
+      border-radius: 999px;
+      transition: width .45s ease, background .3s ease;
+    }
+    .quota-fill.warn   { background: linear-gradient(90deg, #f59e0b, #fbbf24); }
+    .quota-fill.danger { background: linear-gradient(90deg, #ff6b6b, #f87171); }
+    .quota-sub { font-size: .8rem; color: var(--text-dim); margin-top: 6px; }
+
+    /* 徽章 */
+    .badge {
+      display: inline-block; padding: 2px 12px; border-radius: 999px;
+      font-size: .78rem; font-weight: 600; border: 1px solid var(--border); color: var(--text-dim);
+      vertical-align: middle; white-space: nowrap;
+    }
+    .badge-green  { color: var(--green);  border-color: rgba(34,197,94,.55);  background: rgba(34,197,94,.1); }
+    .badge-orange { color: var(--orange); border-color: rgba(245,158,11,.55); background: rgba(245,158,11,.1); }
+    .badge-red    { color: var(--red);    border-color: rgba(255,107,107,.6); background: rgba(255,107,107,.1); animation: pulse-red 1.6s ease-in-out infinite; }
+    .badge-purple { color: var(--accent); border-color: rgba(139,92,246,.5); background: rgba(139,92,246,.1); }
+    @keyframes pulse-red { 0%,100% { opacity: 1; } 50% { opacity: .55; } }
+
+    /* 任务统计三格 */
+    .task-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 14px; }
+    .task-cell {
+      background: var(--bg); border: 1px solid var(--border); border-radius: 10px;
+      padding: 12px 16px; text-align: center;
+    }
+    .task-cell .k { font-size: .78rem; color: var(--text-dim); }
+    .task-cell .v { font-size: 1.5rem; font-weight: 700; }
+    .task-cell.t-total .v { color: var(--text); }
+    .task-cell.t-active .v { color: var(--accent); }
+    .task-cell.t-done .v { color: var(--green); }
+
+    /* ---------- 操作区 ---------- */
+    .op-row {
+      display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+      padding: 16px 0; border-bottom: 1px solid var(--border);
+    }
+    .op-row:last-child { border-bottom: none; padding-bottom: 4px; }
+    .op-row:first-child { padding-top: 4px; }
+    .op-label { min-width: 168px; }
+    .op-label .op-name { font-size: .95rem; font-weight: 600; }
+    .op-label .op-desc { font-size: .78rem; color: var(--text-dim); margin-top: 1px; }
+    .op-ctrl { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; flex: 1; min-width: 220px; }
+    .op-ctrl input[type="number"] { width: 130px; }
+    .op-ctrl .unit { color: var(--text-dim); font-size: .88rem; }
+    .op-note { font-size: .78rem; color: var(--text-dim); flex-basis: 100%; }
+
+    /* 自动轮询开关 */
+    .auto-wrap { display: inline-flex; align-items: center; gap: 7px; font-size: .87rem; color: var(--text-dim); cursor: pointer; user-select: none; }
+    .auto-wrap input[type="checkbox"] { accent-color: var(--accent); width: 16px; height: 16px; cursor: pointer; }
+    #last-refresh { font-size: .8rem; color: var(--text-dim); }
+
+    /* ---------- 页脚（同官网结构） ---------- */
+    .site-footer { border-top: 1px solid var(--border); background: var(--bg-soft); padding: 26px 0; }
+    .footer-bottom {
+      display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+      color: var(--text-dim); font-size: .85rem;
+    }
+    @media (max-width: 640px) {
+      .nav-links { display: none; }
+      .footer-bottom { flex-direction: column; }
+      .task-grid { grid-template-columns: repeat(3, 1fr); gap: 8px; }
+      .task-cell .v { font-size: 1.15rem; }
+      .op-label { min-width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <div id="toast" role="status" aria-live="polite"></div>
+
+  <header class="site-header">
+    <div class="nav-inner">
+      <a class="logo" href="index.html" aria-label="XDownload 首页">
+        <svg width="30" height="30" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+          <rect x="2" y="2" width="44" height="44" rx="10" fill="#8b5cf6"/>
+          <path d="M24 10v18m0 0l-8-8m8 8l8-8" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M12 36h24" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".7"/>
+        </svg>
+        XDownload <span class="ver-badge">网关代下管理台</span>
+      </a>
+      <nav class="nav-links">
+        <a href="index.html">首页</a>
+        <a href="faq.html">FAQ</a>
+        <a href="admin.html">站长后台</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="container">
+      <h1 class="page-title">网关代下管理台</h1>
+      <p class="page-desc">管理网关代下模式的磁盘限额与任务池：修改配额、暂停/恢复接单、清理已完成任务并释放磁盘空间。</p>
+
+      <div class="admin-warn">
+        <span class="w-icon">🔒</span>
+        <span><strong>管理台仅限管理员本机使用。</strong>Admin Key 将保存在浏览器 localStorage 以便下次连接；请勿在公共或共享设备上打开本页，用毕可通过「断开」清除本机记忆。</span>
+      </div>
+
+      <!-- 区块一：连接配置 -->
+      <section id="conn-card" class="gw-card">
+        <label for="gw-url">网关管理地址</label>
+        <input type="url" id="gw-url" spellcheck="false" autocomplete="off" placeholder="https://api.xdownload.cn/gw/admin" value="https://api.xdownload.cn/gw/admin">
+        <div class="form-hint">引擎管理基址（nginx /gw/admin → 引擎 /admin），结尾无需斜杠</div>
+
+        <label for="gw-key">Admin Key</label>
+        <div class="key-wrap">
+          <input type="password" id="gw-key" spellcheck="false" autocomplete="off" placeholder="引擎侧配置的管理密钥">
+          <button type="button" class="eye" id="btn-eye" title="显示 / 隐藏 Key">显示</button>
+        </div>
+        <div class="form-hint">所有请求以 X-Admin-Key 请求头携带；Key 错误时接口返回 401</div>
+
+        <div class="conn-row">
+          <button type="button" class="btn btn-primary" id="btn-connect">连接</button>
+          <button type="button" class="btn btn-outline btn-sm" id="btn-disconnect" style="display:none;">断开</button>
+        </div>
+        <div id="conn-msg"></div>
+      </section>
+
+      <!-- 区块二 + 三：已连接后的状态与操作 -->
+      <div id="admin-area">
+        <h2 class="sec-title">运行状态<span class="sub" id="last-refresh">尚未刷新</span></h2>
+        <section class="gw-card">
+          <div class="stat-grid">
+            <div class="stat-cell quota-cell">
+              <div class="quota-head">
+                <span class="k" style="font-size:.8rem;color:var(--text-dim);">磁盘配额使用</span>
+                <span class="q-text" id="quota-text">— / —</span>
+                <span class="badge badge-purple" id="quota-badge">—</span>
+              </div>
+              <div class="quota-track"><div class="quota-fill" id="quota-fill"></div></div>
+              <div class="quota-sub" id="quota-sub">超 80% 变橙、95% 变红告警</div>
+            </div>
+            <div class="stat-cell">
+              <div class="k">磁盘剩余空间</div>
+              <div class="v mono" id="disk-free">—</div>
+            </div>
+            <div class="stat-cell">
+              <div class="k">接单状态</div>
+              <div class="v"><span class="badge badge-dim" id="pause-badge">—</span></div>
+            </div>
+            <div class="stat-cell">
+              <div class="k">引擎版本</div>
+              <div class="v mono dim" id="engine-ver">—</div>
+            </div>
+            <div class="stat-cell">
+              <div class="k">配额上限</div>
+              <div class="v mono dim" id="quota-total">—</div>
+            </div>
+          </div>
+          <div class="task-grid">
+            <div class="task-cell t-total"><div class="k">任务总数</div><div class="v" id="t-total">—</div></div>
+            <div class="task-cell t-active"><div class="k">进行中</div><div class="v" id="t-active">—</div></div>
+            <div class="task-cell t-done"><div class="k">已完成</div><div class="v" id="t-done">—</div></div>
+          </div>
+        </section>
+
+        <h2 class="sec-title">管理操作</h2>
+        <section class="gw-card">
+          <div class="op-row">
+            <div class="op-label">
+              <div class="op-name">修改磁盘配额</div>
+              <div class="op-desc">调整代下任务可占用的磁盘上限（GB）</div>
+            </div>
+            <div class="op-ctrl">
+              <input type="number" id="quota-input" min="1" max="1024" step="1" placeholder="20">
+              <span class="unit">GB</span>
+              <button type="button" class="btn btn-primary btn-sm" id="btn-quota">确认修改</button>
+            </div>
+            <div class="op-note">当前配额：<span id="op-quota-now" style="font-family:Consolas,monospace;color:var(--text);">—</span></div>
+          </div>
+
+          <div class="op-row">
+            <div class="op-label">
+              <div class="op-name">暂停 / 恢复接单</div>
+              <div class="op-desc">暂停后网关拒收新代下任务，进行中任务不受影响</div>
+            </div>
+            <div class="op-ctrl">
+              <button type="button" class="btn btn-warn btn-sm" id="btn-pause">⏸ 暂停新任务</button>
+              <span class="op-note" id="pause-state-text" style="flex-basis:auto;">当前状态未知</span>
+            </div>
+          </div>
+
+          <div class="op-row">
+            <div class="op-label">
+              <div class="op-name">清理已完成任务</div>
+              <div class="op-desc">删除已完成任务的落盘文件并释放空间（进行中任务保留）</div>
+            </div>
+            <div class="op-ctrl">
+              <button type="button" class="btn btn-danger btn-sm" id="btn-cleanup">🗑 清理已完成任务</button>
+              <span class="op-note" id="cleanup-state-text" style="flex-basis:auto;">待清理：<span style="color:var(--green);font-family:Consolas,monospace;" id="cleanup-done-count">—</span> 个已完成任务</span>
+            </div>
+          </div>
+
+          <div class="op-row">
+            <div class="op-label">
+              <div class="op-name">状态刷新</div>
+              <div class="op-desc">手动刷新或开启 10 秒自动轮询</div>
+            </div>
+            <div class="op-ctrl">
+              <button type="button" class="btn btn-outline btn-sm" id="btn-refresh">↻ 刷新状态</button>
+              <label class="auto-wrap"><input type="checkbox" id="auto-refresh"> 10 秒自动轮询</label>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-bottom">
+        <span>© <span id="year">2026</span> XDownload Contributors · 网关代下管理台</span>
+        <span>本页面仅限管理员本机使用 · 用户自助服务请走 <a href="index.html">官网首页</a></span>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+  (function () {
+    "use strict";
+    /* ---------- localStorage 键 ---------- */
+    var LS = { url: "xd.gwadmin.url", key: "xd.gwadmin.key", auto: "xd.gwadmin.auto" };
+    var DEFAULT_BASE = "https://api.xdownload.cn/gw/admin";
+
+    var $ = function (id) { return document.getElementById(id); };
+    var BASE = "", KEY = "", lastStatus = null, pollTimer = null;
+
+    $("year").textContent = String(new Date().getFullYear());
+
+    /* ---------- 提示条 ---------- */
+    var toastTimer = null;
+    function toast(msg, cls) {
+      var t = $("toast");
+      t.textContent = msg;
+      t.className = "show " + (cls || "");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(function () { t.className = ""; }, 4200);
+    }
+
+    /* ---------- 工具 ---------- */
+    function esc(s) {
+      return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+        return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+      });
+    }
+    function fmtBytes(n) {
+      n = Number(n);
+      if (!isFinite(n)) return "—";
+      if (n < 0) n = 0;
+      var units = ["B", "KB", "MB", "GB", "TB", "PB"], i = 0;
+      while (n >= 1024 && i < units.length - 1) { n /= 1024; i++; }
+      return (i === 0 ? String(n) : n.toFixed(2)) + " " + units[i];
+    }
+    function normBase(raw) {
+      var u = String(raw || "").trim().replace(/\/+$/, "");
+      if (!u) return "";
+      if (!/^https?:\/\//i.test(u)) u = "https://" + u;
+      return u;
+    }
+    function connMsg(text, isErr) {
+      var el = $("conn-msg");
+      el.textContent = text || "";
+      el.className = isErr ? "err" : (text ? "ok" : "");
+    }
+    function flashKey() {
+      var k = $("gw-key");
+      k.classList.add("flash");
+      setTimeout(function () { k.classList.remove("flash"); }, 2200);
+    }
+
+    /* ---------- 接口封装（全部带 X-Admin-Key；12s 超时） ---------- */
+    function api(method, path, body) {
+      if (!BASE || !KEY) return Promise.reject({ message: "尚未连接网关管理接口" });
+      var ctrl = new AbortController();
+      var timer = setTimeout(function () { ctrl.abort(); }, 12000);
+      var opt = {
+        method: method,
+        headers: { "X-Admin-Key": KEY },
+        signal: ctrl.signal
+      };
+      if (body !== undefined) {
+        opt.headers["Content-Type"] = "application/json";
+        opt.body = JSON.stringify(body);
+      }
+      return fetch(BASE + path, opt).catch(function () {
+        throw { net: true, message: "网络错误：无法连接网关管理接口（检查地址、网络或跨域配置）" };
+      }).then(function (resp) {
+        clearTimeout(timer);
+        if (resp.status === 401) throw { auth: true, message: "Admin Key 错误或已失效（401）" };
+        if (!resp.ok) {
+          return resp.text().catch(function () { return ""; }).then(function (detail) {
+            throw { message: "接口返回 HTTP " + resp.status + (detail ? "：" + String(detail).slice(0, 160) : "") };
+          });
+        }
+        return resp.json().catch(function () {
+          throw { message: "响应不是合法 JSON" };
+        });
+      }, function (e) {
+        clearTimeout(timer);
+        if (e && e.auth) throw e;
+        if (e && e.name === "AbortError") throw { message: "请求超时（12 秒），引擎可能未上线" };
+        throw { message: (e && e.message) || "请求失败" };
+      });
+    }
+
+    /* ---------- 状态渲染 ---------- */
+    function renderStatus(j) {
+      lastStatus = j;
+      var used = Number(j.usedBytes) || 0;
+      var quota = Number(j.quotaBytes) || 0;
+      var pct = quota > 0 ? (used / quota) * 100 : 0;
+
+      $("quota-text").textContent = fmtBytes(used) + " / " + (quota > 0 ? fmtBytes(quota) : "未设置");
+      $("quota-total").textContent = quota > 0 ? fmtBytes(quota) : "未设置";
+      $("quota-fill").style.width = Math.min(100, pct).toFixed(1) + "%";
+      var fill = $("quota-fill"), badge = $("quota-badge");
+      if (pct >= 95) {
+        fill.className = "quota-fill danger";
+        badge.className = "badge badge-red";
+        badge.textContent = "已超 95%，紧急";
+        $("quota-sub").textContent = "磁盘配额即将耗尽，请尽快扩容或清理已完成任务";
+      } else if (pct >= 80) {
+        fill.className = "quota-fill warn";
+        badge.className = "badge badge-orange";
+        badge.textContent = "已超 80%，注意";
+        $("quota-sub").textContent = "用量偏高，建议关注或清理已完成任务";
+      } else {
+        fill.className = "quota-fill";
+        badge.className = "badge badge-green";
+        badge.textContent = pct.toFixed(1) + "%";
+        $("quota-sub").textContent = "超 80% 变橙、95% 变红告警";
+      }
+
+      $("disk-free").textContent = fmtBytes(j.diskFreeBytes);
+      $("engine-ver").textContent = String(j.engineVersion || "—");
+
+      var paused = !!j.paused;
+      var pb = $("pause-badge");
+      pb.className = paused ? "badge badge-orange" : "badge badge-green";
+      pb.textContent = paused ? "已暂停接单" : "接单中";
+      $("btn-pause").textContent = paused ? "▶ 恢复接单" : "⏸ 暂停新任务";
+      $("pause-state-text").textContent = paused ? "当前已暂停：网关拒收新任务" : "当前正常：正在接收新任务";
+
+      var t = j.tasks || {};
+      $("t-total").textContent = (t.total != null) ? String(t.total) : "—";
+      $("t-active").textContent = (t.active != null) ? String(t.active) : "—";
+      $("t-done").textContent = (t.done != null) ? String(t.done) : "—";
+      $("cleanup-done-count").textContent = (t.done != null) ? String(t.done) : "—";
+      $("op-quota-now").textContent = quota > 0 ? Math.round(quota / (1024 * 1024 * 1024)) + " GB（" + fmtBytes(quota) + "）" : "未设置";
+
+      $("last-refresh").textContent = "最近刷新：" + new Date().toLocaleTimeString("zh-CN", { hour12: false });
+    }
+
+    async function refreshStatus(silent) {
+      try {
+        var j = await api("GET", "/status");
+        renderStatus(j);
+        connMsg("");
+        return true;
+      } catch (err) {
+        if (err.auth) {
+          if (!silent) toast(err.message, "err");
+          flashKey();
+          stopPoll();                       // 401 时自动轮询继续空转没有意义
+          $("auto-refresh").checked = false;
+          connMsg(err.message + "，请修正 Admin Key 后重新连接", true);
+        } else if (!silent) {
+          toast(err.message || "刷新失败", "err");
+        }
+        return false;
+      }
+    }
+
+    /* ---------- 自动轮询（10s） ---------- */
+    function stopPoll() {
+      if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
+    }
+    function setAuto(on) {
+      stopPoll();
+      if (on && KEY) {
+        pollTimer = setInterval(function () {
+          if (!document.hidden) refreshStatus(true);   // 页面隐藏时跳过，回前台下一轮自动补
+        }, 10000);
+      }
+      try { localStorage.setItem(LS.auto, on ? "1" : "0"); } catch (e) {}
+    }
+    $("auto-refresh").addEventListener("change", function () {
+      setAuto(this.checked);
+      if (this.checked) toast("已开启 10 秒自动轮询", "ok");
+      else toast("已关闭自动轮询", "");
+    });
+
+    /* ---------- 连接 / 断开 ---------- */
+    function showConnected(on) {
+      $("admin-area").style.display = on ? "block" : "none"; /* R-20261203 fix: 清空内联会回退到 CSS 的 display:none（ID 选择器默认隐藏），必须显式 block */
+      $("btn-disconnect").style.display = on ? "" : "none";
+      $("btn-connect").textContent = on ? "重新连接" : "连接";
+    }
+    $("btn-connect").addEventListener("click", async function () {
+      BASE = normBase($("gw-url").value);
+      KEY = $("gw-key").value.trim();
+      if (!BASE) { connMsg("请填写网关管理地址", true); return; }
+      if (!KEY) { connMsg("请填写 Admin Key", true); flashKey(); return; }
+      try { localStorage.setItem(LS.url, BASE); localStorage.setItem(LS.key, KEY); } catch (e) {}
+
+      var btn = this;
+      btn.disabled = true;
+      var old = btn.textContent;
+      btn.textContent = "连接中…";
+      connMsg("正在连接 " + BASE + " …");
+      var ok = await refreshStatus(true);
+      btn.disabled = false;
+      btn.textContent = old;
+      if (ok) {
+        showConnected(true);
+        connMsg("已连接：" + BASE, false);
+        toast("连接成功，状态已加载", "ok");
+        if ($("auto-refresh").checked) setAuto(true);
+      } else {
+        connMsg("连接失败，请检查地址与 Admin Key", true);
+      }
+    });
+    $("btn-disconnect").addEventListener("click", function () {
+      stopPoll();
+      $("auto-refresh").checked = false;
+      showConnected(false);
+      connMsg("已断开（本机保存的地址与 Key 仍在 localStorage，重新连接可复用）", false);
+      toast("已断开连接", "");
+    });
+    $("btn-eye").addEventListener("click", function () {
+      var k = $("gw-key");
+      var show = k.type === "password";
+      k.type = show ? "text" : "password";
+      this.textContent = show ? "隐藏" : "显示";
+    });
+    $("gw-key").addEventListener("keydown", function (e) {
+      if (e.key === "Enter") $("btn-connect").click();
+    });
+
+    /* ---------- 操作：修改配额 ---------- */
+    $("btn-quota").addEventListener("click", async function () {
+      var gb = parseInt($("quota-input").value, 10);
+      if (!(gb >= 1 && gb <= 1024)) { toast("请输入 1 – 1024 之间的整数 GB", "err"); return; }
+      if (!window.confirm("确认将网关代下磁盘配额修改为 " + gb + " GB ？")) return;
+      var btn = this;
+      btn.disabled = true;
+      try {
+        var j = await api("POST", "/quota", { quotaGb: gb });
+        toast("配额已更新：" + fmtBytes(j && j.quotaBytes), "ok");
+        $("quota-input").value = "";
+        await refreshStatus(true);
+      } catch (err) { opErr(err); }
+      finally { btn.disabled = false; }
+    });
+
+    /* ---------- 操作：暂停 / 恢复 ---------- */
+    $("btn-pause").addEventListener("click", async function () {
+      var target = !(lastStatus && lastStatus.paused);
+      var btn = this;
+      btn.disabled = true;
+      try {
+        var j = await api("POST", "/pause", { paused: target });
+        var nowPaused = (j && typeof j.paused === "boolean") ? j.paused : target;
+        toast(nowPaused ? "已暂停接收新任务" : "已恢复接收新任务", "ok");
+        await refreshStatus(true);
+      } catch (err) { opErr(err); }
+      finally { btn.disabled = false; }
+    });
+
+    /* ---------- 操作：清理已完成任务 ---------- */
+    $("btn-cleanup").addEventListener("click", async function () {
+      var done = (lastStatus && lastStatus.tasks && lastStatus.tasks.done != null) ? lastStatus.tasks.done : null;
+      var cntText = (done == null) ? "未知数量" : done + " 个";
+      if (!window.confirm(
+        "确认清理已完成任务？\n\n" +
+        "· 将删除 " + cntText + "「已完成」任务及其落盘文件\n" +
+        "· 进行中任务自动保留（keepActive）\n" +
+        "· 该操作不可撤销\n\n确定继续？"
+      )) return;
+      var btn = this;
+      btn.disabled = true;
+      btn.textContent = "清理中…";
+      try {
+        var j = await api("POST", "/cleanup", { keepActive: true });
+        toast("清理完成：删除 " + (j.removedTasks != null ? j.removedTasks : "?") + " 个任务，释放 " + fmtBytes(j.freedBytes), "ok");
+        await refreshStatus(true);
+      } catch (err) { opErr(err); }
+      finally {
+        btn.disabled = false;
+        btn.textContent = "🗑 清理已完成任务";
+      }
+    });
+
+    function opErr(err) {
+      if (err && err.auth) {
+        toast(err.message, "err");
+        flashKey();
+        connMsg(err.message + "，请修正 Admin Key 后重新连接", true);
+      } else {
+        toast((err && err.message) || "操作失败", "err");
+      }
+    }
+
+    /* ---------- 刷新按钮 ---------- */
+    $("btn-refresh").addEventListener("click", function () { refreshStatus(false); });
+
+    /* ---------- 初始化：回填 localStorage 并静默自动连接 ---------- */
+    (function init() {
+      var savedUrl = "", savedKey = "", savedAuto = false;
+      try {
+        savedUrl = localStorage.getItem(LS.url) || "";
+        savedKey = localStorage.getItem(LS.key) || "";
+        savedAuto = localStorage.getItem(LS.auto) === "1";
+      } catch (e) {}
+      if (savedUrl) $("gw-url").value = savedUrl;
+      if (savedKey) $("gw-key").value = savedKey;
+      $("auto-refresh").checked = savedAuto;
+      if (savedUrl && savedKey) {
+        BASE = normBase(savedUrl);
+        KEY = savedKey;
+        refreshStatus(true).then(function (ok) {
+          if (ok) {
+            showConnected(true);
+            connMsg("已自动连接：" + BASE + "（使用本机保存的 Key）", false);
+            if ($("auto-refresh").checked) setAuto(true);
+          } else {
+            connMsg("本机保存的连接信息未能连通，请核对后点击「连接」", true);
+          }
+        });
+      }
+    })();
+  })();
+  </script>
+</body>
+</html>

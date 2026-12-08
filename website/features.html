@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>功能介绍 — XDownload</title>
+  <meta name="description" content="XDownload 功能域详解：动态分段引擎、WebUI 与浏览器接管、BT/磁力、aria2 兼容 RPC、在线升级与皮肤配置，附 MVP / V1 / V2 版本路线图，了解这款开源多线程下载管理器的完整能力与规划。">
+<link rel="icon" href="assets/img/icon.png" type="image/png">
+  <script>(function(){try{var t=localStorage.getItem("xd.site-theme");if(t!=="light"&&t!=="dark"){t=(window.matchMedia&&window.matchMedia("(prefers-color-scheme: light)").matches)?"light":"dark";}document.documentElement.setAttribute("data-theme",t);}catch(e){document.documentElement.setAttribute("data-theme","dark");}})();</script>
+  <link rel="stylesheet" href="assets/css/style.css?v=41">
+  <link rel="canonical" href="https://xdownload.cn/features.html" />
+  <link rel="alternate" hreflang="x-default" href="https://xdownload.cn/features.html" />
+  <link rel="alternate" hreflang="zh-CN" href="https://xdownload.cn/features.html" />
+  <link rel="alternate" hreflang="en" href="https://xdownload.cn/en/features.html" />
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="XDownload">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:title" content="功能介绍 — XDownload">
+  <meta property="og:description" content="XDownload 功能域详解：动态分段引擎、WebUI 与浏览器接管、BT/磁力、aria2 兼容 RPC、在线升级与皮肤配置，附 MVP / V1 / V2 版本路线图，了解这款开源多线程下载管理器的完整能力与规划。">
+  <meta property="og:url" content="https://xdownload.cn/features.html">
+  <meta property="og:image" content="https://xdownload.cn/assets/img/og-cover.png">
+  <meta property="og:image:alt" content="XDownload">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="功能介绍 — XDownload">
+  <meta name="twitter:description" content="XDownload 功能域详解：动态分段引擎、WebUI 与浏览器接管、BT/磁力、aria2 兼容 RPC、在线升级与皮肤配置，附 MVP / V1 / V2 版本路线图，了解这款开源多线程下载管理器的完整能力与规划。">
+  <meta name="twitter:image" content="https://xdownload.cn/assets/img/og-cover.png">
+  <script type="application/ld+json">
+  {"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "XDownload", "operatingSystem": "Windows 10/11", "applicationCategory": "UtilitiesApplication", "softwareVersion": "1.1.3", "license": "https://opensource.org/licenses/MIT", "description": "XDownload 是一款 100% 开源（MIT）的跨平台多线程下载管理器 / 加速下载工具，基于 Go + Tauri 2，当前提供 Windows 版。", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "CNY"}, "url": "https://xdownload.cn/"}
+  </script>
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="nav-inner">
+      <a class="logo" href="index.html" aria-label="XDownload 首页">
+        <img src="assets/img/icon.png" width="30" height="30" alt="" style="display:block;border-radius:7px;">
+        XDownload <span class="ver-badge" data-version>v1.1.2</span>
+      </a>
+      <button class="nav-toggle" aria-label="打开菜单" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+      <button class="theme-toggle" type="button" aria-label="切换到亮色主题" title="切换亮 / 暗 主题">
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+      <nav class="nav-links">
+        <a href="index.html">首页</a>
+        <a href="features.html">功能</a>
+        <a href="download.html">下载</a>
+        <a href="docs.html">文档</a>
+        <a href="manual/index.html">操作手册</a>
+        <a href="migrate.html">迁移指南</a>
+        <a href="compare.html">产品对比</a>
+
+        <a href="changelog.html">更新日志</a>
+        <a href="faq.html">FAQ</a>
+        <a href="security.html">安全</a>
+                <a href="gw-admin.html">云网关用户服务台</a>
+<a class="lang-switch" href="en/index.html" hreflang="en" lang="en" title="Switch to English">EN</a>
+      </nav>
+    </div>
+  </header>
+  <section class="page-header">
+    <div class="container">
+      <h1>功能介绍</h1>
+      <p>六大功能域覆盖个人与进阶用户的下载全场景：F1–F4 与 F6 已落地（详见下方路线图），远程前端生态与更多协议增强列入后续版本。</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+
+      <div class="card" style="margin-bottom:22px;">
+        <div class="icon">🚀</div>
+        <h3>F1 · 动态分段引擎</h3>
+        <p>
+          下载引擎是 XDownload 的核心：HTTP(S) / FTP 任务采用 <strong>IDM 式动态分段</strong>，单任务在 4→32 连接间自适应调节；
+          分段失败按<strong>指数退避</strong>自动重试；断点续传状态每 5 秒落盘一次，进程被杀、断电重启后都能从中断处继续。
+        </p>
+        <ul>
+          <li>动态分段：4→32 连接自适应，慢源自动加连接、快源自动合并分段</li>
+          <li>指数退避重试：网络抖动不中断任务</li>
+          <li>断点续传：状态 5 秒落盘，重启续传</li>
+          <li>下载保存路径 / 缓存路径可配置（缓存路径支持续传库与 BT 状态迁移）</li>
+        </ul>
+      </div>
+
+      <div class="card" style="margin-bottom:22px;">
+        <div class="icon">🖥</div>
+        <h3>F2 · WebUI 与浏览器接管</h3>
+        <p>
+          内嵌 <strong>WebUI</strong> 提供深浅双主题、四语言（简体中文 / 繁体中文 / English / 한국어）界面；
+          配套 <strong>MV3 浏览器扩展</strong>可一键接管浏览器下载——网页里点击下载直达 XDownload，浏览器下载列表不再堆积。
+        </p>
+        <ul>
+          <li>内嵌 WebUI：深浅主题、四语言切换</li>
+          <li>MV3 扩展：一键接管浏览器下载</li>
+          <li>任务列表管理：暂停 / 恢复 / 删除、打开下载目录</li>
+        </ul>
+      </div>
+
+      <div class="card" style="margin-bottom:22px;">
+        <div class="icon">🧲</div>
+        <h3>F3 · BT / 磁力下载</h3>
+        <p>
+          BT 层基于 anacrolix 引擎：<strong>DHT / LPD / PEX</strong> 全部开启，磁力链接直接添加；
+          磁力任务自动并入 8 个公共 tracker 加速元数据获取；做种比例可配置，兼顾分享与带宽。
+        </p>
+        <ul>
+          <li>磁力直加：粘贴 magnet: 链接即开始</li>
+          <li>公共 tracker 自动并入（元数据获取提速）</li>
+          <li>做种比例可配置</li>
+          <li>选择文件夹：磁盘卷标 / 容量显示、列头排序</li>
+        </ul>
+      </div>
+
+      <div class="card" style="margin-bottom:22px;">
+        <div class="icon">🔌</div>
+        <h3 id="f4">F4 · aria2 兼容 RPC</h3>
+        <p>
+          内置 <strong>aria2 兼容 RPC 子集</strong>（<code>http://127.0.0.1:16800/jsonrpc</code>）：
+          AriaNg、Motrix 等现有前端可直管 XDownload，WebSocket 实时推送任务状态，接入已有下载工作流零成本。
+        </p>
+        <ul>
+          <li>方法：addUri / remove / pause / unpause / tellActive / tellWaiting / tellStopped / getGlobalStat</li>
+          <li>鉴权：Bearer token 或 params[0] = "token:&lt;token&gt;"</li>
+          <li>WebSocket 实时推送</li>
+          <li>📖 用法详见<a href="docs.html">使用文档 · RPC</a></li>
+        </ul>
+      </div>
+
+      <div class="card" style="margin-bottom:22px;">
+        <div class="icon">⬆</div>
+        <h3>F5 · 在线升级 <span class="badge badge-blue">已落地</span></h3>
+        <p>
+          升级链路安全可靠：升级包经 <strong>Ed25519 签名校验</strong>，通过后单文件<strong>自替换</strong>完成升级，
+          无需重新下载安装包；配合官网 latest 通道，客户端始终可自助进化到最新版本。
+        </p>
+        <ul>
+          <li>Ed25519 签名校验升级包</li>
+          <li>单文件自替换（OTA 自替换流程稳定）</li>
+          <li>官网版本同步门禁</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <div class="icon">🎨</div>
+        <h3>F6 · 皮肤与配置即代码</h3>
+        <p>
+          皮肤包遵循<strong>简化规范 v1.0</strong>：<code>themes/&lt;name&gt;/override.css</code> 仅允许覆盖 <code>var(--xd-*)</code> 变量，
+          禁止脚本与外链，安全可控；配置采用<strong>三层合并</strong>（defaults → 用户 → CLI），可审计、可迁移。
+        </p>
+        <ul>
+          <li>皮肤包：override.css 仅 var(--xd-*) 覆盖；禁止 script / @import / 外链</li>
+          <li>themes/active.txt 激活皮肤名（default = 内置）</li>
+          <li>配置三层合并：defaults → 用户 → CLI</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Roadmap ===== -->
+  <section class="section">
+    <div class="container">
+      <h2 class="section-title">版本路线图</h2>
+      <p class="section-desc">以功能域（F1–F6）为轴推进：MVP 已全部落地；V1/V2 增强按批次滚动发布（详见各格版本徽章）。</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>功能域</th><th>MVP（v1.1.2）</th><th>V1</th><th>V2</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>F1 动态分段引擎</td><td><span class="badge badge-green">✅ 已落地</span> 4→32 分段 / 续传落盘</td><td><span class="badge badge-blue">v1.1.2</span> 限速与调度增强</td><td><span class="badge badge-blue">规划中</span> 更多协议（ed2k 等）</td></tr>
+            <tr><td>F2 WebUI 与浏览器接管</td><td><span class="badge badge-green">✅ 已落地</span> WebUI + MV3 扩展</td><td><span class="badge badge-blue">v1.1.2</span> 任务批量操作</td><td><span class="badge badge-blue">规划中</span> 规则化自动分类</td></tr>
+            <tr><td>F3 BT / 磁力</td><td><span class="badge badge-green">✅ 已落地</span> DHT/LPD/PEX + tracker 并入</td><td><span class="badge badge-blue">v1.1.2</span> 做种比例可配</td><td><span class="badge badge-blue">规划中</span> 种子市场式收藏管理</td></tr>
+            <tr><td>F4 aria2 兼容 RPC</td><td><span class="badge badge-green">✅ 已落地</span> RPC 子集 + WS 推送</td><td><span class="badge badge-blue">v1.1.2</span> 更多 aria2 方法对齐</td><td><span class="badge badge-blue">规划中</span> 远程 RPC（跨机管理）</td></tr>
+            <tr><td>F5 在线升级</td><td><span class="badge badge-green">✅ 已落地</span> Ed25519 校验 + 自替换</td><td><span class="badge badge-blue">v1.1.2</span> 增量升级</td><td><span class="badge badge-blue">规划中</span> 多通道（stable / beta）</td></tr>
+            <tr><td>F6 皮肤与配置</td><td><span class="badge badge-green">✅ 已落地</span> 皮肤规范 v1.0 + 三层合并</td><td><span class="badge badge-blue">v1.1.2</span> 皮肤在线安装</td><td><span class="badge badge-blue">规划中</span> 配置云同步</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="callout">
+        路线图为规划性内容，可能随社区反馈调整。欢迎通过软件端「反馈」入口或官网页面对优先级提出建议。
+      </div>
+    </div>
+  </section>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a class="logo" href="index.html">
+            <img src="assets/img/icon.png" width="26" height="26" alt="" style="display:block;border-radius:7px;">
+            XDownload
+          </a>
+          <p>跨平台多线程下载管理器 / 加速下载工具。Go + Tauri 2 单文件架构，MIT 协议，让每一次下载都更快、更可控。</p>
+        </div>
+        <div class="footer-col">
+          <h4>产品</h4>
+          <a href="index.html">首页</a>
+          <a href="features.html">功能介绍</a>
+          <a href="download.html">下载</a>
+          <a href="changelog.html">更新日志</a>
+          <a href="docs.html">使用文档</a>
+        </div>
+        <div class="footer-col">
+          <h4>资源</h4>
+          <a href="https://github.com/EasySSHCN/XDownload" target="_blank" rel="noopener">GitHub 仓库 ↗</a>
+          <a href="https://gitee.com/easyssh/XDownload" target="_blank" rel="noopener">Gitee 仓库 ↗</a>
+          <a href="download.html">版本发布</a>
+          <a href="changelog.html">更新历史</a>
+          <a href="docs.html">RPC 接口文档</a>
+          <a href="migrate.html">迁移指南</a>
+          <a href="compare.html">产品对比</a>
+
+          <a href="faq.html">常见问题</a>
+          <a href="security.html">安全策略</a>
+        </div>
+        <div class="footer-col">
+          <h4>社区</h4>
+          <a href="contributing.html">参与贡献</a>
+          <a href="faq.html">问题反馈</a>
+          <a href="docs.html">讨论与文档</a>
+          <a href="license.html">MIT 协议</a>
+        </div>
+      </div>
+      
+      <div class="friend-links" style="border-top:1px solid var(--border);margin-top:16px;padding-top:12px;text-align:center;color:var(--text-dim);font-size:13px;">友情链接：<a href="https://easyrdp.cn/" target="_blank" rel="noopener">EasyRDP官网</a> · <a href="https://easyssh.cn/" target="_blank" rel="noopener">EasySSH官网</a> · <a href="https://jmail.cn/" target="_blank" rel="noopener">Jmail官网</a></div>
+<div class="footer-bottom">
+        <span>© <span data-year>2026</span> XDownload Contributors · 以 MIT 协议开源<span data-site-ver></span></span>
+      <a class="lang-switch" href="en/features.html" style="color:var(--text-dim);text-decoration:none;">🌐 English</a></div>
+    </div>
+  </footer>
+
+  <script src="assets/js/main.js?v=51"></script>
+</body>
+</html>

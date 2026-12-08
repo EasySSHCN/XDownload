@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>XDownload — 跨平台多线程下载管理器</title>
+  <meta name="description" content="XDownload 是一款 100% 开源（MIT）的跨平台多线程下载管理器 / 加速下载工具，基于 Go + WebView2，Windows 绿色单文件，支持 HTTP(S)/FTP 动态分段多线程、BT/磁力、WebUI 与 aria2 兼容 RPC。">
+<link rel="icon" href="assets/img/icon.png" type="image/png">
+  <script>(function(){try{var t=localStorage.getItem("xd.site-theme");if(t!=="light"&&t!=="dark"){t=(window.matchMedia&&window.matchMedia("(prefers-color-scheme: light)").matches)?"light":"dark";}document.documentElement.setAttribute("data-theme",t);}catch(e){document.documentElement.setAttribute("data-theme","dark");}})();</script>
+  <link rel="stylesheet" href="assets/css/style.css?v=43">
+  <link rel="canonical" href="https://xdownload.cn/" />
+  <link rel="alternate" hreflang="x-default" href="https://xdownload.cn/" />
+  <link rel="alternate" hreflang="zh-CN" href="https://xdownload.cn/" />
+  <link rel="alternate" hreflang="en" href="https://xdownload.cn/en/" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SoftwareApplication",
+        "name": "XDownload",
+        "operatingSystem": "Windows 10/11",
+        "applicationCategory": "UtilitiesApplication",
+        "softwareVersion": "1.1.3",
+        "license": "https://opensource.org/licenses/MIT",
+        "description": "XDownload 是一款 100% 开源（MIT）的跨平台多线程下载管理器 / 加速下载工具，基于 Go + WebView2，当前提供 Windows 版。",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "CNY" }
+      },
+      {
+        "@type": "WebSite",
+        "url": "https://xdownload.cn/",
+        "name": "XDownload",
+        "inLanguage": "zh-CN"
+      }
+    ]
+  }
+  </script>
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="XDownload">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:title" content="XDownload — 跨平台多线程下载管理器">
+  <meta property="og:description" content="XDownload 是一款 100% 开源（MIT）的跨平台多线程下载管理器 / 加速下载工具，基于 Go + WebView2，Windows 绿色单文件，支持 HTTP(S)/FTP 动态分段多线程、BT/磁力、WebUI 与 aria2 兼容 RPC。">
+  <meta property="og:url" content="https://xdownload.cn/">
+  <meta property="og:image" content="https://xdownload.cn/assets/img/og-cover.png">
+  <meta property="og:image:alt" content="XDownload">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="XDownload — 跨平台多线程下载管理器">
+  <meta name="twitter:description" content="XDownload 是一款 100% 开源（MIT）的跨平台多线程下载管理器 / 加速下载工具，基于 Go + WebView2，Windows 绿色单文件，支持 HTTP(S)/FTP 动态分段多线程、BT/磁力、WebUI 与 aria2 兼容 RPC。">
+  <meta name="twitter:image" content="https://xdownload.cn/assets/img/og-cover.png">
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="nav-inner">
+      <a class="logo" href="index.html" aria-label="XDownload 首页">
+        <img src="assets/img/icon.png" width="30" height="30" alt="" style="display:block;border-radius:7px;">
+        XDownload <span class="ver-badge" data-version>v1.4.5</span>
+      </a>
+      <button class="nav-toggle" aria-label="打开菜单" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+      <button class="theme-toggle" type="button" aria-label="切换到亮色主题" title="切换亮 / 暗 主题">
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+      <nav class="nav-links">
+        <a href="index.html">首页</a>
+        <a href="features.html">功能</a>
+        <a href="download.html">下载</a>
+        <a href="docs.html">文档</a>
+        <a href="manual/index.html">操作手册</a>
+        <a href="migrate.html">迁移指南</a>
+        <a href="compare.html">产品对比</a>
+
+        <a href="changelog.html">更新日志</a>
+        <a href="faq.html">FAQ</a>
+        <a href="security.html">安全</a>
+                <a href="gw-admin.html">云网关用户服务台</a>
+<a class="lang-switch" href="en/index.html" hreflang="en" lang="en" title="Switch to English">EN</a>
+      </nav>
+    </div>
+  </header>
+  <!-- ===== Hero ===== -->
+  <section class="hero" style="padding-bottom:20px;">
+    <div class="container">
+      <h1 style="display:flex;align-items:center;justify-content:center;gap:20px;"><img src="assets/img/icon.png" width="76" height="76" alt="" style="display:block;border-radius:7px;"><span><span style="color:var(--text);">X</span><span class="accent">Download</span></span></h1>
+      <p class="subtitle">
+        基于 Go + WebView2 打造，100% 开源（MIT 协议），当前提供 Windows 版（其他平台规划中）。绿色免安装：单 exe 双击即用，无依赖、可 U 盘随身携带。
+        动态分段多线程、BT / 磁力、WebUI 与浏览器接管 —— 让每一次下载既快又可控。
+      </p>
+      <div class="hero-cta">
+        <a class="btn btn-primary" href="download.html">⬇ 下载 <span data-version>v1.4.5</span></a>
+        <a class="btn btn-outline" href="features.html">功能一览</a>
+        <a class="btn btn-outline" href="docs.html">快速开始</a>
+      </div>
+      <div class="hero-meta">
+        当前版本 <code data-version>v1.4.5</code> · MIT License · Go + WebView2 · 支持 HTTP(S) / FTP / BT / 磁力
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 真实界面截图 ===== -->
+  <style>
+    .shot { max-width: 880px; margin: 0 auto; text-align: left;
+      background: var(--bg-card, #141923); border: 1px solid var(--border, #2a3341);
+      border-radius: 14px; box-shadow: 0 14px 40px rgba(0,0,0,.35);
+      overflow: hidden; position: relative;
+      animation: shot-in .7s cubic-bezier(.2,.7,.3,1) both, shot-float 7s ease-in-out 1s infinite;
+      transition: transform .25s ease, box-shadow .25s ease; }
+    .shot:hover { transform: translateY(-6px) scale(1.012);
+      box-shadow: 0 22px 48px rgba(0,0,0,.45), 0 0 26px rgba(139,92,246,.15); }
+    .shot::after { content: ""; position: absolute; inset: 0; pointer-events: none;
+      background: linear-gradient(115deg, transparent 42%, rgba(255,255,255,.07) 50%, transparent 58%);
+      transform: translateX(-130%); animation: shot-shine 6.5s ease-in-out 1.6s infinite; }
+    .shot img { display: block; width: 100%; height: auto; }
+    @keyframes shot-shine { 0% { transform: translateX(-130%); } 38%, 100% { transform: translateX(130%); } }
+    @keyframes shot-in { from { opacity: 0; transform: translateY(26px) scale(.985); } to { opacity: 1; transform: none; } }
+    @keyframes shot-float { 0%, 100% { translate: 0 0; } 50% { translate: 0 -7px; } }
+    @media (prefers-reduced-motion: reduce) {
+      .shot::after { animation: none; }
+      .shot { animation: shot-in .5s ease both; }
+      .shot:hover { transform: none; }
+    }
+  </style>
+  <section class="section" style="padding:0 0 10px;">
+    <div class="container">
+      <figure class="shot" aria-label="XDownload 软件界面截图">
+        <picture>
+          <source srcset="assets/img/app-screenshot.webp?v=8" type="image/webp" />
+          <img src="assets/img/app-screenshot.png?v=8" width="1161" height="778" loading="eager" decoding="async" fetchpriority="high" alt="XDownload v1.4.5 界面：下载任务列表、平均速度与汇总统计">
+        </picture>
+      </figure>
+    </div>
+  </section>
+
+  <!-- ===== 功能总览（6 卡片） ===== -->
+  <section class="section" style="padding-top:12px;">
+    <div class="container">
+      <h2 class="section-title">核心功能</h2>
+      <p class="section-desc">从日常大文件下载到 BT 资源获取，XDownload 用一款单文件客户端覆盖完整下载场景。</p>
+      <div class="card-grid">
+        <div class="card">
+          <div class="icon">🚀</div>
+          <h3>动态分段引擎</h3>
+          <p>IDM 式自适应分割，单任务 4→32 连接动态调节；指数退避重试，断点续传状态 <code>5 秒</code>落盘，中断不丢进度。</p>
+        </div>
+        <div class="card">
+          <div class="icon">🧲</div>
+          <h3>BT / 磁力</h3>
+          <p>anacrolix 引擎，DHT / LPD / PEX 全开；磁力链接直加，自动并入公共 tracker 提速元数据获取，做种比例可配置。</p>
+        </div>
+        <div class="card">
+          <div class="icon">🖥</div>
+          <h3>WebUI + 浏览器接管</h3>
+          <p>内嵌深浅双主题、四语言界面；MV3 浏览器扩展可一键接管浏览器下载，网页里的下载直达 XDownload。</p>
+        </div>
+        <div class="card">
+          <div class="icon">🔌</div>
+          <h3>aria2 兼容 RPC</h3>
+          <p>兼容 aria2 RPC 子集（<code>addUri</code> / <code>tellActive</code> 等），AriaNg / Motrix 前端直管，WebSocket 实时推送任务状态。</p>
+        </div>
+        <div class="card">
+          <div class="icon">⬆</div>
+          <h3>在线升级</h3>
+          <p>升级包经 <strong>Ed25519 签名校验</strong> + 单文件自替换，客户端自我进化，无需重新下载安装。</p>
+        </div>
+        <div class="card">
+          <div class="icon">🎨</div>
+          <h3>皮肤与配置</h3>
+          <p>皮肤包 <code>override.css</code> 仅允许 <code>var(--xd-*)</code> 变量覆盖，安全无脚本；配置三层合并：defaults → 用户 → CLI。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 三步开始 ===== -->
+  <section class="section">
+    <div class="container">
+      <h2 class="section-title">三步开始</h2>
+      <p class="section-desc">无需复杂配置，下载、运行、添加任务，一分钟开始你的极速下载。</p>
+      <div class="steps">
+        <div class="step">
+          <div class="num">1</div>
+          <h3>下载安装包</h3>
+          <p>前往<a href="download.html">下载页</a>，下载 Windows 版单文件，并用 SHA256 校验文件完整性（其他平台规划中）。</p>
+        </div>
+        <div class="step">
+          <div class="num">2</div>
+          <h3>运行 XDownload</h3>
+          <p>单 exe 双击即用，无需安装依赖。首次启动可在设置中配置下载保存路径与缓存路径，也支持 U 盘便携使用。</p>
+        </div>
+        <div class="step">
+          <div class="num">3</div>
+          <h3>添加下载任务</h3>
+          <p>粘贴 HTTP(S) / FTP 链接或磁力链接新建任务；也可安装 MV3 扩展接管浏览器下载，或用 AriaNg / Motrix 经 RPC 直管。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 开源声明 ===== -->
+  <section class="section">
+    <div class="container">
+      <h2 class="section-title">100% 开源</h2>
+      <p class="section-desc">
+        XDownload 基于 MIT 协议开源，技术栈为 Go 单进程 + WebView2，无闭源组件。
+        下载直链与版本历史均发布于官网，欢迎通过软件端「反馈」入口或官网页面提交建议，共同打造更开放的多线程下载体验。
+      </p>
+      <div class="hero-cta" style="margin-top: 30px;">
+        <a class="btn btn-outline" href="download.html">版本发布 ↗</a>
+        <a class="btn btn-outline" href="changelog.html">更新历史 ↗</a>
+        <a class="btn btn-outline" href="contributing.html">参与贡献</a>
+      </div>
+    </div>
+  </section>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a class="logo" href="index.html">
+            <img src="assets/img/icon.png" width="26" height="26" alt="" style="display:block;border-radius:7px;">
+            XDownload
+          </a>
+          <p>跨平台多线程下载管理器 / 加速下载工具。Go + WebView2 单文件架构，MIT 协议，让每一次下载都更快、更可控。</p>
+        </div>
+        <div class="footer-col">
+          <h4>产品</h4>
+          <a href="index.html">首页</a>
+          <a href="features.html">功能介绍</a>
+          <a href="download.html">下载</a>
+          <a href="changelog.html">更新日志</a>
+          <a href="docs.html">使用文档</a>
+        </div>
+        <div class="footer-col">
+          <h4>资源</h4>
+          <a href="https://github.com/EasySSHCN/XDownload" target="_blank" rel="noopener">GitHub 仓库 ↗</a>
+          <a href="https://gitee.com/easyssh/XDownload" target="_blank" rel="noopener">Gitee 仓库 ↗</a>
+          <a href="download.html">版本发布</a>
+          <a href="changelog.html">更新历史</a>
+          <a href="docs.html">RPC 接口文档</a>
+          <a href="migrate.html">迁移指南</a>
+          <a href="compare.html">产品对比</a>
+
+          <a href="faq.html">常见问题</a>
+          <a href="security.html">安全策略</a>
+        </div>
+        <div class="footer-col">
+          <h4>社区</h4>
+          <a href="contributing.html">参与贡献</a>
+          <a href="faq.html">问题反馈</a>
+          <a href="docs.html">讨论与文档</a>
+          <a href="license.html">MIT 协议</a>
+        </div>
+      </div>
+      
+      <div class="friend-links" style="border-top:1px solid var(--border);margin-top:16px;padding-top:12px;text-align:center;color:var(--text-dim);font-size:13px;">友情链接：<a href="https://easyrdp.cn/" target="_blank" rel="noopener">EasyRDP官网</a> · <a href="https://easyssh.cn/" target="_blank" rel="noopener">EasySSH官网</a> · <a href="https://jmail.cn/" target="_blank" rel="noopener">Jmail官网</a></div>
+<div class="footer-bottom">
+        <span>© <span data-year>2026</span> XDownload Contributors · 以 MIT 协议开源<span data-site-ver></span></span>
+      <a class="lang-switch" href="en/index.html" style="color:var(--text-dim);text-decoration:none;">🌐 English</a></div>
+    </div>
+  </footer>
+
+  <script src="assets/js/main.js?v=51"></script>
+</body>
+</html>

@@ -1,0 +1,16 @@
+{
+  "string": [
+    {
+      "name": "module_desc",
+      "value": "XDownload main module (HarmonyOS shell, H1 stage 1)"
+    },
+    {
+      "name": "EntryAbility_desc",
+      "value": "XDownload entry ability"
+    },
+    {
+      "name": "EntryAbility_label",
+      "value": "XDownload"
+    }
+  ]
+}

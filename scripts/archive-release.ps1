@@ -6,7 +6,7 @@ param(
     [Parameter(Mandatory=$true)][string]$Version
 )
 $ErrorActionPreference = 'Stop'
-$root = Split-Path (Split-Path $PSScriptRoot -Parent) -Parent   # XDownload\
+$root = Split-Path $PSScriptRoot -Parent   # 甲迁移 2026-12-08: 单仓上提后 scripts 父=仓库根（原两级上=外层根口径作废）   # XDownload\
 $dist = Join-Path $root "dist\v$Version"
 $dest = Join-Path $root "软件端\v$Version\产物"
 if (-not (Test-Path $dist)) { throw "未找到构建产物目录: $dist" }

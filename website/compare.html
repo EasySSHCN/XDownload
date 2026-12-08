@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>产品对比：XDownload vs IDM vs FDM vs Motrix vs 浏览器下载 — XDownload</title>
+  <meta name="description" content="XDownload 与 IDM、FDM、Motrix、浏览器自带下载的客观对比：动态分段多线程（4→32 连接）、BT/磁力、绿色单文件、aria2 兼容 RPC、MV3 浏览器接管与在线升级，100% 开源（MIT）。">
+<link rel="icon" href="assets/img/icon.png" type="image/png">
+  <script>(function(){try{var t=localStorage.getItem("xd.site-theme");if(t!=="light"&&t!=="dark"){t=(window.matchMedia&&window.matchMedia("(prefers-color-scheme: light)").matches)?"light":"dark";}document.documentElement.setAttribute("data-theme",t);}catch(e){document.documentElement.setAttribute("data-theme","dark");}})();</script>
+  <link rel="stylesheet" href="assets/css/style.css?v=41">
+  <link rel="canonical" href="https://xdownload.cn/compare.html" />
+  <link rel="alternate" hreflang="x-default" href="https://xdownload.cn/compare.html" />
+  <link rel="alternate" hreflang="zh-CN" href="https://xdownload.cn/compare.html" />
+  <link rel="alternate" hreflang="en" href="https://xdownload.cn/en/compare.html" />
+  <meta property="og:title" content="产品对比：XDownload vs IDM vs FDM vs Motrix vs 浏览器下载 — XDownload">
+  <meta property="og:description" content="XDownload 与主流下载工具的客观对比：动态分段多线程、BT/磁力、绿色单文件、aria2 兼容 RPC、浏览器接管、开源协议。">
+  <meta property="og:url" content="https://xdownload.cn/compare.html">
+  <meta property="og:site_name" content="XDownload">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:image" content="https://xdownload.cn/assets/img/og-cover.png">
+  <meta property="og:image:alt" content="XDownload">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="产品对比：XDownload vs IDM vs FDM vs Motrix vs 浏览器下载 — XDownload">
+  <meta name="twitter:description" content="XDownload 与 IDM、FDM、Motrix、浏览器自带下载的客观对比：动态分段多线程（4→32 连接）、BT/磁力、绿色单文件、aria2 兼容 RPC、MV3 浏览器接管与在线升级，100% 开源（MIT）。">
+  <meta name="twitter:image" content="https://xdownload.cn/assets/img/og-cover.png">
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="nav-inner">
+      <a class="logo" href="index.html" aria-label="XDownload 首页">
+        <img src="assets/img/icon.png" width="30" height="30" alt="" style="display:block;border-radius:7px;">
+        XDownload <span class="ver-badge" data-version>v1.1.2</span>
+      </a>
+      <button class="nav-toggle" aria-label="打开菜单" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+      <button class="theme-toggle" type="button" aria-label="切换到亮色主题" title="切换亮 / 暗 主题">
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+      <nav class="nav-links">
+        <a href="index.html">首页</a>
+        <a href="features.html">功能</a>
+        <a href="download.html">下载</a>
+        <a href="docs.html">文档</a>
+        <a href="manual/index.html">操作手册</a>
+        <a href="migrate.html">迁移指南</a>
+        <a href="compare.html">产品对比</a>
+
+        <a href="changelog.html">更新日志</a>
+        <a href="faq.html">FAQ</a>
+        <a href="security.html">安全</a>
+                <a href="gw-admin.html">云网关用户服务台</a>
+<a class="lang-switch" href="en/index.html" hreflang="en" lang="en" title="Switch to English">EN</a>
+      </nav>
+    </div>
+  </header>
+  <section class="page-header">
+    <div class="container">
+      <h1>产品对比：XDownload vs IDM vs FDM vs Motrix vs 浏览器下载</h1>
+      <p class="section-desc">XDownload vs IDM vs FDM vs Motrix vs 浏览器自带下载 · 基于公开资料与 v1.1.2 实际功能的客观对照，不贬低任何竞品。</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>维度</th><th>XDownload</th><th>IDM</th><th>FDM</th><th>Motrix</th><th>浏览器自带下载</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>多线程引擎</strong></td>
+              <td>动态分段：4→32 连接自适应，指数退避重试，续传状态 5 秒落盘</td>
+              <td>经典动态分段（商用闭源）</td>
+              <td>多线程下载，分段策略较固定</td>
+              <td>基于 aria2，支持多连接</td>
+              <td>单线程为主，基本无分段</td>
+            </tr>
+            <tr>
+              <td><strong>BT / 磁力</strong></td>
+              <td>anacrolix 引擎，DHT / LPD / PEX 全开，磁力直加，tracker 自动并入，做种比例可配</td>
+              <td>✗ 不支持</td>
+              <td>✓ 支持</td>
+              <td>✓ 支持（aria2）</td>
+              <td>✗ 不支持</td>
+            </tr>
+            <tr>
+              <td><strong>部署形态</strong></td>
+              <td><strong>绿色单文件</strong>：双击即用，不写注册表、无依赖、删文件即卸载</td>
+              <td>需安装，商业授权</td>
+              <td>需安装</td>
+              <td>需安装（Electron 较大）</td>
+              <td>系统内置，零部署</td>
+            </tr>
+            <tr>
+              <td><strong>浏览器接管</strong></td>
+              <td>MV3 扩展一键接管</td>
+              <td>浏览器集成（官方插件）</td>
+              <td>浏览器扩展</td>
+              <td>需借助第三方扩展</td>
+              <td>—（本身就是浏览器）</td>
+            </tr>
+            <tr>
+              <td><strong>RPC / 前端生态</strong></td>
+              <td>aria2 兼容 RPC + WebSocket 推送，AriaNg / Motrix 直管</td>
+              <td>✗ 无开放 RPC</td>
+              <td>✗ 无开放 RPC</td>
+              <td>✓ aria2 生态</td>
+              <td>✗ 无</td>
+            </tr>
+            <tr>
+              <td><strong>界面与语言</strong></td>
+              <td>内嵌 WebUI：深浅双主题、四语言（zh-CN / zh-TW / en / ko）</td>
+              <td>多语言，闭源 UI</td>
+              <td>多语言</td>
+              <td>多语言</td>
+              <td>跟随浏览器</td>
+            </tr>
+            <tr>
+              <td><strong>在线升级</strong></td>
+              <td>Ed25519 签名校验 + 单文件自替换，OTA 自动升级</td>
+              <td>手动更新 + 授权校验</td>
+              <td>应用内更新</td>
+              <td>应用内更新</td>
+              <td>跟随浏览器更新</td>
+            </tr>
+            <tr>
+              <td><strong>开源与价格</strong></td>
+              <td>100% 开源（MIT），免费</td>
+              <td>闭源，付费（试用后授权）</td>
+              <td>开源（免费）</td>
+              <td>开源（MIT，免费）</td>
+              <td>随浏览器</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-alt">
+    <div class="container">
+      <h2 class="section-title">各产品定位说明</h2>
+      <ul style="color:var(--text-dim);line-height:2;max-width:860px;margin:0 auto;">
+        <li><strong>IDM</strong>：老牌商业多线程下载器，动态分段与站点集成成熟稳定，是 Windows 多线程下载的事实标杆；但闭源付费、无 BT 与开放 RPC，授权机制对重装 / 换机不友好。</li>
+        <li><strong>FDM</strong>：免费多协议下载器，HTTP + BT 覆盖面广、跨平台；分段策略与界面定制能力相对有限，部分高级功能体验一般。</li>
+        <li><strong>Motrix</strong>：基于 aria2 的开源下载器，界面友好、协议覆盖全；Electron 整包体积较大，深度依赖 aria2 内核更新节奏。</li>
+        <li><strong>浏览器自带下载</strong>：零部署、随浏览器更新；但单线程为主、无断点续传保障、大文件与弱网体验差，也不支持 BT。</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <h2 id="why">XDownload 的取舍</h2>
+      <p>XDownload 选择做一件克制的事：<strong>Windows 上一款免费开源（MIT）、绿色单文件的多线程下载管理器</strong>。
+      动态分段引擎（4→32 连接自适应、续传 5 秒落盘）对齐 IDM 的核心体验但不收费；BT / 磁力（DHT / LPD / PEX）与
+      aria2 兼容 RPC（AriaNg / Motrix 直管）补齐开源生态的协同能力；MV3 扩展一键接管浏览器下载；
+      在线升级经 Ed25519 签名校验，单文件自替换永不重装。</p>
+      <p>同时如实说明：macOS / Linux 版本仍在规划中；如果你需要 ed2k 等更多协议或跨机远程管理（远程 RPC），它们列于路线图暂未提供。
+      如果你常下大文件、BT 资源，或希望「拷到 U 盘就能用、前端习惯全保留、升级不重装」，XDownload 值得一试；
+      如果只是偶尔下载小文件，浏览器自带下载仍是零成本的选择。</p>
+      <p style="color:var(--text-dim);font-size:.9rem;">对比信息基于各产品公开资料与 XDownload v1.1.2 实际功能整理，如有出入以官方为准。</p>
+    </div>
+  </section>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a class="logo" href="index.html">
+            <img src="assets/img/icon.png" width="26" height="26" alt="" style="display:block;border-radius:7px;">
+            XDownload
+          </a>
+          <p>跨平台多线程下载管理器 / 加速下载工具。Go + Tauri 2 单文件架构，MIT 协议，让每一次下载都更快、更可控。</p>
+        </div>
+        <div class="footer-col">
+          <h4>产品</h4>
+          <a href="index.html">首页</a>
+          <a href="features.html">功能介绍</a>
+          <a href="download.html">下载</a>
+          <a href="changelog.html">更新日志</a>
+          <a href="docs.html">使用文档</a>
+        </div>
+        <div class="footer-col">
+          <h4>资源</h4>
+          <a href="https://github.com/EasySSHCN/XDownload" target="_blank" rel="noopener">GitHub 仓库 ↗</a>
+          <a href="https://gitee.com/easyssh/XDownload" target="_blank" rel="noopener">Gitee 仓库 ↗</a>
+          <a href="download.html">版本发布</a>
+          <a href="changelog.html">更新历史</a>
+          <a href="docs.html">RPC 接口文档</a>
+          <a href="migrate.html">迁移指南</a>
+          <a href="compare.html">产品对比</a>
+
+          <a href="faq.html">常见问题</a>
+          <a href="security.html">安全策略</a>
+        </div>
+        <div class="footer-col">
+          <h4>社区</h4>
+          <a href="contributing.html">参与贡献</a>
+          <a href="faq.html">问题反馈</a>
+          <a href="docs.html">讨论与文档</a>
+          <a href="license.html">MIT 协议</a>
+        </div>
+      </div>
+      
+      <div class="friend-links" style="border-top:1px solid var(--border);margin-top:16px;padding-top:12px;text-align:center;color:var(--text-dim);font-size:13px;">友情链接：<a href="https://easyrdp.cn/" target="_blank" rel="noopener">EasyRDP官网</a> · <a href="https://easyssh.cn/" target="_blank" rel="noopener">EasySSH官网</a> · <a href="https://jmail.cn/" target="_blank" rel="noopener">Jmail官网</a></div>
+<div class="footer-bottom">
+        <span>© <span data-year>2026</span> XDownload Contributors · 以 MIT 协议开源<span data-site-ver></span></span>
+      <a class="lang-switch" href="en/compare.html" style="color:var(--text-dim);text-decoration:none;">🌐 English</a></div>
+    </div>
+  </footer>
+
+  <script src="assets/js/main.js?v=51"></script>
+</body>
+</html>

@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>旧版本升级指南 — XDownload</title>
+  <meta name="robots" content="noindex">
+  <script>(function(){try{var t=localStorage.getItem("xd.site-theme");if(t!=="light"&&t!=="dark"){t=(window.matchMedia&&window.matchMedia("(prefers-color-scheme: light)").matches)?"light":"dark";}document.documentElement.setAttribute("data-theme",t);}catch(e){document.documentElement.setAttribute("data-theme","dark");}})();</script>
+  <link rel="stylesheet" href="assets/css/style.css?v=41">
+</head>
+<body>
+  <header class="site-header">
+    <div class="nav-inner">
+      <a class="logo" href="index.html" aria-label="XDownload 首页">
+        <img src="assets/img/icon.png" width="30" height="30" alt="" style="display:block;border-radius:7px;">
+        XDownload <span class="ver-badge" data-version>v1.2.3</span>
+      </a>
+      <button class="theme-toggle" type="button" aria-label="切换亮 / 暗 主题">
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+    </div>
+  </header>
+  <section class="page-header">
+    <div class="container">
+      <h1>旧版本升级指南</h1>
+      <p>适用于 v1.1.9 ~ v1.2.1：设置-升级的「立即检查」存在已知崩溃（连接被掐断，提示 <code>TypeError: Failed to fetch</code>）。按下面任一方式即可升级到最新版，<strong>无需申诉、无需重装</strong>。</p>
+    </div>
+  </section>
+  <section class="section">
+    <div class="container">
+      <div class="card" style="max-width:760px;margin:0 auto;">
+        <h2>方式一（推荐）：顶部升级横幅</h2>
+        <ol>
+          <li><strong>彻底结束进程</strong>：任务管理器结束 <code>XDownload-1.1.9-portable.exe</code> 与 <code>xdownload-core.exe</code> 两个进程（旧版关窗口后引擎可能常驻；或管理员 PowerShell：<code>taskkill /f /im XDownload-1.1.9-portable.exe /im xdownload-core.exe</code>），再重新启动；</li>
+          <li>启动约 8 秒后，窗口顶部会出现 <strong>「发现新版本 vX，可立即升级」横幅</strong>（首次检测是正常的，不会触发该崩溃）；</li>
+          <li>点击横幅上的 <strong>「立即升级」</strong>——下载、签名校验、自动替换重启一条龙，全程无需手动操作；</li>
+          <li>⚠️ 升级期间不要再点设置里的「立即检查」（旧版存在 10 分钟缓存窗口内的崩溃缺陷，修复版 v1.2.2+ 已解决）。</li>
+        </ol>
+        <h2>方式二：官网直接下载</h2>
+        <ol>
+          <li>打开 <a href="download.html">下载页</a>，下载 <strong>XDownload-1.2.3-portable.exe</strong>（约 22.7 MB）；</li>
+          <li>先结束上面两个旧进程（文件被占用会替换失败），再用新 exe 替换旧 exe 运行——历史任务与设置自动迁移无缝继承；</li>
+          <li>SHA256 校验值见下载页对应卡片。</li>
+        </ol>
+        <p style="color:var(--text-dim);margin-top:16px;">升级到 v1.2.2 及以上后，「立即检查」崩溃问题即彻底修复，后续版本可正常在线升级。</p>
+      </div>
+    </div>
+  </section>
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-bottom">
+        <span>© <span data-year>2026</span> XDownload Contributors · 以 MIT 协议开源<span data-site-ver></span></span>
+        <a class="lang-switch" href="en/upgrade.html" style="color:var(--text-dim);text-decoration:none;">🌐 English</a>
+      </div>
+    </div>
+  </footer>
+  <script src="assets/js/main.js?v=51"></script>
+</body>
+</html>

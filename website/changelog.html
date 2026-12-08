@@ -1,0 +1,953 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>更新日志 — XDownload</title>
+  <meta name="description" content="XDownload 更新日志：v1.3.1 反馈自动携带「计算机与网络信息」（官网后台折叠展示）。">
+<link rel="icon" href="assets/img/icon.png" type="image/png">
+  <script>(function(){try{var t=localStorage.getItem("xd.site-theme");if(t!=="light"&&t!=="dark"){t=(window.matchMedia&&window.matchMedia("(prefers-color-scheme: light)").matches)?"light":"dark";}document.documentElement.setAttribute("data-theme",t);}catch(e){document.documentElement.setAttribute("data-theme","dark");}})();</script>
+  <link rel="stylesheet" href="assets/css/style.css?v=43">
+  <link rel="canonical" href="https://xdownload.cn/changelog.html" />
+  <link rel="alternate" hreflang="x-default" href="https://xdownload.cn/changelog.html" />
+  <link rel="alternate" hreflang="zh-CN" href="https://xdownload.cn/changelog.html" />
+  <link rel="alternate" hreflang="en" href="https://xdownload.cn/en/download.html" />
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="XDownload">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:title" content="更新日志 — XDownload">
+  <meta property="og:description" content="XDownload 更新日志：v1.3.1 反馈自动携带「计算机与网络信息」（官网后台折叠展示）。">
+  <meta property="og:url" content="https://xdownload.cn/changelog.html">
+  <meta property="og:image" content="https://xdownload.cn/assets/img/og-cover.png">
+  <meta property="og:image:alt" content="XDownload">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="更新日志 — XDownload">
+  <meta name="twitter:description" content="XDownload 更新日志：v1.3.1 反馈自动携带「计算机与网络信息」（官网后台折叠展示）。">
+  <meta name="twitter:image" content="https://xdownload.cn/assets/img/og-cover.png">
+<body>
+
+
+  <header class="site-header">
+    <div class="nav-inner">
+      <a class="logo" href="index.html" aria-label="XDownload 首页">
+        <img src="assets/img/icon.png" width="30" height="30" alt="" style="display:block;border-radius:7px;">
+        XDownload <span class="ver-badge" data-version>v1.4.5</span>
+      </a>
+      <button class="nav-toggle" aria-label="打开菜单" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+      <button class="theme-toggle" type="button" aria-label="切换到亮色主题" title="切换亮 / 暗 主题">
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+      <nav class="nav-links">
+        <a href="index.html">首页</a>
+        <a href="features.html">功能</a>
+        <a href="download.html">下载</a>
+        <a href="docs.html">文档</a>
+        <a href="manual/index.html">操作手册</a>
+        <a href="migrate.html">迁移指南</a>
+        <a href="compare.html">产品对比</a>
+
+        <a href="changelog.html">更新日志</a>
+        <a href="faq.html">FAQ</a>
+        <a href="security.html">安全</a>
+                <a href="gw-admin.html">云网关用户服务台</a>
+<a class="lang-switch" href="en/index.html" hreflang="en" lang="en" title="Switch to English">EN</a>
+      </nav>
+    </div>
+  </header>
+
+  <section class="page-header">
+    <div class="container">
+      <h1>更新日志</h1>
+      <p class="section-desc">当前版本 <strong data-version>v1.4.5</strong>：Windows x64 绿色单文件（约 24.2 MB），其他平台规划中，发布节奏以本页与更新日志为准。构建方法见 <a href="contributing.html">参与贡献</a>。</p>
+    </div>
+  </section>
+
+<section class="section">
+    <div class="container">
+<div class="release">
+  <h3>v1.4.5 <span class="date">2026-12-08</span></h3>
+  <ul>
+    <li><strong>修复:HLS 多暂停恢复效率</strong>——多轮暂停/恢复不再重复取回已完成分片(此前逐轮放大重复下载,浪费带宽拖慢恢复);产物逐字节一致。</li>
+    <li><strong>兼容:aria2 状态值标准化</strong>——RPC 状态透出 complete 等 aria2 标准词表(此前透出内部 done),AriaNg/Motrix 等第三方面板状态显示更准确;WebUI 同步。</li>
+    <li><strong>新增:蓝奏云解析扩展试点入库</strong>——examples/exts/lanzou-pan,直链型网盘解析参考实现(含 WAF 挑战纯 HTTP 求解),扩展生态首个真实样板。</li>
+  </ul>
+</div>
+
+<div class="release">
+  <h3>v1.4.4 <span class="date">2026-12-08</span></h3>
+  <ul>
+    <li><strong>修复:HLS 任务进度口径</strong>——任务总长/已完成改为分片字节累计(与文件完整校验尺寸严格一致),修复任务完成后进度显示仅 2 字节的错误;文件数据与校验此前即正确,本版仅修正显示口径。</li>
+  </ul>
+</div>
+
+<div class="release">
+  <h3>v1.4.3 <span class="date">2026-12-08</span></h3>
+  <ul>
+    <li><strong>修复:本地文件 URI 归一收敛</strong>——主程序与 xd-tools 的「添加本地文件」URI 归一逻辑抽为共享包(internal/uriutil),根治双入口各自漂移出同源缺陷的模式;回归用例双向覆盖。</li>
+    <li><strong>加固:任务删除 Windows 句柄竞争</strong>——delete(含文件)对后台 SHA256 校验占用的句柄做有界重试删除(5 次×200ms 递增),不再误报失败;HLS 临时目录清理同口径。</li>
+    <li><strong>加固:MCP create_task 的 out 参数</strong>拒绝 Windows 保留设备名(NUL/COM1 等)与末尾点空格,防静默丢数据。</li>
+    <li><strong>工程:THIRD-PARTY-NOTICES 确定性生成器</strong>(tools/gen-notices.py)入库——89 模块幂等自检、精确模块匹配、UTF-8 强制,替代 go-licenses 口径;体积画像与归因报告随附(30MB 基线口径:goja 扩展引擎占 19.5%)。</li>
+  </ul>
+</div>
+
+<div class="release">
+  <h3>v1.4.2 <span class="date">2026-12-07</span></h3>
+  <ul>
+    <li><strong>修复:本地文件任务</strong>——「添加本地 .m3u8/.torrent 文件」因 file URI 缺失盘符在真实链路必败的问题修复(RFC 8089 三斜杠形态),文件名解码同步修正。</li>
+    <li><strong>新增:任务 Webhook 与下载后脚本正式接线</strong>——设置 <code>webhook.url</code> 后任务终态(成功/失败/做种停止)POST JSON 摘要(失败重试指数退避);<code>on_success_cmd</code>/<code>on_error_cmd</code> 支持任务完成后本地命令(白名单校验防注入,占位符 {{path}}/{{size}}/{{error}})。</li>
+    <li><strong>新增:扩展系统启动加载</strong>——已安装扩展随主程序加载(manifest 白名单校验防路径穿越,加载失败不阻断启动),JS 扩展生态地基就绪。</li>
+    <li><strong>新增:aria2 标准任务头</strong>——addUri 支持 <code>header</code>/<code>user-agent</code>/<code>referer</code> 选项并贯穿探测/分片/HLS 全链与断点续传,网盘直链与防盗链站场景就绪(Alist/OpenList 推送更完整)。</li>
+    <li><strong>内部:扩展 fetch + Cookie</strong>——扩展脚本可发起 HTTP 请求并按扩展隔离管理 Cookie(含 public suffix 加固),网盘解析类扩展的地基能力。</li>
+    <li><strong>加固</strong>——SetIndexHub 热更加锁;RPC 鉴权常时比较(v1.4.1)延续;THIRD-PARTY-NOTICES 首次随发布。</li>
+  </ul>
+</div>
+<div class="release">
+  <h3>v1.4.1 <span class="date">2026-12-07</span></h3>
+  <ul>
+    <li><strong>安全加固</strong>:RPC 鉴权 token 比较改为常时时间比较(<code>subtle.ConstantTimeCompare</code>),消除 token 校验的时序侧信道;aria2 兼容行为完全不变。</li>
+    <li><strong>xd-tools 新增 --format json</strong>:全部子命令支持机器可读 JSON 输出(成功 <code>{"status":"completed","files":[{"path","size"}]}</code> / 失败 <code>{"status":"failed","error"}</code>),日志与进度一律走 stderr,便于脚本与 AI Agent 管道编排;新增真实进程 e2e 断言脚本。</li>
+    <li><strong>内部模块预留</strong>:JS 扩展系统(internal/ext)、MCP Server(internal/mcp)、任务 Webhook(internal/webhook)随包内置但未接线,后续版本逐步开放。</li>
+  </ul>
+</div>
+<div class="release">
+  <h3>v1.4.0 <span class="date">2026-12-05</span></h3>
+  <ul>
+    <li><strong>新增 CLI 命令行族</strong>：add / tasks / task / pause / start / remove / wait / probe 子命令（对标 ghd 的使用习惯），脚本调用末行输出纯 gid，方便管道与自动化编排。</li>
+    <li><strong>新增浏览器 TLS 指纹模拟</strong>：chrome / firefox / safari / edge / ios / random 可选；默认保持 Go 原生栈零变化，按需切换以规避风控 CDN 对陌生 TLS 栈的断流。</li>
+    <li><strong>新增 M3U8/HLS 下载引擎</strong>：纯 Go 自研——master/media 清单解析、AES-128 解密、TS / fMP4 拼接封装、直播录制 30 分钟上限、file:// 本地清单直接下载。</li>
+    <li><strong>新增 GitHub / HuggingFace 镜像加速</strong>：域命中后自动对镜像源测速选优，支持自定义镜像列表；未命中域名的其余下载行为零影响。</li>
+    <li><strong>新增同名文件冲突策略</strong>：重命名 / 覆盖 / 询问三种策略，全局设置与新建任务单次可选两处入口。</li>
+    <li><strong>任务可视化增强</strong>：任务卡片分段进度可视化；详情面板支持校验和粘贴对比；更新日志页支持 Markdown 富文本渲染。</li>
+    <li><strong>新增 .torrent / .m3u8 文件关联与双击接管</strong>：设置页一键注册（写入 HKCU，无需管理员），双击文件直达 XDownload 新建任务。</li>
+    <li><strong>修复</strong>：aria2 兼容层 token 形态参数导致任务查询失败；<code>--add</code> 单实例转发（双击任务现在正确进入主实例）；同名文件冲突检查误判目录；带 BOM 配置文件静默丢设置。</li>
+  </ul>
+</div>
+<div class="release">
+  <h3>v1.3.10 <span class="date">2026-12-05</span></h3>
+  <ul>
+    <li><strong>任务详情布局优化</strong>：「下载链接」独占整行铺开——磁力长链接不再在窄列里换行十余行把详情面板高度撑数倍，保存目录/创建时间/历时统计等字段上移收紧。</li>
+  </ul>
+</div>
+<div class="release">
+  <h3>v1.3.9 <span class="date">2026-12-05</span></h3>
+  <ul>
+    <li><strong>新功能：BT 做种控制</strong>：设置页 BT 区新增「任务完成后做种」开关与「做种上传限速 (KB/s)」——任务下载完成后的对外传输（做种）完全由你决定：关闭即完成断开节点零上传；开启则做种期间按设定的总带宽限速上传，直到分享率达标或时间到期自动停止。</li>
+    <li><strong>做种分享率修复</strong>：旧实现误用下载进度当分享率，任务完成后恒为 1.0，「做种比例 / 做种时间」两项设置实际退化成完成约 30 秒即停；本次改按真实上行字节计算，两项设置恢复本意。</li>
+    <li><strong>任务列表 UI 修复</strong>：任务行整行可点击展开详情（此前悬停光标是箭头，让人以为只有文字可点）；列宽重排，消除操作列按钮右侧的大片空白；顶部品牌与工具行固定不再随内容滚动。</li>
+  </ul>
+</div>
+<div class="release">
+  <h3>v1.3.8 <span class="date">2026-12-04</span></h3>
+  <ul>
+    <li><strong>布局修复（根因级）</strong>：任务详情面板被硬编码 colSpan 少算一列，右侧整列留白、连接明细表被压缩——本次修正为动态取表头真实列数，连接十列表格与速度曲线随面板全宽铺满。</li>
+    <li><strong>品牌视觉统一</strong>：标题栏与启动动画 LOGO 改与程序图标同字节源（icon.png），启动动画恢复绿色进度条底座（移除旧版整体紫色调映射）；深紫圆角方块 + 紫色下载箭头 + 绿色底座，三处一致。</li>
+    <li><strong>界面细节</strong>：顶栏底色整行统一（工具区与「+新建下载」同底色同分隔线）；右上角主按钮与窗控三键补窗口边距；新建下载对话框「网关代下模式」提示仅远程（网关）访问显示，桌面单机不再出现。</li>
+  </ul>
+</div>
+<div class="release">
+  <h3>v1.3.4 <span class="date">2026-12-04</span></h3>
+  <ul>
+    <li><strong>界面修复</strong>：任务详情「连接列表」面板独占整行全宽展示，连接明细表十列横排不再竖排换行；详情面板与任务列表同宽（此前右侧留白一列）。</li>
+  </ul>
+</div>
+<div class="release">
+  <h3>v1.3.3 <span class="date">2026-12-04</span></h3>
+  <ul>
+    <li><strong>升级可靠性修复</strong>：升级包下载改断点续传（Range 断点 + 指数退避重试 6 次，无总超时）——官网直链慢速时升级失败的问题就此修复；完整性仍由 SHA-256 双重校验兜底。</li>
+    <li><strong>发布基建</strong>：签名密钥轮换完成（本版起默认新钥签包），过渡期自动化横幅退役。</li>
+  </ul>
+</div>
+<div class="release">
+  <h3>v1.3.2 <span class="date">2026-12-04</span></h3>
+  <ul>
+    <li><strong>下载引擎全面升级</strong>：×8 工作窃取分片 + 并发连接爬山自适应（起步 4 连接，按实测带宽小步爬升，撞服务端配额墙自动回退），慢连接防风暴三件套，磁盘写合并与内存背压——弱网/限速源场景吞吐与稳定性显著提升。</li>
+    <li><strong>升级链路安全加固</strong>：升级包与升级清单双重 Ed25519 验签 fail-closed（无签名/坏签名一律拒绝安装）；新增最低支持版本强制升级线。</li>
+    <li><strong>写盘失败即时中止</strong>：磁盘满/权限错误不再静默续跑，任务立即失败并保留断点。</li>
+    <li><strong>修复</strong>：已是最新版时更新检查误报"清单缺少签名"的问题。</li>
+  </ul>
+</div>
+<div class="release">
+        <div class="release-head">
+          <h2>v1.3.1</h2>
+          <span class="badge badge-gray">2026-12-03</span>
+          <time datetime="2026-12-03">2026-12-03</time>
+        </div>
+        <p style="color:var(--text-dim);">反馈附带设备信息：提交反馈时自动携带「计算机与网络信息」，官网后台反馈记录折叠展示，排障定位不再需要追问环境。</p>
+
+        <h3>Added 新增</h3>
+        <ul>
+          <li><strong>反馈自动采集「计算机与网络信息」</strong>：反馈信封新增 systemInfo 字段——软件版本/操作系统/系统架构/CPU/内存/磁盘容量/显卡/系统语言代码/客户端类型（desktop/mobile 自动区分），官网后台「使用反馈」页反馈卡片内折叠展示；与客户端统计共用同一采集器（单次 CIM 批量查询 + sync.Once 缓存，启动预热后提交零开销）</li>
+        </ul>
+
+        <h3>Changed 变更</h3>
+        <ul>
+          <li><strong>移动端版本跟随</strong>：Android/鸿蒙 versionName=1.3.1、versionCode=1030100（跟随桌面版本线，下次移动端构建生效）</li>
+        </ul>
+      </div>
+      <div class="release">
+        <div class="release-head">
+          <h2>v1.3.0</h2>
+          <span class="badge badge-gray">2026-12-02</span>
+          <time datetime="2026-12-02">2026-12-02</time>
+        </div>
+        <p style="color:var(--text-dim);">任务详情连接面板：点击任务展开连接级明细（IP/状态/时长/速度/传输量 + 健康度评估），让每条连接的健康状态一目了然。</p>
+
+        <h3>Added 新增</h3>
+        <ul>
+          <li><strong>任务详情连接面板</strong>：点击任务行展开该任务全部连接列表——HTTP 分片连接与 BT peer 统一表格展示：IP:端口、连接状态（连接中/传输中/失败重试/已淘汰/空闲/已结束）、连接时长、实时下行/上行速度、累计接收/发送字节、失败原因、BT 远端完成度</li>
+          <li><strong>连接健康度评估</strong>：每条连接 0-100 健康分 + 五级徽章（优/良/慢/闲置/失败），评分因子含实时速度（相对任务内最快）、累计传输量、空闲时长、失败重试次数、BT 远端完成度；面板顶部显示平均健康度与五级分布摘要</li>
+          <li><strong>实时刷新</strong>：详情展开期间每 2 秒自动拉取最新连接快照，收起即停</li>
+        </ul>
+
+        <h3>Fixed 修复</h3>
+        <ul>
+          <li><strong>RPC 响应 NaN 防护</strong>：个别 BT peer 速率字段为 NaN 时详情请求返回 200 空响应（JSON 拒绝非有限浮点），现已全线消毒归零；RPC handler panic 与序列化错误完整落盘 xdownload.log（含调用栈）</li>
+        </ul>
+
+        <h3>Changed 变更</h3>
+        <ul>
+          <li><strong>移动端版本跟随制对齐</strong>：Android/鸿蒙 versionName=1.3.0、versionCode=1030000（跟随桌面版本线）</li>
+          <li><strong>P 盘启动兼容确认</strong>：历史反馈的 P 盘安装环境启动挂死，经现行架构（屏幕外出生 + NC-Region 超时弃置）实测完整启动通过，确认已解决</li>
+        </ul>
+      </div>
+      <div class="release">
+        <div class="release-head">
+          <h2>v1.2.10</h2>
+          <span class="badge badge-gray">2026-12-02</span>
+          <time datetime="2026-12-02">2026-12-02</time>
+        </div>
+        <p style="color:var(--text-dim);">任务栏图标修复：软件启动后 Windows 任务栏恢复品牌图标显示（影响 v1.2.5~v1.2.9 任务栏图标空白）。</p>
+
+        <h3>Fixed 修复</h3>
+        <ul>
+          <li><strong>任务栏图标空白</strong>：窗口/窗口类两道图标来源双双缺失——LoadImage 误传资源句柄与类型（IMAGE_BITMAP）导致品牌图标加载必败、从不 WM_SETICON，且窗口类注册未携带图标，任务栏/Alt-Tab 只能显示系统空白默认图标；现已按 MAKEINTRESOURCE+IMAGE_ICON 正确加载 exe 内嵌品牌图标，WM_SETICON 大/小/小2 三路齐发，窗口类注册携带 HIcon/HIconSm 双保险</li>
+        </ul>
+      </div>
+      <div class="release">
+        <div class="release-head">
+          <h2>v1.2.9</h2>
+          <span class="badge badge-gray">2026-12-02</span>
+          <time datetime="2026-12-02">2026-12-02</time>
+        </div>
+        <p style="color:var(--text-dim);">BT 磁力任务体验修复：失败原因重启可见、元数据发现阶段状态细分（不再"正在下载 0%"假象）。</p>
+
+        <h3>Fixed 修复</h3>
+        <ul>
+          <li><strong>BT 失败原因落盘</strong>：磁力任务失败原因（如"元数据超时"）持久化，重启后任务列表红字可见，不再只显示 0% 无进展</li>
+          <li><strong>死种不再伪装卡住</strong>：磁力元数据超时错误区分"未连上任何节点"与"已连接节点但无元数据"，便于判断种子死活</li>
+        </ul>
+
+        <h3>Added 新增</h3>
+        <ul>
+          <li><strong>发现阶段状态提示</strong>：磁力任务获取元数据期间显示"正在发现节点（DHT/Tracker，最长等待 3 分钟）"并实时更新已连接节点/做种数</li>
+        </ul>
+
+        <h3>Changed 变更</h3>
+        <ul>
+          <li><strong>公共 tracker 列表</strong>：剔除停运多年的 open.demonii.com，磁力节点发现更快</li>
+        </ul>
+      </div>
+      <div class="release">
+        <div class="release-head">
+          <h2>v1.2.8</h2>
+          <span class="badge badge-gray">2026-12-02</span>
+          <time datetime="2026-12-02">2026-12-02</time>
+        </div>
+        <p style="color:var(--text-dim);">边缘缩放全面修复 + 窗口记忆 + 启动体验终定稿（透明启动动画，零黑框零白框）。</p>
+
+        <h3>Fixed 修复</h3>
+        <ul>
+          <li><strong>边缘缩放</strong>：四边热区对齐（put_Bounds viewport 同步），缩放时页面响应式布局实时跟随，UI 元素不再被遮挡</li>
+          <li><strong>上边缘缩放</strong>：窗口上边缘拖拽缩放修复（子窗口顶部缩进，热区回归宿主）</li>
+          <li><strong>任务列表列对齐</strong>：选择列与数据列、表头完全对齐（此前文件名被挤进选择列）</li>
+        </ul>
+
+        <h3>Added 新增</h3>
+        <ul>
+          <li><strong>窗口记忆</strong>：关闭时保存大小/位置/最大化状态，下次启动精确恢复；UI 元素贴边无空隙</li>
+        </ul>
+
+        <h3>Changed 变更</h3>
+        <ul>
+          <li><strong>启动体验</strong>：透明启动动画（品牌 LOGO + 进度条）+ 主窗口屏幕外出生，启动期黑框/白框彻底根除；动画随 UI 就绪消失</li>
+          <li><strong>官网主视觉</strong>：首页大图更新为 v1.2.8 实拍界面</li>
+        </ul>
+      </div>
+      <div class="release">
+        <div class="release-head">
+          <h2>v1.2.7</h2><span class="badge badge-gray">2026-11-29</span><time datetime="2026-11-29">2026-11-29</time></div><p style="color:var(--text-dim);">应用内版本号统一 v1.2.7；透明动画窗位置/尺寸跟随记忆位置。</p>
+      </div>
+      <div class="release">
+        <div class="release-head">
+          <h2>v1.2.6</h2>
+          <span class="badge badge-gray">2026-11-29</span>
+          <time datetime="2026-11-29">2026-11-29</time>
+        </div>
+        <p style="color:var(--text-dim);">任务列表行间分隔线（用户反馈深色下不可见）。</p>
+
+        <h3>Changed 变更</h3>
+        <ul>
+          <li><strong>行间分隔线</strong>：任务行之间显示 1px 分割线（深浅主题分别 16%/14% 对比度，原 8% 过淡不可见），表头底线同步增强</li>
+        </ul>
+      </div>      <div class="release">
+        <div class="release-head">
+          <h2>v1.2.5</h2><span class="badge badge-gray">2026-11-29</span><time datetime="2026-11-29">2026-11-29</time></div><p style="color:var(--text-dim);">无边框自绘标题栏 + 关闭即退出（R-20261129-020）。</p>
+
+        <h3>Changed 变更</h3>
+        <ul>
+          <li><strong>无边框窗口（R-20261129-020）</strong>：移除系统标题栏，应用自绘标题栏可拖动窗口、双击最大化，边缘仍可缩放</li>
+          <li><strong>标题栏/背景跟随皮肤</strong>：宿主窗口底色随深浅主题（含跟随系统）即时刷新</li>
+          <li><strong>关闭=彻底退出（R-20261129-020）</strong>：✕/Alt+F4/任务栏红叉统一优雅退出（落盘后进程退出），不驻留后台</li>
+        </ul>
+      </div>      <div class="release">
+        <div class="release-head">
+          <h2>v1.2.4</h2>
+          <span class="badge">当前稳定版</span>
+          <time datetime="2026-11-29">2026-11-29</time>
+        </div>
+        <p style="color:var(--text-dim);">无边框自绘标题栏 + 关闭即退出（R-20261129-020）。</p>
+
+        <h3>Changed 变更</h3>
+        <ul>
+          <li><strong>无边框窗口（R-20261129-020）</strong>：移除系统标题栏，应用自绘标题栏可拖动窗口、双击最大化，边缘仍可缩放</li>
+          <li><strong>标题栏/背景跟随皮肤</strong>：宿主窗口底色随深浅主题（含跟随系统）即时刷新</li>
+          <li><strong>关闭=彻底退出（R-20261129-020）</strong>：✕/Alt+F4/任务栏红叉统一优雅退出（落盘后进程退出），不驻留后台</li>
+        </ul>
+      </div>      <div class="release">
+        <div class="release-head">
+          <h2>v1.2.3</h2>
+          <span class="badge">当前稳定版</span>
+          <time datetime="2026-11-29">2026-11-29</time>
+        </div>
+        <p style="color:var(--text-dim);">原生窗口转正（R-20261129-019）——双击即弹应用窗口，不再默认开浏览器。</p>
+
+        <h3>Changed 变更</h3>
+        <ul>
+          <li><strong>原生窗口默认化（R-20261129-019）</strong>：双击 exe 直接弹出原生 WebView2 应用窗口（透明启动 + 光晕动画）；浏览器仅在 WebView2 运行时缺失时兜底，且给出明确安装指引；失败原因完整落日志不再为空</li>
+        </ul>
+      </div>      <div class="release">
+        <div class="release-head">
+          <h2>v1.2.2</h2><span class="badge badge-gray">2026-11-29</span><time datetime="2026-11-29">2026-11-29</time></div><p style="color:var(--text-dim);">启动体验优化（R-20261129-017）。</p>
+
+        <h3>Added 新增</h3>
+        <ul>
+          <li><strong>启动光晕动画（R-20261129-017）</strong>：启动初期窗口全透明（消除白底空白），中央品牌紫光晕呼吸扩散 + 闪电 logo 脉冲，引擎就绪平滑淡出进入任务列表</li>
+        </ul>
+      </div>      <div class="release">
+        <div class="release-head">
+          <h2>v1.2.1</h2>
+          <span class="badge">当前稳定版</span>
+          <time datetime="2026-11-29">2026-11-29</time>
+        </div>
+        <p style="color:var(--text-dim);">紧急修复：检查更新在首检成功后 10 分钟内必崩（R-20261129-016）。</p>
+
+        <h3>Fixed 修复</h3>
+        <ul>
+          <li><strong>检查更新 nil panic（R-20261129-016）</strong>：升级清单缓存命中返回 nil 清单导致 RPC 解引用崩溃，连接被掐断，前端报「检查失败：TypeError: Failed to fetch」；v1.1.9~v1.2.0 全部受影响，本版修复</li>
+        </ul>
+      </div>      <div class="release">
+        <div class="release-head">
+          <h2>v1.2.0</h2>
+          <span class="badge">当前稳定版</span>
+          <time datetime="2026-11-29">2026-11-29</time>
+        </div>
+        <p style="color:var(--text-dim);">引擎优化批次发布（需求池 R-20261129-008~015）——下载提速与质量保障体系。</p>
+
+        <h3>Added 新增</h3>
+        <ul>
+          <li><strong>动态分片与劣源淘汰（R-20261129-008）</strong>：5s 滑窗速度统计，速度差&gt;2× 才二分，连续 3 窗低于均值 10% 判劣源摘除重派，完成事件即时重调度；快慢源基准耗时下降 93.8%</li>
+          <li><strong>多源分片聚合 P2SP（R-20261129-011）</strong>：同一文件多源并行取不同区间，源质量 EWMA 冷却试探恢复，首源 ETag 一致性锚点（不一致源仅作备胎）；3 镜像实测加速 2.28×，拔源不断任务</li>
+          <li><strong>三级限速（R-20261129-009）</strong>：全局下行 / 任务级 / BT 上行令牌桶限速，设置页可配（KB/s），即时生效</li>
+          <li><strong>完整性校验（R-20261129-012）</strong>：完成后后台 SHA-256 校验（强 ETag 直接复用），可选 4MB 分块校验，坏块仅重拉对应区间；文件指纹表落盘</li>
+          <li><strong>BT UPnP 端口映射与 NAT 状态展示（R-20261129-013）</strong>：设置-BT 显示直连/受限/未知，映射失败静默降级</li>
+          <li><strong>持久化优化（R-20261129-010）</strong>：tasks.json 统一 5s 节拍落盘，写放大治理；.xd sidecar 导入侧补齐</li>
+          <li><strong>镜像索引客户端（R-20261129-014）</strong>：预留 indexhub 协议，默认禁用零行为差异</li>
+          <li><strong>官网亮色主题（R-20261129-007）</strong>：官网全站 36 页亮暗双主题，跟随系统并可手动切换</li>
+        </ul>
+      </div>
+      <div class="release">
+        <div class="release-head">
+          <h2>v1.1.10</h2>
+          <span class="badge badge-gray">2026-11-29</span>
+          <time datetime="2026-11-29">2026-11-29</time>
+        </div>
+        <p style="color:var(--text-dim);">真单进程架构 + 任务列表交互增强（需求池 R-20261129-001~006）。</p>
+
+        <h3>Changed 变更</h3>
+        <ul>
+          <li><strong>单进程架构（R-20261129-001）</strong>：任务管理器只保留一个 XDownload 程序进程，移除独立引擎子进程；旧数据目录自动迁移，升级/自替换改exe本体</li>
+        </ul>
+
+        <h3>Added 新增</h3>
+        <ul>
+          <li><strong>任务详情面板（R-20261129-002）</strong>：点击任务行内联展开详情（速度曲线/链接复制/保存目录/耗时/分片/BT 做种与文件列表）</li>
+          <li><strong>批量操作（R-20261129-004）</strong>：任务多选框+全选三态+批量暂停/继续/删除，选中状态跨刷新保留</li>
+          <li><strong>列宽拖动（R-20261129-005）</strong>：列宽固定 + 表头拖动调整，localStorage 记忆</li>
+        </ul>
+
+        <h3>Fixed 修复</h3>
+        <ul>
+          <li><strong>升级检测 SemVer 修复（R-20261129-006）</strong>：版本比较改逐段数值比较，修复 1.1.10&lt;1.1.9 字符串序误判「已是最新」；v 前缀兼容</li>
+          <li><strong>升级清单宽容解析（R-20261128-017）</strong>：Manifest.Notes 字符串/对象/缺失均可解码，解码失败不再静默</li>
+        </ul>
+      </div>
+      <div class="release">
+        <div class="release-head">
+          <h2>v1.1.9</h2>
+          <span class="badge">当前稳定版</span>
+          <time datetime="2026-11-29">2026-11-29</time>
+        </div>
+        <p style="color:var(--text-dim);">升级检测 notes 解码失败修复（R-20261128-017）——老客户端永远「无更新」的根因。</p>
+
+        <h3>Fixed 修复</h3>
+        <ul>
+          <li><strong>OTA 检测修复（R-20261128-017）</strong>：服务器清单不再输出字符串型 notes 字段（旧客户端 map 解码失败静默「无更新」）；客户端 Manifest.Notes 改宽容解析。≤v1.1.8 老客户端经服务器侧修复已恢复检测（实测 v1.1.5 → v1.1.8 可见）</li>
+        </ul>
+      </div>
+      <div class="release">
+        <div class="release-head">
+          <h2>v1.1.8</h2>
+          <span class="badge">当前稳定版</span>
+          <time datetime="2026-11-28">2026-11-28</time>
+        </div>
+        <p style="color:var(--text-dim);">任务行悬停变色 + 聚合行底色区分（R-20261128-015/016）。</p>
+
+        <h3>Added 新增</h3>
+        <ul>
+          <li><strong>任务行悬停变色</strong>：鼠标悬停高亮（var(--hover)），聚合行不受影响</li>
+          <li><strong>聚合行底色（R-20261128-015）</strong>：平均/汇总行浅色 #eef2ff / 深色品牌蓝弱高亮 + 顶部品牌色分隔线 + 加粗</li>
+        </ul>
+      </div>
+      <div class="release">
+        <div class="release-head">
+          <h2>v1.1.7</h2>
+          <span class="badge">当前稳定版</span>
+          <time datetime="2026-11-28">2026-11-28</time>
+        </div>
+        <p style="color:var(--text-dim);">平均/汇总行底色区分（R-20261128-015）。</p>
+
+        <h3>Changed 变更</h3>
+        <ul>
+          <li><strong>聚合行样式（R-20261128-015）</strong>：平均/汇总行底色区别于任务行（浅色 #eef2ff / 深色品牌蓝弱高亮），顶部品牌色分隔线 + 加粗</li>
+        </ul>
+      </div>
+      <div class="release">
+        <div class="release-head">
+          <h2>v1.1.6</h2>
+          <span class="badge">当前稳定版</span>
+          <time datetime="2026-11-28">2026-11-28</time>
+        </div>
+        <p style="color:var(--text-dim);">任务列表底部平均/汇总统计行（R-20261128-014）。</p>
+
+        <h3>Added 新增</h3>
+        <ul>
+          <li><strong>平均/汇总行（R-20261128-014）</strong>：列出任务 ≥2 个时，列表底部自动显示「平均（N 个任务）」「汇总」两行，统计大小/速度/已用时长，随排序筛选即时重算</li>
+        </ul>
+      </div>
+      <div class="release">
+        <div class="release-head">
+          <h2>v1.1.5</h2>
+          <span class="badge">当前稳定版</span>
+          <time datetime="2026-11-28">2026-11-28</time>
+        </div>
+        <p style="color:var(--text-dim);">历史终态任务已用时长冻结修复（R-20261128-013）。</p>
+
+        <h3>Fixed 修复</h3>
+        <ul>
+          <li><strong>历史任务时长冻结（R-20261128-013）</strong>：旧版本 tasks.json 无 finished_at 的已完成/暂停/出错任务，恢复时用 UpdatedAt 作为冻结点，已用时长不再增长</li>
+        </ul>
+      </div>
+      <div class="release">
+        <div class="release-head">
+          <h2>v1.1.4</h2>
+          <span class="badge">当前稳定版</span>
+          <time datetime="2026-11-28">2026-11-28</time>
+        </div>
+        <p style="color:var(--text-dim);">快捷启动栏升级为真正固定到任务栏（R-20261128-011）。</p>
+
+        <h3>Changed 变更</h3>
+        <ul>
+          <li><strong>固定到任务栏（R-20261128-011）</strong>：「快捷启动栏快捷方式」改为 Shell InvokeVerb('taskbarpin') 真固定（User Pinned\TaskBar），失败自动回退经典 Quick Launch 目录</li>
+        </ul>
+      </div>
+      <div class="release">
+        <div class="release-head">
+          <h2>v1.1.3</h2>
+          <span class="badge badge-gray">2026-11-28</span>
+          <time datetime="2026-11-28">2026-11-28</time>
+        </div>
+        <p style="color:var(--text-dim);">BT 保存目录修复 + 已用时长冻结 + 设置页快捷方式（R-20261128-006/009）。</p>
+
+        <h3>Fixed 修复</h3>
+        <ul>
+          <li><strong>BT/磁力保存目录（R-20261128-006）</strong>：BT 任务文件不再落 <code>config\bt</code>，按保存目录独立客户端直接写入用户所选目录；重启续传无缝衔接</li>
+          <li><strong>已用时长冻结（R-20261128-006）</strong>：已暂停/已完成/出错任务时长不再持续增长（终态冻结点 + 前后端 elapsed 全链路）</li>
+          <li><strong>检查更新文案</strong>：移除误导的「内测版未配置升级服务器」提示，按真实返回结果提示</li>
+        </ul>
+
+        <h3>Added 新增</h3>
+        <ul>
+          <li><strong>设置页快捷方式（R-20261128-009）</strong>：设置 → 常规 新增「桌面快捷方式」「快捷启动栏快捷方式」一键创建（WScript.Shell COM，四语言 i18n）</li>
+        </ul>
+      </div>
+      <div class="release">
+        <div class="release-head">
+          <h2>v1.1.2</h2>
+          <span class="badge badge-gray">2026-11-28</span>
+          <time datetime="2026-11-28">2026-11-28</time>
+        </div>
+        <p style="color:var(--text-dim);">当前稳定版（versions/latest.json）：Windows x64 单文件升级包，附 SHA256 与 Ed25519 签名。</p>
+
+        <h3>Changed 变更</h3>
+        <ul>
+          <li><strong>发布通道与校验</strong>：官网 latest 通道 + 版本化直链（<code>/v1/update/download/&lt;version&gt;/</code>），升级包经 <strong>Ed25519 签名校验</strong>后单文件自替换</li>
+          <li><strong>官网与后台品牌</strong>：全站品牌色统一为紫色调（软件 UI + 官网 + 后台）</li>
+        </ul>
+      </div>
+      <div class="release">
+        <div class="release-head">
+          <h2>v1.0.13</h2>
+          <span class="badge badge-gray">2026-11-28</span>
+          <time datetime="2026-11-28">2026-11-28</time>
+        </div>
+        <p style="color:var(--text-dim);">全站品牌色：蓝色调 → 紫色调（软件 UI + 官网 + 后台统一）。</p>
+
+        <h3>Changed 变更</h3>
+        <ul>
+          <li><strong>品牌色统一（R-14）</strong>：软件 UI、官网与后台由蓝色调切换为紫色调，主题变量与图示同步更新</li>
+        </ul>
+      </div>
+      <div class="release">
+        <div class="release-head">
+          <h2>v1.0.12</h2>
+          <span class="badge badge-gray">2026-11-28</span>
+          <time datetime="2026-11-28">2026-11-28</time>
+        </div>
+        <p style="color:var(--text-dim);">设置：下载保存路径 / 缓存路径可配置（缓存路径支持续传库与 BT 状态迁移）。</p>
+
+        <h3>Added 新增</h3>
+        <ul>
+          <li><strong>路径可配置（R-13）</strong>：设置中可自定义下载保存路径与缓存路径；迁移缓存路径时同步迁移续传库与 BT 状态</li>
+        </ul>
+      </div>
+      <div class="release">
+        <div class="release-head">
+          <h2>v1.0.11</h2>
+          <span class="badge badge-gray">2026-11-28</span>
+          <time datetime="2026-11-28">2026-11-28</time>
+        </div>
+        <p style="color:var(--text-dim);">修复：右键打开下载目录（打开父目录 + 文件未就绪时优雅回退）。</p>
+
+        <h3>Fixed 修复</h3>
+        <ul>
+          <li><strong>打开下载目录（R-12）</strong>：右键打开下载目录改为打开父目录并选中文件；文件未就绪时优雅回退不再报错</li>
+        </ul>
+      </div>
+      <div class="release">
+        <div class="release-head">
+          <h2>v1.0.9</h2>
+          <span class="badge badge-gray">2026-11-28</span>
+          <time datetime="2026-11-28">2026-11-28</time>
+        </div>
+        <p style="color:var(--text-dim);">修复 OTA 自替换流程（批处理脚本换包，进程退出不影响升级完成）。</p>
+
+        <h3>Fixed 修复</h3>
+        <ul>
+          <li><strong>OTA 自替换（R-11）</strong>：升级改由批处理脚本完成换包，客户端进程退出不影响升级完成</li>
+        </ul>
+      </div>
+      <div class="release">
+        <div class="release-head">
+          <h2>v1.0.8</h2>
+          <span class="badge badge-gray">2026-11-28</span>
+          <time datetime="2026-11-28">2026-11-28</time>
+        </div>
+        <p style="color:var(--text-dim);">磁力链接自动并入 8 个公共 tracker（元数据获取提速）。</p>
+
+        <h3>Added 新增</h3>
+        <ul>
+          <li><strong>公共 tracker 并入（R-10）</strong>：磁力链接自动并入 8 个公共 tracker，显著提速元数据获取</li>
+        </ul>
+      </div>
+      <div class="release">
+        <div class="release-head">
+          <h2>v1.0.7</h2>
+          <span class="badge badge-gray">2026-11-28</span>
+          <time datetime="2026-11-28">2026-11-28</time>
+        </div>
+        <p style="color:var(--text-dim);">选择文件夹：磁盘卷标 / 容量显示 + 列头点击排序 + 目录修改时间。</p>
+
+        <h3>Added 新增</h3>
+        <ul>
+          <li><strong>文件夹选择器（R-9）</strong>：显示磁盘卷标与容量、列头点击排序、目录修改时间列</li>
+        </ul>
+      </div>
+      <div class="release">
+        <div class="release-head">
+          <h2>v1.0.6</h2>
+          <span class="badge badge-gray">2026-11-28</span>
+          <time datetime="2026-11-28">2026-11-28</time>
+        </div>
+        <p style="color:var(--text-dim);">修复：设备统计「操作系统」中文乱码（PowerShell 输出编码强制 UTF-8）。</p>
+
+        <h3>Fixed 修复</h3>
+        <ul>
+          <li><strong>中文乱码修复（R-9）</strong>：设备统计「操作系统」字段乱码，PowerShell 输出编码强制 UTF-8 解决</li>
+        </ul>
+      </div>
+      <div class="release">
+        <div class="release-head">
+          <h2>v1.0.5</h2>
+          <span class="badge badge-gray">2026-11-28</span>
+          <time datetime="2026-11-28">2026-11-28</time>
+        </div>
+        <p style="color:var(--text-dim);">修复：设备信息采集不再弹出 PowerShell 控制台窗口。</p>
+
+        <h3>Fixed 修复</h3>
+        <ul>
+          <li><strong>控制台窗口修复（R-8）</strong>：设备信息采集子进程不再弹出 PowerShell 控制台窗口</li>
+        </ul>
+      </div>
+      <div class="release">
+        <div class="release-head">
+          <h2>v1.0.4</h2>
+          <span class="badge badge-gray">2026-11-28</span>
+          <time datetime="2026-11-28">2026-11-28</time>
+        </div>
+        <p style="color:var(--text-dim);">窗口大小 / 位置记忆（重启恢复关闭时状态）。</p>
+
+        <h3>Added 新增</h3>
+        <ul>
+          <li><strong>窗口几何记忆（R-7）</strong>：重启后按关闭时的大小 / 位置恢复窗口状态</li>
+        </ul>
+      </div>
+      <div class="release">
+        <div class="release-head">
+          <h2>v1.0.3</h2>
+          <span class="badge badge-gray">2026-11-28</span>
+          <time datetime="2026-11-28">2026-11-28</time>
+        </div>
+        <p style="color:var(--text-dim);">设备统计字段补全（CPU / 内存 / 磁盘 / 显卡 / 语言）+ 版本号显示修正。</p>
+
+        <h3>Added 新增</h3>
+        <ul>
+          <li><strong>设备统计补全（R-6）</strong>：CPU / 内存 / 磁盘 / 显卡 / 语言字段补全，版本号显示修正</li>
+        </ul>
+      </div>
+      <div class="release">
+        <div class="release-head">
+          <h2>v1.0.2</h2>
+          <span class="badge badge-gray">2026-11-28</span>
+          <time datetime="2026-11-28">2026-11-28</time>
+        </div>
+        <p style="color:var(--text-dim);">反馈 / 遥测接入官网后台（加密信封）+ 启动动画。</p>
+
+        <h3>Added 新增</h3>
+        <ul>
+          <li><strong>反馈 / 遥测（R-5）</strong>：反馈与遥测以加密信封接入官网后台</li>
+          <li><strong>启动动画</strong>：启动动画优化</li>
+        </ul>
+      </div>
+      <div class="release">
+        <div class="release-head">
+          <h2>v1.0.1</h2>
+          <span class="badge badge-gray">2026-11-28</span>
+          <time datetime="2026-11-28">2026-11-28</time>
+        </div>
+        <p style="color:var(--text-dim);">启动动画（引擎就绪淡出）+ 官网版本同步门禁。</p>
+
+        <h3>Added 新增</h3>
+        <ul>
+          <li><strong>启动动画（R-4）</strong>：引擎就绪后淡出启动动画</li>
+          <li><strong>版本门禁</strong>：官网版本同步门禁，防止旧版本误报更新</li>
+        </ul>
+      </div>
+      <div class="release">
+        <div class="release-head">
+          <h2>v1.0.0-beta</h2>
+          <span class="badge badge-gray">2026-11-27</span>
+          <time datetime="2026-11-27">2026-11-27</time>
+        </div>
+        <p style="color:var(--text-dim);">Tauri 2 壳 + BT / 磁力 + WS 推送 + 在线升级 + 官网 / API。</p>
+
+        <h3>Added 新增</h3>
+        <ul>
+          <li><strong>里程碑版本（R-3）</strong>：Tauri 2 壳 + BT / 磁力 + WebSocket 推送 + 在线升级 + 官网 / API 上线</li>
+        </ul>
+      </div>
+      <div class="release">
+        <div class="release-head">
+          <h2>v0.2.0-beta</h2>
+          <span class="badge badge-gray">2026-11-27</span>
+          <time datetime="2026-11-27">2026-11-27</time>
+        </div>
+        <p style="color:var(--text-dim);">路线 B：Tauri 2 + Go sidecar；扩展；主题 / 皮肤。</p>
+
+        <h3>Added 新增</h3>
+        <ul>
+          <li><strong>路线 B（R-2）</strong>：架构切换为 Tauri 2 + Go sidecar；浏览器扩展；主题 / 皮肤系统</li>
+        </ul>
+      </div>
+      <div class="release">
+        <div class="release-head">
+          <h2>v0.1.0-beta</h2>
+          <span class="badge badge-gray">2026-11-22</span>
+          <time datetime="2026-11-22">2026-11-22</time>
+        </div>
+        <p style="color:var(--text-dim);">Go 单 exe：分段引擎 + 续传 + WebUI + RPC。</p>
+
+        <h3>Added 新增</h3>
+        <ul>
+          <li><strong>首个版本（R-1）</strong>：Go 单 exe：动态分段引擎 + 断点续传 + WebUI + aria2 兼容 RPC</li>
+        </ul>
+      </div>
+      <div id="chlog-pager" class="pager" style="display:flex;gap:6px;justify-content:center;margin:28px 0 8px;flex-wrap:wrap;"></div>
+    </div>
+  </section>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a class="logo" href="index.html">
+            <img src="assets/img/icon.png" width="26" height="26" alt="" style="display:block;border-radius:7px;">
+            XDownload
+          </a>
+          <p>跨平台多线程下载管理器 / 加速下载工具。Go + Tauri 2 单文件架构，MIT 协议，让每一次下载都更快、更可控。</p>
+        </div>
+        <div class="footer-col">
+          <h4>产品</h4>
+          <a href="index.html">首页</a>
+          <a href="features.html">功能介绍</a>
+          <a href="download.html">下载</a>
+          <a href="changelog.html">更新日志</a>
+          <a href="docs.html">使用文档</a>
+        </div>
+        <div class="footer-col">
+          <h4>资源</h4>
+          <a href="https://github.com/EasySSHCN/XDownload" target="_blank" rel="noopener">GitHub 仓库 ↗</a>
+          <a href="https://gitee.com/easyssh/XDownload" target="_blank" rel="noopener">Gitee 仓库 ↗</a>
+          <a href="download.html">版本发布</a>
+          <a href="changelog.html">更新历史</a>
+          <a href="docs.html">RPC 接口文档</a>
+          <a href="migrate.html">迁移指南</a>
+          <a href="compare.html">产品对比</a>
+
+          <a href="faq.html">常见问题</a>
+          <a href="security.html">安全策略</a>
+        </div>
+        <div class="footer-col">
+          <h4>社区</h4>
+          <a href="contributing.html">参与贡献</a>
+          <a href="faq.html">问题反馈</a>
+          <a href="docs.html">讨论与文档</a>
+          <a href="license.html">MIT 协议</a>
+        </div>
+      </div>
+      
+      <div class="friend-links" style="border-top:1px solid var(--border);margin-top:16px;padding-top:12px;text-align:center;color:var(--text-dim);font-size:13px;">友情链接：<a href="https://easyrdp.cn/" target="_blank" rel="noopener">EasyRDP官网</a> · <a href="https://easyssh.cn/" target="_blank" rel="noopener">EasySSH官网</a> · <a href="https://jmail.cn/" target="_blank" rel="noopener">Jmail官网</a></div>
+<div class="footer-bottom">
+        <span>© <span data-year>2026</span> XDownload Contributors · 以 MIT 协议开源<span data-site-ver></span></span>
+      <a class="lang-switch" href="en/download.html" style="color:var(--text-dim);text-decoration:none;">🌐 English</a></div>
+    </div>
+  </footer>
+
+  <script src="assets/js/main.js?v=51"></script>
+<script>
+/* FILEDL-CARDS：SHA256 卡片复制按钮；data-sha-value 预填发布清单值，清单可用时以清单为准 */
+(function () {
+  function fill(sums) {
+    var map = {};
+    sums.split(/\r?\n/).forEach(function (line) {
+      var m = line.match(/^([0-9a-fA-F]{64})\s+\*?(.+)$/);
+      if (m) map[m[2].trim()] = m[1].toLowerCase();
+    });
+    document.querySelectorAll('.sha-box code[data-sha]').forEach(function (el) {
+      var f = el.getAttribute('data-sha');
+      var v = map[f] || el.getAttribute('data-sha-value');
+      if (v) {
+        el.textContent = 'SHA256: ' + v;
+        var btn = el.parentElement.querySelector('.copy-btn');
+        if (btn) btn.setAttribute('data-copy', v);
+      } else {
+        el.textContent = 'SHA256: 清单中未包含 ' + f;
+      }
+    });
+  }
+  fetch('downloads/SHA256SUMS.txt', { cache: 'no-store' })
+    .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); })
+    .then(fill)
+    .catch(function () {
+      document.querySelectorAll('.sha-box code[data-sha]').forEach(function (el) {
+        var v = el.getAttribute('data-sha-value');
+        el.textContent = v ? 'SHA256: ' + v : 'SHA256: 暂不可用（清单加载失败，可下载 SHA256SUMS.txt 比对）';
+        var btn = el.parentElement.querySelector('.copy-btn');
+        if (btn && v) btn.setAttribute('data-copy', v);
+      });
+    });
+  document.addEventListener('click', function (e) {
+    var btn = e.target.closest('.copy-btn[data-copy]');
+    if (!btn) return;
+    var v = btn.getAttribute('data-copy');
+    function done() {
+      var old = btn.textContent;
+      btn.textContent = '已复制 ✓';
+      setTimeout(function () { btn.textContent = old; }, 1500);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(v).then(done, done);
+    } else {
+      var t = document.createElement('textarea');
+      t.value = v; document.body.appendChild(t); t.select();
+      try { document.execCommand('copy'); } catch (err) {}
+      document.body.removeChild(t); done();
+    }
+  });
+})();
+</script>
+<script>
+/* XD-TOKEN-DL 2026-11-28 签名 Token 中转下载：页面不再出现真实文件 URL。
+   点击下载 → 1) 请求 API/download/ticket.php 归因票据（失败静默降级为无票据）
+   → 2) POST API/download/token.php { file, ticket } 换取 /API/download?token=...
+   → 3) 跳转 token 下载（服务端 HMAC + 滑动窗口 10 分钟 + IP 段绑定 + 并发记账，
+   流式输出，绝不 302 暴露真实 URL）。任何失败仅在按钮上提示，绝不回退直链。 */
+(function () {
+  var links = document.querySelectorAll('a[data-dl]');
+  function fail(a) {
+    var old = a.textContent;
+    a.textContent = '⚠ 获取失败，请稍后再试';
+    a.disabled = true;
+    setTimeout(function () { a.textContent = old; a.disabled = false; }, 2500);
+  }
+  links.forEach(function (a) {
+    a.addEventListener('click', function (e) {
+      e.preventDefault();
+      if (a.disabled) return;
+      var file = a.getAttribute('data-dl');
+      var doToken = function (ticket) {
+        fetch('API/download/token.php', { method: 'POST', cache: 'no-store',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ file: file, ticket: ticket || '' }) })
+          .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+          .then(function (j) {
+            if (!j || !j.ok || !j.url || String(j.url).indexOf('/API/download?token=') !== 0) throw new Error('bad token');
+            window.location.href = j.url;
+          })
+          .catch(function () { fail(a); });
+      };
+      fetch('API/download/ticket.php', { method: 'POST', cache: 'no-store' })
+        .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+        .then(function (j) {
+          if (!j || !j.ok || !j.ticket_id || !/^[0-9a-f]{16,64}$/.test(j.ticket_id)) throw new Error('bad ticket');
+          try { localStorage.setItem('xdownloadTicketId', j.ticket_id); } catch (err) {}
+          doToken(j.ticket_id);
+        })
+        .catch(function () { doToken(''); });
+    });
+  });
+})();
+</script>
+
+<style>
+/* XD-CHANGELOG-ACC-PAGE 2026-12-02：更新日志折叠 + 分页（JS 增强，无 JS 时全文照常展示，SEO 无损） */
+.release .release-head { cursor: pointer; position: relative; padding-right: 34px; user-select: none; }
+.release .release-head:hover h2 { color: var(--accent, #8b5cf6); }
+.release .release-head:hover h3 { color: var(--accent, #8b5cf6); }
+.release .release-head::after {
+  content: "\25BE"; position: absolute; right: 8px; top: 50%; transform: translateY(-50%);
+  color: var(--text-dim, #9aa3b5); font-size: 14px; transition: transform .15s ease;
+}
+.release.cl-collapsed .release-head::after { transform: translateY(-50%) rotate(-90deg); }
+.release.cl-collapsed .release-body { display: none; }
+.cl-pagination { margin-top: 24px; text-align: center; font-size: 13px; }
+.cl-page-btn {
+  display: inline-block; margin: 0 3px; padding: 6px 12px; border: 1px solid var(--border, #262c3d);
+  border-radius: 6px; background: transparent; color: inherit; cursor: pointer; font-size: 13px;
+}
+.cl-page-btn:hover:not(:disabled) { border-color: var(--accent, #8b5cf6); color: var(--accent, #8b5cf6); }
+.cl-page-btn:disabled { opacity: .4; cursor: default; }
+.cl-page-btn.cl-current { background: var(--accent, #8b5cf6); border-color: var(--accent, #8b5cf6); color: #fff; }
+.cl-page-info { display: inline-block; margin-left: 12px; color: var(--text-dim, #9aa3b5); }
+</style>
+<script>
+/* XD-CHANGELOG-ACC-PAGE 2026-12-02
+   1) 折叠：每个 .release 的 head 可点击展开/收起；默认每页第一条（页首=第 1 页时即最新 v1.3.1）展开，其余收起。
+   2) 分页：列表底部完整分页，默认每页 10 条（«上一页 / 页码 / 下一页 » + 条数区间说明）。
+   实现：JS 动态把 .release-head 之后的兄弟节点包进 .release-body，不改静态 HTML——
+   无 JS 环境（搜索引擎快照/爬虫）仍见完整全文，SEO 零损失。 */
+(function () {
+  var PAGE_SIZE = 10;
+  var list = Array.prototype.slice.call(document.querySelectorAll('.release'));
+  if (!list.length) return;
+  var container = list[0].parentNode;
+
+  // 动态包裹正文：.release-head 之后的所有兄弟节点 → .release-body
+  // ACC-FIX-20261204：兼容两代条目结构——折叠卡（自带 .release-head/h2，v1.3.1 起）
+  // 与静态卡（<h3>+<ul>，v1.3.2~v1.3.8 简洁格式）。此前静态卡 head=null 时
+  // h3/ul 全被搬进 .release-body，非页首卡加 cl-collapsed 后正文隐藏且无 head
+  // 可点 → 只剩空壳（线上 v1.3.4/1.3.3/1.3.2 三张空白卡根因）。静态卡由 JS
+  // 合成 .release-head（包裹 h3），折叠/分页交互全站一致；无 JS 环境（爬虫
+  // 快照）不执行本脚本，静态 HTML 全文照常，SEO 零损失。
+  list.forEach(function (rel) {
+    if (rel.querySelector('.release-body')) return;
+    var head = rel.querySelector('.release-head');
+    if (!head) {
+      var h3 = rel.querySelector('h3');
+      if (!h3) return;
+      head = document.createElement('div');
+      head.className = 'release-head';
+      rel.insertBefore(head, h3);
+      head.appendChild(h3);
+    }
+    var body = document.createElement('div');
+    body.className = 'release-body';
+    var node = head.nextSibling;
+    while (node) { var next = node.nextSibling; body.appendChild(node); node = next; }
+    rel.appendChild(body);
+  });
+
+  // head 点击切换展开/收起
+  list.forEach(function (rel) {
+    var head = rel.querySelector('.release-head');
+    if (!head || head.dataset.accBound) return;
+    head.dataset.accBound = '1';
+    head.addEventListener('click', function () { rel.classList.toggle('cl-collapsed'); });
+  });
+
+  // 分页
+  var totalPages = Math.ceil(list.length / PAGE_SIZE);
+  var nav = document.createElement('div');
+  nav.className = 'cl-pagination';
+  container.appendChild(nav);
+
+  function renderPage(p) {
+    var current = Math.min(Math.max(1, p), totalPages);
+    var start = (current - 1) * PAGE_SIZE;
+    list.forEach(function (rel, idx) {
+      var inPage = idx >= start && idx < start + PAGE_SIZE;
+      rel.style.display = inPage ? '' : 'none';
+      if (inPage) rel.classList.toggle('cl-collapsed', idx !== start); // 页首展开，其余收起
+    });
+    var html = '<button type="button" class="cl-page-btn"' + (current === 1 ? ' disabled' : '') + ' data-p="' + (current - 1) + '">‹ 上一页</button>';
+    for (var i = 1; i <= totalPages; i++) {
+      html += '<button type="button" class="cl-page-btn' + (i === current ? ' cl-current' : '') + '" data-p="' + i + '">' + i + '</button>';
+    }
+    html += '<button type="button" class="cl-page-btn"' + (current === totalPages ? ' disabled' : '') + ' data-p="' + (current + 1) + '">下一页 ›</button>';
+    html += '<span class="cl-page-info">第 ' + (start + 1) + '–' + Math.min(start + PAGE_SIZE, list.length) + ' 条 · 共 ' + list.length + ' 条 · 每页 ' + PAGE_SIZE + ' 条</span>';
+    nav.innerHTML = html;
+    Array.prototype.forEach.call(nav.querySelectorAll('button[data-p]'), function (b) {
+      b.addEventListener('click', function () {
+        var p = parseInt(b.getAttribute('data-p'), 10);
+        if (!isNaN(p)) renderPage(p);
+      });
+    });
+  }
+
+  renderPage(1);
+})();
+</script>
+</body>
+</html>

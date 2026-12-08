@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Compare: XDownload vs IDM vs FDM vs Motrix vs browser downloads — XDownload</title>
+  <meta name="description" content="An objective comparison of XDownload against IDM, FDM, Motrix and built-in browser downloads: dynamic multi-threaded segmentation (4→32 connections), BitTorrent/magnet, portable single file, aria2-compatible RPC, MV3 browser takeover and the online upgrade — 100% open source (MIT).">
+<link rel="icon" href="../assets/img/icon.png" type="image/png">
+  <script>(function(){try{var t=localStorage.getItem("xd.site-theme");if(t!=="light"&&t!=="dark"){t=(window.matchMedia&&window.matchMedia("(prefers-color-scheme: light)").matches)?"light":"dark";}document.documentElement.setAttribute("data-theme",t);}catch(e){document.documentElement.setAttribute("data-theme","dark");}})();</script>
+  <link rel="stylesheet" href="../assets/css/style.css?v=41">
+  <link rel="canonical" href="https://xdownload.cn/en/compare.html" />
+  <link rel="alternate" hreflang="x-default" href="https://xdownload.cn/en/compare.html" />
+  <link rel="alternate" hreflang="zh-CN" href="https://xdownload.cn/compare.html" />
+  <link rel="alternate" hreflang="en" href="https://xdownload.cn/en/compare.html" />
+  <meta property="og:title" content="Compare: XDownload vs IDM vs FDM vs Motrix vs browser downloads — XDownload">
+  <meta property="og:description" content="An objective comparison against mainstream download managers: dynamic segmentation, BT/magnet, portable single file, aria2-compatible RPC, browser takeover, open source.">
+  <meta property="og:url" content="https://xdownload.cn/en/compare.html">
+  <meta property="og:site_name" content="XDownload">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:image" content="https://xdownload.cn/assets/img/og-cover.png">
+  <meta property="og:image:alt" content="XDownload">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Compare: XDownload vs IDM vs FDM vs Motrix vs browser downloads — XDownload">
+  <meta name="twitter:description" content="An objective comparison of XDownload against IDM, FDM, Motrix and built-in browser downloads: dynamic multi-threaded segmentation (4→32 connections), BitTorrent/magnet, portable single file, aria2-compatible RPC, MV3 browser takeover and the online upgrade — 100% open source (MIT).">
+  <meta name="twitter:image" content="https://xdownload.cn/assets/img/og-cover.png">
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="nav-inner">
+      <a class="logo" href="index.html" aria-label="XDownload home">
+        <img src="../assets/img/icon.png" width="30" height="30" alt="" style="display:block;border-radius:7px;">
+        XDownload <span class="ver-badge" data-version>v1.1.2</span>
+      </a>
+      <button class="nav-toggle" aria-label="Open menu" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+      <button class="theme-toggle" type="button" aria-label="切换到亮色主题" title="切换亮 / 暗 主题">
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+      <nav class="nav-links">
+        <a href="index.html">Home</a>
+        <a href="features.html">Features</a>
+        <a href="download.html">Download</a>
+        <a href="docs.html">Docs</a>
+        <a href="migrate.html">Migration Guide</a>
+        <a href="compare.html">Compare</a>
+
+        <a href="changelog.html">Changelog</a>
+        <a href="faq.html">FAQ</a>
+        <a href="security.html">Security</a>
+                <a href="../gw-admin.html">Cloud Gateway Portal</a>
+<a class="lang-switch" href="../index.html" hreflang="zh-CN" lang="zh-CN" title="切换到中文">中文</a>
+      </nav>
+    </div>
+  </header>
+  <section class="page-header">
+    <div class="container">
+      <h1>Compare: XDownload vs IDM vs FDM vs Motrix vs browser downloads</h1>
+      <p class="section-desc">XDownload vs IDM vs FDM vs Motrix vs built-in browser downloads · an objective comparison based on public information and v1.1.2 features — no competitor bashing.</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Dimension</th><th>XDownload</th><th>IDM</th><th>FDM</th><th>Motrix</th><th>Browser download</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Multi-threading</strong></td>
+              <td>Dynamic segmentation: adaptive 4→32 connections, exponential-backoff retries, resume state on disk every 5 s</td>
+              <td>Classic dynamic segmentation (closed source)</td>
+              <td>Multi-threaded, relatively fixed strategy</td>
+              <td>aria2-based, multiple connections</td>
+              <td>Mostly single-threaded, no segmentation</td>
+            </tr>
+            <tr>
+              <td><strong>BT / magnet</strong></td>
+              <td>anacrolix engine, DHT / LPD / PEX on, direct magnets, tracker merging, configurable seeding</td>
+              <td>✗</td>
+              <td>✓</td>
+              <td>✓ (aria2)</td>
+              <td>✗</td>
+            </tr>
+            <tr>
+              <td><strong>Deployment</strong></td>
+              <td><strong>Portable single file</strong>: double-click to run, no registry writes, no dependencies, delete to uninstall</td>
+              <td>Installer + paid license</td>
+              <td>Installer</td>
+              <td>Installer (large Electron bundle)</td>
+              <td>Built-in, zero deployment</td>
+            </tr>
+            <tr>
+              <td><strong>Browser takeover</strong></td>
+              <td>One-click MV3 extension</td>
+              <td>Browser integration plugins</td>
+              <td>Browser extension</td>
+              <td>Third-party extensions</td>
+              <td>— (it is the browser)</td>
+            </tr>
+            <tr>
+              <td><strong>RPC / frontend ecosystem</strong></td>
+              <td>aria2-compatible RPC + WebSocket push; AriaNg / Motrix connect directly</td>
+              <td>✗ no open RPC</td>
+              <td>✗ no open RPC</td>
+              <td>✓ aria2 ecosystem</td>
+              <td>✗</td>
+            </tr>
+            <tr>
+              <td><strong>UI &amp; languages</strong></td>
+              <td>Built-in WebUI: dark / light themes, four languages (zh-CN / zh-TW / en / ko)</td>
+              <td>Multi-language, closed UI</td>
+              <td>Multi-language</td>
+              <td>Multi-language</td>
+              <td>Follows the browser</td>
+            </tr>
+            <tr>
+              <td><strong>Online upgrade</strong></td>
+              <td>Ed25519-verified, single-file self-replacement OTA</td>
+              <td>Manual update + license check</td>
+              <td>In-app update</td>
+              <td>In-app update</td>
+              <td>Follows the browser</td>
+            </tr>
+            <tr>
+              <td><strong>Open source &amp; price</strong></td>
+              <td>100% open source (MIT), free</td>
+              <td>Closed source, paid</td>
+              <td>Open source (free)</td>
+              <td>Open source (MIT, free)</td>
+              <td>With the browser</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-alt">
+    <div class="container">
+      <h2 class="section-title">Positioning notes</h2>
+      <ul style="color:var(--text-dim);line-height:2;max-width:860px;margin:0 auto;">
+        <li><strong>IDM</strong>: the veteran commercial downloader — mature segmentation and site integration, the de facto Windows benchmark; but closed source and paid, no BT or open RPC, and licensing is unfriendly to reinstalls.</li>
+        <li><strong>FDM</strong>: a free multi-protocol downloader with wide HTTP + BT coverage across platforms; segmentation strategy and UI customization are relatively limited.</li>
+        <li><strong>Motrix</strong>: an open-source aria2-based downloader with a friendly UI and broad protocol coverage; the Electron bundle is heavy and updates follow the aria2 core.</li>
+        <li><strong>Browser downloads</strong>: zero deployment, updated with the browser; but mostly single-threaded with weak resume guarantees, poor experience on large files and weak networks, and no BT.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <h2 id="why">XDownload's trade-offs</h2>
+      <p>XDownload does one restrained thing well: <strong>a free, open-source (MIT), portable single-file multi-threaded download manager for Windows</strong>.
+      The segmentation engine (adaptive 4→32 connections, resume on disk every 5 s) matches IDM's core experience without the price tag; BT / magnet (DHT / LPD / PEX)
+      and the aria2-compatible RPC (AriaNg / Motrix direct) complete the open-source ecosystem; the MV3 extension takes over browser downloads in one click;
+      and the Ed25519-verified online upgrade means you never reinstall.</p>
+      <p>Honest caveats: macOS / Linux builds are still planned; more protocols like ed2k and remote cross-machine management (remote RPC) are on the roadmap but not shipped.
+      If you download large files and torrents, or want "copy to a USB stick and run, keep your frontend habits, upgrade without reinstalling", XDownload is worth a try;
+      for the occasional small file, the built-in browser download remains a zero-cost choice.</p>
+      <p style="color:var(--text-dim);font-size:.9rem;">Comparison based on public product information and XDownload v1.1.2 features; official sources prevail where they differ.</p>
+    </div>
+  </section>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a class="logo" href="index.html">
+            <img src="../assets/img/icon.png" width="26" height="26" alt="" style="display:block;border-radius:7px;">
+            XDownload
+          </a>
+          <p>A cross-platform multi-threaded download manager / download accelerator. Single-file Go + Tauri 2 architecture, MIT license — every download faster and under your control.</p>
+          <p class="footer-lang">中文版: <a href="../index.html" hreflang="zh-CN" lang="zh-CN">简体中文</a></p>
+        </div>
+        <div class="footer-col">
+          <h4>Product</h4>
+          <a href="index.html">Home</a>
+          <a href="features.html">Features</a>
+          <a href="download.html">Download</a>
+          <a href="changelog.html">Changelog</a>
+          <a href="docs.html">Documentation</a>
+        </div>
+        <div class="footer-col">
+          <h4>Resources</h4>
+          <a href="https://github.com/EasySSHCN/XDownload" target="_blank" rel="noopener">GitHub Repo ↗</a>
+          <a href="https://gitee.com/easyssh/XDownload" target="_blank" rel="noopener">Gitee Repo ↗</a>
+          <a href="https://xdownload.cn/en/download.html">Releases</a>
+          <a href="https://xdownload.cn/en/changelog.html">Release History</a>
+          <a href="docs.html">RPC API Docs</a>
+          <a href="migrate.html">Migration Guide</a>
+          <a href="compare.html">Compare</a>
+
+          <a href="faq.html">FAQ</a>
+          <a href="security.html">Security Policy</a>
+        </div>
+        <div class="footer-col">
+          <h4>Community</h4>
+          <a href="contributing.html">Contributing</a>
+          <a href="faq.html">Feedback</a>
+          <a href="docs.html">Docs &amp; Discussion</a>
+          <a href="license.html">MIT License</a>
+        </div>
+      </div>
+      
+      <div class="friend-links" style="border-top:1px solid var(--border);margin-top:16px;padding-top:12px;text-align:center;color:var(--text-dim);font-size:13px;">Friendly links: <a href="https://easyrdp.cn/" target="_blank" rel="noopener">EasyRDP</a> · <a href="https://easyssh.cn/" target="_blank" rel="noopener">EasySSH</a> · <a href="https://jmail.cn/" target="_blank" rel="noopener">Jmail</a></div>
+<div class="footer-bottom">
+        <span>© <span data-year>2026</span> XDownload Contributors · Released under the MIT license<span data-site-ver></span></span>
+        <span>ICP placeholder: 京ICP备XXXXXXXX号</span>
+      <a class="lang-switch" href="../index.html" style="color:var(--text-dim);text-decoration:none;">🌐 简体中文</a></div>
+    </div>
+  </footer>
+
+  <script src="../assets/js/main.js?v=51"></script>
+</body>
+</html>

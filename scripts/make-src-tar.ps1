@@ -8,7 +8,7 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
-$root = Split-Path (Split-Path $PSScriptRoot -Parent) -Parent   # XDownload\ 外层工作区
+$root = Split-Path $PSScriptRoot -Parent   # 甲迁移 2026-12-08: 单仓上提后 scripts 父=仓库根（原两级上=外层根口径作废）   # XDownload\ 外层工作区
 
 # 版本默认读 desktop\src-tauri\tauri.conf.json（与 release-check.ps1 同源）
 if (-not $Version) {
@@ -34,16 +34,28 @@ $ex = @(
     '--exclude', 'backups',
     '--exclude', 'backup-*',
     '--exclude', '*.zip',
-    '--exclude', 'XDownload/reqpool',
-    '--exclude', 'XDownload/.git',
-    '--exclude', 'XDownload/graft',
-    '--exclude', 'XDownload/.trail',
+    '--exclude', './reqpool',
+    '--exclude', './.git',
+    '--exclude', './graft',
+    '--exclude', './.trail',
     '--exclude', '*/node_modules',
     '--exclude', '*/target',
     '--exclude', '*.bak-*',
-    '--exclude', 'XDownload/secrets',
+    '--exclude', './secrets',
     '--exclude', '*/.idea',
-    '--exclude', '*/.vscode'
+    '--exclude', '*/.vscode',
+      '--exclude', './android-shell/build',
+      '--exclude', './android-shell/.gradle',
+      '--exclude', './android-shell/.kotlin',
+      '--exclude', './harmony/.hvigor',
+      '--exclude', './harmony/.idea',
+      '--exclude', './harmony/.sign',
+      '--exclude', './软件端',
+      '--exclude', './网关端',
+      '--exclude', './网站端',
+      '--exclude', './harmony/verify',
+      '--exclude', './android-shell/verify',
+      '--exclude', 'private.key'   # P0-SEC: 签名私钥禁入发布物（public.key 保留入库）
 )
 $topExe = @(Get-ChildItem $root -File -Filter "*.exe" -ErrorAction SilentlyContinue)
 if ($topExe.Count) {
@@ -65,5 +77,6 @@ Write-Host "  产物: $out ($szMB MB, $entries 条目)" -ForegroundColor Green
 Write-Host "  前几条目抽查（确认 graft/.trail/desktop 未混入）:" 
 tar -tzf $out | Select-Object -First 8 | ForEach-Object { Write-Host "    $_" }
 $leak = tar -tzf $out | Where-Object { $_ -match '(^|/)(graft|\.trail|reqpool)/' }
-if ($leak) { throw "LEAK GATE FAILED: 源码包混入禁入目录: $($leak | Select-Object -First 5)" }
+$leak = $tar | Where-Object { $_ -match '(^|/)(graft|\.trail|reqpool|secrets)/|private\.key' };
+if ($leak) { throw "LEAK GATE FAILED: 源码包混入禁入目录/私钥: $($leak | Select-Object -First 5)" }
 Write-Host "  泄漏门禁: graft/.trail/reqpool 零混入 ✓" -ForegroundColor Green

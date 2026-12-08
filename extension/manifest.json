@@ -1,0 +1,12 @@
+{
+  "manifest_version": 3,
+  "name": "XDownload 接管扩展",
+  "version": "0.2.0",
+  "description": "将浏览器下载接管到本机 XDownload 引擎（HTTP/FTP/BT/磁力）",
+  "permissions": ["storage", "downloads", "contextMenus", "notifications", "notifications"],
+  "host_permissions": ["http://127.0.0.1/*", "http://localhost/*"],
+  "background": { "service_worker": "background.js" },
+  "options_page": "options.html",
+  "action": { "default_title": "XDownload", "default_popup": "popup.html" },
+  "icons": { "16": "icon.png", "32": "icon.png", "48": "icon.png", "128": "icon.png" }
+}

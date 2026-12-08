@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>安全策略 — XDownload</title>
+  <meta name="description" content="XDownload 安全策略：漏洞报告渠道（security@xdownload.cn）、支持版本范围、Ed25519 升级签名 / 皮肤沙箱 / RPC 鉴权等安全基线与数据隐私说明。">
+<link rel="icon" href="assets/img/icon.png" type="image/png">
+  <script>(function(){try{var t=localStorage.getItem("xd.site-theme");if(t!=="light"&&t!=="dark"){t=(window.matchMedia&&window.matchMedia("(prefers-color-scheme: light)").matches)?"light":"dark";}document.documentElement.setAttribute("data-theme",t);}catch(e){document.documentElement.setAttribute("data-theme","dark");}})();</script>
+  <link rel="stylesheet" href="assets/css/style.css?v=41">
+  <link rel="canonical" href="https://xdownload.cn/security.html" />
+  <link rel="alternate" hreflang="x-default" href="https://xdownload.cn/security.html" />
+  <link rel="alternate" hreflang="zh-CN" href="https://xdownload.cn/security.html" />
+  <link rel="alternate" hreflang="en" href="https://xdownload.cn/en/security.html" />
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="XDownload">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:title" content="安全策略 — XDownload">
+  <meta property="og:description" content="XDownload 安全策略：漏洞报告渠道（security@xdownload.cn）、支持版本范围、Ed25519 升级签名 / 皮肤沙箱 / RPC 鉴权等安全基线与数据隐私说明。">
+  <meta property="og:url" content="https://xdownload.cn/security.html">
+  <meta property="og:image" content="https://xdownload.cn/assets/img/og-cover.png">
+  <meta property="og:image:alt" content="XDownload">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="安全策略 — XDownload">
+  <meta name="twitter:description" content="XDownload 安全策略：漏洞报告渠道（security@xdownload.cn）、支持版本范围、Ed25519 升级签名 / 皮肤沙箱 / RPC 鉴权等安全基线与数据隐私说明。">
+  <meta name="twitter:image" content="https://xdownload.cn/assets/img/og-cover.png">
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="nav-inner">
+      <a class="logo" href="index.html" aria-label="XDownload 首页">
+        <img src="assets/img/icon.png" width="30" height="30" alt="" style="display:block;border-radius:7px;">
+        XDownload <span class="ver-badge" data-version>v1.1.2</span>
+      </a>
+      <button class="nav-toggle" aria-label="打开菜单" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+      <button class="theme-toggle" type="button" aria-label="切换到亮色主题" title="切换亮 / 暗 主题">
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+      <nav class="nav-links">
+        <a href="index.html">首页</a>
+        <a href="features.html">功能</a>
+        <a href="download.html">下载</a>
+        <a href="docs.html">文档</a>
+        <a href="manual/index.html">操作手册</a>
+        <a href="migrate.html">迁移指南</a>
+        <a href="compare.html">产品对比</a>
+
+        <a href="changelog.html">更新日志</a>
+        <a href="faq.html">FAQ</a>
+        <a href="security.html">安全</a>
+                <a href="gw-admin.html">云网关用户服务台</a>
+<a class="lang-switch" href="en/index.html" hreflang="en" lang="en" title="Switch to English">EN</a>
+      </nav>
+    </div>
+  </header>
+  <section class="page-header">
+    <div class="container">
+      <h1>安全策略</h1>
+      <p>我们高度重视 XDownload 及其用户的安全。发现漏洞请通过本页渠道私密报告，切勿公开披露。</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <h2 class="section-title">报告漏洞</h2>
+      <p style="margin:14px 0;"><code style="font-size:1rem;padding:6px 14px;">security@xdownload.cn</code> <span style="color:var(--text-dim);font-size:.88rem;">（占位邮箱，正式启用前以项目 SECURITY.md 为准）</span></p>
+      <p>报告时请尽量包含：</p>
+      <ul style="color:var(--text-dim);">
+        <li>漏洞类型与影响评估（可否远程利用、影响版本）</li>
+        <li>复现步骤与最小化 PoC</li>
+        <li>你希望的公开时间安排</li>
+      </ul>
+      <p style="margin:14px 0;"><strong>也可以从软件内直接提交</strong>：XDownload 客户端内的「反馈」入口提交的问题同样会送达开发团队（内容以<strong>加密信封</strong>传输）。</p>
+    </div>
+  </section>
+
+  <section class="section section-alt">
+    <div class="container">
+      <h2 class="section-title">安全基线</h2>
+      <div class="table-wrap">
+        <table>
+          <tbody>
+            <tr><td>升级链路</td><td>升级包经 <strong>Ed25519 签名校验</strong>，校验失败拒绝对行；自替换由批处理脚本完成，进程退出不影响升级</td></tr>
+            <tr><td>传输加密</td><td>下载任务支持 HTTPS；反馈 / 遥测以<strong>加密信封</strong>上传官网后台</td></tr>
+            <tr><td>皮肤沙箱</td><td>皮肤包 <code>override.css</code> 仅允许 <code>var(--xd-*)</code> 变量覆盖，禁止 script / @import / 外链，杜绝皮肤注入脚本</td></tr>
+            <tr><td>RPC 鉴权</td><td>RPC 支持 Bearer token / params token 鉴权，默认仅监听本机 <code>127.0.0.1:16800</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <h2 class="section-title">数据与隐私</h2>
+      <div class="table-wrap">
+        <table>
+          <tbody>
+            <tr><td>数据收集</td><td>版本统计与设备统计（CPU / 内存 / 磁盘 / 显卡 / 语言等字段，v1.0.3 起补全），以加密信封上报，用于改进产品</td></tr>
+            <tr><td>反馈通道</td><td>软件端「反馈」入口，加密信封直达官网后台</td></tr>
+            <tr><td>本机数据</td><td>下载记录、续传库与 BT 状态仅存本机缓存目录；凭据类信息不随任务明文落盘</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="callout callout-warn">
+        XDownload 仍处于快速迭代阶段，建议暂勿用于生产环境的关键数据分发场景；正式环境使用请保持升级至最新版本。安全公告将通过官网更新日志与本页发布。
+      </div>
+    </div>
+  </section>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a class="logo" href="index.html">
+            <img src="assets/img/icon.png" width="26" height="26" alt="" style="display:block;border-radius:7px;">
+            XDownload
+          </a>
+          <p>跨平台多线程下载管理器 / 加速下载工具。Go + Tauri 2 单文件架构，MIT 协议，让每一次下载都更快、更可控。</p>
+        </div>
+        <div class="footer-col">
+          <h4>产品</h4>
+          <a href="index.html">首页</a>
+          <a href="features.html">功能介绍</a>
+          <a href="download.html">下载</a>
+          <a href="changelog.html">更新日志</a>
+          <a href="docs.html">使用文档</a>
+        </div>
+        <div class="footer-col">
+          <h4>资源</h4>
+          <a href="https://github.com/EasySSHCN/XDownload" target="_blank" rel="noopener">GitHub 仓库 ↗</a>
+          <a href="https://gitee.com/easyssh/XDownload" target="_blank" rel="noopener">Gitee 仓库 ↗</a>
+          <a href="download.html">版本发布</a>
+          <a href="changelog.html">更新历史</a>
+          <a href="docs.html">RPC 接口文档</a>
+          <a href="migrate.html">迁移指南</a>
+          <a href="compare.html">产品对比</a>
+
+          <a href="faq.html">常见问题</a>
+          <a href="security.html">安全策略</a>
+        </div>
+        <div class="footer-col">
+          <h4>社区</h4>
+          <a href="contributing.html">参与贡献</a>
+          <a href="faq.html">问题反馈</a>
+          <a href="docs.html">讨论与文档</a>
+          <a href="license.html">MIT 协议</a>
+        </div>
+      </div>
+      
+      <div class="friend-links" style="border-top:1px solid var(--border);margin-top:16px;padding-top:12px;text-align:center;color:var(--text-dim);font-size:13px;">友情链接：<a href="https://easyrdp.cn/" target="_blank" rel="noopener">EasyRDP官网</a> · <a href="https://easyssh.cn/" target="_blank" rel="noopener">EasySSH官网</a> · <a href="https://jmail.cn/" target="_blank" rel="noopener">Jmail官网</a></div>
+<div class="footer-bottom">
+        <span>© <span data-year>2026</span> XDownload Contributors · 以 MIT 协议开源<span data-site-ver></span></span>
+      <a class="lang-switch" href="en/security.html" style="color:var(--text-dim);text-decoration:none;">🌐 English</a></div>
+    </div>
+  </footer>
+
+  <script src="assets/js/main.js?v=51"></script>
+</body>
+</html>

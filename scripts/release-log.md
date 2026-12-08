@@ -654,3 +654,9 @@
 - 2026-12-08 16:42:02 v1.4.5 需求池回写跳过（release-request.json 不存在）
 - 2026-12-08 16:42:02 v1.4.5 发布流程完成 ✓（v1.4.5 / 官网 v1.5.6）
 - 2026-12-08 16:43:02 [lead] v1.4.5 收尾:src-1.4.5 tar 补产上传;池 R-20261207-013/014/015 流转完成发布 v1.4.5
+- 2026-12-08 20:57:54 [dev-machine] v1.4.5 冒烟门禁: SKIPPED — 原因: 应急发布，人工负责
+- 2026-12-08 20:59:05 [dev-machine] v1.4.5 冒烟门禁: SKIPPED — 原因: 应急发布，人工负责
+- 2026-12-08 20:59:07 v1.4.5 官网门禁(Local) PASS
+- 2026-12-08 20:59:46 v1.4.5 官网门禁(Remote) PASS
+
+- 2026-12-08 21:2x [merge] **单仓迁移完成（方案甲）**：内层仓上提到 XDownload/ 根（HEAD d0083d6/283 files/双远端原样）；9 个发布链脚本 \ 两级上改一级上 + A1-A4 路径修复 + A5-A7 遗迹脚本归档 docs/archive-legacy-scripts/；make-src-tar 排除清单补 软件端/网关端/网站端/缓存目录/**private.key** + 泄漏门禁正则扩展（揪出存量私钥泄漏缺陷：历史排除清单从未覆盖 scripts/keys/private.key，幸被体积守卫+泄漏抽查双防线拦截，未发布泄漏包）；.gitignore 合并重写 46 行（外层非 git 区+移动端缓存+暂存区）；trail 新根重建 2057 节点；repo/ 立项骨架残留经甄别（A 判定零独有）LB 批删除并留档 backups；备份四件套 backups/pre-merge-backup-20261208/（B1 源头包 8.6MB/B2 bundle/B3 secrets/repo 留档）。回归门禁：1a/1c/1d/2 Local+Remote/3/4/6/8 PASS，7 隔离复验 PASS，5-部分（gitee 落后 v1.3.10 待推送为既有状态、origin 家宽抖动）。

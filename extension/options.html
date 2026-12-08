@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+  body { font-family: "Segoe UI", system-ui; width: 360px; padding: 16px; background: #0f1115; color: #e5e7eb; }
+  h2 { margin-top: 0; color: #4f8cff; }
+  label { display: block; margin: 12px 0 4px; font-size: 13px; color: #9ca3af; }
+  input[type=text] { width: 100%; box-sizing: border-box; padding: 8px; border-radius: 8px; border: 1px solid #374151; background: #171a20; color: #e5e7eb; }
+  input[type=checkbox] { margin-right: 6px; }
+  .row { margin: 12px 0; font-size: 13px; }
+  button { background: #4f8cff; color: #fff; border: none; border-radius: 8px; padding: 8px 16px; cursor: pointer; }
+  button:hover { background: #3a78e8; }
+  #saved { color: #22c55e; margin-left: 8px; }
+  code { background: #1f2937; padding: 1px 5px; border-radius: 4px; }
+</style>
+</head>
+<body>
+  <h2>XDownload 设置</h2>
+  <label>RPC 地址（默认不用改）</label>
+  <input type="text" id="rpcBase" placeholder="http://127.0.0.1:16800">
+  <label>RPC Token（见 XDownload 目录 config/rpc.token 或 core/config/rpc.token）</label>
+  <input type="text" id="token" placeholder="32 位十六进制">
+  <div class="row">
+    <label><input type="checkbox" id="autoTakeover"> 自动接管浏览器下载（取消原下载并转交引擎）</label>
+  </div>
+  <div class="row">
+    <label>仅接管这些扩展名（逗号分隔，留空 = 全部。如 zip,rar,mp4,iso）</label>
+    <input type="text" id="extensions" placeholder="留空 = 全部">
+  </div>
+  <button id="save">保存</button><span id="saved">已保存 ✓</span>
+  <script src="options.js"></script>
+</body>
+</html>

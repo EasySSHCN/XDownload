@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Upgrade Guide for Older Versions — XDownload</title>
+  <meta name="robots" content="noindex">
+  <script>(function(){try{var t=localStorage.getItem("xd.site-theme");if(t!=="light"&&t!=="dark"){t=(window.matchMedia&&window.matchMedia("(prefers-color-scheme: light)").matches)?"light":"dark";}document.documentElement.setAttribute("data-theme",t);}catch(e){document.documentElement.setAttribute("data-theme","dark");}})();</script>
+  <link rel="stylesheet" href="../assets/css/style.css?v=41">
+</head>
+<body>
+  <header class="site-header"><div class="nav-inner">
+    <a class="logo" href="../index.html"><img src="../assets/img/icon.png" width="30" height="30" alt="" style="display:block;border-radius:7px;"> XDownload <span class="ver-badge" data-version>v1.2.3</span></a>
+    <button class="theme-toggle" type="button" aria-label="Toggle theme">
+      <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+      <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+    </button>
+  </div></header>
+  <section class="page-header"><div class="container">
+    <h1>Upgrade Guide for Older Versions</h1>
+    <p>For v1.1.9 ~ v1.2.1: the "Check Now" button in Settings → Upgrade has a known crash (connection aborted, <code>TypeError: Failed to fetch</code>). Either method below upgrades you to the latest version — no reinstall needed.</p>
+  </div></section>
+  <section class="section"><div class="container">
+    <div class="card" style="max-width:760px;margin:0 auto;">
+      <h2>Method 1 (recommended): top upgrade banner</h2>
+      <ol>
+        <li><strong>Kill both processes</strong> in Task Manager: <code>XDownload-1.1.9-portable.exe</code> and <code>xdownload-core.exe</code> (the engine may keep running after closing the window; or PowerShell: <code>taskkill /f /im XDownload-1.1.9-portable.exe /im xdownload-core.exe</code>), then start again;</li>
+        <li>About 8 seconds after startup, an <strong>"Update available vX — Upgrade now" banner</strong> appears (the first automatic check works fine and does not trigger the crash);</li>
+        <li>Click <strong>"Upgrade now"</strong> on the banner — download, signature verification and self-replacement are fully automatic;</li>
+        <li>⚠️ Do not press "Check Now" in Settings during the upgrade (fixed in v1.2.2+).</li>
+      </ol>
+      <h2>Method 2: download from the website</h2>
+      <ol>
+        <li>Open the <a href="download.html">download page</a> and grab <strong>XDownload-1.2.3-portable.exe</strong> (~22.7 MB);</li>
+        <li>Kill both old processes first (files will be locked), then replace the old exe with the new one — tasks/settings migrate automatically;</li>
+        <li>SHA256 checksums are on the download page cards.</li>
+      </ol>
+      <p style="color:var(--text-dim);margin-top:16px;">Once on v1.2.2+, "Check Now" works normally again.</p>
+    </div>
+  </div></section>
+  <footer class="site-footer"><div class="container"><div class="footer-bottom">
+    <span>© <span data-year>2026</span> XDownload Contributors · Open source under the MIT License<span data-site-ver></span></span>
+    <a class="lang-switch" href="../upgrade.html" style="color:var(--text-dim);text-decoration:none;">中文</a>
+  </div></div></footer>
+  <script src="../assets/js/main.js?v=51"></script>
+</body>
+</html>

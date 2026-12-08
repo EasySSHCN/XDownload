@@ -1,13 +1,17 @@
 ﻿# R-20261129-001 真单进程便携版构建：
 # 产物 = XDownload-<ver>-portable.exe（Go 引擎本体，含 WebUI/WebView2 窗口/托盘，
 # 无 Tauri 壳、无 xdownload-core.exe 子进程），输出到 ..\dist\v<ver>\。
-# 用法: .\build-single-portable.ps1 [-Version 1.1.10] [-SkipTests]
+# 用法: .\build-single-portable.ps1 [-Version 1.1.10] [-SkipTests] [-ExtraPubKeysHex "hex;hex"]
 param(
   [string]$Version = "1.1.10",
-  [switch]$SkipTests
+  [switch]$SkipTests,
+  # R-20261208-001 换钥双验过渡：手动追加包签名验签公钥（分号分隔 hex，可多个）。
+  # 缺省时自动检测 secrets\keys\public.key（新钥，gitignored）与 scripts\keys\public.key
+  # （旧钥）双键齐备则自动注入 PubKeysHex="旧;新"。
+  [string]$ExtraPubKeysHex = ""
 )
 $ErrorActionPreference = "Stop"
-$root = Split-Path (Split-Path $PSScriptRoot -Parent) -Parent        # XDownload/
+$root = Split-Path $PSScriptRoot -Parent   # 甲迁移 2026-12-08: 单仓上提后 scripts 父=仓库根（原两级上=外层根口径作废）        # XDownload/
 $goDir = Split-Path $PSScriptRoot -Parent                            # 本仓库根（Go）
 $distDir = Join-Path $root "dist\v$Version"
 $env:Path = "C:\Users\ZhenAn\sdk\go1.25.0\bin;" + $env:Path
@@ -17,6 +21,21 @@ $stamp = Get-Date -Format "yyyyMMddHHmmss"
 $pub = ""
 $pubFile = Join-Path $PSScriptRoot "keys\public.key"
 if (Test-Path $pubFile) { $pub = ([IO.File]::ReadAllText($pubFile)).Trim() }
+
+# R-20261208-001 包签名换钥双验过渡（LB 2026-12-08 批复）：
+# 旧公钥 = scripts\keys\public.key（git 跟踪）；新公钥 = secrets\keys\public.key（gitignored）。
+# 两键齐备 → 注入 PubKeysHex="旧;新"（客户端任一通过即 PASS，新旧签名包并存窗口）；
+# 新钥缺失 → 维持现状单值注入（向后兼容，存量构建零破坏）。
+# -ExtraPubKeysHex 可手动叠加/覆盖缺失钥（分号分隔 hex，去重后参与拼接）。
+$newPub = ""
+$newPubFile = Join-Path $goDir "secrets\keys\public.key"
+if (Test-Path $newPubFile) { $newPub = ([IO.File]::ReadAllText($newPubFile)).Trim() }
+$allPubKeys = @()
+foreach ($k in @($pub, $newPub) + @(($ExtraPubKeysHex -split ';') | ForEach-Object { $_.Trim() } | Where-Object { $_ })) {
+  if ($k -and $allPubKeys -notcontains $k) { $allPubKeys += $k }
+}
+$pubKeys = ""
+if ($allPubKeys.Count -gt 1) { $pubKeys = ($allPubKeys -join ';') }
 
 function Step($name, $block) {
   Write-Host "==> $name" -ForegroundColor Cyan
@@ -51,7 +70,14 @@ if (-not $SkipTests) {
 Step "4/5 构建单进程便携 exe" {
   Set-Location $goDir
   $ld = "-s -w -H=windowsgui -X main.version=v$Version"
-  if ($pub) { $ld += " -X github.com/xdownload/xdownload/internal/update.PubKeyHex=$pub" }
+  # R-20261208-001：多钥注入 PubKeysHex（客户端多公钥任一通过即 PASS）；
+  # 单钥回退 PubKeyHex 注入（现状行为不变）。
+  if ($pubKeys) {
+    $ld += " -X github.com/xdownload/xdownload/internal/update.PubKeysHex=$pubKeys"
+    Write-Host "注入多公钥验签 PubKeysHex（$($allPubKeys.Count) 把钥，双验过渡）"
+  } elseif ($allPubKeys.Count -eq 1) {
+    $ld += " -X github.com/xdownload/xdownload/internal/update.PubKeyHex=$($allPubKeys[0])"
+  }
   New-Item -ItemType Directory -Force $distDir | Out-Null
   $out = Join-Path $distDir ("XDownload-$Version-portable.exe")
   go build -trimpath -ldflags $ld -o $out ./cmd/XDownload

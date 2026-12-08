@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>用户操作手册 — XDownload 用户手册</title>
+  <meta name="description" content="XDownload 全部功能的用户级操作手册总目录：每个功能一页，含入口、参数与分步操作。">
+  <script>(function(){try{var t=localStorage.getItem("xd.site-theme");if(t!=="light"&&t!=="dark"){t=(window.matchMedia&&window.matchMedia("(prefers-color-scheme: light)").matches)?"light":"dark";}document.documentElement.setAttribute("data-theme",t);}catch(e){document.documentElement.setAttribute("data-theme","dark");}})();</script>
+  <link rel="stylesheet" href="../assets/css/style.css?v=41">
+  <link rel="canonical" href="https://xdownload.cn/manual/index.html" />
+  <link rel="alternate" hreflang="zh-CN" href="https://xdownload.cn/manual/index.html" />
+  <link rel="alternate" hreflang="x-default" href="https://xdownload.cn/manual/index.html" />
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="XDownload">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:title" content="用户操作手册 — XDownload 用户手册">
+  <meta property="og:description" content="XDownload 全部功能的用户级操作手册总目录：每个功能一页，含入口、参数与分步操作。">
+  <meta property="og:url" content="https://xdownload.cn/manual/index.html">
+  <meta property="og:image" content="https://xdownload.cn/assets/img/og-cover.png">
+  <meta property="og:image:alt" content="XDownload">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="用户操作手册 — XDownload 用户手册">
+  <meta name="twitter:description" content="XDownload 全部功能的用户级操作手册总目录：每个功能一页，含入口、参数与分步操作。">
+  <meta name="twitter:image" content="https://xdownload.cn/assets/img/og-cover.png">
+  <script type="application/ld+json">
+  {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "首页", "item": "https://xdownload.cn/"}, {"@type": "ListItem", "position": 2, "name": "用户操作手册", "item": "https://xdownload.cn/manual/index.html"}, {"@type": "ListItem", "position": 3, "name": "用户操作手册", "item": "https://xdownload.cn/manual/index.html"}]}
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="nav-inner">
+      <a class="logo" href="index.html">
+        <img src="../assets/img/icon.png" width="30" height="30" alt="" style="display:block;border-radius:7px;">
+        XDownload <span class="ver-badge" data-version>v1.1.2</span>
+      </a>
+      <button class="nav-toggle" aria-label="打开菜单" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+      <button class="theme-toggle" type="button" aria-label="切换到亮色主题" title="切换亮 / 暗 主题">
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+      <nav class="nav-links">
+        <a href="../index.html">首页</a>
+        <a href="../download.html">下载</a>
+        <a href="../docs.html">文档</a>
+        <a href="index.html">操作手册</a>
+        <a href="../changelog.html">更新日志</a>
+        <a href="../features.html">皮肤</a>
+      </nav>
+    </div>
+  </header>
+  <div class="container" style="margin-top:10px;">
+    <p style="margin:0;"><a href="index.html">← 返回操作手册总目录</a></p>
+  </div>
+  <div class="container doc-layout">
+    <aside class="doc-toc">
+      <h4>操作手册目录</h4>
+            <a href="index.html" class="active">手册总目录</a>
+      <a href="quick-start.html">快速上手</a>
+      <a href="add-task.html">新建下载任务</a>
+      <a href="multi-thread.html">多线程分段加速</a>
+      <a href="bt-magnet.html">BT / 磁力下载</a>
+      <a href="browser-extension.html">浏览器接管</a>
+      <a href="webui-rpc.html">WebUI 与 RPC</a>
+      <a href="update-notify.html">更新与自动升级</a>
+      <a href="themes.html">主题皮肤</a>
+      <a href="settings.html">设置</a>
+      <a href="feedback.html">反馈</a>
+      <a href="faq.html">常见操作问题</a>
+    </aside>
+    <article class="doc-content">
+      <h1>用户操作手册</h1>
+      <p>
+        本手册按功能逐页讲解 XDownload 的真实操作步骤：每页固定包含
+        <strong>功能入口</strong>、<strong>参数/选项说明</strong>、<strong>分步操作</strong>与
+        <strong>界面示意</strong>（截图暂缺，图片加载失败时自动隐藏占位）。
+      </p>
+      <div class="callout"><strong>小贴士</strong>：XDownload 是绿色单文件程序，无需安装，下载解压后双击即可使用；全部数据保存在本机，可随 U 盘携带。</div>
+      <h2 id="toc">总目录</h2>
+      <table style="width:100%;border-collapse:collapse">
+        <tr><th style="text-align:left;padding:6px;border-bottom:1px solid var(--border,#2a2e3d)">功能</th><th style="text-align:left;padding:6px;border-bottom:1px solid var(--border,#2a2e3d)">手册页</th><th style="text-align:left;padding:6px;border-bottom:1px solid var(--border,#2a2e3d)">界面入口</th></tr>
+        <tr><td style="padding:6px">快速上手（下载 → 运行 → 首个任务）</td><td style="padding:6px"><a href="quick-start.html">quick-start.html</a></td><td style="padding:6px">官网下载页</td></tr>
+        <tr><td style="padding:6px">新建下载任务（URL / 磁力 / 种子）</td><td style="padding:6px"><a href="add-task.html">add-task.html</a></td><td style="padding:6px">＋ 新建任务</td></tr>
+        <tr><td style="padding:6px">多线程 / 分段加速</td><td style="padding:6px"><a href="multi-thread.html">multi-thread.html</a></td><td style="padding:6px">任务详情 → 连接数</td></tr>
+        <tr><td style="padding:6px">BT / 磁力下载</td><td style="padding:6px"><a href="bt-magnet.html">bt-magnet.html</a></td><td style="padding:6px">＋ 新建任务 → 磁力/种子</td></tr>
+        <tr><td style="padding:6px">浏览器接管（扩展）</td><td style="padding:6px"><a href="browser-extension.html">browser-extension.html</a></td><td style="padding:6px">浏览器扩展栏</td></tr>
+        <tr><td style="padding:6px">WebUI 与 aria2 兼容 RPC</td><td style="padding:6px"><a href="webui-rpc.html">webui-rpc.html</a></td><td style="padding:6px">设置 → RPC</td></tr>
+        <tr><td style="padding:6px">更新与自动升级</td><td style="padding:6px"><a href="update-notify.html">update-notify.html</a></td><td style="padding:6px">设置 → 检查更新</td></tr>
+        <tr><td style="padding:6px">主题皮肤</td><td style="padding:6px"><a href="themes.html">themes.html</a></td><td style="padding:6px">设置 → 皮肤</td></tr>
+        <tr><td style="padding:6px">设置面板</td><td style="padding:6px"><a href="settings.html">settings.html</a></td><td style="padding:6px">⚙ 设置</td></tr>
+        <tr><td style="padding:6px">使用反馈</td><td style="padding:6px"><a href="feedback.html">feedback.html</a></td><td style="padding:6px">反馈</td></tr>
+        <tr><td style="padding:6px">常见操作问题</td><td style="padding:6px"><a href="faq.html">faq.html</a></td><td style="padding:6px">—</td></tr>
+      </table>
+      <h2 id="howto">怎么用本手册</h2>
+      <p>
+        刚接触 XDownload，请先看 <a href="quick-start.html">快速上手</a>；
+        遇到具体问题先查 <a href="faq.html">常见操作问题</a>。
+        快捷参考见 <a href="../docs.html">使用文档</a>（RPC、皮肤包规范）。
+      </p>
+      <p>相关页面：<a href="index.html">操作手册总目录</a> · <a href="../docs.html">使用文档</a> · <a href="../download.html">下载</a></p>
+    </article>
+  </div>
+  <div class="container">
+    <div class="manual-pager" style="display:flex;justify-content:space-between;margin:18px 0 8px;">
+      <span class="pager-prev pager-disabled">← 上一篇：无</span>
+      <a class="pager-next" href="quick-start.html">下一篇：快速上手 →</a>
+    </div>
+  </div>
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a class="logo" href="../index.html">
+            <img src="../assets/img/icon.png" width="26" height="26" alt="" style="display:block;border-radius:7px;">
+            XDownload
+          </a>
+          <p>跨平台多线程下载管理器。绿色单文件，HTTP(S)/FTP 动态分段、BT/磁力、WebUI 与 aria2 兼容 RPC，MIT 协议开源。</p>
+        </div>
+        <div class="footer-col">
+          <h4>产品</h4>
+          <a href="../index.html">首页</a>
+          <a href="../download.html">下载</a>
+          <a href="../changelog.html">更新日志</a>
+          <a href="../features.html">皮肤</a>
+        </div>
+        <div class="footer-col">
+          <h4>资源</h4>
+          <a href="https://github.com/EasySSHCN/XDownload" target="_blank" rel="noopener">GitHub 仓库 ↗</a>
+          <a href="https://gitee.com/easyssh/XDownload" target="_blank" rel="noopener">Gitee 仓库 ↗</a>
+          <a href="../docs.html">使用文档</a>
+          <a href="index.html">操作手册</a>
+          <a href="faq.html">常见操作问题</a>
+        </div>
+        <div class="footer-col">
+          <h4>社区</h4>
+          <a href="feedback.html">使用反馈</a>
+          <a href="../download.html">获取最新版本</a>
+        </div>
+      </div>
+      
+      <div class="friend-links" style="border-top:1px solid var(--border);margin-top:16px;padding-top:12px;text-align:center;color:var(--text-dim);font-size:13px;">友情链接：<a href="https://easyrdp.cn/" target="_blank" rel="noopener">EasyRDP官网</a> · <a href="https://easyssh.cn/" target="_blank" rel="noopener">EasySSH官网</a> · <a href="https://jmail.cn/" target="_blank" rel="noopener">Jmail官网</a></div>
+<div class="footer-bottom">
+        <span>© <span data-year>2026</span> XDownload Contributors · 以 MIT 协议开源<span data-site-ver></span></span>
+      <a class="lang-switch" href="en/index.html" style="color:var(--text-dim);text-decoration:none;">🌐 English</a></div>
+    </div>
+  </footer>
+  <script src="../assets/js/main.js"></script>
+</body>
+</html>

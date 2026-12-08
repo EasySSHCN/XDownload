@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>迁移指南：从 IDM / FDM / Motrix / 浏览器下载迁移到 XDownload — XDownload</title>
+  <meta name="description" content="XDownload 迁移指南：任务链接批量导入、aria2 兼容 RPC 无缝接管 AriaNg/Motrix、MV3 扩展一键接管浏览器下载，覆盖 IDM / FDM / Motrix / 浏览器自带下载的迁移场景对照及常见问题。">
+<link rel="icon" href="assets/img/icon.png" type="image/png">
+  <script>(function(){try{var t=localStorage.getItem("xd.site-theme");if(t!=="light"&&t!=="dark"){t=(window.matchMedia&&window.matchMedia("(prefers-color-scheme: light)").matches)?"light":"dark";}document.documentElement.setAttribute("data-theme",t);}catch(e){document.documentElement.setAttribute("data-theme","dark");}})();</script>
+  <link rel="stylesheet" href="assets/css/style.css?v=41">
+  <link rel="canonical" href="https://xdownload.cn/migrate.html" />
+  <link rel="alternate" hreflang="x-default" href="https://xdownload.cn/migrate.html" />
+  <link rel="alternate" hreflang="zh-CN" href="https://xdownload.cn/migrate.html" />
+  <link rel="alternate" hreflang="en" href="https://xdownload.cn/en/migrate.html" />
+  <meta property="og:title" content="迁移指南：从 IDM / FDM / Motrix / 浏览器下载迁移到 XDownload — XDownload">
+  <meta property="og:description" content="XDownload 迁移指南：任务批量导入、RPC 无缝接管、浏览器下载一键接管，多线程分段与断点续传无缝衔接。">
+  <meta property="og:url" content="https://xdownload.cn/migrate.html">
+  <meta property="og:site_name" content="XDownload">
+  <meta name="twitter:title" content="迁移指南：从 IDM / FDM / Motrix / 浏览器下载迁移到 XDownload — XDownload">
+  <meta name="twitter:description" content="XDownload 迁移指南：任务批量导入，RPC 无缝接管，浏览器下载一键接管。">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:image" content="https://xdownload.cn/assets/img/og-cover.png">
+  <meta property="og:image:alt" content="XDownload">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="迁移指南：从 IDM / FDM / Motrix / 浏览器下载迁移到 XDownload — XDownload">
+  <meta name="twitter:description" content="XDownload 迁移指南：任务链接批量导入、aria2 兼容 RPC 无缝接管 AriaNg/Motrix、MV3 扩展一键接管浏览器下载，覆盖 IDM / FDM / Motrix / 浏览器自带下载的迁移场景对照及常见问题。">
+  <meta name="twitter:image" content="https://xdownload.cn/assets/img/og-cover.png">
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="nav-inner">
+      <a class="logo" href="index.html" aria-label="XDownload 首页">
+        <img src="assets/img/icon.png" width="30" height="30" alt="" style="display:block;border-radius:7px;">
+        XDownload <span class="ver-badge" data-version>v1.1.2</span>
+      </a>
+      <button class="nav-toggle" aria-label="打开菜单" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+      <button class="theme-toggle" type="button" aria-label="切换到亮色主题" title="切换亮 / 暗 主题">
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+      <nav class="nav-links">
+        <a href="index.html">首页</a>
+        <a href="features.html">功能</a>
+        <a href="download.html">下载</a>
+        <a href="docs.html">文档</a>
+        <a href="manual/index.html">操作手册</a>
+        <a href="migrate.html">迁移指南</a>
+        <a href="compare.html">产品对比</a>
+
+        <a href="changelog.html">更新日志</a>
+        <a href="faq.html">FAQ</a>
+        <a href="security.html">安全</a>
+                <a href="gw-admin.html">云网关用户服务台</a>
+<a class="lang-switch" href="en/index.html" hreflang="en" lang="en" title="Switch to English">EN</a>
+      </nav>
+    </div>
+  </header>
+  <section class="page-header">
+    <div class="container">
+      <h1>迁移指南：从 IDM / FDM / Motrix / 浏览器下载迁移到 XDownload</h1>
+      <p class="section-desc">从 IDM / FDM / Motrix / 浏览器自带下载迁移到 XDownload · 任务列表批量导入 + RPC 无缝接管，下载记录不丢失</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <nav style="color:var(--text-dim);font-size:.92rem;margin-bottom:26px;">
+        <a href="#import">一、任务与设置迁移</a> ·
+        <a href="#browser">二、浏览器下载接管</a> ·
+        <a href="#rpc">三、RPC 前端迁移</a> ·
+        <a href="#others">四、从其他下载工具迁移的注意事项</a>
+      </nav>
+      <p>XDownload 基于 <strong>Go + Tauri 2</strong> 构建，Windows 绿色单文件：动态分段多线程（4→32 连接）、断点续传（状态 5 秒落盘）、
+      BT / 磁力（DHT / LPD / PEX）、<strong>aria2 兼容 RPC</strong> 与 <strong>MV3 浏览器扩展接管</strong>。
+      配合批量链接导入与 RPC 前端直管，绝大多数迁移场景无需逐条手工录入。</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>原工具</th><th>XDownload 迁移方式</th><th>下载记录是否迁移</th></tr></thead>
+          <tbody>
+            <tr><td>IDM（Internet Download Manager）</td><td>无通用导出格式；将站点批量链接粘贴到 XDownload 批量新建，动态分段行为对齐（4→32 连接自适应）</td><td>历史记录不迁移；新任务即刻享受多线程分段</td></tr>
+            <tr><td>FDM（Free Download Manager）</td><td>按链接批量导入；BT 任务重新添加 .torrent / 磁力（DHT 自动寻peer）</td><td>HTTP 任务链接可迁移；BT 做种状态需重新获取</td></tr>
+            <tr><td>Motrix / Aria2</td><td>零成本：XDownload 内置 aria2 兼容 RPC，AriaNg / Motrix 前端把地址指向 <code>127.0.0.1:16800</code> 即可直管</td><td>经 RPC 前端无缝衔接，前端习惯完全保留</td></tr>
+            <tr><td>浏览器自带下载</td><td>安装 MV3 扩展一键接管：网页内点击下载直达 XDownload，享受多线程与续传</td><td>接管后新任务自动进入 XDownload</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <h2 id="import">一、任务与设置迁移</h2>
+      <p>大多数下载工具没有通用任务导出格式，XDownload 的迁移策略是「链接批量导入 + 行为对齐」：</p>
+      <ol>
+        <li><strong>整理链接清单</strong>：从原工具复制任务 URL（或浏览器历史里的直链），多行批量粘贴进 XDownload 新建任务，一次全部添加。</li>
+        <li><strong>配置路径</strong>：在「设置」中把下载保存路径指向原工具的下载目录，已下载文件无缝衔接；缓存路径同样可配置。</li>
+        <li><strong>依赖续传</strong>：未完成任务在 XDownload 中重新添加即可——动态分段 + 断点续传（状态 5 秒落盘）会尽快追回进度。</li>
+      </ol>
+      <div class="callout">💡 <strong>给从 IDM 迁移的用户</strong>：XDownload 的动态分段引擎同样是「单任务多连接、慢源自动加连接」的策略，无需手动设置连接数；接管浏览器下载后行为与 IDM 浏览器集成一致。</div>
+
+      <h2 id="browser">二、浏览器下载接管</h2>
+      <p>XDownload 配套 <strong>MV3 浏览器扩展</strong>：安装后开启「接管浏览器下载」，网页里的下载点击直达 XDownload——
+      大文件自动进入多线程分段通道，浏览器下载列表不再堆积半成品文件。</p>
+
+      <h2 id="rpc">三、RPC 前端迁移</h2>
+      <p>如果你已经习惯 AriaNg / Motrix 这类前端，无需更换习惯：XDownload 内置 <strong>aria2 兼容 RPC</strong>（<code>http://127.0.0.1:16800/jsonrpc</code>），
+      把前端的 RPC 地址指向本机 16800 端口即可直管，任务状态经 WebSocket 实时推送。</p>
+<pre><span class="cm"># AriaNg / Motrix RPC 设置</span>
+地址：127.0.0.1   端口：16800   协议：http   路径：/jsonrpc
+鉴权：Token（设置中查看）</pre>
+
+      <h2 id="others">四、从其他下载工具迁移的注意事项</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>你原来的用法</th><th>XDownload 对应能力</th><th>迁移要点</th></tr></thead>
+          <tbody>
+            <tr><td><strong>手动分线程 / 设置连接数</strong></td><td>动态分段自动调节：4→32 连接自适应，指数退避重试</td><td>无需手动调参，默认即最优策略</td></tr>
+            <tr><td><strong>BT / 磁力下载</strong></td><td>anacrolix 引擎，DHT / LPD / PEX 全开，磁力直加，公共 tracker 自动并入</td><td>做种比例可配置，BT 状态随缓存路径迁移</td></tr>
+            <tr><td><strong>换机迁移</strong></td><td>绿色单文件：拷贝 exe + 迁移缓存目录即可在新机继续</td><td>续传库与 BT 状态随缓存路径整体迁移</td></tr>
+            <tr><td><strong>升级焦虑</strong></td><td>在线升级：Ed25519 签名校验 + 单文件自替换</td><td>无需重新下载安装包</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="callout callout-warn">⚠️ 部分站点对多线程下载有限速 / 封禁策略，XDownload 默认 4→32 连接自适应；如遇站点限流，可在站点规则中降低并发或单线程下载。</div>
+    </div>
+  </section>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a class="logo" href="index.html">
+            <img src="assets/img/icon.png" width="26" height="26" alt="" style="display:block;border-radius:7px;">
+            XDownload
+          </a>
+          <p>跨平台多线程下载管理器 / 加速下载工具。Go + Tauri 2 单文件架构，MIT 协议，让每一次下载都更快、更可控。</p>
+        </div>
+        <div class="footer-col">
+          <h4>产品</h4>
+          <a href="index.html">首页</a>
+          <a href="features.html">功能介绍</a>
+          <a href="download.html">下载</a>
+          <a href="changelog.html">更新日志</a>
+          <a href="docs.html">使用文档</a>
+        </div>
+        <div class="footer-col">
+          <h4>资源</h4>
+          <a href="https://github.com/EasySSHCN/XDownload" target="_blank" rel="noopener">GitHub 仓库 ↗</a>
+          <a href="https://gitee.com/easyssh/XDownload" target="_blank" rel="noopener">Gitee 仓库 ↗</a>
+          <a href="download.html">版本发布</a>
+          <a href="changelog.html">更新历史</a>
+          <a href="docs.html">RPC 接口文档</a>
+          <a href="migrate.html">迁移指南</a>
+          <a href="compare.html">产品对比</a>
+
+          <a href="faq.html">常见问题</a>
+          <a href="security.html">安全策略</a>
+        </div>
+        <div class="footer-col">
+          <h4>社区</h4>
+          <a href="contributing.html">参与贡献</a>
+          <a href="faq.html">问题反馈</a>
+          <a href="docs.html">讨论与文档</a>
+          <a href="license.html">MIT 协议</a>
+        </div>
+      </div>
+      
+      <div class="friend-links" style="border-top:1px solid var(--border);margin-top:16px;padding-top:12px;text-align:center;color:var(--text-dim);font-size:13px;">友情链接：<a href="https://easyrdp.cn/" target="_blank" rel="noopener">EasyRDP官网</a> · <a href="https://easyssh.cn/" target="_blank" rel="noopener">EasySSH官网</a> · <a href="https://jmail.cn/" target="_blank" rel="noopener">Jmail官网</a></div>
+<div class="footer-bottom">
+        <span>© <span data-year>2026</span> XDownload Contributors · 以 MIT 协议开源<span data-site-ver></span></span>
+      <a class="lang-switch" href="en/migrate.html" style="color:var(--text-dim);text-decoration:none;">🌐 English</a></div>
+    </div>
+  </footer>
+
+  <script src="assets/js/main.js?v=51"></script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+# Gradle
+.gradle/
+build/
+app/build/
+local.properties
+
+# IDE
+.idea/
+*.iml
+.DS_Store
+
+# NOTE: app/src/main/jniLibs/arm64-v8a/libxdengine.so 是 go build 产物（build-engine.ps1 生成，22 MB），
+# 是否纳入版本库由发布流程决定。

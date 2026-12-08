@@ -25,6 +25,14 @@ import (
 // PubKeyHex Ed25519 公钥（构建期注入；私钥离线保管，见 secrets/keys）。
 var PubKeyHex = "" // 由 -ldflags -X 注入
 
+// PubKeysHex 多公钥验签列表（R-20261208-001 换钥过渡，LB 2026-12-08 批复双验）：
+// 旧包签名私钥已随历史 src tar 公开泄漏（16/20 包），换钥过渡期内新旧公钥并存验证。
+// 构建期注入，格式 = 分号分隔多公钥 hex（如 "旧钥hex;新钥hex"），顺序不限。
+//   - 非空：逐公钥验签，任一通过即 PASS（双验过渡语义），全部失败才拒绝；
+//   - 为空（含拆分后无有效片段）：回退 PubKeyHex 单钥逻辑（存量构建零破坏）；
+//   - 单个公钥解码失败/长度非法（≠32B）：跳过该钥不 panic；全部无效 → 验签失败拒绝。
+var PubKeysHex = "" // 由 -ldflags -X 注入
+
 // P0-SEC-20261203：无公钥构建默认拒绝升级（fail-closed）。
 // 仅当运行环境显式设置 XDOWNLOAD_ALLOW_UNSIGNED_UPDATE=1（开发自测）时放行，
 // 防止"忘记注入公钥的发布构建"静默接受任意未签名升级包——升级通道是安全命门。
@@ -406,6 +414,8 @@ func DownloadAndVerify(mf *Manifest, dir, currentVersion string) (string, error)
 }
 
 // Verify 校验文件 SHA-256 与 Ed25519 签名。
+// R-20261208-001（LB 2026-12-08 批复换钥双验过渡）：PubKeysHex 多公钥注入时
+// 任一公钥验签通过即放行（旧钥签名包/新钥签名包并存窗口），全部失败才拒绝。
 // P0-SEC-20261203 fail-closed：
 //   - 公钥未注入（正式构建忘记 -X）→ 拒绝升级包，除非显式设置
 //     XDOWNLOAD_ALLOW_UNSIGNED_UPDATE=1（开发自测豁免）；
@@ -426,27 +436,53 @@ func Verify(path, wantSHA, signHex string) error {
 	if wantSHA != "" && got != wantSHA {
 		return fmt.Errorf("sha256 mismatch: got %s want %s", got, wantSHA)
 	}
-	if PubKeyHex == "" {
+	if signHex == "" {
+		return errors.New("升级包未携带签名，已拒绝（当前构建启用了签名校验）")
+	}
+	// R-20261208-001 双验过渡：PubKeysHex 非空（拆分后有有效片段）时走多钥验签，
+	// 任一公钥通过即 PASS（新旧签名包并存窗口）；为空回退 PubKeyHex 单钥（存量兼容）。
+	keyHexList := splitPubKeysHex(PubKeysHex)
+	if len(keyHexList) == 0 && strings.TrimSpace(PubKeyHex) != "" {
+		keyHexList = []string{strings.TrimSpace(PubKeyHex)}
+	}
+	if len(keyHexList) == 0 {
 		if os.Getenv(allowUnsignedEnv) == "1" {
 			return nil // 显式开发豁免：无签名链的开发构建
 		}
 		return errors.New("升级校验不可用：构建未注入验签公钥，拒绝安装未签名升级包（开发豁免请设 XDOWNLOAD_ALLOW_UNSIGNED_UPDATE=1）")
 	}
-	if signHex == "" {
-		return errors.New("升级包未携带签名，已拒绝（当前构建启用了签名校验）")
-	}
-	pub, err := hex.DecodeString(PubKeyHex)
-	if err != nil {
-		return fmt.Errorf("pubkey: %w", err)
-	}
 	sig, err := hex.DecodeString(signHex)
 	if err != nil {
 		return fmt.Errorf("sig: %w", err)
 	}
-	if !ed25519.Verify(ed25519.PublicKey(pub), []byte(got), sig) {
-		return errors.New("ed25519 signature mismatch")
+	// 逐公钥验签：解码失败/长度非法（≠32B）的公钥跳过（不 panic，单坏钥不拖垮验签链）；
+	// 任一通过即 PASS；全部失败/全部无效 → 拒绝（fail-closed）。
+	for _, keyHex := range keyHexList {
+		pub, err := hex.DecodeString(keyHex)
+		if err != nil || len(pub) != ed25519.PublicKeySize {
+			continue
+		}
+		if ed25519.Verify(ed25519.PublicKey(pub), []byte(got), sig) {
+			return nil
+		}
 	}
-	return nil
+	return errors.New("ed25519 signature mismatch")
+}
+
+// splitPubKeysHex 拆分分号分隔的多公钥 hex 列表（R-20261208-001 注入格式）：
+// 容忍首尾空白、空段与末尾分号，返回 trim 后的非空片段；
+// 无任何有效片段（含整串空白/纯分号）返回 nil（调用方据此回退单钥路径）。
+func splitPubKeysHex(s string) []string {
+	if strings.TrimSpace(s) == "" {
+		return nil
+	}
+	var keys []string
+	for _, part := range strings.Split(s, ";") {
+		if part = strings.TrimSpace(part); part != "" {
+			keys = append(keys, part)
+		}
+	}
+	return keys
 }
 
 // ---- helpers ----

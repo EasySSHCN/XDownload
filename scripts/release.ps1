@@ -38,8 +38,8 @@ param(
     [string]$PackageSignKey = ''
 )
 $ErrorActionPreference = 'Stop'
-$root = Split-Path (Split-Path $PSScriptRoot -Parent) -Parent
-$goDir = Join-Path $root 'XDownload'
+$root = Split-Path $PSScriptRoot -Parent   # 甲迁移 2026-12-08: 单仓上提后 scripts 父=仓库根（原两级上=外层根口径作废）
+$goDir = $root  # 甲迁移 2026-12-08: 内层仓上提，仓库根即源码根
 $dist  = Join-Path $root "dist\v$Version"
 $web   = Join-Path $root 'website'
 $py    = 'C:\Users\ZhenAn\.dsh\dsh-runtimes\dsh-primary-runtime\dependencies\python\python.exe'
@@ -241,7 +241,7 @@ Step '8/9 GitHub + Gitee Release（幂等）' {
 
 # ---------- 9/9 回写 ----------
 Step '9/9 发布后回写' {
-    $flagPath = Join-Path $root 'XDownload\reqpool\release-request.json'
+    $flagPath = Join-Path $root 'reqpool\release-request.json'
     if (Test-Path $flagPath) { & $py (Join-Path $PSScriptRoot 'pool-close.py') -v $Version }
     else { RLog '需求池回写跳过（release-request.json 不存在）' }
     RLog "发布流程完成 ✓（v$Version / 官网 v$SiteVersion）"

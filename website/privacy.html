@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>XDownload 隐私政策</title>
+<style>
+body{background:#0f1117;color:#d8dee9;font-family:system-ui,-apple-system,"Segoe UI","Microsoft YaHei",sans-serif;line-height:1.8;margin:0;padding:0}
+.wrap{max-width:860px;margin:0 auto;padding:40px 24px}
+h1{color:#a78bfa;font-size:1.6rem;border-bottom:1px solid #262c3d;padding-bottom:12px}
+h2{color:#a78bfa;font-size:1.15rem;margin-top:32px}
+p,li{font-size:.95rem}
+li{margin:6px 0}
+code{background:#1a1e2b;padding:2px 6px;border-radius:4px;font-size:.88rem}
+.card{background:#1a1e2b;border:1px solid #262c3d;border-radius:10px;padding:18px 22px;margin:16px 0}
+.upd{color:#8fa3b8;font-size:.85rem}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>XDownload 隐私政策</h1>
+<p class="upd">更新日期：2026-12-03　版本：1.0</p>
+
+<p>XDownload（下称"本软件"）是一款开源下载工具，支持本地引擎模式与网关代下模式。我们深知个人信息对您的重要性，本政策说明本软件如何处理数据。</p>
+
+<h2>一、我们收集的信息</h2>
+<div class="card"><p><strong>本软件不收集、不上传、不共享任何个人身份信息</strong>（姓名、手机号、邮箱、位置、通讯录等均不涉及）。本软件无账号体系、无统计埋点、无广告 SDK。</p></div>
+
+<h2>二、数据的存储与流向</h2>
+<ul>
+  <li><strong>网关配置数据</strong>：您在"网关代下模式"中填写的网关地址与 RPC Token，使用 HarmonyOS Asset Store Kit（系统级加密存储）保存在您的设备本机，不经任何第三方传输。</li>
+  <li><strong>下载任务数据</strong>：任务 URL、保存路径、进度等元数据仅存在于您指定的网关服务器与本设备之间，用于下载任务的建立与展示。</li>
+  <li><strong>下载文件</strong>：文件存储于您指定的网关服务器目录，您可通过"回传到手机"功能取回；服务器上文件的保留与删除由您（或网关管理员）通过管理台控制。</li>
+  <li><strong>网关通信安全</strong>：设备与网关之间全程 HTTPS/TLS 加密传输；RPC 接口启用 Token 鉴权与读接口门禁。</li>
+</ul>
+
+<h2>三、权限使用说明</h2>
+<ul>
+  <li><strong>网络访问（INTERNET）</strong>：连接网关与下载任务所需。</li>
+  <li><strong>通知</strong>：仅在文件回传完成等您主动触发的操作后发送本地提醒，不用于营销推送。</li>
+</ul>
+
+<h2>四、您的控制权</h2>
+<ul>
+  <li>您可随时在管理台（网关管理员权限）修改磁盘配额、暂停接单、清理已完成任务。</li>
+  <li>您可随时删除任意下载任务及其文件；卸载本软件将清除设备本机的全部配置与缓存数据（含加密凭据）。</li>
+</ul>
+
+<h2>五、开源与许可</h2>
+<p>本软件基于 MIT License 开源（© 2026 XDownload Contributors）。源码可审计，无隐藏数据通道。</p>
+
+<h2>六、联系</h2>
+<p>对本政策或数据处理有任何疑问，可通过官网反馈入口联系我们。</p>
+
+</div>
+</body>
+</html>
