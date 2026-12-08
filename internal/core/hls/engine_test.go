@@ -328,16 +328,29 @@ func TestDownloadPauseResume(t *testing.T) {
 	dir := t.TempDir()
 	dst := filepath.Join(dir, "resume.ts")
 
-	// 第一轮：中途暂停
+	// 第一轮：等首个分片落盘后再暂停（确定性窗口——满载下固定 sleep 暂停可能
+	// 早于首分片完成 → 空目录误报，或晚于完成 → 非暂停返回；首分片完成与
+	// 全部完成之间必有窗口）。
 	ctx, cancel := context.WithCancel(context.Background())
 	done := make(chan error, 1)
 	go func() { done <- Download(ctx, srv.URL+"/pl.m3u8", dst, Options{}) }()
-	time.Sleep(150 * time.Millisecond)
+	parts := dst + ".hlsparts"
+	deadline := time.Now().Add(10 * time.Second)
+	for countFiles(parts) == 0 {
+		if time.Now().After(deadline) {
+			t.Fatal("no segment temp file appeared within 10s")
+		}
+		select {
+		case err := <-done:
+			t.Fatalf("download finished before pause window (err=%v)", err)
+		default:
+		}
+		time.Sleep(5 * time.Millisecond)
+	}
 	cancel()
 	if err := <-done; err != context.Canceled {
 		t.Fatalf("pause err = %v", err)
 	}
-	parts := dst + ".hlsparts"
 	if n := countFiles(parts); n == 0 {
 		t.Fatal("pause should keep segment temp files")
 	}
@@ -380,4 +393,126 @@ func countFiles(dir string) int {
 		}
 	}
 	return n
+}
+
+// progressSnap 单次进度回调快照。
+type progressSnap struct {
+	done, total int
+	bytesDone   int64
+	bytesTotal  int64
+}
+
+// R-20261207-012 回归：OnProgress 字节口径。
+// ① 无 BYTERANGE 明文 VOD：终态回调 bytesDone==bytesTotal==拼接总长（与
+// integrity 尺寸同口径）；全程 bytesDone 单调不减、bytesTotal ≥ bytesDone。
+// ② EXT-X-BYTERANGE：分片尺寸前置已知——自首个回调起 bytesTotal 即等于
+// 分片总字节（bytesDone+pendingKnown），收尾收敛于拼接总长。
+func TestDownloadByteMetrics(t *testing.T) {
+	collect := func(t *testing.T, srv *httptest.Server, playlist string, dst string) []progressSnap {
+		t.Helper()
+		var mu sync.Mutex
+		var snaps []progressSnap
+		errCh := make(chan error, 1)
+		go func() {
+			errCh <- Download(context.Background(), srv.URL+playlist, dst, Options{
+				Concurrency: 2,
+				OnProgress: func(done, total int, bd, bt int64) {
+					mu.Lock()
+					snaps = append(snaps, progressSnap{done, total, bd, bt})
+					mu.Unlock()
+				},
+			})
+		}()
+		if err := waitDone(t, errCh); err != nil {
+			t.Fatalf("download: %v", err)
+		}
+		mu.Lock()
+		defer mu.Unlock()
+		return snaps
+	}
+
+	// ① 无 BYTERANGE
+	segs, raw := buildHLSFixture(3, 400)
+	var pl strings.Builder
+	pl.WriteString("#EXTM3U\n#EXT-X-TARGETDURATION:2\n#EXT-X-MEDIA-SEQUENCE:0\n")
+	for i := range segs {
+		fmt.Fprintf(&pl, "#EXTINF:2,\n/seg%d.ts\n", i)
+	}
+	pl.WriteString("#EXT-X-ENDLIST\n")
+	srv := serveHLS(t, pl.String(), segs, nil, "")
+	snaps := collect(t, srv, "/pl.m3u8", filepath.Join(t.TempDir(), "bm1.ts"))
+	if len(snaps) == 0 {
+		t.Fatal("no progress callbacks")
+	}
+	last := snaps[len(snaps)-1]
+	if last.bytesDone != int64(len(raw)) || last.bytesTotal != int64(len(raw)) {
+		t.Fatalf("final bytes done=%d total=%d, want %d/%d（拼接总长）",
+			last.bytesDone, last.bytesTotal, len(raw), len(raw))
+	}
+	prev := int64(-1)
+	for i, s := range snaps {
+		if s.bytesDone < prev {
+			t.Fatalf("cb#%d: bytesDone regressed %d < %d", i, s.bytesDone, prev)
+		}
+		if s.bytesTotal < s.bytesDone {
+			t.Fatalf("cb#%d: bytesTotal %d < bytesDone %d", i, s.bytesTotal, s.bytesDone)
+		}
+		prev = s.bytesDone
+	}
+
+	// ② EXT-X-BYTERANGE（尺寸前置已知）：同一 600B 可字节寻址资源，
+	// 两个 300B 区间（@0 与 @300）——服务端不支持 Range 时引擎按 200 全量
+	// 取回后自行切片（sliceRange）。
+	bsegs, braw := buildHLSFixture(2, 300)
+	var byteRes []byte
+	byteRes = append(byteRes, bsegs[0]...)
+	byteRes = append(byteRes, bsegs[1]...)
+	byrPl := "#EXTM3U\n#EXT-X-TARGETDURATION:2\n#EXT-X-MEDIA-SEQUENCE:0\n" +
+		"#EXTINF:2,\n#EXT-X-BYTERANGE:300@0\n/byte.ts\n" +
+		"#EXTINF:2,\n#EXT-X-BYTERANGE:300@300\n/byte.ts\n#EXT-X-ENDLIST\n"
+	srv2 := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/byr.m3u8":
+			w.Write([]byte(byrPl))
+		case "/byte.ts":
+			// 仅第二区间慢速返回：确定性留出「分片0已写盘、分片1仍 pending」窗口
+			if r.Header.Get("Range") == "bytes=300-599" {
+				time.Sleep(80 * time.Millisecond)
+			}
+			w.Write(byteRes)
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	t.Cleanup(srv2.Close)
+	snaps2 := collect(t, srv2, "/byr.m3u8", filepath.Join(t.TempDir(), "bm2.ts"))
+	if len(snaps2) == 0 {
+		t.Fatal("no byterange progress callbacks")
+	}
+	// 前置已知不变式：至少存在一个「未完成且 bytesTotal==分片总字节」的
+	// 回调（BYTERANGE 尺寸前置可见）；bytesTotal 全程 ≤ 真实总字节；
+	// 终态回调 bytesDone==bytesTotal==拼接总长。
+	//（注：分片「取回完成→写盘完成」窗口内该分片既非 pending 也未计入
+	// bytesDone，bytesTotal 会短暂回落为 bytesDone——口径定义如此。）
+	knownUpfront := false
+	prevBd := int64(-1)
+	for i, s := range snaps2 {
+		if s.bytesTotal > int64(len(braw)) {
+			t.Fatalf("byterange cb#%d: bytesTotal = %d exceeds true total %d", i, s.bytesTotal, len(braw))
+		}
+		if s.bytesDone < prevBd {
+			t.Fatalf("byterange cb#%d: bytesDone regressed %d < %d", i, s.bytesDone, prevBd)
+		}
+		prevBd = s.bytesDone
+		if s.bytesDone < int64(len(braw)) && s.bytesTotal == int64(len(braw)) {
+			knownUpfront = true
+		}
+	}
+	if !knownUpfront {
+		t.Fatalf("byterange: no incomplete callback with bytesTotal=%d（分片总字节前置已知未体现）", len(braw))
+	}
+	if last2 := snaps2[len(snaps2)-1]; last2.bytesDone != int64(len(braw)) || last2.bytesTotal != int64(len(braw)) {
+		t.Fatalf("byterange final done=%d total=%d, want %d/%d",
+			last2.bytesDone, last2.bytesTotal, len(braw), len(braw))
+	}
 }

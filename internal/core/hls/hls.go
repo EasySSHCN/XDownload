@@ -41,9 +41,13 @@ type Options struct {
 	Retries int
 	// LiveCap 直播录制上限（0=默认 30 分钟；<0=不限，仅测试用）。
 	LiveCap time.Duration
-	// OnProgress 进度回调：done/total = 已写盘片数/已知名片数，bytesDone =
-	// 累计下载字节。回调在引擎内部 goroutine 调用，调用方自行保证并发安全。
-	OnProgress func(done, total int, bytesDone int64)
+	// OnProgress 进度回调：done/total = 已写盘片数/已知名片数（片粒度计数，
+	// 仅作参考）；bytesDone = 已拼接落盘字节累计（计数点=writer 写出与恢复
+	// 重放，含 fMP4 init 段，恒等于输出文件实际大小），bytesTotal = 累计已知
+	// 分片字节（BYTERANGE 前置已知 + 已落盘实际字节；无前置尺寸信息的清单
+	// 运行期等于 bytesDone，收尾回调两者恒等且等于拼接总长，即 integrity
+	// 校验尺寸口径）。回调在引擎内部 goroutine 调用，调用方自行保证并发安全。
+	OnProgress func(done, total int, bytesDone, bytesTotal int64)
 	// TempDir 分片临时目录（默认 TempDirFor(dst)）。
 	TempDir string
 	// Header 任务级自定义 HTTP 请求头（R-20261207-009：防盗链 UA/Referer 等，

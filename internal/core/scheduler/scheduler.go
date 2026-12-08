@@ -15,7 +15,6 @@ import (
 	"sort"
 	"strings"
 	"sync"
-	"sync/atomic"
 	"time"
 
 	"github.com/xdownload/xdownload/internal/config"
@@ -61,7 +60,9 @@ type Task struct {
 	ErrMsg   string              `json:"errorMessage,omitempty"`
 	Segments []segmenter.Segment `json:"-"`
 	// Kind 任务类型（R-20261205-007）："" = 普通 HTTP；"hls" = HLS 引擎任务。
-	// HLS 任务的 Total/Done 语义 = 总片数/已完成片数（映射现有字段，规格指定）。
+	// R-20261207-012：HLS 任务的 Total/Done 语义 = 累计已知分片字节/已完成
+	// 分片字节（字节口径，与 HTTP 同字段同义；tellStatus totalLength/
+	// completedLength/pieces_* 与 integrity 尺寸同口径）。
 	Kind string `json:"-"`
 	// Header 任务级 HTTP 请求头（R-20261207-009：aria2 addUri options
 	// user-agent/referer/header 的解析产物，注入探测/分片/HLS 全链路请求）。
@@ -91,9 +92,8 @@ type Task struct {
 	// 已用时长 = finished(非零)-created，否则 now-created；避免已完成任务
 	// 时长持续增长。
 	finished time.Time
-	// R-20261205-007：HLS 任务的真实字节进度（引擎回调累计；Total/Done 被片数
-	// 语义占用，完整性校验指纹需要真实字节数）。
-	hlsBytes atomic.Int64
+	// R-20261207-012：原 hlsBytes 字节旁路通道废止——HLS Total/Done 已改为
+	// 字节口径（见 Kind 注释），真实字节数直接由 Total/Done 承载。
 }
 
 // Created 返回任务创建时间（RPC/WS 已用时长展示用）。
@@ -260,10 +260,7 @@ func (s *Scheduler) notifyTerminal(t *Task, state string, errMsg string) {
 	if n == nil {
 		return
 	}
-	total := t.Total
-	if t.Kind == KindHLS {
-		total = t.hlsBytes.Load() // HLS Total/Done 是片数语义，载荷用真实字节量（verifyTask 同口径）
-	}
+	total := t.Total // R-20261207-012：HLS Total 亦为字节口径，与 HTTP 同源同义
 	evt := webhook.TaskEvent{
 		ID:         t.ID,
 		Name:       t.Out,
@@ -918,11 +915,9 @@ func (s *Scheduler) verifyTask(t *Task, dst string, tracker *integrity.Tracker) 
 	s.verifyMu.Lock()
 	shaOn, blocksOn := s.verifySHA, s.verifyBlocks
 	s.verifyMu.Unlock()
-	// R-20261205-007：HLS 任务 Total/Done 是片数语义，指纹用真实字节量。
+	// R-20261207-012：HLS Total/Done 已是字节口径（=拼接总长），指纹尺寸
+	// 与 HTTP 同源，原 hlsBytes 旁路废止。
 	total := t.Total
-	if t.Kind == KindHLS {
-		total = t.hlsBytes.Load()
-	}
 	if !shaOn || total <= 0 {
 		return
 	}

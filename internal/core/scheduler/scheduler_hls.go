@@ -5,10 +5,13 @@ package scheduler
 // 与 HTTP（runTask）/BT（runBTTask）并列的第三条生命周期：
 //   addUri 识别 m3u8 → AddHLS（Kind=hls）→ Start → runHLSTask → hls.Download。
 //
-// 进度映射（规格指定）：Done/Total = 已完成片数/总片数（片粒度，直接映射
-// 现有 total/done 字段，tellStatus 另带 pieces_total/pieces_done 自定义键）；
-// Speed = 分片字节下载速率（bytes/sec，与 HTTP 任务同口径）；
-// hlsBytes 保留真实字节量供完整性校验指纹使用。
+// 进度映射（R-20261207-012 修订，原 R-20261205-007 片粒度映射废止）：
+//   Done/Total = 已完成分片字节/累计已知分片字节（字节口径，直接映射现有
+//   totalLength/completedLength 字段；rpc tellStatus 的 pieces_total/pieces_done
+//   自定义键同源透传，故同为字节累计——修复 T5「done 后 totalLength=分片条目数」
+//   缺陷，与 integrity 尺寸（分片拼接总长）同口径对齐）；运行期 Total 为累计
+//   已知分片字节（BYTERANGE 前置已知 + 已完成实际字节），收尾回调 = 拼接总长。
+//   Speed = 分片字节下载速率（bytes/sec，与 HTTP 任务同口径）。
 
 import (
 	"context"
@@ -30,10 +33,12 @@ func (s *Scheduler) runHLSTask(ctx context.Context, t *Task) {
 
 	dst := filepath.Join(t.Dir, t.Out)
 	var bytes atomic.Int64
-	prog := func(done, total int, bytesDone int64) {
-		t.Done, t.Total = int64(done), int64(total)
+	// R-20261207-012：进度回调改字节口径（见文件头注释）。done/total 片数
+	// 计数不再映射字段，仅保留回调参数位置（引擎文档口径）。
+	prog := func(done, total int, bytesDone, bytesTotal int64) {
+		_, _ = done, total
+		t.Done, t.Total = bytesDone, bytesTotal
 		bytes.Store(bytesDone)
-		t.hlsBytes.Store(bytesDone)
 		t.StatusText = ""
 	}
 

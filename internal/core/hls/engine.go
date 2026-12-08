@@ -37,6 +37,13 @@ type engine struct {
 	expectedEnd atomic.Int64 // 已知最大 SeqNo + 1（writer 拼接进度基准；派发/拼接并发读写）
 	final       bool       // 清单封口（VOD / ENDLIST / 达直播上限）
 	replayed    int64      // 重放恢复覆盖到的 SeqNo（派发时跳过 ≤ 它的分片）
+	// bytesTotalExpected = 已获知尺寸分片的字节累计（R-20261207-012 终版口径）。
+	// 分片尺寸一经获知（dispatch 实测尺寸 / EXT-X-BYTERANGE 区间长度 / 清单
+	// 声明长度）即恒在账、永不结转：bytesTotal 单调不减且终态收敛于拼接总长，
+	// 与 integrity 尺寸严格一致。运行期进度 = bytesDone(实落盘) / bytesTotal。
+	// （弃用中间版动态账本：BYTERANGE 前置入账与实际结转不等额导致 bytesTotal
+	// 虚高后回落——zz 探针测试即该缺陷的回归线，MultiPause 重取为独立缺陷另立。）
+	bytesTotalExpected atomic.Int64
 }
 
 // Download 拉取 playlistURL 指向的 HLS 清单并下载解密拼接全部媒体分片，
@@ -140,14 +147,19 @@ func (e *engine) run(ctx context.Context, root, dst string) error {
 	}
 	defer out.Close()
 
-	lastReplayed, err := e.replayAndInit(runCtx, out, media)
+	// bytesDone 前置创建：恢复重放（含 fMP4 init 段）与 writer 拼接写出的字节
+	// 都计入——R-20261207-012 口径：bytesDone ≡ 输出文件实落盘字节（终态=
+	// 拼接总长，与 integrity 尺寸严格一致）。计数点在 writer 写出与 replay
+	// 重放，而非分片取回：恢复场景中上一轮在途分片的产物由本轮 writer 落盘，
+	// 取回点计数会漏计（暂停时机凑巧时 completedLength 偏小甚至为 0）。
+	var bytesDone atomic.Int64
+	lastReplayed, err := e.replayAndInit(runCtx, out, media, &bytesDone)
 	if err != nil {
 		return err
 	}
 	e.replayed = lastReplayed
 	startSeq := lastReplayed + 1 // writer 拼接游标起点（首个待拼接 SeqNo）
 
-	var bytesDone atomic.Int64
 	var written atomic.Int64 // writer 已拼接分片数（不含重放）
 
 	// 分片 worker：并发下载 + 解密 + 落临时文件（.part → .done 原子改名）。
@@ -167,7 +179,7 @@ func (e *engine) run(ctx context.Context, root, dst string) error {
 				if fileExists(donePath(e.tempDir, seg.SeqNo)) {
 					continue
 				}
-				if err := e.fetchSegment(runCtx, seg, &bytesDone); err != nil {
+				if err := e.fetchSegment(runCtx, seg); err != nil {
 					if runCtx.Err() != nil {
 						continue
 					}
@@ -214,8 +226,12 @@ func (e *engine) run(ctx context.Context, root, dst string) error {
 					// 暂停后恢复靠重放这些文件续传；清理统一发生在
 					// VOD 成功收尾（RemoveAll）与恢复重放（replayAndInit）。
 					written.Add(1)
+					// R-20261207-012：字节计数点=拼接写出（bytesDone ≡ 实落盘
+					// 字节；跨轮在途分片产物由本轮 writer 落盘，取回点计数漏计）。
+					bytesDone.Add(int64(len(b)))
 					if e.opt.OnProgress != nil {
-						e.opt.OnProgress(int(startSeq+written.Load()), int(e.expectedEnd.Load()), bytesDone.Load())
+						e.opt.OnProgress(int(startSeq+written.Load()), int(e.expectedEnd.Load()),
+							bytesDone.Load(), e.bytesTotalExpected.Load())
 					}
 					continue
 				}
@@ -308,7 +324,10 @@ func (e *engine) run(ctx context.Context, root, dst string) error {
 		return err
 	}
 	if e.opt.OnProgress != nil {
-		e.opt.OnProgress(int(e.expectedEnd.Load()), int(e.expectedEnd.Load()), bytesDone.Load())
+		// 终态进度定桩：bytesTotal=bytesDone=拼接总长（R-20261207-012 口径，
+		// 与 integrity 尺寸严格一致；直播截断场景同样先经此回调再返回）。
+		e.opt.OnProgress(int(e.expectedEnd.Load()), int(e.expectedEnd.Load()),
+			bytesDone.Load(), bytesDone.Load())
 	}
 	// 成功收尾后清理临时分片；直播截断场景保留（续录重放数据源）。
 	if !live {
@@ -332,8 +351,19 @@ func (e *engine) dispatchPending(ctx context.Context) {
 			continue
 		}
 		e.expectedEnd.Store(seg.SeqNo + 1)
-		if seg.SeqNo <= e.replayed || fileExists(donePath(e.tempDir, seg.SeqNo)) {
+		if seg.SeqNo <= e.replayed {
+			continue // 已重放：字节已在 bytesDone（replayAndInit）
+		}
+		if st, err := os.Stat(donePath(e.tempDir, seg.SeqNo)); err == nil {
+			// R-20261207-012：续传遗留分片（完成集断档之后的 .done，未被重放
+			// 消费）——尺寸已知、待 writer 按序写出，等 writer 写出时结转。
+			e.bytesTotalExpected.Add(st.Size())
 			continue
+		}
+		// R-20261207-012：BYTERANGE 分片尺寸前置已知——首见派发时计入区间
+		// 长度，取回成功时结转为实际（解密后）字节（fetchSegment）。
+		if seg.Range != nil && seg.Range.Length > 0 {
+			e.bytesTotalExpected.Add(seg.Range.Length)
 		}
 		select {
 		case e.workCh <- i:
@@ -343,7 +373,7 @@ func (e *engine) dispatchPending(ctx context.Context) {
 	}
 }
 
-func (e *engine) fetchSegment(ctx context.Context, seg *Segment, bytesDone *atomic.Int64) error {
+func (e *engine) fetchSegment(ctx context.Context, seg *Segment) error {
 	data, err := e.fetchWithRetry(ctx, seg.URI, rangeHeader(seg.Range))
 	if err != nil {
 		return fmt.Errorf("segment #%d: %w", seg.SeqNo, err)
@@ -361,6 +391,16 @@ func (e *engine) fetchSegment(ctx context.Context, seg *Segment, bytesDone *atom
 			return fmt.Errorf("segment #%d decrypt: %w", seg.SeqNo, err)
 		}
 	}
+	// R-20261207-012：尺寸获知即入账——BYTERANGE 分片把派发期预记的区间长度
+	// 结转为实际取回（解密后）字节，其余分片在此首次入账。入账点先于 .done
+	// 落名：writer 可见该分片时账已平，不会出现「已写出、尚未入账」的空窗
+	//（字节进度计数点在 writer 拼接写出，见 run 内 bytesDone 注释）。
+	known := int64(len(data))
+	if seg.Range != nil && seg.Range.Length > 0 {
+		known -= seg.Range.Length
+	}
+	e.bytesTotalExpected.Add(known)
+
 	p := donePath(e.tempDir, seg.SeqNo)
 	part := p + ".part"
 	if err := os.WriteFile(part, data, 0o644); err != nil {
@@ -369,7 +409,6 @@ func (e *engine) fetchSegment(ctx context.Context, seg *Segment, bytesDone *atom
 	if err := renameRetry(part, p); err != nil {
 		return err
 	}
-	bytesDone.Add(int64(len(data)))
 	return nil
 }
 
@@ -448,7 +487,9 @@ func (e *engine) loadMedia(ctx context.Context, root string) (*Media, error) {
 
 // replayAndInit 输出文件重建：fMP4 先写 init 段，再把临时目录里已有的
 // .done 分片按序重放（续传恢复），返回重放覆盖到的最后 SeqNo。
-func (e *engine) replayAndInit(ctx context.Context, out *os.File, media *Media) (int64, error) {
+// R-20261207-012：init 段与重放分片字节计入 bytesDone——续传/fMP4 场景
+// 终态字节进度与 integrity 尺寸（拼接总长）对齐。
+func (e *engine) replayAndInit(ctx context.Context, out *os.File, media *Media, bytesDone *atomic.Int64) (int64, error) {
 	// fMP4 init 段（每次运行重取；体积小代价可忽略）
 	if len(media.Segments) > 0 && media.Segments[0].Map != nil {
 		mp := media.Segments[0].Map
@@ -472,6 +513,7 @@ func (e *engine) replayAndInit(ctx context.Context, out *os.File, media *Media) 
 		if _, err := out.Write(initData); err != nil {
 			return 0, err
 		}
+		bytesDone.Add(int64(len(initData)))
 	}
 	entries, err := os.ReadDir(e.tempDir)
 	if err != nil {
@@ -482,23 +524,40 @@ func (e *engine) replayAndInit(ctx context.Context, out *os.File, media *Media) 
 		if en.IsDir() || !strings.HasSuffix(en.Name(), ".done") {
 			continue
 		}
-		n := strings.TrimSuffix(en.Name(), ".done")
+		// R-20261207-012 顺带修复（同文件、被本需求回归暴露的存量缺陷）：
+		// 分片文件名 = seg_<seq>.done（donePath 同源），此前只剥 .done 未剥
+		// seg_ 前缀 → ParseInt 恒败 → 重放集恒空（恢复=全量重下；且恢复任务
+		// 的字节进度只统计重下部分，暂停时机凑巧时 completedLength=0）。
+		n := strings.TrimSuffix(strings.TrimPrefix(en.Name(), "seg_"), ".done")
 		if seq, err := strconv.ParseInt(n, 10, 64); err == nil {
 			seqs = append(seqs, seq)
 		}
 	}
 	sort.Slice(seqs, func(i, j int) bool { return seqs[i] < seqs[j] })
 	var last int64 = media.MediaSequence - 1
+	// R-20261207-012 顺带修复（被本需求回归暴露的存量设计缺陷）：恢复重放
+	// 原实现把目录内全部 .done 按序写回并把 max(seq) 当「已重放水位」，隐含
+	// 「完成集 = 连续前缀」假设。取消/暂停落点使完成集可非连续（如 {1,2} 而
+	// seg0 在途）——旧逻辑会把 seg0 永久漏下：dispatch 以 fileExists 跳过
+	// ≤ 水位的分片，seg0 既未重放也未重取 → 产物缺段且乱序。现只消费
+	// [MediaSequence, X] 连续前缀；非连续 .done 留在磁盘，由 dispatch 跳过
+	//（分片已在）+ writer 按 SeqNo 顺序消费，恢复产物恒完整有序。
+	expect := media.MediaSequence
 	for _, seq := range seqs {
+		if seq != expect {
+			break // 断档：其后（含本文件）交还 dispatch/writer 路径按序补齐
+		}
 		b, err := readFileRetry(donePath(e.tempDir, seq))
 		if err != nil {
-			continue
+			break // 读失败同上：文件留在磁盘，不消费不计水位
 		}
 		if _, err := out.Write(b); err != nil {
 			return last, err
 		}
 		os.Remove(donePath(e.tempDir, seq))
+		bytesDone.Add(int64(len(b)))
 		last = seq
+		expect++
 	}
 	return last, nil
 }

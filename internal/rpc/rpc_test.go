@@ -357,7 +357,7 @@ func waitTaskDone(t *testing.T, sched *scheduler.Scheduler, gid string) *schedul
 // 验收②：.m3u8 后缀直链 addUri → hls 任务 → 完整下载 → tellStatus 带 pieces 键。
 func TestAddUriM3U8SuffixCreatesHLSTask(t *testing.T) {
 	s, sched, dir := newTestServer(t)
-	srv, segs, raw := hlsFixtureServer(t, 3)
+	srv, _, raw := hlsFixtureServer(t, 3)
 
 	resp := call(t, s, "aria2.addUri", []string{srv.URL + "/video.m3u8?token=x"},
 		map[string]any{"dir": dir, "xd-conflict": "overwrite"})
@@ -389,8 +389,11 @@ func TestAddUriM3U8SuffixCreatesHLSTask(t *testing.T) {
 	if m == nil {
 		t.Fatalf("tellStatus result type %T", st.Result)
 	}
-	if m["pieces_total"] != fmt.Sprint(len(segs)) || m["pieces_done"] != fmt.Sprint(len(segs)) {
-		t.Fatalf("pieces = %v / %v, want %d / %d", m["pieces_total"], m["pieces_done"], len(segs), len(segs))
+	// R-20261207-012: pieces keys pass through Task.Total/Done, now byte
+	// totals of segments (aligned with integrity size); piece-count assert
+	// obsoleted by the byte-metric change.
+	if m["pieces_total"] != fmt.Sprint(len(raw)) || m["pieces_done"] != fmt.Sprint(len(raw)) {
+		t.Fatalf("pieces = %v / %v, want %d / %d", m["pieces_total"], m["pieces_done"], len(raw), len(raw))
 	}
 	// 清理 hlsparts 断言（VOD 成功后临时目录移除）
 	if _, err := os.Stat(filepath.Join(dir, tk.Out) + ".hlsparts"); !os.IsNotExist(err) {

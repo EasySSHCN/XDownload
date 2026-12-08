@@ -1,4 +1,4 @@
-package scheduler
+﻿package scheduler
 
 import (
 	"crypto/aes"
@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"net/http"
 	"net/http/httptest"
+	"net/url"
 	"os"
 	"path/filepath"
 	"strings"
@@ -101,9 +102,9 @@ func TestSchedulerHLSEndToEnd(t *testing.T) {
 	if tk.State != StateDone {
 		t.Fatalf("state = %s err = %s", tk.State, tk.ErrMsg)
 	}
-	// 进度映射：Done/Total = 片数
-	if tk.Total != 3 || tk.Done != 3 {
-		t.Fatalf("pieces total=%d done=%d, want 3/3", tk.Total, tk.Done)
+	// 进度映射（R-20261207-012）：Done/Total = 分片字节累计（3×256B）
+	if tk.Total != 768 || tk.Done != 768 {
+		t.Fatalf("bytes total=%d done=%d, want 768/768", tk.Total, tk.Done)
 	}
 	got, err := os.ReadFile(filepath.Join(dir, tk.Out))
 	if err != nil {
@@ -203,6 +204,11 @@ func TestSchedulerHLSPauseResume(t *testing.T) {
 	if string(got) != string(raw) {
 		t.Fatalf("resumed output mismatch (%d vs %d bytes)", len(got), len(raw))
 	}
+	// R-20261207-012：续传重放字节计入——终态字节口径 = 拼接总长
+	//（修复前重放字节不计入，续传完成任务 completedLength 偏小）。
+	if tk.Total != int64(len(raw)) || tk.Done != int64(len(raw)) {
+		t.Fatalf("resumed bytes total=%d done=%d, want %d/%d", tk.Total, tk.Done, len(raw), len(raw))
+	}
 }
 
 // 直播上限：无 ENDLIST 清单在 LiveCap 截断后映射为 done + StatusText 提示。
@@ -290,5 +296,92 @@ func TestSchedulerHLSRestartKeepsKind(t *testing.T) {
 	got, _ := os.ReadFile(filepath.Join(dir, t2.Out))
 	if string(got) != string(raw) {
 		t.Fatalf("restart resume output mismatch (%d vs %d bytes)", len(got), len(raw))
+	}
+}
+
+// R-20261207-012 回归（T5 内测缺陷复现）：file:/// 本地 m3u8（EXT-X-ENDLIST）
+// 引用两个 1MB http 分片（httptest 服务）。修复前任务 done 后 tellStatus 的
+// totalLength/completedLength/pieces_total = 2（片粒度计数被当字节透出）。
+// rpc 层直接映射 Task 字段（rpc.go：totalLength=t.Total、completedLength=t.Done、
+// pieces_total/pieces_done 同源），故断言任务字段即等价断言 tellStatus：
+// 必须报分片字节累计 2097152/2097152，与磁盘产物、integrity 尺寸（分片拼接
+// 总长）一致。
+func TestSchedulerHLSTellStatusByteMetrics(t *testing.T) {
+	const segSize = 1 << 20 // 1MB，对齐 T5 现场（2×1MB 分片）
+	segs := make([][]byte, 2)
+	for i := range segs {
+		segs[i] = make([]byte, segSize)
+		for j := range segs[i] {
+			segs[i][j] = byte((i*131 + j*7) % 251)
+		}
+	}
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/seg0.ts":
+			w.Write(segs[0])
+		case "/seg1.ts":
+			w.Write(segs[1])
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	t.Cleanup(srv.Close)
+
+	dir := t.TempDir()
+	var pl strings.Builder
+	pl.WriteString("#EXTM3U\n#EXT-X-VERSION:3\n#EXT-X-TARGETDURATION:10\n#EXT-X-MEDIA-SEQUENCE:0\n")
+	fmt.Fprintf(&pl, "#EXTINF:10.0,\n%s/seg0.ts\n", srv.URL)
+	fmt.Fprintf(&pl, "#EXTINF:10.0,\n%s/seg1.ts\n", srv.URL)
+	pl.WriteString("#EXT-X-ENDLIST\n")
+	plPath := filepath.Join(dir, "local.m3u8")
+	if err := os.WriteFile(plPath, []byte(pl.String()), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	// Path 需带前导斜杠（/B:/...）：否则 URL.String() 生成 file://B:/...，
+	// 盘符 "B:" 被解析为 Host 而从 Path 丢失（Go net/url 语义）。
+	playlistURI := (&url.URL{Scheme: "file", Path: "/" + filepath.ToSlash(plPath)}).String()
+
+	s, err := New(t.TempDir(), 2)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer s.Shutdown()
+	tk, err := s.AddURI([]string{playlistURI}, dir, "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if tk.Kind != KindHLS {
+		t.Fatalf("kind = %q, want hls（file:// m3u8 后缀识别）", tk.Kind)
+	}
+	if err := s.Start(tk.ID); err != nil {
+		t.Fatal(err)
+	}
+	tk = settle(t, s, tk.ID)
+	if tk.State != StateDone {
+		t.Fatalf("state = %s err = %s", tk.State, tk.ErrMsg)
+	}
+
+	want := int64(2 * segSize) // 2097152 = tellStatus totalLength/completedLength 期望值
+	if tk.Total != want {
+		t.Fatalf("tellStatus totalLength = %d, want %d（分片总字节累计）", tk.Total, want)
+	}
+	if tk.Done != want {
+		t.Fatalf("tellStatus completedLength = %d, want %d（已完成分片字节）", tk.Done, want)
+	}
+	// 磁盘产物与口径一致（integrity 尺寸 = 分片拼接总长）
+	got, err := os.ReadFile(filepath.Join(dir, tk.Out))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if int64(len(got)) != want {
+		t.Fatalf("output size = %d, want %d（分片拼接总长）", len(got), want)
+	}
+	// 完整性校验尺寸同口径（后台异步，轮询指纹；超时仅提示不致命）
+	deadline := time.Now().Add(10 * time.Second)
+	for time.Now().Before(deadline) && tk.Fingerprint == nil {
+		time.Sleep(100 * time.Millisecond)
+	}
+	if tk.Fingerprint != nil && tk.Fingerprint.Size != want {
+		t.Fatalf("integrity fingerprint size = %d, want %d", tk.Fingerprint.Size, want)
 	}
 }
