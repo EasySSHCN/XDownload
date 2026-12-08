@@ -587,3 +587,22 @@
 - 2026-12-07 22:25:20 v1.4.2 发布流程完成 ✓（v1.4.2 / 官网 v1.5.3）
 - 2026-12-07 22:26:56 [lead] v1.4.2 收尾:src-1.4.2 tar 补产+官网补传(节点 8 正确跳过未产出项);池 R-20261207-008/009/010 流转完成发布 v1.4.2;体积关注:exe 24.2→30.1MB(MCP SDK+goja+三新包),超 GD 清单 20MB 参考线,体积瘦身批待立项
 - 2026-12-07 22:27:54 [lead] R-20261207-001~007 补流转完成发布 v1.4.2(交付物含发布物:001/002/004 PoC 与功能包内置、003/005 评估报告归档、006 CLI json 用户可感知、007 RPC 加固)
+- 2026-12-08 12:08:00 [dev-machine] v1.4.3 冒烟门禁: PASS
+- 2026-12-08 12:08:00 v1.4.3 OTA 清单生成（sha256=abc9e684168e…，url=官网直链）
+- 2026-12-08 12:08:01 v1.4.3 官网内容回写提示: R-20261207-011:fsutil/uriutil 共享包收敛双 cmd 同源缺陷;delete_task 有界重试修 Windows 句柄竞争;validateOut 拒保留设备名;NOTICES 确定性生成器替代 go-licenses;体积画像归因(30MB 基线,goja 扩展引擎占 19.5%)
+- 2026-12-08 12:08:01 v1.4.3 官网门禁(Local) FAIL: [G5] 历史行 = v1.4.2,v1.4.1,v1.4.0 ; [G6] main.js SOFTWARE_VERSION = v1.4.3 ; [G6] main.js SITE_VERSION = v1.5.4 ; [G6] site-updates.json current = 1.5.3（后台管理官网更新记录同步） ; [G6] site-updates 最新条目 ver = 1.5.4
+- 2026-12-08 12:08:49 v1.4.3 官网门禁(Local) PASS
+- 2026-12-08 12:09:10 v1.4.3 官网门禁(Local) PASS
+- 2026-12-08 12:18:12 [lead] v1.4.3 Windows CLI 内测完成(10 测试点,产物 sha abc9e684…):T1 headless 启动+端口 ✅、T2 鉴权三态(读接口 AuthRead 语义+写接口 unauthorized 拒)✅、T3 下载 SHA+integrity 双验 ✅、T4 CLI json 三形状+人话错误 ✅、T5 file:/// 本地 m3u8→HLS 拼接字节一致 ✅(发现 HLS totalLength 上报缺陷→R-20261207-012)、T6 webhook POST+on_error_cmd 双路真实触发 ✅、T7 ext onResolve 挂点=R-008 既定后续批边界(非缺陷)、T9 OTA 不误推 ✅、T10 aria2 方法族 ✅;内测 PASS,续跑发布
+- 2026-12-08 12:18:16 [dev-machine] v1.4.3 冒烟门禁: SKIPPED — 原因: 应急发布，人工负责
+- 2026-12-08 12:18:17 v1.4.3 OTA 清单生成（sha256=abc9e684168e…，url=官网直链）
+- 2026-12-08 12:18:18 v1.4.3 官网内容回写提示: R-20261207-011:fsutil/uriutil 共享包收敛双 cmd 同源缺陷;delete_task 有界重试修 Windows 句柄竞争;validateOut 拒保留设备名;NOTICES 确定性生成器替代 go-licenses;体积画像归因(30MB 基线,goja 扩展引擎占 19.5%)
+- 2026-12-08 12:18:18 v1.4.3 官网门禁(Local) PASS
+- 2026-12-08 12:20:30 v1.4.3 网关 OTA 清单部署完成（releases/versions/latest.json，纯 Manifest+Ed25519 清单签名，sig 线上验签通过）
+- 2026-12-08 12:20:36 v1.4.3 官网部署节点完成（远端备份后缀 .bak-202612081218）
+- 2026-12-08 12:20:49 v1.4.3 官网门禁(Remote) PASS
+- 2026-12-08 12:21:32 v1.4.3 GitHub Release 发布/补传完成
+- 2026-12-08 12:21:44 v1.4.3 Gitee Release 发布完成（id=1422412）
+- 2026-12-08 12:21:44 v1.4.3 需求池回写跳过（release-request.json 不存在）
+- 2026-12-08 12:21:44 v1.4.3 发布流程完成 ✓（v1.4.3 / 官网 v1.5.4）
+- 2026-12-08 12:22:21 [lead] v1.4.3 收尾:src-1.4.3 tar 补产(make-src-tar 泄漏门禁零混入)+节点 8 幂等补传双平台;池 R-20261207-011/R-20261205-003 流转完成发布 v1.4.3;PrevAppVersion 滚动 1.4.1→1.4.2(下次 G2/G5 判据)

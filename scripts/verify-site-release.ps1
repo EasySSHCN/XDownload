@@ -18,7 +18,7 @@ param(
     [Parameter(Mandatory=$true)][string]$SiteVersion,  # 官网语义化版本（不带 v）
     [ValidateSet('Local','Remote')][string]$Phase = 'Local',
     [string]$BaseUrl = 'https://xdownload.cn',
-    [string]$PrevAppVersion = '1.4.1'                 # 上一代 app 版本（G2 残留判据；随版本滚动 REL-20261202，G5 判据同源——v1.3.10 起为 1.3.9，此前从未滚动导致 v1.3.9 发布时 G5 碰巧 PASS）
+    [string]$PrevAppVersion = '1.4.2'                 # 上一代 app 版本（G2 残留判据；随版本滚动 REL-20261202，G5 判据同源——v1.3.10 起为 1.3.9，此前从未滚动导致 v1.3.9 发布时 G5 碰巧 PASS）
 )
 $ErrorActionPreference = 'Stop'
 $root = Split-Path (Split-Path $PSScriptRoot -Parent) -Parent
