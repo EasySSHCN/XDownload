@@ -27,6 +27,7 @@ import (
 	"github.com/xdownload/xdownload/internal/core/multiuri"
 	"github.com/xdownload/xdownload/internal/core/persist"
 	"github.com/xdownload/xdownload/internal/core/segmenter"
+	"github.com/xdownload/xdownload/internal/fsutil"
 	"github.com/xdownload/xdownload/internal/webhook"
 )
 
@@ -740,8 +741,11 @@ func (s *Scheduler) Remove(id string) error {
 		}
 	}
 	// R-20261205-007：HLS 任务删除时清掉分片临时目录（成品文件与 HTTP 同语义保留）。
+	// R-20261207-011 加固④：删除路径有界重试（internal/fsutil，5 次×200ms 递增）
+	// ——分片写入/校验收尾 goroutine 短暂持句柄时一次性 RemoveAll 会报 sharing
+	// violation 残留目录；仅删除路径使用，不影响其他 IO。
 	if t != nil && t.Kind == KindHLS && t.Out != "" {
-		os.RemoveAll(hls.TempDirFor(filepath.Join(t.Dir, t.Out)))
+		_ = fsutil.RemoveAllBounded(hls.TempDirFor(filepath.Join(t.Dir, t.Out)))
 	}
 	s.store.Remove(id)
 	s.store.Flush() // R-20261129-010：删除立即落盘

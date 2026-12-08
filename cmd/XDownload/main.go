@@ -31,9 +31,11 @@ import (
 	"github.com/xdownload/xdownload/internal/core/segmenter"
 	"github.com/xdownload/xdownload/internal/i18n"
 	"github.com/xdownload/xdownload/internal/rpc"
+	"github.com/xdownload/xdownload/internal/rpc/client"
 	"github.com/xdownload/xdownload/internal/sysutil"
 	"github.com/xdownload/xdownload/internal/ui"
 	"github.com/xdownload/xdownload/internal/update"
+	"github.com/xdownload/xdownload/internal/uriutil"
 	"github.com/xdownload/xdownload/internal/webhook"
 	"github.com/xdownload/xdownload/internal/webui"
 )
@@ -268,11 +270,6 @@ func mainRun() {
 	// URL 空判零行为（Notify 的 POST 段自身 no-op），按 URL!="" 门控会让"只配
 	// on_success_cmd/on_error_cmd 不配 URL"的下载后脚本永不执行。
 	sched.SetNotifier(webhook.New(cfg.Webhook))
-	// R-20261207-008 ③：扩展启动加载（扫描 <dataDir>/extensions/，author/name
-	// 白名单校验防路径穿越；单个扩展失败只记日志，不阻断启动）。
-	if n := loadExtensions(dataDir, logf); n > 0 {
-		logf("ext: 启动加载扩展 %d 个", n)
-	}
 	// BT/磁力子系统（桌面模式启用；失败不阻断 HTTP 引擎）
 	btDataDir := dataDir
 	if cacheDir != "" {
@@ -294,33 +291,12 @@ func mainRun() {
 	}
 	defer sched.Shutdown()
 
-	if *add != "" {
-		uris := splitLines(*add)
-		// GD-09（R-20261205-013）beta-1 修复：本地 .torrent/.m3u8 参数先规范化为
-		// file:// URI（与 CLI add 子命令同规则），已有运行实例时经 RPC 转发由
-		// 主实例接管——此前任务加进调用进程自建引擎（隐形进程下载到完才退出，
-		// 主实例无感知），双击接管语义断裂。
-		for i := range uris {
-			uris[i] = normalizeAddURI(uris[i])
-		}
-		if c := cliTryConnect(); c != nil {
-			if _, ferr := c.AddUri(uris, *dir, ""); ferr == nil {
-				return // 转发成功：主实例接管，本进程即退
-			}
-		}
-		t, err := sched.AddURI(uris, *dir, "")
-		if err != nil {
-			fatal("add: %v", err)
-		}
-		sched.Start(t.ID)
-		if isSingleInstanceCall() {
-			// invoked standalone: keep running until the task settles
-			for sched.Get(t.ID).State == scheduler.StateRunning ||
-				sched.Get(t.ID).State == scheduler.StateProbing {
-				time.Sleep(500 * time.Millisecond)
-			}
-			return
-		}
+	// R-20261207-011 加固⑧：--add 单实例转发早退裁决与扩展装载时序收敛到
+	// addEarlyAndExt——短命 CLI 进程（转发成功/单实例调用任务收敛）在扩展
+	// 装载点之前退出，免编译全部扩展（此前 loadExtensions 位于 --add 早退
+	// 之前，goja 引擎编译对每次双击接管都是纯开销）。
+	if addEarlyAndExt(sched, *add, *dir, dataDir, logf, cliTryConnect, loadExtensions) {
+		return
 	}
 
 	token := loadOrCreateToken(dataDir)
@@ -1199,6 +1175,60 @@ func splitLines(s string) []string {
 // isSingleInstanceCall reports whether this process should exit after the
 // add finishes (no prior instance owned the RPC port).
 func isSingleInstanceCall() bool {
+	return false
+}
+
+// addEarlyAndExt —— --add 单实例转发早退裁决 + 扩展启动装载（R-20261207-011
+// 加固⑧时序收敛，两步 MUST 同序：先裁决、后装载）。
+//
+// 返回 true = 进程应立即退出：
+//   - 已有运行实例且转发成功：主实例接管任务，本进程即退（短命 CLI 进程，
+//     不装载扩展——goja 引擎编译对每次双击接管都是纯开销）；
+//   - 单实例调用（双击 .torrent/.m3u8 独立启动）：本进程下载至任务收敛后
+//     退出，同样不装载扩展。
+//
+// 返回 false = 继续完整常驻启动（GUI/headless 服务模式，或 --add 直连无
+// 实例的常驻形态），此时装载扩展——对常驻路径与旧序完全一致（GD-09 修复
+// 沿用：本地 .torrent/.m3u8 参数先经 uriutil.NormalizeAddURI 规范化为
+// file:// URI，已有实例经 RPC 转发）。tryConnect/loadExt 注入便于单测
+// （生产传 cliTryConnect/loadExtensions）。
+func addEarlyAndExt(sched *scheduler.Scheduler, add, dir, dataDir string,
+	logf func(string, ...any),
+	tryConnect func() *client.Client,
+	loadExt func(string, func(string, ...any)) int) bool {
+
+	if add != "" {
+		uris := splitLines(add)
+		for i := range uris {
+			uris[i] = uriutil.NormalizeAddURI(uris[i])
+		}
+		if tryConnect != nil {
+			if c := tryConnect(); c != nil {
+				if _, ferr := c.AddUri(uris, dir, ""); ferr == nil {
+					return true // 转发成功：主实例接管，本进程即退（扩展装载被跳过）
+				}
+			}
+		}
+		t, err := sched.AddURI(uris, dir, "")
+		if err != nil {
+			fatal("add: %v", err)
+		}
+		sched.Start(t.ID)
+		if isSingleInstanceCall() {
+			// invoked standalone: keep running until the task settles
+			for sched.Get(t.ID).State == scheduler.StateRunning ||
+				sched.Get(t.ID).State == scheduler.StateProbing {
+				time.Sleep(500 * time.Millisecond)
+			}
+			return true
+		}
+	}
+	// R-20261207-008 ③：扩展启动装载（加固⑧后仅常驻启动路径触达；扫描
+	// <dataDir>/extensions/，author/name 白名单校验防路径穿越；单个扩展失败
+	// 只记日志，不阻断启动）。
+	if n := loadExt(dataDir, logf); n > 0 {
+		logf("ext: 启动加载扩展 %d 个", n)
+	}
 	return false
 }
 

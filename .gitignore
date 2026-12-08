@@ -18,3 +18,6 @@ reqpool/
 
 # graft's local graph cache — regenerable, not committed (run `graft build`).
 /graft/
+
+# Python bytecode cache（tools/gen-notices.py 被导入时生成）— regenerable, not committed.
+__pycache__/

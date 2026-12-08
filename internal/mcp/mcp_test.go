@@ -295,6 +295,10 @@ func TestTaskLifecycleHappyPath(t *testing.T) {
 	// 有界轮询 Fingerprint 落定 = integrity.SHA256File 已返回 = 句柄已关闭
 	//（scheduler.go 校验先读后置字段的实现保证）。修法参照终审在
 	// rpc/taskstatus_sha_test.go 的同款有界轮询。
+	// R-20261207-011 加固④后生产侧已是 fsutil.RemoveFileBounded 有界重试
+	//（5 次 × 200ms 递增，覆盖句柄竞争窗口）；本步轮询保留为双保险，让断言
+	// 不依赖退避时序。真实句柄竞争下重试删除成功的回归线见
+	// internal/fsutil.TestRemoveFileBoundedHeldHandle。
 	fpDeadline := time.Now().Add(20 * time.Second)
 	for time.Now().Before(fpDeadline) {
 		if tk := sched.Get(created.GID); tk != nil && tk.Fingerprint != nil && tk.Fingerprint.SHA256 != "" {

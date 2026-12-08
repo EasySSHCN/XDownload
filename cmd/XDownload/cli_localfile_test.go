@@ -22,6 +22,7 @@ import (
 	"github.com/xdownload/xdownload/internal/core/scheduler"
 	"github.com/xdownload/xdownload/internal/rpc"
 	"github.com/xdownload/xdownload/internal/rpc/client"
+	"github.com/xdownload/xdownload/internal/uriutil"
 )
 
 // TestNormalizeAddURILocalFile 本地存在的 .m3u8/.torrent 必须产出三斜杠
@@ -32,7 +33,7 @@ func TestNormalizeAddURILocalFile(t *testing.T) {
 	if err := os.WriteFile(pl, []byte("#EXTM3U\n#EXT-X-ENDLIST\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	got := normalizeAddURI(pl)
+	got := uriutil.NormalizeAddURI(pl)
 	if !strings.HasPrefix(got, "file:///") {
 		t.Fatalf("本地 m3u8 必须产出 file:/// 三斜杠形态，得到 %q", got)
 	}
@@ -48,7 +49,7 @@ func TestNormalizeAddURILocalFile(t *testing.T) {
 	if err := os.WriteFile(spaced, []byte("#EXTM3U\n#EXT-X-ENDLIST\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	got2 := normalizeAddURI(spaced)
+	got2 := uriutil.NormalizeAddURI(spaced)
 	if !strings.HasPrefix(got2, "file:///") {
 		t.Fatalf("含空格/中文路径必须仍为三斜杠形态，得到 %q", got2)
 	}
@@ -63,8 +64,8 @@ func TestNormalizeAddURIPassthrough(t *testing.T) {
 		filepath.Join(t.TempDir(), "missing.m3u8"), // 不存在 → 原样交给服务端报错
 		"", "plain.txt",
 	} {
-		if got := normalizeAddURI(raw); got != raw {
-			t.Fatalf("normalizeAddURI(%q) = %q，应原样返回", raw, got)
+		if got := uriutil.NormalizeAddURI(raw); got != raw {
+			t.Fatalf("uriutil.NormalizeAddURI(%q) = %q，应原样返回", raw, got)
 		}
 	}
 }
@@ -116,7 +117,7 @@ func TestRPCAddLocalPlaylistIntegration(t *testing.T) {
 	defer ts.Close()
 
 	c := client.New(ts.URL+"/jsonrpc", "itoken")
-	uri := normalizeAddURI(local) // CLI add 的规范化点（本批修复处）
+	uri := uriutil.NormalizeAddURI(local) // CLI add 的规范化点（本批修复处）
 	if !strings.HasPrefix(uri, "file:///") {
 		t.Fatalf("规范化结果应为三斜杠 file URI: %q", uri)
 	}

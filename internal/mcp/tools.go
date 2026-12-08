@@ -9,6 +9,7 @@ import (
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 	"github.com/xdownload/xdownload/internal/core/scheduler"
+	"github.com/xdownload/xdownload/internal/fsutil"
 	"golang.org/x/net/http/httpguts"
 )
 
@@ -259,7 +260,12 @@ func registerTools(s *mcp.Server, sched *scheduler.Scheduler) {
 				res.FilesError = fmt.Sprintf("输出路径 %q 越出保存目录，跳过文件删除", dst)
 				return nil, res, nil
 			}
-			if err := os.Remove(dst); err == nil {
+			// R-20261207-011 加固④：有界重试删除（5 次×200ms 递增退避）——
+			// 任务 done 后后台 SHA256 校验（P5 时序：Done 先于 Verified）可能仍
+			// 持文件句柄，Windows 下一次性 os.Remove 报 sharing violation，
+			// 此前直接落 FilesError（用户"连文件删除"在最常见的"刚完成就删"
+			// 时序下失败）。NotExist 立即透传（视为已删净，不烧重试预算）。
+			if err := fsutil.RemoveFileBounded(dst); err == nil {
 				res.FilesDeleted = true
 			} else if !os.IsNotExist(err) {
 				res.FilesError = fmt.Sprintf("删除文件 %s 失败: %v", dst, err)
@@ -349,7 +355,11 @@ func pathContained(dir, path string) bool {
 }
 
 // validateOut 校验 create_task 的 out 参数为纯文件名（R-20261207-008 ⑤）：
-// 禁路径分隔符/盘符/父目录分量，防 out 携带 ../ 或绝对路径把产物写越出下载目录。
+// 禁路径分隔符/盘符/父目录分量，防 out 携带 ../ 或绝对路径把产物写越出下载目录；
+// R-20261207-011 加固⑤：补拒 Windows 保留设备名（CON/NUL/COM1-9/LPT1-9 等，
+// 含 CON.txt 带扩展名形态——out=NUL 会静默丢数据、COM1 写串口）与末尾点/
+// 空格（Win32 剥离语义落盘名与请求名不一致）。保留名裁定与 cmd/XDownload
+// extload.go validExtID 共用 internal/fsutil 单一来源。
 // 空串合法（由 URL/服务端推导默认名）。
 func validateOut(out string) error {
 	if out == "" {
@@ -362,6 +372,9 @@ func validateOut(out string) error {
 	switch out {
 	case ".", "..":
 		return fmt.Errorf("非法输出文件名 %q", out)
+	}
+	if fsutil.IsWindowsReservedName(out) || fsutil.HasWindowsProhibitedTail(out) {
+		return fmt.Errorf("非法输出文件名 %q（Windows 保留设备名或末尾点/空格不可用作文件名）", out)
 	}
 	return nil
 }

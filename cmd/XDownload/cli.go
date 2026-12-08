@@ -24,6 +24,7 @@ import (
 	"github.com/xdownload/xdownload/internal/config"
 	"github.com/xdownload/xdownload/internal/rpc/client"
 	"github.com/xdownload/xdownload/internal/sysutil"
+	"github.com/xdownload/xdownload/internal/uriutil"
 )
 
 // CLI 专属 flag（R-013 ②：文件关联注册/注销）。
@@ -281,7 +282,7 @@ func cliAdd(c *client.Client, args []string) error {
 	}
 	uris := make([]string, 0, len(args))
 	for _, a := range args {
-		uris = append(uris, normalizeAddURI(a))
+		uris = append(uris, uriutil.NormalizeAddURI(a))
 	}
 	gid, err := c.AddUri(uris, flagString("dir"), "")
 	if err != nil {
@@ -292,35 +293,6 @@ func cliAdd(c *client.Client, args []string) error {
 	// gh 对标脚本化约定：末行输出纯 gid（脚本可 `gid=$(xdownload add URL | tail -1)` 直接捕获）
 	fmt.Println(gid)
 	return nil
-}
-
-// normalizeAddURI 单个参数规范化：存在的本地 .torrent/.m3u8 文件 → file:// URI。
-func normalizeAddURI(raw string) string {
-	p := strings.Trim(raw, `"`)
-	if p == "" || strings.Contains(p, "://") || strings.HasPrefix(strings.ToLower(p), "magnet:") {
-		return raw // URL/磁力直传
-	}
-	ext := strings.ToLower(filepath.Ext(p))
-	if ext != ".torrent" && ext != ".m3u8" {
-		return raw
-	}
-	if st, err := os.Stat(p); err != nil || st.IsDir() {
-		return raw // 不存在/是目录 → 原样交给服务端报错
-	}
-	abs, err := filepath.Abs(p)
-	if err != nil {
-		return raw
-	}
-	// 必须生成 RFC 8089 三斜杠形态 file:///C:/x（host 为空、path 带前导 /）。
-	// url.URL{Path:"C:/x"} 会拼出 file://C:/x：服务端 url.Parse 回读时盘符变成
-	// host、路径丢失盘符，hls.fetchBytes 只认 u.Path → 读不到文件。含空格/中文
-	// 路径由 String() 做 percent-escape（R-20261207-008 ①，与 cmd/xd-tools
-	// 终审修法同款）。
-	slash := filepath.ToSlash(abs)
-	if !strings.HasPrefix(slash, "/") {
-		slash = "/" + slash
-	}
-	return (&url.URL{Scheme: "file", Path: slash}).String()
 }
 
 // cliTasks 全量任务表（活动中/暂停/已结束 三段）。

@@ -46,7 +46,8 @@ func TestCreateTaskHeaderAndOutPassedThrough(t *testing.T) {
 }
 
 // TestCreateTaskOutValidation out 白名单：纯文件名放行；路径分隔符/盘符/
-// 父目录分量一律拒绝（Agent 直连面防 out 越下载目录写文件）。
+// 父目录分量/Windows 保留设备名/末尾点空格一律拒绝（Agent 直连面防 out
+// 越下载目录写文件；out=NUL 会静默丢数据、COM1 写串口——加固⑤回归线）。
 func TestCreateTaskOutValidation(t *testing.T) {
 	_, _, cs := newTestServer(t)
 	for _, bad := range []string{
@@ -57,6 +58,13 @@ func TestCreateTaskOutValidation(t *testing.T) {
 		`C:\tmp\x.mp4`, // 盘符路径
 		"C:x.mp4",      // 盘符相对
 		"..",           // 父目录分量本身
+		"CON",          // Windows 保留设备名（加固⑤）
+		"NUL",          // 同上（out=NUL 静默丢数据）
+		"con.txt",      // 保留名带扩展名形态（Win32 按首点前主名判定）
+		"Com1",         // 大小写不敏感
+		"LPT3.log",     // LPT 系保留名
+		"x.mp4.",       // 末尾点（Win32 剥离语义改写落盘名）
+		"x.mp4 ",       // 末尾空格（同上）
 	} {
 		msg := callToolErr(t, cs, "create_task", map[string]any{
 			"uri": "http://example.invalid/f.bin", "out": bad, "pause": true})
@@ -78,12 +86,13 @@ func TestValidateOutUnit(t *testing.T) {
 	if err := validateOut(""); err != nil {
 		t.Fatalf("空 out 应合法（推导默认名）: %v", err)
 	}
-	for _, bad := range []string{"..", ".", "x/y", `x\y`, "C:x", "/x"} {
+	for _, bad := range []string{"..", ".", "x/y", `x\y`, "C:x", "/x",
+		"CON", "NUL", "nul.txt", "COM9", "lpt1.bar", "name.", "name "} {
 		if err := validateOut(bad); err == nil {
 			t.Fatalf("validateOut(%q) 应拒绝", bad)
 		}
 	}
-	for _, ok := range []string{"movie.mp4", "中文 v2.zip", "a.b.c.bin"} {
+	for _, ok := range []string{"movie.mp4", "中文 v2.zip", "a.b.c.bin", "conmovie.mp4", ".hidden"} {
 		if err := validateOut(ok); err != nil {
 			t.Fatalf("validateOut(%q) 应放行: %v", ok, err)
 		}

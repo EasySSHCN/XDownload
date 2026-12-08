@@ -12,8 +12,11 @@ package main
 //
 // 分层口径：internal/ext 的 ParseManifest 只管 manifest 结构合法（author/name
 // 非空即可，引擎本身不拼路径）；"哪些字符能进存储路径"是接线层的职责，故
-// validExtID 留在本文件，manifest 解析则复用 ext.ParseManifest——不另立一份
+// 白名单字符集留在本文件，manifest 解析则复用 ext.ParseManifest——不另立一份
 // 只认 name/author 的私有结构体去和权威 schema 抢漂移。
+//
+// Windows 保留设备名判定已收敛到 internal/fsutil 单一来源（R-20261207-011
+// 加固⑤，与 internal/mcp validateOut 共用裁定），本文件不再私有一份 map。
 //
 // 注意：author/name 白名单校验在调用层（接线层）完成，internal/ext 包零改动。
 
@@ -23,23 +26,16 @@ import (
 	"strings"
 
 	"github.com/xdownload/xdownload/internal/ext"
+	"github.com/xdownload/xdownload/internal/fsutil"
 )
 
 // extEngine 进程级扩展运行引擎（启动加载一次；后续挂点批次直接取用）。
 var extEngine *ext.Engine
 
-// windowsReservedNames Windows 保留设备名（不分大小写；可带扩展名，如 CON.txt）。
-var windowsReservedNames = map[string]bool{
-	"con": true, "prn": true, "aux": true, "nul": true,
-	"com1": true, "com2": true, "com3": true, "com4": true, "com5": true,
-	"com6": true, "com7": true, "com8": true, "com9": true,
-	"lpt1": true, "lpt2": true, "lpt3": true, "lpt4": true, "lpt5": true,
-	"lpt6": true, "lpt7": true, "lpt8": true, "lpt9": true,
-}
-
 // validExtID 扩展标识白名单（终审 A3 路径安全校验）：仅允许字母数字与 . _ -
 // （分隔符、盘符、空白、Win32 非法字符由白名单字符集天然排除），且不得为
-// "." / ".."、Windows 保留设备名、末尾为点（Win32 剥离语义会静默改写目录名）。
+// "." / ".."、Windows 保留设备名（internal/fsutil 单一来源，含 CON.txt 形态）、
+// 末尾为点/空格（Win32 剥离语义会静默改写目录名）。
 // name/author 任一不过即拒绝装载，绝不进路径推导。
 func validExtID(part string) bool {
 	if part == "" || part == "." || part == ".." {
@@ -52,14 +48,10 @@ func validExtID(part string) bool {
 			return false
 		}
 	}
-	if strings.HasSuffix(part, ".") {
+	if fsutil.HasWindowsProhibitedTail(part) {
 		return false
 	}
-	base := strings.ToLower(part)
-	if i := strings.IndexByte(base, '.'); i > 0 {
-		base = base[:i]
-	}
-	return !windowsReservedNames[base]
+	return !fsutil.IsWindowsReservedName(part)
 }
 
 // logWriter 把扩展引擎的行式输出（console.log 等）接进主程序日志

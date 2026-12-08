@@ -20,6 +20,7 @@ import (
 
 	"github.com/xdownload/xdownload/internal/core/hls"
 	"github.com/xdownload/xdownload/internal/rpc/client"
+	"github.com/xdownload/xdownload/internal/uriutil"
 )
 
 // registerFlagsOnce 测试二进制不执行 main()，全局 flag 需显式注册。
@@ -470,7 +471,7 @@ func TestNormalizeAddURILocalFile(t *testing.T) {
 	if err := os.WriteFile(local, []byte("#EXTM3U\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	uri := normalizeAddURI(local)
+	uri := uriutil.NormalizeAddURI(local)
 	u, err := url.Parse(uri)
 	if err != nil {
 		t.Fatalf("file URI 不可解析: %v", err)
@@ -487,7 +488,7 @@ func TestNormalizeAddURILocalFile(t *testing.T) {
 	}
 	// URL / 磁力 / 不存在的路径原样透传
 	for _, passthrough := range []string{"https://x/pl.m3u8", "magnet:?xt=urn:btih:1", filepath.Join(dir, "missing.m3u8")} {
-		if got := normalizeAddURI(passthrough); got != passthrough {
+		if got := uriutil.NormalizeAddURI(passthrough); got != passthrough {
 			t.Fatalf("应原样透传 %q，得到 %q", passthrough, got)
 		}
 	}
@@ -514,7 +515,7 @@ func TestNormalizeAddURIEndToEndWithHLS(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	uri := normalizeAddURI(local)
+	uri := uriutil.NormalizeAddURI(local)
 	dst := filepath.Join(root, "out.ts")
 	if err := hls.Download(context.Background(), uri, dst, hls.Options{Retries: 0}); err != nil {
 		t.Fatalf("HLS 引擎读取本地清单失败: %v (uri=%s)", err, uri)

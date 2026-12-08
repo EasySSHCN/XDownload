@@ -11,7 +11,6 @@ import (
 	"errors"
 	"flag"
 	"fmt"
-	"net/url"
 	"os"
 	"path/filepath"
 	"strconv"
@@ -20,6 +19,7 @@ import (
 
 	"github.com/xdownload/xdownload/internal/config"
 	"github.com/xdownload/xdownload/internal/rpc/client"
+	"github.com/xdownload/xdownload/internal/uriutil"
 )
 
 // rpcSubcommands 子命令清单（usage 展示与白名单判定共用）。
@@ -197,7 +197,7 @@ func rpcAdd(format string, c *client.Client, args []string) (map[string]any, err
 	}
 	uris := make([]string, 0, len(args))
 	for _, a := range args {
-		uris = append(uris, normalizeAddURI(a))
+		uris = append(uris, uriutil.NormalizeAddURI(a))
 	}
 	gid, err := c.AddUri(uris, flagLookupValue("dir"), flagLookupValue("out"))
 	if err != nil {
@@ -210,34 +210,6 @@ func rpcAdd(format string, c *client.Client, args []string) (map[string]any, err
 		fmt.Println(gid)
 	}
 	return map[string]any{"gid": gid, "uris": len(uris)}, nil
-}
-
-// normalizeAddURI 单个参数规范化：存在的本地 .torrent/.m3u8 文件 → file:// URI。
-func normalizeAddURI(raw string) string {
-	p := strings.Trim(raw, `"`)
-	if p == "" || strings.Contains(p, "://") || strings.HasPrefix(strings.ToLower(p), "magnet:") {
-		return raw // URL/磁力直传
-	}
-	ext := strings.ToLower(filepath.Ext(p))
-	if ext != ".torrent" && ext != ".m3u8" {
-		return raw
-	}
-	if st, err := os.Stat(p); err != nil || st.IsDir() {
-		return raw // 不存在/是目录 → 原样交给服务端报错
-	}
-	abs, err := filepath.Abs(p)
-	if err != nil {
-		return raw
-	}
-	// 必须生成 RFC 8089 三斜杠形态 file:///C:/x（host 为空、path 带前导 /）。
-	// url.URL{Path:"C:/x"} 会拼出 file://C:/x：服务端 url.Parse 回读时盘符变成
-	// host、路径丢失盘符，hls.fetchBytes 只认 u.Path → 读不到文件。含空格/中文
-	// 路径由 String() 做 percent-escape（R-20261207 终审修复）。
-	slash := filepath.ToSlash(abs)
-	if !strings.HasPrefix(slash, "/") {
-		slash = "/" + slash
-	}
-	return (&url.URL{Scheme: "file", Path: slash}).String()
 }
 
 // rpcTasks 全量任务表（活动中/暂停/已结束 三段）。
