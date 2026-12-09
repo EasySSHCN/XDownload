@@ -7,11 +7,11 @@
         "material": {
           "certpath": "C:\\Users\\ZhenAn\\.ohos\\config\\default_harmony_t0oIkmi-APWT0sBzatwjs9ixu1ryttZCu_aU0AvtVS8=.cer",
           "keyAlias": "debugKey",
-          "keyPassword": "0000001BEDF1637FBFF7FF2265A3348E62D43A851E75C53EFFC80CD60E49956505EF688B80C7BAAE45BC39",
+          "keyPassword": "0000001B8BC7CF90BA0659EF4711C9E1ABD888DFA2BCFC4F07C980784ED4199373D1BCC5021334DB446167",
           "profile": "C:\\Users\\ZhenAn\\.ohos\\config\\default_harmony_t0oIkmi-APWT0sBzatwjs9ixu1ryttZCu_aU0AvtVS8=.p7b",
           "signAlg": "SHA256withECDSA",
           "storeFile": "C:\\Users\\ZhenAn\\.ohos\\config\\default_harmony_t0oIkmi-APWT0sBzatwjs9ixu1ryttZCu_aU0AvtVS8=.p12",
-          "storePassword": "0000001B0190804A57879A33F681BC0F9FF82954B1D399C2A50B1F17E0765C9916725294F1A0A5EE740918"
+          "storePassword": "0000001BB97CDDB2C406BEE2CE5051ACFBFC390731BF1D540CAA9E6BAD9ACA581255A7409BB3FDF72157DF"
         }
       },
       {
@@ -31,7 +31,7 @@
     "products": [
       {
         "name": "default",
-        "signingConfig": "release",
+        "signingConfig": "default",
         "compatibleSdkVersion": "5.1.1(19)",
         "targetSdkVersion": "5.1.1(19)",
         "runtimeOS": "HarmonyOS"
