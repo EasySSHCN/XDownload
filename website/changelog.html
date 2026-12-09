@@ -31,7 +31,7 @@
     <div class="nav-inner">
       <a class="logo" href="index.html" aria-label="XDownload 首页">
         <img src="assets/img/icon.png" width="30" height="30" alt="" style="display:block;border-radius:7px;">
-        XDownload <span class="ver-badge" data-version>v1.4.5</span>
+        XDownload <span class="ver-badge" data-version>v1.4.8</span>
       </a>
       <button class="nav-toggle" aria-label="打开菜单" aria-expanded="false">
         <span></span><span></span><span></span>
@@ -61,12 +61,39 @@
   <section class="page-header">
     <div class="container">
       <h1>更新日志</h1>
-      <p class="section-desc">当前版本 <strong data-version>v1.4.5</strong>：Windows x64 绿色单文件（约 24.2 MB），其他平台规划中，发布节奏以本页与更新日志为准。构建方法见 <a href="contributing.html">参与贡献</a>。</p>
+      <p class="section-desc">当前版本 <strong data-version>v1.4.8</strong>：Windows x64 绿色单文件（约 30.1 MB），其他平台规划中，发布节奏以本页与更新日志为准。构建方法见 <a href="contributing.html">参与贡献</a>。</p>
     </div>
   </section>
 
 <section class="section">
     <div class="container">
+<div class="release">
+  <div class="release">
+  <h3>v1.4.8 <span class="date">2026-12-09</span></h3>
+  <ul>
+    <li><strong>体验:升级横幅实时进度</strong>——点击「立即升级」后横幅实时显示下载进度条与阶段提示(下载 %/MB/速度、SHA-256+Ed25519 校验、替换、重启、失败原因),独立轮询通道不再受同步请求阻塞(R-20261209-002)。</li>
+    <li><strong>安全:OTA 换钥平稳过渡分流</strong>——网关按客户端版本回发对应签名清单,v1.3.2~v1.4.5 存量经 v1.4.6 两跳自动收敛至新版(R-20261209-001 桥接已上线验证)。</li>
+    <li><strong>工程:服务端网关一体发布</strong>——升级服务与官网同仓同版,发布流水线一并携带。</li>
+  </ul>
+</div>
+
+<h3>v1.4.7 <span class="date">2026-12-09</span></h3>
+  <ul>
+    <li><strong>安全:换钥收敛版(P0 换钥收敛)</strong>——包签名切换新 Ed25519 私钥,客户端信任集收敛为单一新公钥(泄漏旧钥信任移除,R-20261208-001 完成);旧版客户端 ≤1.4.5 停更,存量 v1.4.6 双公钥过渡客户端无缝升级。</li>
+    <li><strong>安全:历史泄漏源全量下架</strong>——历史泄漏 src tar 19 包全量下架(/root/leaked-src-tars-20261209/ 归档),消除旧钥时代签名产物残留。</li>
+    <li><strong>工程:单仓迁移稳定运行首版</strong>——单仓 monorepo 布局下首个稳定发布,继承 v1.4.6 全部能力(双公钥过渡/单仓迁移/下载核心)。</li>
+  </ul>
+</div>
+
+<div class="release">
+  <h3>v1.4.6 <span class="date">2026-12-08</span></h3>
+  <ul>
+    <li><strong>安全:P0 换钥过渡版(多公钥验签)</strong>——客户端内置新旧双公钥验签(R-20261208-001 包签名私钥泄漏应急换钥),过渡期新旧两代签名包均可通过校验,存量客户端升级链路不断。</li>
+    <li><strong>工程:单仓迁移后首版</strong>——仓库结构工程化:单仓 monorepo + 类别专用目录 + 泄漏门禁加固,发布流水线随仓库布局同步上提。</li>
+    <li><strong>继承:v1.4.5 全部下载核心能力</strong>——HLS 多暂停恢复不再重复取回、aria2 状态值标准化、蓝奏云解析扩展试点完整保留。</li>
+  </ul>
+</div>
+
 <div class="release">
   <h3>v1.4.5 <span class="date">2026-12-08</span></h3>
   <ul>
@@ -755,7 +782,7 @@
     </div>
   </footer>
 
-  <script src="assets/js/main.js?v=51"></script>
+  <script src="assets/js/main.js?v=53"></script>
 <script>
 /* FILEDL-CARDS：SHA256 卡片复制按钮；data-sha-value 预填发布清单值，清单可用时以清单为准 */
 (function () {
@@ -833,7 +860,8 @@
             body: JSON.stringify({ file: file, ticket: ticket || '' }) })
           .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
           .then(function (j) {
-            if (!j || !j.ok || !j.url || String(j.url).indexOf('/API/download?token=') !== 0) throw new Error('bad token');
+            /* DL-CASE-FIX-20261209：大小写不敏感校验（对齐 download.html/en，token.php 实际返回小写 /api/） */
+            if (!j || !j.ok || !j.url || !/^\/api\/download\?token=/i.test(String(j.url))) throw new Error('bad token');
             window.location.href = j.url;
           })
           .catch(function () { fail(a); });

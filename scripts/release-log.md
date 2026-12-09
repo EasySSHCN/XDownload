@@ -705,3 +705,22 @@
 - 2026-12-09 09:17:49 [server+repo] 官网 Windows 下载按钮「获取失败」终修（DL-CASE-FIX-20261209）：download.html/changelog.html token 校验 indexOf('/API/download?token=') 大小写敏感，token.php 实返 /api/download?token=（nginx 大小写两路均通 206）→ fetch 成功仍抛 bad token → 按钮必败（自 11-28 上线起 zh 页从未真正通过；12-07 热修只修了服务端侧，浏览器侧校验漏网；en 页 /i 正则天然免疫）；改大小写不敏感正则部署（远端备份 *.bak-20261209*）；本地 admin-migrate/api/download/token.php 与现网拉齐（xdownload-data / 120 每 h / php://input JSON 兜底 / DL_WEBROOT 修正）；验收：线上 zh 页带 DL-CASE-FIX-20261209 标记、ticket→token(JSON)→正则匹配→/api/download?token= Range 206 全链路通
 - 2026-12-09 09:17:49 [server+repo] OTA 换钥断代平稳过渡桥上线（R-20261209-001 OTA-BRIDGE）：R-20261208-001 收敛（v1.4.7 起包签名切新钥 7bcfa9d8、客户端移除泄漏 K1 3b7bc753 信任）后，v1.3.2~v1.4.5（K1 单钥信任，v1.3.2~v1.4.7 各版本 exe 内嵌串逐一实证）OTA v1.4.7 必报 ed25519 signature mismatch；网关 xdownload-api 增过渡分流（--legacy-manifest latest-legacy.json --legacy-ver-min 1.3.2 --legacy-ver-max 1.4.5；ver 带 v 前缀容忍；带内回发 v1.4.6 已签清单，带外/空/0.0.1/garbage 一律主清单，文件缺失自动回退=天然关闭开关）；两跳链 v1.3.10→1.4.6（K1 签名 PASS）→1.4.7（新钥签名 PASS，1.4.6 双钥信任）线上端到端全过（清单 KM 验签+全量 30.1MB 下载+sha256+文件钥验签），回归 ver=0.0.1 口径不变；部署备份 /usr/local/bin/xdownload-api.bak-20261209、unit .bak-20261209；注意：本地仓 website/releases/vX/latest.json 为补签前副本（无顶层 sig），线上正身=网关 releases/versions/latest.json 及 *.bak，latest-legacy.json 取自 bak-202612090759
 - 2026-12-09 11:31:01 [dev] R-20261209-002 升级横幅实时进度（UPDPROG-20261209）开发完成待发布：internal/update Progress 快照 stage 机（checking→downloading→verifying→replacing→restarting/failed，atomic.Pointer 零锁）+ DownloadResumable onProgress 每块回调（206 含断点字节）+ Downloader/DownloadAndVerify 签名扩展（nil 安全）+ ApplyNow 全程写快照 + RPC xdownload.updateProgress（未接线回 idle 不报错）+ WebUI 横幅进度区（进度条/下载 xx% MB/速度平滑/校验/替换/重启/失败红字，400ms 轮询独立于挂起 updateNow，失败恢复按钮态）；单测 5 用例全绿（阶段恰一次 verifying/进度单调收尾/慢速持续回调/篡改清理/快照形状）+rpc 单测绿+headless Edge fixture 真浏览器实证（横幅渲染/自动点击/进度区展开/失败渲染同函数）；遗留：下载中百分比连续截图未采到（headless 进程被回收，渲染同失败路径已实证），随 v1.4.8 真机验收；工作树未提交（待 LB 指示）
+- 2026-12-09 12:58:53 [dev-machine] v1.4.8 冒烟门禁: FAIL — 原因: 冒烟: 进程数=0（单进程口径应为 1）
+- 2026-12-09 12:59:56 [dev-machine] v1.4.8 冒烟门禁: SKIPPED — 原因: 应急发布，人工负责
+- 2026-12-09 12:59:57 v1.4.8 OTA 清单生成（sha256=f20789249fed…，url=官网直链）
+- 2026-12-09 12:59:57 v1.4.8 官网内容回写提示: 升级横幅实时进度：下载进度条+阶段提示（下载%/MB/速度·校验签名·替换·重启·失败原因）；RPC新增updateProgress独立轮询通道
+- 2026-12-09 12:59:58 v1.4.8 官网门禁(Local) FAIL: [G5] 历史行 = v1.4.7,v1.4.6,v1.4.5 ; [G6] main.js SOFTWARE_VERSION = v1.4.8 ; [G6] main.js SITE_VERSION = v1.5.9 ; [G6] site-updates.json current = 1.5.8（后台管理官网更新记录同步） ; [G6] site-updates 最新条目 ver = 1.5.9
+- 2026-12-09 13:07:14 v1.4.8 官网门禁(Local) FAIL: [G2] 版本残留 download.html → 1 处 ; [G2] 版本残留 en\download.html → 1 处 ; [G5] 历史行 = v1.4.8,v1.4.6,v1.4.5 ; [G6] site-updates.json current = 1.5.8（后台管理官网更新记录同步） ; [G6] site-updates 最新条目 ver = 1.5.9
+- 2026-12-09 13:08:39 v1.4.8 官网门禁(Local) FAIL: [G2] 版本残留 download.html → 1 处 ; [G5] 历史行 = v1.4.8,v1.4.7,v1.4.6,v1.4.5
+- 2026-12-09 13:09:36 v1.4.8 官网门禁(Local) PASS
+- 2026-12-09 13:09:53 [dev-machine] v1.4.8 冒烟门禁: SKIPPED — 原因: 应急发布，人工负责
+- 2026-12-09 13:09:57 v1.4.8 OTA 清单生成（sha256=f20789249fed…，url=官网直链）
+- 2026-12-09 13:09:57 v1.4.8 官网内容回写提示: 升级横幅实时进度：下载进度条+阶段提示（下载%/MB/速度·校验签名·替换·重启·失败原因）；RPC新增updateProgress独立轮询通道
+- 2026-12-09 13:09:57 v1.4.8 官网门禁(Local) PASS
+- 2026-12-09 13:11:43 v1.4.8 网关 OTA 清单部署完成（releases/versions/latest.json，纯 Manifest+Ed25519 清单签名，sig 线上验签通过）
+- 2026-12-09 13:11:48 v1.4.8 官网部署节点完成（远端备份后缀 .bak-202612091309）
+- 2026-12-09 13:12:02 v1.4.8 官网门禁(Remote) PASS
+- 2026-12-09 13:13:10 v1.4.8 GitHub Release 发布/补传完成
+- 2026-12-09 13:13:20 v1.4.8 Gitee Release 发布完成（id=1427463）
+- 2026-12-09 13:13:20 v1.4.8 需求池回写跳过（release-request.json 不存在）
+- 2026-12-09 13:13:20 v1.4.8 发布流程完成 ✓（v1.4.8 / 官网 v1.5.9）

@@ -35,7 +35,8 @@ param(
     # （secrets\keys\private.key.retired-*）签包，让烧旧公钥的 v1.3.1 存量客户端
     # 验签通过、无感自动升级；v1.3.2 客户端构建时已烧新公钥（build 读 public.key），
     # 自 v1.3.3 起恢复默认新私钥签包。缺省 = 当前包签名私钥（新钥）。
-    [string]$PackageSignKey = ''
+    [string]$PackageSignKey = "",
+    [string]$PrevAppVersion = ''   # 上一代版本（verify G5 历史行判据，随版本滚动传入）
 )
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent   # 甲迁移 2026-12-08: 单仓上提后 scripts 父=仓库根（原两级上=外层根口径作废）
@@ -172,7 +173,7 @@ Step '5/9 官网内容回写（version.txt / bump 工具 / 下载卡片 / 历史
 
 # ---------- 6/9 官网门禁-本地 ----------
 Step '6/9 官网发布门禁-本地' {
-    & (Join-Path $PSScriptRoot 'verify-site-release.ps1') -Version $Version -SiteVersion $SiteVersion -Phase Local
+  & (Join-Path $PSScriptRoot 'verify-site-release.ps1') -Version $Version -SiteVersion $SiteVersion -Phase Local -PrevAppVersion '1.4.6'   # R-20261208-001: 显式参数（splatting 错位规避）
     if ($LASTEXITCODE -ne 0) { throw '官网本地门禁失败（禁止部署）' }
 }
 

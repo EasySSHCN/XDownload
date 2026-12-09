@@ -2,9 +2,9 @@
 (function () {
   "use strict";
 
-  var SOFTWARE_VERSION = "v1.4.5";
+  var SOFTWARE_VERSION = "v1.4.8";
 
-  var SITE_VERSION = "v1.5.6";
+  var SITE_VERSION = "v1.5.9";
 
   /* ----- 当前导航高亮 ----- */
   var path = (location.pathname.split("/").pop() || "index.html").toLowerCase();

@@ -23,15 +23,15 @@
 require __DIR__ . '/../feedback/common.php';   // fb_client_ip / fb_ip_rate_ok / fb_json_file_load / fb_json_file_save
 
 // ==================== 常量 ====================
-define('DL_DATA_DIR', dirname(__DIR__, 3) . '/data');              // webroot 之外
+define('DL_DATA_DIR', '/www/wwwroot/xdownload-data');              // webroot 之外
 define('DL_SECRET', DL_DATA_DIR . '/download-secret.txt');
 define('DL_SESSIONS', DL_DATA_DIR . '/download-sessions.json');
 define('DL_RATE_FILE', DL_DATA_DIR . '/download-token-ratelimit.json');
-define('DL_WEBROOT', dirname(__DIR__, 2));                          // = /www/wwwroot/easyssh.cn
+define('DL_WEBROOT', dirname(__DIR__, 2));                          // = /www/wwwroot (XDownload webroot parent)
 define('DL_DOWNLOADS', DL_WEBROOT . '/downloads');
 define('DL_WINDOW_MS', 10 * 60 * 1000);        // 滑动窗口：最后一次成功请求起 10 分钟
 define('DL_CONCURRENCY_MAX', 16);              // 同 token 并发上限
-define('DL_RATE_PER_HOUR', 30);                // 同 IP 签发上限（滑动小时窗）
+define('DL_RATE_PER_HOUR', 120);                // 同 IP 签发上限（滑动小时窗）
 define('IP_BIND_MODE', 'loose24');             // 'loose24' | 'strict' | 'off'
 
 // ==================== 工具 ====================
@@ -106,7 +106,9 @@ if (!fb_ip_rate_ok(DL_RATE_FILE, DL_RATE_PER_HOUR, 3600 * 1000, 5000)) {
 }
 
 // file 参数：仅 basename，白名单校验
-$file = isset($_REQUEST['file']) ? basename((string)$_REQUEST['file']) : '';
+$in = json_decode((string)file_get_contents('php://input'), true);
+if (!is_array($in)) $in = $_REQUEST;
+$file = isset($in['file']) ? basename((string)$in['file']) : '';
 if ($file === '' || !isset(dl_whitelist()[$file])) {
   dl_fail('文件不存在或不在下载清单内', 403);
 }
