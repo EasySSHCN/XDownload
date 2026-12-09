@@ -54,7 +54,9 @@ type Server struct {
 	// 升级 hooks（v1.0）
 	CheckUpdate func() (map[string]any, bool, error)
 	UpdateNow   func() (string, error)
-	Extra       func() map[string]any
+	// UPDPROG-20261209：升级实时进度快照（前端横幅进度条 400ms 轮询）。
+	UpdateProgress func() any
+	Extra          func() map[string]any
 
 	// 皮肤 hooks
 	ListThemes    func() []string
@@ -763,6 +765,14 @@ func (s *Server) dispatch(r *http.Request, req *jsonRpcRequest) (resp *jsonRpcRe
 			return fail(-1, err.Error())
 		}
 		return ok(req.ID, msg)
+	case "xdownload.updateProgress":
+		// UPDPROG-20261209：升级实时进度快照（stage/downloaded/total/…）。
+		// 前端横幅进度条 400ms 轮询；未接线（内测无升级器）时返回 idle 快照
+		// 而非报错——旧后端配新前端不会产生错误噪音。
+		if s.UpdateProgress == nil {
+			return ok(req.ID, map[string]any{"stage": "idle"})
+		}
+		return ok(req.ID, s.UpdateProgress())
 	case "xdownload.listThemes":
 		if s.ListThemes == nil {
 			return ok(req.ID, []string{"default"})

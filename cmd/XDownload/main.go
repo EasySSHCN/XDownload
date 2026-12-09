@@ -519,6 +519,11 @@ func mainRun() {
 		}
 		return res, err
 	}
+	// UPDPROG-20261209：升级实时进度快照（横幅进度条数据源）。
+	// updateNow 是同步 RPC——下载期间请求挂起，进度只能走独立轮询通道。
+	rpcSrv.UpdateProgress = func() any {
+		return um.ProgressSnapshot()
+	}
 	rpcSrv.Extra = func() map[string]any {
 		// 只读缓存，不做网络调用（后台定时检查负责刷新缓存）
 		has, ver := um.Available()

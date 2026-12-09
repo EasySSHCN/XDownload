@@ -86,8 +86,20 @@ func TestDownloadResumableInterruptedResume(t *testing.T) {
 
 	dir := t.TempDir()
 	dst := filepath.Join(dir, "upgrade.exe")
-	if err := DownloadResumable(srv.URL, dst); err != nil {
+	// UPDPROG-20261209：进度回调采集——断言单调递增且收尾 (size, size)
+	var lastDown, lastTotal int64
+	monotonic := true
+	onProgress := func(down, total int64) {
+		if down < lastDown || (total > 0 && total != size) {
+			monotonic = false
+		}
+		lastDown, lastTotal = down, total
+	}
+	if err := DownloadResumable(srv.URL, dst, onProgress); err != nil {
 		t.Fatalf("DownloadResumable: %v", err)
+	}
+	if !monotonic || lastDown != size || lastTotal != size {
+		t.Fatalf("进度回调异常: last=(%d,%d) want=(%d,%d) monotonic=%v", lastDown, lastTotal, size, size, monotonic)
 	}
 	if *ranged == 0 {
 		t.Fatal("未发生 Range 续传（.part 断点未生效）")
@@ -145,8 +157,18 @@ func TestDownloadResumableSlowButActive(t *testing.T) {
 	}))
 	defer srv.Close()
 	dst := filepath.Join(t.TempDir(), "slow.bin")
-	if err := DownloadResumable(srv.URL, dst); err != nil {
+	// UPDPROG-20261209：慢速路径同样必须持续回调进度（横幅进度条活性）
+	var slowCalls int
+	if err := DownloadResumable(srv.URL, dst, func(down, total int64) {
+		slowCalls++
+		if total != size {
+			t.Errorf("progress total=%d want %d", total, size)
+		}
+	}); err != nil {
 		t.Fatalf("slow-but-active download must succeed: %v", err)
+	}
+	if slowCalls < 2 {
+		t.Fatalf("慢速传输进度回调次数不足: %d", slowCalls)
 	}
 	fi, _ := os.Stat(dst)
 	if fi.Size() != size {

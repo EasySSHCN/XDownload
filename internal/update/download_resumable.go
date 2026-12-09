@@ -23,7 +23,10 @@ import (
 )
 
 // DownloadResumable 断点续传下载 url 到 dst（原子改名交付）。
-func DownloadResumable(url, dst string) error {
+// UPDPROG-20261209：onProgress(down, total) 每写一块（128KB）回调一次——
+// 升级横幅实时进度条数据源；total<=0 = 服务器未给 Content-Length（前端退化为
+// 不确定态）；206 续传时 down 含已收断点字节；onProgress nil 安全。
+func DownloadResumable(url, dst string, onProgress func(down, total int64)) error {
 	client := &http.Client{} // 无总超时：慢速但活跃的传输不被掐断
 	const maxAttempts = 6
 	var lastErr error
@@ -35,7 +38,7 @@ func DownloadResumable(url, dst string) error {
 			}
 			time.Sleep(d)
 		}
-		done, err := downloadAttempt(client, url, dst, 10*time.Minute)
+		done, err := downloadAttempt(client, url, dst, 10*time.Minute, onProgress)
 		if err != nil {
 			lastErr = err
 			continue // .part 保留，下一轮从已收字节续传
@@ -49,7 +52,7 @@ func DownloadResumable(url, dst string) error {
 }
 
 // downloadAttempt 单次尝试；返回 (done, err)。err 非 nil 时 .part 保留续传点。
-func downloadAttempt(client *http.Client, url, dst string, reqTimeout time.Duration) (bool, error) {
+func downloadAttempt(client *http.Client, url, dst string, reqTimeout time.Duration, onProgress func(down, total int64)) (bool, error) {
 	partPath := dst + ".part"
 	have := int64(0)
 	if st, err := os.Stat(partPath); err == nil {
@@ -95,6 +98,24 @@ func downloadAttempt(client *http.Client, url, dst string, reqTimeout time.Durat
 
 	expect := resp.ContentLength // 206 时为剩余长度；200 时为全长；未知(-1)走 EOF 判定
 	written := int64(0)
+	// UPDPROG-20261209：进度回调基量与总量——206 续传时 down 含断点字节（have）
+	// 且 total = have + 剩余长度；200 整包时 base=0、total = 全长；未知长度 total=0。
+	base := int64(0)
+	if resume {
+		base = have
+	}
+	total := int64(0)
+	if expect >= 0 {
+		total = base + expect
+	}
+	report := func() {
+		if onProgress != nil {
+			onProgress(base+written, total)
+		}
+	}
+	if have > 0 || total > 0 {
+		report() // 续传起点/长度已知即先报一次，前端立刻脱离 0%
+	}
 	buf := make([]byte, 128<<10)
 	for {
 		n, rerr := resp.Body.Read(buf)
@@ -104,6 +125,7 @@ func downloadAttempt(client *http.Client, url, dst string, reqTimeout time.Durat
 				return false, werr // .part 保留（已写部分有效，续传从新长度继续）
 			}
 			written += int64(n)
+			report()
 		}
 		// 本请求份额收满 → 正常完成（必须先于 rerr 判定：收满那一刻
 		// Read 常返回 io.EOF，它是正常结束不是错误）

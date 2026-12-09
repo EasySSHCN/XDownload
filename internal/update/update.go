@@ -17,6 +17,7 @@ import (
 	"path/filepath"
 	"strconv"
 	"strings"
+	"sync/atomic"
 	"time"
 
 	"github.com/xdownload/xdownload/internal/sysutil"
@@ -45,8 +46,10 @@ const allowUnsignedEnv = "XDOWNLOAD_ALLOW_UNSIGNED_UPDATE"
 var ManifestPubKeyHex = "7543b50bdf8ffaceec8ecd6581801bef2b9369dc40c57e36f8b1196d43a9c8a1"
 
 // Downloader 下载接口（由 main 注入引擎实现，避免环依赖）。
+// UPDPROG-20261209：onProgress(down,total) 下载进度回调（total<=0=服务器未给
+// Content-Length，前端退化为不确定态）；nil 安全。
 type Downloader interface {
-	DownloadToFile(url, dst string) error
+	DownloadToFile(url, dst string, onProgress func(down, total int64)) error
 }
 
 // DownloaderImpl main 注入。
@@ -214,6 +217,43 @@ type Manager struct {
 	// 语义：阻断 ≠ 禁止升级，恰恰相反——客户端应强推升级；
 	// 其余功能是否锁死由 WebUI 按 blocked 字段决定。
 	blockedReason string
+	// UPDPROG-20261209：升级实时进度快照（ApplyNow 单写、RPC
+	// xdownload.updateProgress 轮询读；atomic.Pointer 单写多读零锁）。
+	prog atomic.Pointer[Progress]
+}
+
+// ---- UPDPROG-20261209：升级实时进度（横幅进度条数据源）----
+
+// Progress 升级进度快照。stage 机：checking→downloading→verifying→replacing→
+// restarting→（进程随后被 --apply-update 接力终止，前端视连接断开为升级接管成功）
+// 任意一步失败 → failed + message。total<=0 = 服务器未给长度（前端不确定态）。
+type Progress struct {
+	Stage      string `json:"stage"`
+	Version    string `json:"version"`
+	Downloaded int64  `json:"downloaded"`
+	Total      int64  `json:"total"`
+	StartedAt  int64  `json:"started_at"`        // unix ms（本轮升级起点）
+	UpdatedAt  int64  `json:"updated_at"`        // unix ms（最近一次状态变化）
+	Message    string `json:"message,omitempty"` // failed 时的原因
+}
+
+// setProgress 写入进度快照（保留本轮 StartedAt；lastVersion 取最近清单版本）。
+func (m *Manager) setProgress(stage, message string, downloaded, total int64) {
+	now := time.Now().UnixMilli()
+	p := &Progress{Stage: stage, Version: m.lastVersion, Downloaded: downloaded, Total: total, Message: message, StartedAt: now, UpdatedAt: now}
+	if prev := m.prog.Load(); prev != nil && prev.StartedAt > 0 {
+		p.StartedAt = prev.StartedAt
+	}
+	m.prog.Store(p)
+}
+
+// ProgressSnapshot 最近一次升级进度（无升级史 → Stage=idle）。
+// 供 RPC xdownload.updateProgress 轮询；返回值拷贝，调用方可随意持有。
+func (m *Manager) ProgressSnapshot() Progress {
+	if p := m.prog.Load(); p != nil {
+		return *p
+	}
+	return Progress{Stage: "idle"}
 }
 
 // NewManager 创建升级管理器。baseURL 为空表示内测环境禁用在线升级。
@@ -304,16 +344,21 @@ func (m *Manager) CheckNow() (*Manifest, bool, error) {
 
 // ApplyNow 全链路：暂停任务→下载→验签→派发自替换→本进程退出。
 // pauseTasks 由调用方注入（暂停全部下载任务并落盘）。
+// UPDPROG-20261209：全程写 Progress 快照（stage 机见 Progress 注释），
+// 前端经 xdownload.updateProgress 轮询渲染横幅进度条与阶段文案。
 func (m *Manager) ApplyNow(pauseTasks func()) (string, error) {
 	if m.baseURL == "" {
 		return "", errors.New("内测版未配置升级服务器；正式版将通过 api.xdownload.cn 下发")
 	}
+	m.setProgress("checking", "", 0, 0)
 	mf, has, err := m.CheckNow()
 	if err != nil || !has {
 		if err := forceRefresh(m); err != nil {
+			m.setProgress("failed", err.Error(), 0, 0)
 			return "", err
 		}
 		if !m.cachedAvailable {
+			m.setProgress("failed", "当前已是最新版本（或升级服务器不可达）", 0, 0)
 			return "", errors.New("当前已是最新版本（或升级服务器不可达）")
 		}
 	}
@@ -321,11 +366,23 @@ func (m *Manager) ApplyNow(pauseTasks func()) (string, error) {
 		pauseTasks()
 	}
 	if mf == nil || mf.Full.URL == "" {
+		m.setProgress("failed", "升级清单不完整（缺少分发包地址），已取消升级", 0, 0)
 		return "", errors.New("升级清单不完整（缺少分发包地址），已取消升级")
 	}
 	os.MkdirAll(m.dataDir, 0o755)
-	newExe, err := DownloadAndVerify(mf, m.dataDir, m.currentVersion)
+	// UPDPROG-20261209：下载字节回调实时刷新快照；下载转验签阶段由
+	// DownloadAndVerify 经 setStage("verifying") 通知（保留最近字节口径）。
+	var lastDown, lastTotal int64
+	newExe, err := DownloadAndVerify(mf, m.dataDir, m.currentVersion,
+		func(down, total int64) {
+			lastDown, lastTotal = down, total
+			m.setProgress("downloading", "", down, total)
+		},
+		func(stage string) {
+			m.setProgress(stage, "", lastDown, lastTotal)
+		})
 	if err != nil {
+		m.setProgress("failed", err.Error(), lastDown, lastTotal)
 		return "", err
 	}
 	m.LastUpdateFile = newExe
@@ -337,11 +394,14 @@ func (m *Manager) ApplyNow(pauseTasks func()) (string, error) {
 		installRoot := filepath.Dir(filepath.Dir(m.dataDir)) // core\config → 安装根
 		targetExe = filepath.Join(installRoot, "xdownload.exe")
 	}
+	m.setProgress("replacing", "", lastDown, lastTotal)
 	if _, err := os.StartProcess(newExe, []string{newExe, "--apply-update", newExe, targetExe, strconv.Itoa(pid)}, &os.ProcAttr{
 		Files: []*os.File{os.Stdin, os.Stdout, os.Stderr},
 	}); err != nil {
+		m.setProgress("failed", err.Error(), lastDown, lastTotal)
 		return "", err
 	}
+	m.setProgress("restarting", "校验通过，应用即将重启完成升级", lastDown, lastTotal)
 	return "updating→" + mf.Version, nil
 }
 
@@ -396,13 +456,19 @@ func RunApplyUpdate(newExe, targetExe string, oldPid int) error {
 }
 
 // DownloadAndVerify 下载升级包到 dir 并验签，返回本地路径。
-func DownloadAndVerify(mf *Manifest, dir, currentVersion string) (string, error) {
+// UPDPROG-20261209：onProgress(down,total)=下载字节回调（透传 Downloader）；
+// setStage(stage)=阶段回调——下载完成进入 SHA-256+Ed25519 验签前调用
+// setStage("verifying")；二者 nil 安全（测试/静默调用方零负担）。
+func DownloadAndVerify(mf *Manifest, dir, currentVersion string, onProgress func(down, total int64), setStage func(stage string)) (string, error) {
 	dst := filepath.Join(dir, "xdownload-update-"+mf.Version+"-"+currentVersion+".exe")
 	if DownloaderImpl == nil {
 		return "", errors.New("downloader not wired")
 	}
-	if err := DownloaderImpl.DownloadToFile(mf.Full.URL, dst); err != nil {
+	if err := DownloaderImpl.DownloadToFile(mf.Full.URL, dst, onProgress); err != nil {
 		return "", err
+	}
+	if setStage != nil {
+		setStage("verifying")
 	}
 	// R-20261203-002：SigHex() 优先读 signature（regen-ota v2+ 实际字段名），
 	// 回落旧字段 sign——修复网关清单文件签名链静默空转（字段名不匹配）。

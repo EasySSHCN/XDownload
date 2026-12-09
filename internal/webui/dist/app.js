@@ -1779,15 +1779,105 @@ document.getElementById("btn-check-upd").onclick = async () => {
   await pollUpdate(true);
 };
 document.getElementById("btnUpdateLater").onclick = hideUpdateBanner;
+// UPDPROG-20261209：升级实时进度（横幅进度条 + 阶段文案）。
+// updateNow 是同步 RPC（下载期间请求挂起）→ 进度走独立轮询通道
+// xdownload.updateProgress（400ms），后端 Progress 快照 stage 机：
+// checking→downloading→verifying→replacing→restarting（进程被 --apply-update
+// 接力终止，前端视连接断开为升级接管成功）/ failed+message。
+const UPD_STAGE = {
+  idle: "准备升级…",
+  checking: "正在检查更新…",
+  verifying: "正在校验 SHA-256 与 Ed25519 签名…",
+  replacing: "校验通过，正在替换程序文件…",
+  restarting: "校验通过，应用即将重启完成升级…",
+  done: "升级完成 ✓"
+};
+const updProgEls = {};
+["updProgWrap", "updProgressBar", "updProgText", "btnUpdateNow", "btnUpdateLater"].forEach(id => {
+  updProgEls[id] = document.getElementById(id);
+});
+let updPollTimer = null, updPrevBytes = 0, updPrevTs = 0, updSpeed = 0, updFailed = false;
+function fmtMB(b) { return ((Number(b) || 0) / 1048576).toFixed(1); }
+function updStageText(p) {
+  if (p.stage === "downloading") {
+    const pct = p.total > 0 ? Math.min(100, Math.round(p.downloaded / p.total * 100)) : 0;
+    const bytes = fmtMB(p.downloaded) + (p.total > 0 ? " / " + fmtMB(p.total) : "") + " MB";
+    const speed = updSpeed > 0 ? " · " + updSpeed.toFixed(1) + " MB/s" : "";
+    const tail = p.total > 0 ? "" : "（服务器未报告总大小）";
+    return { text: "正在下载升级包 " + pct + "%（" + bytes + speed + "）" + tail, pct, bar: true };
+  }
+  return { text: UPD_STAGE[p.stage] || ("升级进行中：" + p.stage), pct: (p.stage === "verifying" || p.stage === "replacing" || p.stage === "restarting" || p.stage === "done") ? 100 : 0, bar: p.stage !== "checking" };
+}
+function renderUpdProgress(p) {
+  const wrap = updProgEls.updProgWrap, bar = updProgEls.updProgressBar, txt = updProgEls.updProgText;
+  if (!wrap || !bar || !txt) return;
+  wrap.style.display = "block";
+  const s = updStageText(p);
+  bar.style.width = (p.stage === "failed" ? 100 : s.pct) + "%";
+  bar.style.background = p.stage === "failed" ? "var(--red, #ef4444)" : "var(--a)";
+  txt.textContent = p.stage === "failed" ? "升级失败：" + (p.message || "未知原因") + "（可重试，或到官网手动下载）" : s.text;
+  txt.style.color = p.stage === "failed" ? "var(--red, #ef4444)" : "var(--xd-muted)";
+  // 升级页结果行同步镜像（升级页在旁边时一致感知）
+  updResult(s.text, p.stage !== "failed");
+}
+function stopUpdPolling() {
+  if (updPollTimer) { clearInterval(updPollTimer); updPollTimer = null; }
+}
+function startUpdPolling() {
+  stopUpdPolling();
+  updPrevBytes = 0; updPrevTs = 0; updSpeed = 0; updFailed = false;
+  updPollTimer = setInterval(async () => {
+    try {
+      const p = await rpc("xdownload.updateProgress");
+      if (updPrevTs > 0 && p.stage === "downloading" && p.downloaded >= updPrevBytes) {
+        const dt = (Date.now() - updPrevTs) / 1000;
+        if (dt > 0.2) {
+          const inst = (p.downloaded - updPrevBytes) / 1048576 / dt;
+          updSpeed = updSpeed > 0 ? updSpeed * 0.6 + inst * 0.4 : inst; // 平滑
+        }
+      }
+      updPrevBytes = p.downloaded || 0; updPrevTs = Date.now();
+      renderUpdProgress(p);
+      if (p.stage === "failed") {
+        updFailed = true;
+        stopUpdPolling();
+        if (updProgEls.btnUpdateNow) updProgEls.btnUpdateNow.disabled = false;
+        if (updProgEls.btnUpdateLater) updProgEls.btnUpdateLater.disabled = false;
+      }
+    } catch (e) { /* 后端替换重启导致 RPC 短暂失联 = 升级接管成功，静默 */ }
+  }, 400);
+}
 document.getElementById("btnUpdateNow").onclick = async () => {
   if (!confirm("下载并校验升级包，完成后自动重启替换，确定继续？")) return;
   // UPDFEED-20261205：updateNow 是同步 RPC（下载 22MB 期间请求挂起），
   // 必须先落一条状态，否则点击后数分钟无任何反馈 = "没反应"
-  updResult("正在后台下载升级包（约 22MB，完成后自动校验并重启替换）…", false);
+  updResult("正在后台下载升级包，进度见上方进度条…", false);
+  if (updProgEls.btnUpdateNow) updProgEls.btnUpdateNow.disabled = true;
+  if (updProgEls.btnUpdateLater) updProgEls.btnUpdateLater.disabled = true;
+  const wrap = updProgEls.updProgWrap;
+  if (wrap) wrap.style.display = "block";
+  startUpdPolling();
   try {
     const res = await rpc("xdownload.updateNow");
-    updResult("升级进行中：" + res, true);
-  } catch (e) { updResult("升级失败：" + e, false); }
+    // 走到这里 = 后端已派发替换并即将退出（批处理/派生子进程接力）；
+    // 轮询最后一次快照（restarting）后由页面随进程退出而终止。
+    updResult("升级进行中：" + res + "（校验通过，即将自动重启）", true);
+    const p = await rpc("xdownload.updateProgress").catch(() => null);
+    if (p) renderUpdProgress(p);
+  } catch (e) {
+    // 失败详情优先用后端进度快照的 message（与横幅进度条一致），RPC 错误兜底
+    let msg = String(e && e.message || e);
+    try {
+      const p = await rpc("xdownload.updateProgress");
+      if (p && p.stage === "failed" && p.message) {
+        renderUpdProgress(p); msg = p.message;
+      } else { renderUpdProgress({ stage: "failed", message: msg }); }
+    } catch (_) { renderUpdProgress({ stage: "failed", message: msg }); }
+    stopUpdPolling();
+    updResult("升级失败：" + msg, false);
+    if (updProgEls.btnUpdateNow) updProgEls.btnUpdateNow.disabled = false;
+    if (updProgEls.btnUpdateLater) updProgEls.btnUpdateLater.disabled = false;
+  }
 };
 // 启动 8s 后首查 + 每 10 分钟轮询（静默，仅发现新版时出横幅）
 setTimeout(() => pollUpdate(false), 8000);
