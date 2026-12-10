@@ -969,6 +969,8 @@ body.xd-mobile.xd-android #btnUpdateNow { display: none !important; }
 /* ---- 11) 二级页（设置分组）/ 全屏详情页：右进右出推入动画 ---- */
 body.xd-mobile .m-sub, body.xd-mobile .m-detail {
   position: absolute; inset: 0; z-index: 30; display: flex; flex-direction: column; background: var(--xd-bg);
+  /* MOBUI-FIX-20261210（真机 D7）：二级页 absolute inset:0 覆盖 #m-root 的 padding 区域，顶部会压进系统状态栏 → 自留安全区 */
+  padding-top: var(--m-safe-top); padding-bottom: var(--m-safe-bottom);
   visibility: hidden; pointer-events: none; transform: translateX(100%);
   transition: transform .22s ease-out, visibility 0s linear .22s;
 }

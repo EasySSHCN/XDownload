@@ -1579,6 +1579,20 @@ function applySettingsI18n() {
     const d = sel.querySelector('option[value=""]');
     if (d) { const v = t("skin.default"); if (v && v !== "skin.default") d.textContent = v; }
   });
+  // MOBUI-FIX-20261210（真机 D2 二修）：移动端克隆皮肤 select 可能无 id → 以「value 序列与桌面 #set-skin 全等」判定孪生节点并镜像已翻译文案
+  const dsk = document.getElementById("set-skin");
+  if (dsk) {
+    const dopt = Array.from(dsk.options);
+    if (dopt.length) {
+      document.querySelectorAll("select").forEach(sel => {
+        if (sel === dsk) return;
+        const opts = Array.from(sel.options);
+        if (opts.length !== dopt.length) return;
+        if (!opts.every((o, i) => o.value === dopt[i].value)) return;
+        opts.forEach((o, i) => { if (o.textContent !== dopt[i].textContent) o.textContent = dopt[i].textContent; });
+      });
+    }
+  }
 }
 // 挂到 applyI18n 之后
 const _origApplyI18n = applyI18n;
@@ -2164,7 +2178,15 @@ try { M = (function () {
   // 壳 → WebUI：系统分享接收后打开新建 sheet 并填入 url（可含多行，每行一个）
   window.nxdOpenNewTask = function (url) { try { openNewSheet(url == null ? "" : String(url)); } catch (e) { console.warn("nxdOpenNewTask", e); } };
   // Android 返回键 → WebUI 问询：sheet/详情页/批量态打开则同步关闭并返回 true，否则 false
-  window.nxdAndroidBack = function () { try { return back(); } catch (e) { return false; } };
+  window.nxdAndroidBack = function () {
+    // MOBUI-FIX-20261210（真机 D10）：逐步隔离异常——原实现 back() 内任一子步骤（如 closeTopDialog）抛错即整体 false → 壳退出 APP。
+    try { if (closeTopDialog()) return true; } catch (e) { }
+    try { if (detGid) { closeDetail(); return true; } } catch (e) { }
+    try { if (setOpen) { closeSet(); return true; } } catch (e) { }
+    try { if (batchOn) { exitBatch(); return true; } } catch (e) { }
+    try { if (swipeGid) { swipeClose(); return true; } } catch (e) { }
+    return false;
+  };
   // Android ConnectivityManager 网络类型变化 → 计费网络提示条（本期仅提示，不自动暂停）
   window.nxdOnNetworkMetered = function (metered) {
     try {
