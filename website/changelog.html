@@ -31,7 +31,7 @@
     <div class="nav-inner">
       <a class="logo" href="index.html" aria-label="XDownload 首页">
         <img src="assets/img/icon.png" width="30" height="30" alt="" style="display:block;border-radius:7px;">
-        XDownload <span class="ver-badge" data-version>v1.4.8</span>
+        XDownload <span class="ver-badge" data-version>v1.4.10</span>
       </a>
       <button class="nav-toggle" aria-label="打开菜单" aria-expanded="false">
         <span></span><span></span><span></span>
@@ -61,13 +61,28 @@
   <section class="page-header">
     <div class="container">
       <h1>更新日志</h1>
-      <p class="section-desc">当前版本 <strong data-version>v1.4.8</strong>：Windows x64 绿色单文件（约 30.1 MB），其他平台规划中，发布节奏以本页与更新日志为准。构建方法见 <a href="contributing.html">参与贡献</a>。</p>
+      <p class="section-desc">当前版本 <strong data-version>v1.4.10</strong>：Windows x64 绿色单文件（约 30.1 MB），其他平台规划中，发布节奏以本页与更新日志为准。构建方法见 <a href="contributing.html">参与贡献</a>。</p>
     </div>
   </section>
 
 <section class="section">
     <div class="container">
 <div class="release">
+<h3>v1.4.10 <span class="date">2026-12-10</span></h3>
+<ul>
+<li><b>探测错误可见</b>：404/403/500 等非 2xx 探测不再被误标"0 字节完成"，任务进入失败态并透出 HTTP 状态码；206 缺 Content-Range 同样判错。</li>
+<li><b>目录名双语</b>：网页端目录选择器快捷入口（桌面/文档/下载/图片/音乐/视频/此电脑）跟随界面语言显示。</li>
+<li><b>升级页与安全区</b>：升级说明占位随语言翻译；移动端二级页顶部让出系统状态栏（真机复验通过）。</li>
+</ul>
+</div>
+<div class="release">
+<h3>v1.4.9 <span class="date">2026-12-10</span></h3>
+<ul>
+<li><b>手机版 UI 改版</b>：WebUI 移动布局层（卡片流/底部导航/全屏详情/新建 sheet/设置二级页），桌面端零回归。</li>
+<li><b>双端壳端配套</b>：Android（edge-to-edge、分享接收、前台服务通知、返回栈桥、版本注入）；HarmonyOS（i18n 补 zh-TW、网关页品牌化、安全区、深色跟随、回传通知化）。</li>
+<li><b>四语言与品牌</b>：四语言排版规则 R1-R8；品牌 LOGO 与 Windows 端同源字节、字标统一。</li>
+</ul>
+</div><div class="release">
   <div class="release">
   <h3>v1.4.8 <span class="date">2026-12-09</span></h3>
   <ul>

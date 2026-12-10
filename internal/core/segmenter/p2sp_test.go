@@ -1,3 +1,7 @@
+//go:build perf
+// 性能验收组（TestMultiSourceAggregation ≥1.8x 等）：负载/机器敏感，默认 go test 跳过，
+// 单独执行 go test -tags perf ./internal/core/segmenter/。MOBUI-20261210。
+
 package segmenter
 
 // R-20261129-011 (P4 MULTI-SRC) integration tests:

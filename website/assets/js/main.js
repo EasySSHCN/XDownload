@@ -1,10 +1,10 @@
-﻿/* XDownload Official Site — main.js */
+/* XDownload Official Site — main.js */
 (function () {
   "use strict";
 
-  var SOFTWARE_VERSION = "v1.4.9";
+  var SOFTWARE_VERSION = "v1.4.10";
 
-  var SITE_VERSION = "v1.5.9";
+  var SITE_VERSION = "v1.5.10";
 
   /* ----- 当前导航高亮 ----- */
   var path = (location.pathname.split("/").pop() || "index.html").toLowerCase();
