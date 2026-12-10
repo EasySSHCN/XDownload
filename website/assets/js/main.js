@@ -1,8 +1,8 @@
-/* XDownload Official Site — main.js */
+﻿/* XDownload Official Site — main.js */
 (function () {
   "use strict";
 
-  var SOFTWARE_VERSION = "v1.4.8";
+  var SOFTWARE_VERSION = "v1.4.9";
 
   var SITE_VERSION = "v1.5.9";
 
