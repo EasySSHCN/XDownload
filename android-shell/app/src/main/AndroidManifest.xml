@@ -5,6 +5,15 @@
     <!-- 引擎 HTTP/BT/WebRTC 出网 + WebView 访问 127.0.0.1 -->
     <uses-permission android:name="android.permission.INTERNET" />
 
+    <!-- MOBUI-20261210（F3 常驻进度通知）：targetSdk 34 的 dataSync 类型前台服务必须同时声明
+         FOREGROUND_SERVICE + 具体类型权限，否则 startForeground(type=dataSync) 抛 SecurityException -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+    <!-- 运行时权限（API 33+）：未授权时前台服务照常运行、通知不展示（降级不崩溃） -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- MOBUI-20261210（F1 计费网络提示）：ConnectivityManager.registerNetworkCallback / getNetworkCapabilities -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+
     <application
         android:allowBackup="false"
         android:extractNativeLibs="true"
@@ -28,7 +37,21 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+            <!-- MOBUI-20261210（F2 系统分享接收）：浏览器等「分享…」文本中的 http(s)/magnet 链接 → 新建任务 sheet。
+                 与 LAUNCHER 分属两个 intent-filter（合并会使启动器条目失效） -->
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/plain" />
+            </intent-filter>
         </activity>
+
+        <!-- MOBUI-20261210（F3）：下载进行中的常驻进度通知 + 前台服务优先级；
+             exported=false（仅本应用 MainActivity 拉起）；dataSync 对应 API 34 的 FOREGROUND_SERVICE_DATA_SYNC -->
+        <service
+            android:name=".DownloadForegroundService"
+            android:exported="false"
+            android:foregroundServiceType="dataSync" />
     </application>
 
 </manifest>

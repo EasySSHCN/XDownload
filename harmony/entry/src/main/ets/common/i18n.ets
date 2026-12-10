@@ -1,11 +1,14 @@
-/* XDownload 鸿蒙壳 UI 文案 · 四语言词条表（zh/en/ko；与桌面端四语言口径 zh/zh-TW/en/ko 对齐）。
+/* XDownload 鸿蒙壳 UI 文案 · 四语言词条表（zh-CN/zh-TW/en/ko；MOBUI-20261210 §4.4 第4条）。
  *
  * 模式参照 EasySSH harmony 壳 common/i18n.ets：默认跟随系统语言
- * （@ohos.i18n getSystemLanguage，zh/ko 前缀匹配（zh-TW 归入 zh），未知回退 en）；
- * 未知键回退 zh 词条（开发期可见，避免 UI 空白）。
+ * （@ohos.i18n getSystemLanguage，MOBUI-20261210 起精确区分 zh-Hans*→zh-CN /
+ * zh-Hant*→zh-TW / ko*→ko，其余回退 en）；未知键回退 zh-CN 词条
+ * （开发期可见，避免 UI 空白）。
  * 覆盖范围（I18N-20261203）：Index.ets 配置页 + GatewayWebView 错误页 +
  * 下载回传系统通知，全部 UI 硬编码文案并入本表；tf() 承载动态拼接文案
  * （位置占位 {0}..{n}，ArkTS 严格模式用 string[] 位置参数）。
+ * MOBUI-20261210（回传桥通知化）：新增 notice.dlStart / dlProg / dlFail 系列词条
+ * （下载开始、进度、失败、完成通知四语言模板）。
  * securestore/EntryAbility 的 hilog 日志文案非 UI 文案，不纳入。
  */
 
@@ -14,11 +17,12 @@ import { hilog } from '@kit.PerformanceAnalysisKit';
 
 const TAG = 'xdownload-i18n';
 
-type Lang = 'zh' | 'en' | 'ko';
+/** MOBUI-20261210：由 zh|en|ko 三套扩为 zh-CN/zh-TW/en/ko 四套（方案 §4.4） */
+type Lang = 'zh-CN' | 'zh-TW' | 'en' | 'ko';
 
 type Dict = Record<string, string>;
 
-const ZH: Dict = {
+const ZH_CN: Dict = {
   'app.subtitle': '网关代下模式 · 连接远程下载引擎',
   'cfg.urlLabel': '网关 WebUI 地址',
   'cfg.tokenLabel': 'RPC Token（可选）',
@@ -38,6 +42,40 @@ const ZH: Dict = {
   'web.reconfigBtn': '重新配置',
   'notice.dlDoneTitle': '下载回传完成',
   'notice.dlDoneText': '{0} 已保存到应用目录 downloads',
+  // MOBUI-20261210：回传桥通知化（开始/进度/失败/完成）
+  'notice.dlStartTitle': '开始回传下载',
+  'notice.dlStartText': '{0} 正在回传到本机…',
+  'notice.dlProgText': '回传中 {0} · {1}%',
+  'notice.dlFailTitle': '回传下载失败',
+  'notice.dlFailText': '{0} 回传中断，请在页面重试',
+};
+
+const ZH_TW: Dict = {
+  'app.subtitle': '網關代下模式 · 連接遠端下載引擎',
+  'cfg.urlLabel': '網關 WebUI 位址',
+  'cfg.tokenLabel': 'RPC Token（選填）',
+  'cfg.tokenPh': '網關啟用 rpc-token 驗證時填寫',
+  'cfg.testBtn': '連線測試',
+  'cfg.testingBtn': '測試中…',
+  'cfg.saveBtn': '儲存並進入',
+  'cfg.needUrl': '請先輸入網關 WebUI 位址',
+  'cfg.testing': '正在連線 {0} …',
+  'cfg.reachable': '可連線 · HTTP {0} · {1}ms',
+  'cfg.connFail': '連線失敗 · {0} · {1}ms',
+  'cfg.emptyUrl': '位址為空，無法儲存',
+  'cfg.footNote': '伺服器需部署 xdownload-api --headless（見 deploy-gateway-linux.md）\n資料經網關轉發，本機僅作遠端操控面板',
+  'web.errLoad': '頁面載入失敗 · 網路或伺服器不可達',
+  'web.cannotConnect': '無法連接網關',
+  'web.retryBtn': '重試',
+  'web.reconfigBtn': '重新設定',
+  'notice.dlDoneTitle': '下載回傳完成',
+  'notice.dlDoneText': '{0} 已儲存到應用目錄 downloads',
+  // MOBUI-20261210：回傳橋通知化（開始/進度/失敗/完成）
+  'notice.dlStartTitle': '開始回傳下載',
+  'notice.dlStartText': '{0} 正在回傳到本機…',
+  'notice.dlProgText': '回傳中 {0} · {1}%',
+  'notice.dlFailTitle': '回傳下載失敗',
+  'notice.dlFailText': '{0} 回傳中斷，請在頁面重試',
 };
 
 const EN: Dict = {
@@ -60,6 +98,12 @@ const EN: Dict = {
   'web.reconfigBtn': 'Reconfigure',
   'notice.dlDoneTitle': 'Download hand-off complete',
   'notice.dlDoneText': '{0} saved to the app downloads folder',
+  // MOBUI-20261210: download hand-off notification (start/progress/fail/done)
+  'notice.dlStartTitle': 'Download hand-off started',
+  'notice.dlStartText': 'Handing off {0} …',
+  'notice.dlProgText': 'Hand-off {0} · {1}%',
+  'notice.dlFailTitle': 'Download hand-off failed',
+  'notice.dlFailText': '{0} hand-off interrupted, retry on the page',
 };
 
 const KO: Dict = {
@@ -82,25 +126,38 @@ const KO: Dict = {
   'web.reconfigBtn': '다시 설정',
   'notice.dlDoneTitle': '다운로드 전송 완료',
   'notice.dlDoneText': '앱 downloads 폴더에 저장됨: {0}',
+  // MOBUI-20261210: 다운로드 전송 알림 (시작/진행/실패/완료)
+  'notice.dlStartTitle': '다운로드 전송 시작',
+  'notice.dlStartText': '{0} 전송 중…',
+  'notice.dlProgText': '전송 중 {0} · {1}%',
+  'notice.dlFailTitle': '다운로드 전송 실패',
+  'notice.dlFailText': '{0} 전송 중단됨, 페이지에서 재시도하세요',
 };
 
 const DICTS: Record<string, Dict> = {};
-DICTS['zh'] = ZH;
+DICTS['zh-CN'] = ZH_CN;
+DICTS['zh-TW'] = ZH_TW;
 DICTS['en'] = EN;
 DICTS['ko'] = KO;
 
 let cachedLang: Lang | null = null;
 
-/** 系统语言 → 词条语言（zh/de/fr 精确前缀匹配，其余回退 en） */
+/** 系统语言 → 词条语言（MOBUI-20261210 精确前缀匹配：
+ *  zh-Hans*→zh-CN、zh-Hant*→zh-TW（script 忽略大小写）、裸 zh 前缀→zh-CN、
+ *  ko*→ko，其余回退 en） */
 function detectLang(): Lang {
   if (cachedLang !== null) {
     return cachedLang;
   }
   let lang: Lang = 'en';
   try {
-    const sys = i18n.System.getSystemLanguage();
-    if (sys.startsWith('zh')) {
-      lang = 'zh';
+    const sys = i18n.System.getSystemLanguage().toLowerCase();
+    if (sys.startsWith('zh-hans')) {
+      lang = 'zh-CN';
+    } else if (sys.startsWith('zh-hant')) {
+      lang = 'zh-TW';
+    } else if (sys.startsWith('zh')) {
+      lang = 'zh-CN'; // 老系统仅上报 "zh" / "zh-CN" 无 script 段 → 简体默认
     } else if (sys.startsWith('ko')) {
       lang = 'ko';
     }
@@ -111,18 +168,18 @@ function detectLang(): Lang {
   return lang;
 }
 
-/** 取词条；未知键回退 zh 词条（开发期可见，避免 UI 空白） */
+/** 取词条；未知键回退 zh-CN 词条（开发期可见，避免 UI 空白） */
 export function t(key: string): string {
   const lang = detectLang();
   const d = DICTS[lang];
   if (d !== undefined && d[key] !== undefined) {
     return d[key];
   }
-  const z = DICTS['zh'];
+  const z = DICTS['zh-CN'];
   return z[key] !== undefined ? z[key] : key;
 }
 
-/** 当前语言（zh/en/ko，进程缓存） */
+/** 当前语言（zh-CN/zh-TW/en/ko，进程缓存） */
 export function getLang(): string {
   return detectLang();
 }

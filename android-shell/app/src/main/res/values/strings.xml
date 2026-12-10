@@ -1,4 +1,34 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Default = English (fallback for locales outside zh-CN / zh-TW / ko, same policy as the WebUI i18n Detect chain). -->
 <resources>
     <string name="app_name">XDownload</string>
+
+    <!-- Shell pages (loading / error) -->
+    <string name="shell_starting">Starting download engine…</string>
+    <string name="shell_start_failed">Engine failed to start</string>
+    <string name="shell_start_failed_detail">Cannot execute %1$s\n(extractNativeLibs=true and an arm64-v8a device are required)</string>
+    <string name="shell_not_ready">Engine not ready within %1$d seconds</string>
+    <string name="shell_page_failed">Page failed to load</string>
+    <string name="shell_retry">Retry</string>
+    <string name="shell_log_missing">(no engine log)</string>
+    <string name="shell_log_unreadable">(unreadable engine log)</string>
+
+    <!-- F3 ongoing download notification (channel id "download") -->
+    <string name="notif_channel_download">Downloads</string>
+    <string name="notif_channel_desc">Download progress and completion notices</string>
+    <string name="notif_running">Connecting to download engine…</string>
+    <string name="notif_speed_fmt">%1$s/s</string>
+    <string name="notif_more_speed">%1$s +%2$d more · %3$s/s</string>
+    <string name="notif_done_title">Download complete</string>
+    <plurals name="notif_active_n">
+        <item quantity="one">%1$d download active</item>
+        <item quantity="other">%1$d downloads active</item>
+    </plurals>
+    <plurals name="notif_done_n">
+        <item quantity="one">%1$d task finished</item>
+        <item quantity="other">%1$d tasks finished</item>
+    </plurals>
+
+    <!-- F2 system share -->
+    <string name="share_no_link">No downloadable link in the shared content</string>
 </resources>

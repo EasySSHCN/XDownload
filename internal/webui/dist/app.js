@@ -43,6 +43,12 @@ const I18N_DEFAULTS = {
   "lang.auto": "自动", "lang.zh-CN": "简体中文", "lang.zh-TW": "繁體中文", "lang.en": "English", "lang.ko": "한국어",
   "update.check": "检查更新", "update.available": "发现新版本 %s", "misc.loading": "加载中…", "misc.empty": "暂无任务",
   "misc.tip": "就绪", "misc.feedback": "意见反馈",
+  // FB-I18N-20261210：意见反馈对话框（桌面与手机端「我的 → 意见反馈」共用）——此前全部硬编码中文
+  "fb.title": "提交反馈", "fb.type_label": "反馈类型", "fb.type_feature": "功能建议", "fb.type_bug": "问题反馈", "fb.type_usage": "使用咨询", "fb.type_other": "其他",
+  "fb.contact_label": "联系方式（选填，便于回访邮箱/QQ/微信）", "fb.contact_ph": "选填", "fb.body_label": "反馈内容（5-2000 字）",
+  "fb.body_ph": "请描述您的建议或遇到的问题；若为问题，欢迎附上复现步骤", "fb.count": "⏱ 计算字数", "fb.submit": "提交反馈",
+  "fb.note": "反馈将加密上传至官网(xdownload.cn)；内测期间官网未部署时，反馈暂存本地不丢失。",
+  "fb.count_result": "字数：%s", "fb.too_short": "反馈内容至少 5 个字", "fb.too_long": "反馈内容最多 2000 字", "fb.sent": "反馈已提交，感谢支持！", "fb.fail_prefix": "反馈提交失败：",
   "task.detail_speed_curve": "速度曲线", "task.detail_url": "下载链接", "task.detail_copy": "复制", "task.detail_copied": "已复制",
   "task.detail_dir": "保存目录", "task.detail_open_dir": "打开目录", "task.detail_created": "创建时间",
   "task.detail_elapsed": "下载历时", "task.detail_remaining": "剩余时间", "task.detail_avg_speed": "平均速度",
@@ -72,7 +78,7 @@ const I18N_DEFAULTS = {
   "agg.avg": "平均（%s 个任务）", "agg.total": "汇总",
   "gw.note": "网关代下模式：文件保存于网关服务器，完成后可在任务详情下载回传。",
   // FILEDL-20261203：文件回传手机（鸿蒙壳 javaScriptProxy nxd 注入后可用）
-  "task.send_to_phone": "回传到手机", "task.sent_done": "已回传到手机", "task.sending": "回传中…",
+  "task.send_to_phone": "回传到手机", "task.sent_done": "已回传到手机", "task.sending": "回传中…", "skin.default": "默认皮肤",
   // GD 融合批次（R-20261205-009/010/011/012/008/013）新键兜底
   "conflict.dlg_title": "同名文件冲突", "conflict.exists_hint": "目标文件已存在，请选择本次处理方式：",
   "conflict.choose_rename": "本次重命名", "conflict.choose_overwrite": "本次覆盖", "conflict.choose_cancel": "取消",
@@ -815,6 +821,8 @@ setInterval(async () => {
 }, 2000);
 
 function renderTasks(tasks) {
+  // MOBUI-20261210：手机布局层分流——移动断点走卡片流 M.renderTasks；下方桌面表格渲染路径原样不动
+  if (M.isMobileUI()) { M.renderTasks(tasks); return; }
   lastTasks = tasks || []; // R-20261205-010：分段轮询目标集来源
   // R-20261205-011：详情面板 2s 重渲染会冲掉正在输入的哈希对比框——
   // 重建前抓焦点快照（gid+值），渲染后回填并还焦
@@ -1249,7 +1257,12 @@ let conflictCtx = null; // { uris, dir }：冲突对话框背后的待重提交�
 
 async function submitAdd(uris, dir, conflictOpt) {
   const payload = { urls: uris, dir };
-  if (conflictOpt) payload.options = { "xd-conflict": conflictOpt };
+  if (conflictOpt) {
+    payload.options = { "xd-conflict": conflictOpt };
+    // MOBUI-20261210：后端 xdownload.addUri 实际读取的是顶层 "xd-conflict"（rpc.go addReq.XdConflict），
+    // 此前只写在 options 内导致三选一（覆盖/重命名）从未生效；顶层补写一份，options 内旧键保留兼容。
+    payload["xd-conflict"] = conflictOpt;
+  }
   try {
     const gid = await rpc("xdownload.addUri", [payload]);
     if (gid) { try { localStorage.setItem("addts_" + gid, String(Date.now())); } catch (e) {} }
@@ -1306,7 +1319,8 @@ document.getElementById("form-new").onsubmit = async e => {
   const uris = document.getElementById("urls").value.split("\n").map(s => s.trim()).filter(Boolean);
   const dir = document.getElementById("dir").value.trim();
   if (!uris.length) return;
-  await submitAdd(uris, dir, null);
+  // MOBUI-20261210：移动端新建 sheet 的「同名冲突时」选择（桌面断点恒为 null = 跟随设置，行为不变）
+  await submitAdd(uris, dir, M.newConflictOpt());
 };
 
 // ---- 意见反馈（EasySSH 同构对话框） ----
@@ -1316,23 +1330,23 @@ document.getElementById("about-fb").onclick = e => { e.preventDefault(); dlgFb.s
 document.getElementById("fb-cancel").onclick = () => dlgFb.close();
 document.getElementById("fb-count").onclick = () => {
   const n = document.getElementById("fb-body").value.replace(/\s/g, "").length;
-  document.getElementById("fb-count-r").textContent = "字数：" + n;
+  document.getElementById("fb-count-r").textContent = t("fb.count_result").replace("%s", n);   // FB-I18N-20261210
 };
 document.getElementById("fb-submit").onclick = () => {
   const type = document.getElementById("fb-type").value;
   const contact = document.getElementById("fb-contact").value.trim();
   const body = document.getElementById("fb-body").value.trim();
   const n = body.replace(/\s/g, "").length;
-  if (n < 5) { alert("反馈内容至少 5 个字"); return; }
-  if (n > 2000) { alert("反馈内容最多 2000 字"); return; }
+  if (n < 5) { alert(t("fb.too_short")); return; }
+  if (n > 2000) { alert(t("fb.too_long")); return; }
   rpc("xdownload.sendFeedback", [contact, type, body])
     .then(() => {
-      alert("反馈已提交，感谢支持！");
+      alert(t("fb.sent"));   // FB-I18N-20261210
       document.getElementById("fb-body").value = "";
       document.getElementById("fb-contact").value = "";
       dlgFb.close();
     })
-    .catch(e => alert("反馈提交失败：" + e));
+    .catch(e => alert(t("fb.fail_prefix") + e));
 };
 
 // ---- 语言切换（顶栏 + 设置页双向同步） ----
@@ -1443,7 +1457,10 @@ function applySettingsI18n() {
     "桌面快捷方式":"Desktop shortcut","在桌面创建 XDownload.lnk":"Create XDownload.lnk on the desktop",
     "快捷启动栏快捷方式":"Quick Launch shortcut","在 Windows 快捷启动栏（Quick Launch）创建 XDownload.lnk":"Create XDownload.lnk in the Windows Quick Launch toolbar",
     "添加":"Add",
-    "应用基础行为配置，改动即时保存。":"App behavior settings. Changes are saved instantly." };
+    "应用基础行为配置，改动即时保存。":"App behavior settings. Changes are saved instantly.",
+    // SHARED-I18N-20261210：下载页「路径」分组与路径选择按钮此前仅有中文（手机端克隆页同样暴露），补齐三语言
+    "路径":"Paths","下载保存路径":"Download folder","新任务的默认保存位置（重启应用后生效）":"Default save location for new tasks (takes effect after restart)",
+    "缓存路径":"Cache folder","续传数据库与 BT 状态存放位置（重启应用后生效）":"Where the resume database and BT state are stored (takes effect after restart)","浏览…":"Browse…" };
   const TW = { "启动":"啟動","开机自启动":"開機自啟動","随 Windows 登录自动运行 XDownload":"隨 Windows 登入自動執行 XDownload","目录":"目錄","默认下载目录":"預設下載目錄",
     "主题与语言":"主題與語言","界面语言":"介面語言","界面主题":"介面主題","皮肤包":"皮膚包",
     "并发与分段":"並發與分段","最大并发任务数":"最大並發任務數","单任务最大连接数":"單任務最大連接數","最小分段大小 (MB)":"最小分段大小 (MB)","位图落盘间隔 (秒)":"位圖落盤間隔 (秒)","断电丢失进度上限":"斷電丟失進度上限",
@@ -1466,7 +1483,9 @@ function applySettingsI18n() {
     "桌面快捷方式":"桌面捷徑","在桌面创建 XDownload.lnk":"在桌面建立 XDownload.lnk",
     "快捷启动栏快捷方式":"快捷啟動列捷徑","在 Windows 快捷启动栏（Quick Launch）创建 XDownload.lnk":"在 Windows 快捷啟動列（Quick Launch）建立 XDownload.lnk",
     "添加":"新增",
-    "应用基础行为配置，改动即时保存。":"應用基礎行為配置，改動即時保存。" };
+    "应用基础行为配置，改动即时保存。":"應用基礎行為配置，改動即時保存。",
+    "路径":"路徑","下载保存路径":"下載儲存路徑","新任务的默认保存位置（重启应用后生效）":"新任務的預設儲存位置（重啟應用後生效）",
+    "缓存路径":"快取路徑","续传数据库与 BT 状态存放位置（重启应用后生效）":"續傳資料庫與 BT 狀態存放位置（重啟應用後生效）","浏览…":"瀏覽…" };
   const KO = { "启动":"시작","开机自启动":"시작 시 실행","随 Windows 登录自动运行 XDownload":"Windows 로그인 시 XDownload 실행","目录":"폴더","默认下载目录":"기본 다운로드 폴더",
     "主题与语言":"테마 및 언어","界面语言":"언어","界面主题":"테마","皮肤包":"스킨 팩",
     "并发与分段":"동시성 및 분할","最大并发任务数":"최대 동시 작업 수","单任务最大连接数":"작업당 최대 연결 수","最小分段大小 (MB)":"최소 분할 크기 (MB)","位图落盘间隔 (秒)":"비트맵 저장 간격 (초)","断电丢失进度上限":"정전 시 손실 상한",
@@ -1489,15 +1508,41 @@ function applySettingsI18n() {
     "桌面快捷方式":"바탕 화면 바로 가기","在桌面创建 XDownload.lnk":"바탕 화면에 XDownload.lnk 만들기",
     "快捷启动栏快捷方式":"빠른 실행 바로 가기","在 Windows 快捷启动栏（Quick Launch）创建 XDownload.lnk":"Windows 빠른 실행(Quick Launch)에 XDownload.lnk 만들기",
     "添加":"추가",
-    "应用基础行为配置，改动即时保存。":"앱 동작 설정. 변경 즉시 저장." };
+    "应用基础行为配置，改动即时保存。":"앱 동작 설정. 변경 즉시 저장.",
+    "路径":"경로","下载保存路径":"다운로드 저장 폴더","新任务的默认保存位置（重启应用后生效）":"새 작업의 기본 저장 위치 (앱 재시작 후 적용)",
+    "缓存路径":"캐시 폴더","续传数据库与 BT 状态存放位置（重启应用后生效）":"이어받기 DB와 BT 상태 저장 위치 (앱 재시작 후 적용)","浏览…":"찾아보기…" };
   const dict = key === "en" ? EN : key === "zh-TW" ? TW : key === "ko" ? KO : null;
   window._s18nKey = key; // R-20261129-013：NAT 状态文案按当前语言取值
   // R-20261205-013：文件关联按钮加入 i18n 翻译集（同 .fl/.fh 中文原文映射机制）
-  document.querySelectorAll(".ssection h2, .srow .fl, .srow .fh, .settings-body .desc, #sc-desktop, #sc-quicklaunch, #fa-register, #fa-unregister").forEach(el => {
+  // SHARED-I18N-20261210：路径选择按钮 / 「检查更新」按钮并入同一映射（文案为静态中文原文）
+  document.querySelectorAll(".ssection h2, .srow .fl, .srow .fh, .settings-body .desc, #sc-desktop, #sc-quicklaunch, #fa-register, #fa-unregister, #set-dl-browse, #set-cache-browse, #btn-check-upd").forEach(el => {
     if (!el.dataset.zh) el.dataset.zh = el.textContent.trim();
     if (dict) el.textContent = dict[el.dataset.zh] || el.dataset.zh;
     else el.textContent = el.dataset.zh;
   });
+  // SHARED-I18N-20261210：删除确认框（桌面与手机左滑/详情「删除」共用）。标题在批量态由 JS 动态改写（t("task.remove") + × N），
+  // 仅在非批量态按词典重刷，避免覆盖批量标题。
+  const DEL = { "删除任务": { "zh-TW": "刪除任務", en: "Delete task", ko: "작업 삭제" }, "取消": { "zh-TW": "取消", en: "Cancel", ko: "취소" } };
+  const delTitle = document.getElementById("del-title"), delCancel = document.getElementById("del-cancel");
+  if (delTitle && !batchDelMode && DEL["删除任务"][key]) delTitle.textContent = DEL["删除任务"][key];
+  if (delCancel && DEL["取消"][key]) delCancel.textContent = DEL["取消"][key];
+  // SHARED-I18N-20261210：路径输入框占位符（index.html 内为硬编码中文全角括号；选择器同时命中桌面节点与手机端克隆节点）
+  const PH = { "dl": { "zh-CN": "（默认 data\\downloads）", "zh-TW": "（預設 data\\downloads）", en: "(default data\\downloads)", ko: "(기본값 data\\downloads)" },
+               "cache": { "zh-CN": "（默认 data\\db）", "zh-TW": "（預設 data\\db）", en: "(default data\\db)", ko: "(기본값 data\\db)" } };
+  document.querySelectorAll('input[data-cfg="download.dir"], input[data-cfg="download.cache_dir"]').forEach(el => {
+    el.placeholder = (el.dataset.cfg === "download.cache_dir" ? PH.cache : PH.dl)[key] || el.placeholder;
+  });
+  // SHARED-I18N-20261210：「关于」页反馈行提示文本节点（无 data-i18n；按中文原文幂等替换）
+  const aboutFb = document.getElementById("about-fb");
+  if (aboutFb && aboutFb.parentNode && aboutFb.parentNode.firstChild && aboutFb.parentNode.firstChild.nodeType === 3) {
+    const tn = aboutFb.parentNode.firstChild, HINT = { "页脚「意见反馈」或": { "zh-TW": "頁尾「意見回饋」或", en: 'Footer "Feedback" or ', ko: '푸터의 "피드백" 또는 ' } };
+    const src = tn.nodeValue.trim();
+    if (HINT[src]) tn.nodeValue = (HINT[src][key] || src) + " ";
+    else if (key === "zh-CN") { for (const z in HINT) for (const l in HINT[z]) if (tn.nodeValue === HINT[z][l] + " ") tn.nodeValue = z + " "; }
+  }
+  // SHARED-I18N-20261210：升级说明「暂无」占位是检查更新时一次性写入的静态文本 → 语言切换后按当前语言重刷（手机端升级页经镜像同步）
+  const updNotes = document.getElementById("sec-upd-notes");
+  if (updNotes && updNotes.dataset.empty === "1") updNotes.textContent = t("update.no_notes");
   // 更新通道选项翻译
   const chan = document.querySelector('select[data-cfg="update.channel"]');
   if (chan) {
@@ -1520,10 +1565,24 @@ function applySettingsI18n() {
     const cpm = cpMap[key] || cpMap["zh-CN"];
     cpSel.querySelectorAll("option").forEach(o => { o.textContent = cpm[o.value] || o.textContent; });
   }
+  // MOBUI-FIX-20261210（真机 D2）：顶栏/外观页下拉「选项文案」此前不随语言切换（en 下主题仍显示浅色/深色，
+  // 皮肤默认项仍显示中文）。按 option value 幂等翻译：lang 系列 auto/zh-CN/zh-TW/en/ko 与 theme 系列 light/dark/follow-system
+  // 的 value 全局唯一，不会误伤 conflict_policy（rename/overwrite/ask）与 update.channel（stable/beta）。
+  const OPT = { auto: "lang.auto", "zh-CN": "lang.zh-CN", "zh-TW": "lang.zh-TW", en: "lang.en", ko: "lang.ko",
+                light: "theme.light", dark: "theme.dark", "follow-system": "theme.system" };
+  document.querySelectorAll("select").forEach(sel => {
+    sel.querySelectorAll("option").forEach(o => { const k = OPT[o.value]; if (!k) return; const v = t(k); if (v && v !== k) o.textContent = v; });
+  });
+  // 皮肤包默认项（loadSkins 内为硬编码中文「默认皮肤 / Default」，克隆节点同源）→ 按当前语言重刷
+  document.querySelectorAll("select").forEach(sel => {
+    if (!/skin/i.test(sel.id || "")) return;
+    const d = sel.querySelector('option[value=""]');
+    if (d) { const v = t("skin.default"); if (v && v !== "skin.default") d.textContent = v; }
+  });
 }
 // 挂到 applyI18n 之后
 const _origApplyI18n = applyI18n;
-applyI18n = function() { _origApplyI18n(); applySettingsI18n(); };
+applyI18n = function() { _origApplyI18n(); applySettingsI18n(); M.applyI18n(); }; // MOBUI-20261210：末尾追加重刷移动端动态文案（桌面断点下为空操作）
 
 function fillSettings(cfg) {
   // R-20261205-008：镜像列表为字符串数组（textarea 每行一条 ↔ string[]），与标量 data-cfg 分离读写
@@ -1740,8 +1799,8 @@ function renderUpdNotes(info) {
   }
   const sec = document.getElementById("sec-upd-notes");
   if (sec) {
-    if (txt) { sec.innerHTML = renderMarkdown(txt); sec.style.color = "var(--xd-text)"; }
-    else { sec.textContent = t("update.no_notes"); sec.style.color = "var(--xd-muted)"; }
+    if (txt) { sec.innerHTML = renderMarkdown(txt); sec.style.color = "var(--xd-text)"; sec.removeAttribute("data-empty"); }
+    else { sec.textContent = t("update.no_notes"); sec.style.color = "var(--xd-muted)"; sec.setAttribute("data-empty", "1"); }   // SHARED-I18N-20261210：标记「暂无」占位，语言切换后重刷
   }
 }
 document.getElementById("btnUpdNotes").onclick = () => {
@@ -1992,6 +2051,1438 @@ const isGatewayHost = !!location.hostname &&
   !/^(127\.|localhost$|\[::1\]$|0\.0\.0\.0$)/i.test(location.hostname);
 if (!isGatewayHost) {
   document.querySelectorAll(".gw-note").forEach(el => { el.style.display = "none"; });
+}
+
+// ==== MOBUI-20261210：手机布局层（《XDownload手机版UI设计方案》v1.2 · 方案A：单 dist 双布局 · M1+M2+M3 WebUI 侧）====
+// 边界约定（桌面零回归 = 最高优先级门禁）：
+//  · 断点（§3）：matchMedia("(max-width: 767px), (pointer: coarse) and (max-width: 900px)") 命中才挂
+//    body.xd-mobile 并动态构建 .m-* 壳层 DOM；桌面（≥900px + pointer:fine）既无该类也无对应
+//    节点，app.css 移动段全部规则以 body.xd-mobile 限定 → 样式/DOM 零污染。
+//  · 桌面渲染路径 renderTasks 原样保留：仅函数首行按断点分流到 M.renderTasks（卡片流）。
+//  · 数据层零改动：rpc / WS / 轮询 / 配置读写 saveSetting / i18n t() / 皮肤包全部复用，仅视图层扩展。
+//  · M 为兜底对象：移动模块初始化抛异常时 isMobileUI() 恒 false → 自动退回桌面渲染，不拖垮桌面。
+var M = { isMobileUI: function () { return false; }, applyI18n: function () {}, newConflictOpt: function () { return null; } };
+try { M = (function () {
+
+  // ---------- 断点（§3）与壳端平台（桥契约 nxdPlatform 由壳在页面加载后注入 → 每次读取不缓存）----------
+  const MQ = "(max-width: 767px), (pointer: coarse) and (max-width: 900px)";
+  let mql = null;
+  try { mql = window.matchMedia(MQ); } catch (e) { mql = null; }
+  function isMobileUI() {
+    try { return mql ? mql.matches : window.innerWidth < 768; } catch (e) { return false; }
+  }
+  function platform() { try { return typeof window.nxdPlatform === "string" ? window.nxdPlatform : ""; } catch (e) { return ""; } }
+  // android = 本机引擎（升级随 APK）；harmony-gw = 鸿蒙网关代下（详情页「回传到手机」）；空 = 桌面/普通浏览器
+  function isAndroid() { return platform() === "android"; }
+  function isGateway() {
+    if (platform() === "harmony-gw") return true;
+    try { return !!(window.nxd && typeof window.nxd.downloadTask === "function"); } catch (e) { return false; }
+  }
+  const isShellMobile = () => isAndroid() || platform() === "harmony-gw";
+
+  // ---------- 小工具 ----------
+  const h = (tag, cls, html) => { const el = document.createElement(tag); if (cls) el.className = cls; if (html != null) el.innerHTML = html; return el; };
+  // 速度模板（R6：单位随词条 m.unit.per_sec，不硬编码 "/s"）
+  const perSec = v => t("m.unit.per_sec").replace("%s", fmtSize(v));
+  // 时长：语言中性 h:mm:ss / mm:ss + tabular-nums（桌面 fmtHMS 的「时/分/秒」为中文硬编码，移动端不沿用）
+  function mFmtDur(sec) {
+    let s = Math.max(0, Math.round(Number(sec) || 0));
+    const hh = Math.floor(s / 3600); s -= hh * 3600;
+    const mm = Math.floor(s / 60); s -= mm * 60;
+    const p = n => (n < 10 ? "0" : "") + n;
+    return hh ? hh + ":" + p(mm) + ":" + p(s) : p(mm) + ":" + p(s);
+  }
+  const svg = p => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p + '</svg>';
+  const ICO = {
+    tasks: svg('<path d="M12 4v11"/><path d="m7 11 5 5 5-5"/><path d="M5 20h14"/>'),
+    mine: svg('<circle cx="12" cy="8" r="3.5"/><path d="M5 20c0-3.6 3.1-6 7-6s7 2.4 7 6"/>'),
+    plus: svg('<path d="M12 5v14M5 12h14"/>'),
+    sort: svg('<path d="M4 7h16M7 12h10M10 17h4"/>'),
+    back: svg('<path d="M15 5l-7 7 7 7"/>'),
+    close: svg('<path d="M6 6l12 12M18 6L6 18"/>'),
+    check: svg('<path d="M5 12.5l4.5 4.5L19 7.5"/>'),
+    retry: svg('<path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 5v6h-6"/>'),
+    warn: svg('<path d="M12 4 3 20h18L12 4z"/><path d="M12 10v5M12 18h.01"/>'),
+    gauge: svg('<path d="M4 16a8 8 0 0 1 16 0"/><path d="M12 16l4-5"/>'),
+    clip: svg('<rect x="7" y="5" width="10" height="16" rx="2"/><path d="M9 5V3h6v2"/>'),
+    gear: svg('<circle cx="12" cy="12" r="3"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M18.4 5.6 17 7M7 17l-1.4 1.4"/>'),
+    dl: svg('<path d="M4 13v5h16v-5"/><path d="M12 4v9"/><path d="m8 10 4 4 4-4"/>'),
+    bt: svg('<circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="12" cy="18" r="2.5"/><path d="M7.5 8l3.3 7.5M16.5 8l-3.3 7.5M8.5 6h7"/>'),
+    net: svg('<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c3 3 3 14 0 17-3-3-3-14 0-17z"/>'),
+    look: svg('<path d="M12 3a9 9 0 1 0 0 18c1.5 0 2-1 1.5-2s0-2 1.5-2h1.5a4 4 0 0 0 4-4c0-5.5-4-10-8.5-10z"/><circle cx="8" cy="10" r="1"/><circle cx="12" cy="7.5" r="1"/><circle cx="16" cy="10" r="1"/>'),
+    upd: svg('<circle cx="12" cy="12" r="8.5"/><path d="M12 16V8M8.5 11.5 12 8l3.5 3.5"/>'),
+    info: svg('<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/>'),
+    fb: svg('<path d="M4 5h16v11H9l-5 4z"/>')
+    // BRAND-ICON-20261210：手绘「空态下载箭头」SVG 已移除——空态 LOGO 与品牌图标同源 icon.png（方案 §4.4）
+  };
+  // BRAND-ICON-20261210（方案 §4.4 品牌资产一致性）：手机布局的品牌展示位（空态 / 「我的」头部 / 关于页）
+  // 一律引用 icon.png 同源字节（相对路径，与桌面 splash / titlebar 同一文件），品牌字符恒为文本 XDownload。
+  const BRAND_LOGO = (size) => '<img class="m-brand-logo" src="icon.png" width="' + size + '" height="' + size + '" alt="" draggable="false">';
+  const BRAND_NAME = "XDownload";
+  const GROUP_ICO = { general: ICO.gear, download: ICO.dl, bt: ICO.bt, network: ICO.net, appearance: ICO.look, upgrade: ICO.upd, about: ICO.info };
+
+  // ---------- 状态 ----------
+  const RING_C = 125.66, BIG_C = 477.52;       // 进度环周长：2π×20 / 2π×76
+  const SWIPE_W = 144, SWIPE_W1 = 72;          // 左滑操作区宽度：暂停/继续 + 删除 / 仅删除
+  const PTR_ARM = 52;                          // 下拉刷新触发阈值（px，已含 0.5 阻尼）
+  const LIMIT_KEYS = { "download.global_down_limit": 1, "download.task_limit": 1, "bt.up_limit": 1, "bt.seed_rate_limit": 1 };
+  const ALL_GROUPS = ["download", "bt", "network", "appearance", "upgrade", "about", "general"];
+  let mounted = false, built = false;
+  let R = {};                       // 壳层节点引用
+  let curTab = "tasks";             // 底部导航当前页：tasks | mine
+  let setOpen = "";                 // 我的 → 设置二级页当前分组（空 = 未进入）
+  let batchOn = false, batchPending = false;
+  let swipeGid = "";                // 当前左滑展开的卡片
+  let touching = false, pendTasks = null;   // 手势进行中延迟重渲染（避免节点被替换导致点击丢失）
+  let lastDraw = 0, drawTimer = null, lastNet = 0;
+  let switchedAt = 0, skelAt = 0;      // 分段切换时刻 / 骨架屏起始时刻（在途旧响应丢弃窗 + 骨架屏最短停留）
+  const SKEL_MIN = 400;
+  let cardGids = [];                // 当前 DOM 卡片 gid 顺序（键控 diff：顺序/集合不变则原地更新）
+  let firstPaint = {};              // 各分段是否已首绘（未首绘 → 骨架屏）
+  let gHist = [], gStat = null, gStatAt = 0; // 全局速度迷你曲线 / getGlobalStat 兜底
+  let detGid = "", detOpen = new Set(), detHashSig = null, detFilesSig = "", detUri = "", detDir = "";
+  let ptrSt = null, ptrLoading = false;
+  let noClickUntil = 0;             // 手势/长按后抑制随后的合成 click
+  let gestureClick = 0;             // 手势收尾产生的合成 click 待吞标记（仅吞一次；抬手后 400ms 自清）
+  let meteredOn = false, meteredOk = false;
+  let clipBroken = false, hintDone = false;
+  let newSheetX = null;             // 新建 sheet 的移动端增补节点（把手/剪贴板条/冲突策略）
+  const setCache = {};              // 设置分组 → 克隆节点缓存
+  const savedPos = {};              // 被迁入壳层的桌面节点原位置（卸载时精确归位）
+
+  const refreshBase = refresh;      // 桌面 refresh 原函数（MOBUI 前置包装，桌面路径直通）
+  // 轮询节流（§6.0）：可见 ≥1s / 后台 ≥5s；桌面断点下原样直通（零行为差异）
+  refresh = function () {
+    if (!isMobileUI()) return refreshBase();
+    const now = Date.now();
+    if (now - lastNet < (document.hidden ? 5000 : 1000)) return Promise.resolve();
+    lastNet = now;
+    return refreshBase();
+  };
+
+  // ---------- 桥函数（三端契约，签名不得偏离）----------
+  // 壳 → WebUI：系统分享接收后打开新建 sheet 并填入 url（可含多行，每行一个）
+  window.nxdOpenNewTask = function (url) { try { openNewSheet(url == null ? "" : String(url)); } catch (e) { console.warn("nxdOpenNewTask", e); } };
+  // Android 返回键 → WebUI 问询：sheet/详情页/批量态打开则同步关闭并返回 true，否则 false
+  window.nxdAndroidBack = function () { try { return back(); } catch (e) { return false; } };
+  // Android ConnectivityManager 网络类型变化 → 计费网络提示条（本期仅提示，不自动暂停）
+  window.nxdOnNetworkMetered = function (metered) {
+    try {
+      const on = !!metered;
+      if (on && !meteredOn) meteredOk = false;      // 进入新的计费周期：重新提示
+      meteredOn = on;
+      if (!mounted) { if (on) toast(t("m.wifi.billing_warn")); return; }   // 桌面断点：退化为 toast
+      R.metered.classList.toggle("show", on && !meteredOk);
+    } catch (e) {}
+  };
+  // window.nxd.downloadTask(taskId, fileName) 与 window.nxdOnProgress(...)：鸿蒙既有回传桥，
+  // WebUI 侧零改动（详情页「回传到手机」按钮沿用 .send-phone[data-gid] 约定，进度回调自动命中）。
+
+  // ---------- 壳层 DOM（仅移动模式构建；桌面不存在）----------
+  function build() {
+    if (built) return;
+    built = true;
+    const root = document.createElement("div");
+    root.id = "m-root";
+    root.innerHTML = `
+<div class="m-metered" id="m-metered">${ICO.warn}<span class="m-metered-t" data-i18n="m.wifi.billing_warn"></span><button type="button" class="m-tbtn" id="m-metered-ok" data-i18n="m.wifi.continue"></button></div>
+<div class="m-view" id="m-view-tasks">
+  <div class="m-batchbar m-hide" id="m-batchbar">
+    <div class="m-batch-r1"><button type="button" class="m-icobtn" id="m-batch-exit">${ICO.close}</button><span class="m-batch-n" id="m-batch-n"></span><button type="button" class="m-tbtn" id="m-batch-all" data-i18n="m.batch.all"></button></div>
+    <div class="m-batch-r2" id="m-batch-r2"><button type="button" class="m-btn" id="m-batch-pause" data-i18n="task.pause"></button><button type="button" class="m-btn" id="m-batch-resume" data-i18n="task.resume"></button><button type="button" class="m-btn m-btn-danger" id="m-batch-del" data-i18n="task.remove"></button></div>
+    <div class="m-batch-sum m-hide" id="m-batch-sum"></div>
+  </div>
+  <div class="m-scroll" id="m-scroll">
+    <div class="m-ptr" id="m-ptr"><span class="m-ptr-ico">${ICO.retry}</span><span class="m-ptr-txt" id="m-ptr-txt" data-i18n="m.refresh"></span></div>
+    <div class="m-ptr-inner" id="m-ptr-inner">
+      <div class="m-speed" id="m-speed"><span class="m-spd-ico">${ICO.gauge}</span><span class="m-spd-lab" data-i18n="m.speed.global"></span><span class="m-spd-val" id="m-spd-val">—</span><svg class="m-spd-mini" id="m-spd-mini" viewBox="0 0 72 24" preserveAspectRatio="none" aria-hidden="true"></svg></div>
+      <div id="m-quota-slot"></div>
+      <div class="m-segrow">
+        <div class="m-seg" role="tablist" id="m-seg">
+          <button type="button" class="m-segb" role="tab" data-tab="active"><span class="m-segl" data-i18n="m.tab.active"></span><span class="m-segc" data-n="active" hidden>0</span></button>
+          <button type="button" class="m-segb" role="tab" data-tab="waiting"><span class="m-segl" data-i18n="m.tab.waiting"></span><span class="m-segc" data-n="waiting" hidden>0</span></button>
+          <button type="button" class="m-segb" role="tab" data-tab="stopped"><span class="m-segl" data-i18n="m.tab.done"></span><span class="m-segc" data-n="stopped" hidden>0</span></button>
+        </div>
+        <button type="button" class="m-icobtn" id="m-sortbtn">${ICO.sort}</button>
+      </div>
+      <div class="m-skel" id="m-skel">${'<div class="m-skel-i"><span class="m-skel-ring"></span><span class="m-skel-l1"></span><span class="m-skel-l2"></span></div>'.repeat(4)}</div>
+      <div class="m-cards m-hide" id="m-cards"></div>
+      <div class="m-empty m-hide" id="m-empty">${BRAND_LOGO(64)}<span data-i18n="m.empty.hint"></span></div>
+    </div>
+  </div>
+</div>
+<div class="m-view m-hide" id="m-view-mine">
+  <div class="m-scroll" id="m-mine-scroll"><div class="m-brand" id="m-brand">${BRAND_LOGO(48)}<div class="m-brand-t"><span class="m-brand-name">${BRAND_NAME}</span><p class="m-ver" id="m-mine-ver"></p></div></div><div id="m-upd-slot"></div><div class="m-list" id="m-mine-list"></div></div>
+  <div class="m-sub" id="m-set-page">
+    <header class="m-subbar"><button type="button" class="m-icobtn" id="m-set-back">${ICO.back}</button><span class="m-subtitle" id="m-set-title"></span></header>
+    <div class="m-setbody" id="m-set-body"><div id="m-set-extra"></div></div>
+  </div>
+</div>
+<div class="m-detail" id="m-detail">
+  <header class="m-subbar"><button type="button" class="m-icobtn" id="m-det-back">${ICO.back}</button><span class="m-subtitle" id="m-det-title"></span></header>
+  <div class="m-scroll" id="m-det-body"></div>
+</div>
+<nav class="m-nav" id="m-nav">
+  <button type="button" class="m-navbtn on" id="m-nav-tasks">${ICO.tasks}<span class="m-nav-lab" data-i18n="m.nav.tasks"></span><span class="m-dot m-hide"></span></button>
+  <button type="button" class="m-fab" id="m-fab">${ICO.plus}</button>
+  <button type="button" class="m-navbtn" id="m-nav-mine">${ICO.mine}<span class="m-nav-lab" data-i18n="m.nav.mine"></span><span class="m-dot m-hide"></span></button>
+</nav>
+<dialog id="m-dlg-sort" class="m-sheet"></dialog>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="m-grad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8b5cf6"/><stop offset="1" stop-color="#22c55e"/></linearGradient></defs></svg>`;
+    const q = id => root.querySelector("#" + id);
+    R = { root,
+      metered: q("m-metered"), meteredOk: q("m-metered-ok"),
+      viewTasks: q("m-view-tasks"), viewMine: q("m-view-mine"),
+      batchbar: q("m-batchbar"), batchN: q("m-batch-n"), batchAll: q("m-batch-all"), batchPause: q("m-batch-pause"),
+      batchResume: q("m-batch-resume"), batchDel: q("m-batch-del"), batchSum: q("m-batch-sum"), batchExit: q("m-batch-exit"),
+      scroll: q("m-scroll"), ptr: q("m-ptr"), ptrTxt: q("m-ptr-txt"), inner: q("m-ptr-inner"),
+      spdVal: q("m-spd-val"), spdMini: q("m-spd-mini"), quotaSlot: q("m-quota-slot"),
+      seg: q("m-seg"), sortBtn: q("m-sortbtn"), skel: q("m-skel"), cards: q("m-cards"), empty: q("m-empty"),
+      mineScroll: q("m-mine-scroll"), updSlot: q("m-upd-slot"), mineList: q("m-mine-list"), mineVer: q("m-mine-ver"),
+      setPage: q("m-set-page"), setTitle: q("m-set-title"), setBody: q("m-set-body"), setExtra: q("m-set-extra"), setBack: q("m-set-back"),
+      detail: q("m-detail"), detBody: q("m-det-body"), detTitle: q("m-det-title"), detBack: q("m-det-back"),
+      navTasks: q("m-nav-tasks"), navMine: q("m-nav-mine"), navMineDot: q("m-nav-mine").querySelector(".m-dot"), fab: q("m-fab"),
+      sortDlg: q("m-dlg-sort")
+    };
+    // 「我的」分组列表：下载 / BT / 网络 / 外观 / 升级 / 关于 / 常规 + 意见反馈
+    ALL_GROUPS.forEach(g => {
+      const b = h("button", "m-row m-nav-row");
+      b.type = "button"; b.dataset.s = g;
+      b.innerHTML = '<span class="m-row-ico">' + (GROUP_ICO[g] || ICO.gear) + '</span><span class="m-row-lab"></span><span class="m-row-val"></span><span class="m-chev" aria-hidden="true">›</span>';
+      b.addEventListener("click", () => openSet(g));
+      R.mineList.appendChild(b);
+    });
+    const fb = h("button", "m-row");
+    fb.type = "button";
+    fb.innerHTML = '<span class="m-row-ico">' + ICO.fb + '</span><span class="m-row-lab"></span><span class="m-chev" aria-hidden="true">›</span>';
+    fb.addEventListener("click", () => { if (!dlgFb.open) dlgFb.showModal(); });
+    R.mineList.appendChild(fb);
+    R.fbRow = fb;
+
+    // ---- 事件绑定（一次性；卡片/连接列表用事件委托，重渲染不重绑）----
+    R.seg.addEventListener("click", e => { const b = e.target.closest(".m-segb"); if (b) switchTab(b.dataset.tab); });
+    R.sortBtn.addEventListener("click", openSort);
+    R.fab.addEventListener("click", () => openNewSheet(""));
+    R.navTasks.addEventListener("click", () => showTab("tasks"));
+    R.navMine.addEventListener("click", () => showTab("mine"));
+    R.batchExit.addEventListener("click", exitBatch);
+    R.batchAll.addEventListener("click", () => {
+      if (!lastTasks.length) return;
+      const all = lastTasks.every(tk => selectedGids.has(tk.gid));
+      selectedGids.clear();
+      if (!all) lastTasks.forEach(tk => selectedGids.add(tk.gid));
+      updateSelUI(); renderBatchBar(); renderCards(applySort(lastTasks));
+    });
+    R.batchPause.addEventListener("click", () => batchRun("aria2.pause", "batch.pause_done"));
+    R.batchResume.addEventListener("click", () => batchRun("aria2.unpause", "batch.resume_done"));
+    R.batchDel.addEventListener("click", batchDelete);
+    R.meteredOk.addEventListener("click", () => { meteredOk = true; R.metered.classList.remove("show"); });
+    R.setBack.addEventListener("click", closeSet);
+    R.detBack.addEventListener("click", closeDetail);
+    R.scroll.addEventListener("touchstart", onTS, { passive: true });
+    R.scroll.addEventListener("touchmove", onTM, { passive: false });
+    R.scroll.addEventListener("touchend", onTE, { passive: true });
+    R.scroll.addEventListener("touchcancel", onTE, { passive: true });
+    R.cards.addEventListener("click", onCardClick);
+    // MOBUI-REVIEW：长按进入批量态时批量栏插入使内容整体下移，抬手处的合成 click 会落到卡片之外
+    //（分段/排序/导航/另一张卡）→ 在根节点捕获阶段吞掉这一次合成 click；否则长按第一张卡会误切分段/
+    // 误开排序 sheet，且 switchTab→exitBatch 让刚进入的批量态立刻退出。仅吞一次且抬手 400ms 后失效，
+    // 新手势的 pointerdown 立即解除 → 紧接着的真实点击（如批量栏按钮）不受影响
+    const clearGestureClick = () => { gestureClick = 0; };
+    R.root.addEventListener("click", e => { if (gestureClick) { gestureClick = 0; e.preventDefault(); e.stopImmediatePropagation(); } }, true);
+    document.addEventListener("pointerdown", clearGestureClick, true);
+    document.addEventListener("touchstart", clearGestureClick, true);
+    R.cards.addEventListener("contextmenu", e => { if (e.target.closest(".m-card")) e.preventDefault(); });
+    R.sortDlg.addEventListener("click", e => {
+      const b = e.target.closest(".m-opt");
+      if (!b) { if (e.target === R.sortDlg) R.sortDlg.close(); return; }   // 点空白（backdrop）关闭
+      const k = b.dataset.k;
+      // 与桌面表头一致的三态循环：升序 → 降序 → 取消；换列则从升序开始
+      if (!k) sortState = { key: null, dir: 1 };
+      else if (sortState.key === k) { if (sortState.dir > 0) sortState.dir = -1; else sortState = { key: null, dir: 1 }; }
+      else sortState = { key: k, dir: 1 };
+      updateSortHeader();
+      R.sortDlg.close();
+      draw(lastTasks);
+    });
+    R.detBody.addEventListener("click", onDetClick);
+    // 回到前台：丢弃后台节流窗（5s）遗留的延后绘制并立即按最新数据刷新——
+    // 否则用户在后台切回的瞬间可能看到骨架屏或旧列表滞留数秒
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden || !mounted) return;
+      if (drawTimer) { clearTimeout(drawTimer); drawTimer = null; }
+      lastNet = 0; lastDraw = 0; refresh();
+    });
+    // 批量删除确认框关闭：删除确认后选择集清空 → 自动退出批量态
+    dlgDel.addEventListener("close", () => {
+      if (mounted && batchOn && batchPending) { batchPending = false; if (!selectedGids.size) exitBatch(); }
+    });
+  }
+  // ---------- 导航：底部导航（任务/我的）与分段切换（同步桌面 activeTab/.tab 状态）----------
+  function taskOf(gid) { return (lastTasks || []).find(tk => tk.gid === gid) || null; }
+  function navText(group) {
+    const b = document.querySelector('.settings-nav .sitem[data-s="' + group + '"]');
+    return b ? String(b.textContent).trim() : group;
+  }
+  function showTab(tab) {
+    curTab = tab;
+    R.viewTasks.classList.toggle("m-hide", tab !== "tasks");
+    R.viewMine.classList.toggle("m-hide", tab !== "mine");
+    R.navTasks.classList.toggle("on", tab === "tasks");
+    R.navMine.classList.toggle("on", tab === "mine");
+    if (tab === "mine") R.navMineDot.classList.add("m-hide");   // 回到任务页由 renderChrome 按横幅状态重新给出红点
+    swipeClose();
+    if (batchOn) exitBatch();
+    if (tab === "mine") renderMine(); else draw(lastTasks);
+  }
+  function switchTab(tab) {
+    if (activeTab === tab) return;
+    activeTab = tab;
+    document.querySelectorAll(".tab").forEach(x => x.classList.toggle("active", x.dataset.tab === tab));
+    firstPaint[tab] = false;          // 切换分段 → 先出骨架屏，数据到达再出卡片（§6.1）
+    lastTasks = []; cardGids = []; switchedAt = skelAt = Date.now();
+    swipeClose();
+    if (batchOn) exitBatch();
+    if (drawTimer) { clearTimeout(drawTimer); drawTimer = null; }   // 旧分段的延后绘制不得占据骨架屏快速通道
+    draw([]);
+    lastNet = 0;
+    refresh();
+  }
+
+  // ---------- 视图模型（卡片/详情共用；速度/百分比口径与桌面 renderTasks 对齐）----------
+  function vmOf(tk) {
+    const total = Number(tk.totalLength) || 0, done = Number(tk.completedLength) || 0;
+    const pct = total > 0 ? Math.min(100, Math.round(done * 100 / total)) : 0;
+    const st = tk.status === "done" ? "complete" : String(tk.status || "");
+    let spd = Number(tk.downloadSpeed) || 0;
+    if (st !== "active") {
+      // 非活动态速度：沿用桌面口径——localStorage 最后记录优先；完成任务无记录时按已用时长推算
+      let s = Number(localStorage.getItem("spd_" + tk.gid) || 0);
+      if (!s && st === "complete" && done > 0) {
+        const secs = Number(tk.elapsed) || 0, addTs = Number(localStorage.getItem("addts_" + tk.gid) || 0);
+        if (!secs && addTs) s = done / Math.max(0.5, (Date.now() - addTs) / 1000);
+        else if (secs > 0) s = done / secs;
+      }
+      spd = s;
+    }
+    const elapsedSec = Number(tk.elapsed) || (Number(tk.created) ? Math.max(0, Math.floor(Date.now() / 1000) - Number(tk.created)) : 0);
+    const eta = st === "active" && spd > 0 && total > done ? (total - done) / spd : 0;
+    const f0 = (tk.files && tk.files[0]) || {};
+    const path = String(f0.path || tk.gid);
+    const stCls = st === "active" || st === "paused" || st === "complete" || st === "error" ? st : "other";
+    return { tk, st, stCls, total, done, pct, spd, elapsedSec, eta, path, full: String(f0.fullPath || ""), name: path.split(/[\\/]/).pop() || path };
+  }
+
+  // ---------- 卡片流（§6.1：键控原地更新——gid 序列不变则不重建 DOM，避免点击丢失/滑动复位）----------
+  function cardHtml(v) {
+    return '<div class="m-cardwrap" data-gid="' + escapeHtml(v.tk.gid) + '" data-sw="0" data-w="' + (v.st === "complete" ? SWIPE_W1 : SWIPE_W) + '">' +
+      '<div class="m-cardacts"><button type="button" class="m-act m-act-a" data-act="toggle"></button>' +
+      '<button type="button" class="m-act m-act-del" data-act="del">' + escapeHtml(t("task.remove")) + '</button></div>' +
+      '<div class="m-card st-' + v.stCls + '">' +
+        '<span class="m-cchk" aria-hidden="true">' + ICO.check + '</span>' +
+        '<div class="m-ring"><svg viewBox="0 0 48 48" aria-hidden="true"><circle class="m-rt" cx="24" cy="24" r="20"></circle>' +
+          '<g class="m-rrot"><circle class="m-rp" cx="24" cy="24" r="20"></circle></g></svg>' +
+          '<div class="m-rin"><span class="m-rtxt"></span><span class="m-ric m-ric-ok">' + ICO.check + '</span><span class="m-ric m-ric-err">' + ICO.warn + '</span></div></div>' +
+        '<div class="m-cbody"><span class="m-cname"></span>' +
+          '<div class="m-cm1"><span class="m-csize"></span><span class="m-ceta"></span></div>' +
+          '<div class="m-cm2"><span class="m-cspd"></span><span class="m-cstat"></span></div>' +
+          '<div class="m-cbar"><i></i></div><span class="m-cerr"></span></div>' +
+        '<button type="button" class="m-copen m-hide" data-act="open"></button>' +
+      '</div></div>';
+  }
+  function fillCard(wrap, v) {
+    let r = wrap._r;
+    if (!r) {
+      const card = wrap.lastElementChild;
+      r = wrap._r = { card, rp: card.querySelector(".m-rp"), rtxt: card.querySelector(".m-rtxt"), name: card.querySelector(".m-cname"),
+        size: card.querySelector(".m-csize"), eta: card.querySelector(".m-ceta"), spd: card.querySelector(".m-cspd"), stat: card.querySelector(".m-cstat"),
+        bar: card.querySelector(".m-cbar i"), err: card.querySelector(".m-cerr"), open: card.querySelector(".m-copen"), actA: wrap.querySelector(".m-act-a"), del: wrap.querySelector(".m-act-del") };
+    }
+    const tk = v.tk;
+    r.card.className = "m-card st-" + v.stCls + (selectedGids.has(tk.gid) ? " sel" : "") + (v.st === "error" && tk.errorMessage ? " has-err" : "");
+    r.rp.style.strokeDashoffset = (RING_C * (1 - (v.st === "complete" ? 1 : v.pct / 100))).toFixed(2);
+    r.rtxt.textContent = v.pct + "%";
+    r.name.textContent = v.name;
+    r.name.title = v.path;
+    r.size.textContent = v.total > 0 ? fmtSize(v.done) + " / " + fmtSize(v.total) : fmtSize(v.done) + " · " + t("m.card.unknown");
+    r.eta.textContent = v.st === "active" && v.eta > 0 ? t("m.card.eta").replace("%s", mFmtDur(v.eta)) : "";
+    r.spd.textContent = v.st === "active" && v.spd > 0 ? "↓ " + perSec(v.spd) : "";
+    r.stat.textContent = v.st === "paused" ? t("m.card.paused") : v.st === "complete" ? t("m.tab.done") : v.st === "error" ? (tk.errorMessage ? "" : t("m.card.failed")) : String(tk.statusText || "");
+    r.bar.style.width = (v.st === "complete" ? 100 : v.pct) + "%";
+    r.err.textContent = v.st === "error" ? String(tk.errorMessage || "") : "";
+    r.open.textContent = t("m.card.open");
+    r.open.classList.toggle("m-hide", v.st !== "complete");
+    // 左滑操作区：未完成 = 暂停/继续/重试 + 删除；已完成 = 仅删除（打开走卡片右侧按钮）
+    const two = v.st !== "complete";
+    r.actA.classList.toggle("m-hide", !two);
+    r.actA.textContent = v.st === "active" ? t("task.pause") : v.st === "error" ? t("m.card.retry") : t("task.resume");
+    r.del.textContent = t("task.remove");
+    wrap.dataset.w = two ? SWIPE_W : SWIPE_W1;
+  }
+  function renderCards(list) {
+    const cont = R.cards;
+    const vms = list.map(x => vmOf(x));
+    let same = vms.length === cardGids.length;
+    if (same) for (let i = 0; i < vms.length; i++) if (vms[i].tk.gid !== cardGids[i]) { same = false; break; }
+    if (!same) { cont.innerHTML = vms.map(cardHtml).join(""); cardGids = vms.map(v => v.tk.gid); }
+    for (let i = 0; i < vms.length; i++) {
+      sampleSpeed(vms[i].tk.gid, vms[i].spd);
+      if (vms[i].st === "active" && vms[i].spd > 0) { try { localStorage.setItem("spd_" + vms[i].tk.gid, String(vms[i].spd)); } catch (e) {} }
+      fillCard(cont.children[i], vms[i]);
+    }
+    if (swipeGid) { const w = wrapOf(swipeGid); if (w) setSwipe(w, true, true); else swipeGid = ""; }
+  }
+
+  // ---------- 渲染节流（§6.0：可见 ≥1s / 后台 ≥5s；手势进行中延迟到 touchend）----------
+  function renderTasks(tasks) {
+    tasks = tasks || [];
+    // 切换分段瞬间仍在途的旧分段响应：状态与当前分段不符则丢弃（WS 快照在入口已按当前分段过滤）
+    if (tasks.length && tasks.some(tk => !statusMatches(tk.status))) return;
+    if (!firstPaint[activeTab] && !tasks.length && Date.now() - switchedAt < 450) return;   // 空列表的在途响应同理，不提前结束骨架屏
+    lastTasks = tasks;
+    if (touching) { pendTasks = tasks; return; }
+    if (!firstPaint[activeTab]) {
+      // 骨架屏期间数据到达：立即出卡片（不等节流窗），但骨架屏至少停留 400ms 防闪烁
+      // （丢弃此前节流窗遗留的延后绘制——后台时该窗可达 5s，否则骨架屏会被它拖住）
+      const rest = SKEL_MIN - (Date.now() - skelAt);
+      if (rest > 0) {
+        if (drawTimer) clearTimeout(drawTimer);
+        drawTimer = setTimeout(() => { drawTimer = null; draw(lastTasks, true); }, rest);
+        return;
+      }
+      draw(lastTasks, true);
+      return;
+    }
+    const wait = (document.hidden ? 5000 : 1000) - (Date.now() - lastDraw);
+    if (wait > 0) {
+      if (!drawTimer) drawTimer = setTimeout(() => { drawTimer = null; draw(lastTasks, true); }, wait);
+      return;
+    }
+    draw(lastTasks, true);
+  }
+  function flushPending() {
+    if (pendTasks == null) return;
+    const p = pendTasks; pendTasks = null;
+    renderTasks(p);
+  }
+  // fromData=true 表示本次绘制携带该分区的真实数据（骨架屏 → 卡片/空态）；否则仅按已知状态重绘
+  function draw(tasks, fromData) {
+    lastDraw = Date.now();
+    syncPlatform();
+    if (detGid) updateDetail();          // 详情页跟随列表节流原地刷新（2s 轮询写入 detailCache 后经 refresh 到达这里）
+    if (setOpen) syncSetMirrors();       // 设置二级页的只读镜像（升级结果/进度/说明、NAT、版本、关联按钮态）不随底部分页门控
+    if (curTab !== "tasks") return;
+    renderChrome();
+    const list = applySort(tasks || []);
+    const pending = !fromData && !firstPaint[activeTab];     // 该分段尚无数据到达 → 骨架屏
+    if (fromData) firstPaint[activeTab] = true;
+    R.skel.classList.toggle("m-hide", !pending);
+    R.empty.classList.toggle("m-hide", pending || list.length > 0);
+    R.cards.classList.toggle("m-hide", pending || list.length === 0);
+    if (pending) return;
+    if (!list.length) { cardGids = []; R.cards.innerHTML = ""; swipeGid = ""; }
+    else renderCards(list);
+    renderBatchSum();
+    // 手势引导：首个非空列表提示一次（本地记忆）
+    if (!hintDone && list.length) {
+      hintDone = true;
+      try {
+        if (!localStorage.getItem("xd-m-hint")) { mToast(t("m.gesture.swipe_hint")); localStorage.setItem("xd-m-hint", "1"); }
+      } catch (e) { mToast(t("m.gesture.swipe_hint")); }
+    }
+  }
+
+  // ---------- 顶栏状态：分段计数 / 全局速度条（迷你曲线）/ 「我的」红点 ----------
+  function tabCounts() {
+    const c = {};
+    if (wsTasks && Date.now() - lastWsAt < 3000) {
+      for (const tk of wsTasks) {
+        const s = tk.status;
+        const k = s === "active" ? "active" : s === "paused" ? "waiting" : (s === "complete" || s === "error" || s === "done") ? "stopped" : "";
+        if (k) c[k] = (c[k] || 0) + 1;
+      }
+    } else if (gStat && Date.now() - gStatAt < 6000) {
+      c.active = Number(gStat.numActive) || 0; c.waiting = Number(gStat.numWaiting) || 0; c.stopped = Number(gStat.numStopped) || 0;
+    } else if (firstPaint[activeTab]) {
+      c[activeTab] = lastTasks.length;      // 无全局数据源时仅当前分段可知
+    }
+    return c;
+  }
+  function pollStat() {
+    if (Date.now() - gStatAt < 5000) return;
+    gStatAt = Date.now();
+    rpc("aria2.getGlobalStat").then(g => { gStat = g; gStatAt = Date.now(); }).catch(() => { gStat = null; });
+  }
+  function miniSvg(hist) {
+    if (hist.length < 2) return "";
+    const W = 72, H = 24, max = Math.max.apply(null, hist.concat([1]));
+    const step = W / 39, x0 = W - (hist.length - 1) * step;
+    const pts = hist.map((v, i) => (x0 + i * step).toFixed(1) + "," + (H - 2 - (v / max) * (H - 4)).toFixed(1));
+    return '<polyline points="' + pts.join(" ") + '" fill="none" stroke="currentColor" stroke-width="1.5" vector-effect="non-scaling-stroke"></polyline>';
+  }
+  function renderChrome() {
+    R.seg.querySelectorAll(".m-segb").forEach(b => b.classList.toggle("on", b.dataset.tab === activeTab));
+    const c = tabCounts();
+    R.seg.querySelectorAll(".m-segc").forEach(s => {
+      const n = c[s.dataset.n], has = n != null;
+      s.hidden = !has;
+      if (has) s.textContent = n > 999 ? "999+" : String(n);
+    });
+    // 全局速度：WS 全量快照 → aria2.getGlobalStat → 当前分段兜底
+    let sp = -1;
+    if (wsTasks && Date.now() - lastWsAt < 3000) { sp = 0; for (const tk of wsTasks) if (tk.status === "active") sp += Number(tk.downloadSpeed) || 0; }
+    else if (gStat && Date.now() - gStatAt < 6000) sp = Number(gStat.downloadSpeed) || 0;
+    if (sp < 0) {
+      sp = 0; for (const tk of lastTasks) if (tk.status === "active") sp += Number(tk.downloadSpeed) || 0;
+      if (!document.hidden) pollStat();
+    }
+    gHist.push(sp); if (gHist.length > 40) gHist.splice(0, gHist.length - 40);
+    R.spdVal.textContent = sp > 0 ? perSec(sp) : "—";
+    R.spdMini.innerHTML = miniSvg(gHist);
+    // 「我的」入口红点：升级横幅可见即提示（§9）；用户正停留在「我的」页时不显示（提示对象就是当前页）
+    const ub = document.getElementById("updateBanner");
+    R.navMineDot.classList.toggle("m-hide", !(ub && ub.style.display !== "none") || curTab === "mine");
+    if (setOpen) syncSetMirrors();
+  }
+  function syncPlatform() {
+    // nxdPlatform 由壳在页面加载后注入：每次渲染对齐 body 类，不缓存
+    const on = isAndroid();
+    if (document.body.classList.contains("xd-android") !== on) document.body.classList.toggle("xd-android", on);
+  }
+
+  // ---------- 「我的」页（分组列表 + 升级横幅 + 版本号）----------
+  function renderMine() {
+    if (!built) return;
+    R.mineList.querySelectorAll(".m-nav-row").forEach(b => {
+      const g = b.dataset.s;
+      b.querySelector(".m-row-lab").textContent = navText(g);
+      let val = "";
+      if (g === "appearance") {
+        const sl = document.getElementById("set-lang"), o = sl && sl.selectedOptions && sl.selectedOptions[0];
+        val = o ? String(o.textContent).trim() : "";
+      } else if (g === "upgrade" || g === "about") {
+        const bv = document.getElementById("brand-ver");
+        val = bv ? String(bv.textContent).trim() : "";
+      }
+      b.querySelector(".m-row-val").textContent = val;
+    });
+    R.fbRow.querySelector(".m-row-lab").textContent = t("misc.feedback");
+    // 版本号取标题栏 #brand-ver（getInfo 后为 vX.Y.Z）；缺节点时退回页脚 #ver
+    const bv0 = document.getElementById("brand-ver"), ver = document.getElementById("ver");
+    R.mineVer.textContent = bv0 ? "v" + String(bv0.textContent).trim().replace(/^v+/i, "") : (ver ? String(ver.textContent).trim().split("·")[0].trim() : "");
+  }
+
+  // ---------- 任务操作（RPC 与桌面完全一致）----------
+  function toggleTask(tk) {
+    const m = tk.status === "active" ? "aria2.pause" : "aria2.unpause";   // unpause 对 error 任务 = 重试
+    lastNet = 0;
+    Promise.resolve(rpc(m, [tk.gid])).then(() => refresh(), () => refresh());
+  }
+  function openPath(p, isDir) {
+    if (!p) return;
+    // 与桌面右键菜单同口径：打开目录传 {mode:"dir"}，打开文件仅传路径
+    rpc("xdownload.openPath", isDir ? [p, { mode: "dir" }] : [p]).catch(err => mToast(t("m.open_fail") + err));
+  }
+  function openFile(tk) {
+    const p = (tk.files && tk.files[0] && tk.files[0].fullPath) || "";
+    if (!p) { mToast(t("m.open_fail")); return; }
+    openPath(p);
+  }
+
+  // ---------- 批量多选（§6.2：长按进入；全选/暂停/继续/删除 + 已选计数 + 聚合摘要）----------
+  function enterBatch(gid) {
+    batchOn = true;
+    swipeClose();
+    if (gid && taskOf(gid)) selectedGids.add(gid);
+    // 触感反馈：仅在存在真实用户激活时调用（无激活时 Chromium 会拦截并在控制台报错）
+    try { if (navigator.vibrate && (!navigator.userActivation || navigator.userActivation.isActive)) navigator.vibrate(12); } catch (e) {}
+    updateSelUI();
+    R.batchbar.classList.remove("m-hide");
+    R.cards.classList.add("batch");
+    renderBatchBar();
+    renderCards(applySort(lastTasks));
+  }
+  function exitBatch() {
+    if (!batchOn) return;
+    batchOn = false; batchPending = false;
+    selectedGids.clear(); updateSelUI();
+    R.batchbar.classList.add("m-hide");
+    R.cards.classList.remove("batch");
+    renderCards(applySort(lastTasks));
+  }
+  function batchRun(method, tipKey) {
+    if (!selectedGids.size) return;
+    batchPending = true;
+    Promise.resolve(runBatch(method, tipKey)).then(() => { if (mounted && batchOn && !selectedGids.size) exitBatch(); }, () => {});
+  }
+  function batchDelete() {
+    const gids = Array.from(selectedGids);
+    if (!gids.length) return;
+    batchPending = true; batchDelMode = true; batchPaths.clear();
+    const names = [];
+    gids.forEach(g => {
+      const tk = taskOf(g);
+      if (!tk) return;
+      const f0 = (tk.files && tk.files[0]) || {};
+      names.push(String(f0.path || g));
+      if (f0.fullPath) batchPaths.set(g, f0.fullPath);
+    });
+    setDelTitle(t("task.remove") + " × " + gids.length);
+    document.getElementById("del-name").textContent = names.length > 1 ? names[0] + " " + t("batch.and_more").replace("%s", names.length - 1) : (names[0] || "");
+    dlgDel.showModal();     // 复用桌面「仅删记录 / 记录+文件 / 取消」三选确认
+  }
+  function renderBatchBar() {
+    if (!batchOn) return;
+    R.batchN.textContent = t("m.batch.selected").replace("%s", selectedGids.size);
+    const all = lastTasks.length > 0 && lastTasks.every(tk => selectedGids.has(tk.gid));
+    R.batchAll.setAttribute("aria-pressed", all ? "true" : "false");
+    R.batchPause.classList.toggle("m-hide", activeTab !== "active");     // 「等待」页无暂停语义
+    R.batchResume.classList.toggle("m-hide", activeTab !== "waiting");
+    renderBatchSum();
+  }
+  function renderBatchSum() {
+    if (!batchOn || !built) return;
+    const sel = applySort(lastTasks).filter(tk => selectedGids.has(tk.gid));
+    if (!sel.length) { R.batchSum.classList.add("m-hide"); R.batchSum.innerHTML = ""; return; }
+    const vs = sel.map(vmOf);
+    const sz = v => v.total > 0 ? v.total : v.done;
+    const sum = f => vs.reduce((a, v) => a + f(v), 0);
+    let html = "<div>" + escapeHtml(t("agg.total")) + "  " + fmtSize(sum(sz)) + " · " + escapeHtml(perSec(sum(v => v.spd))) + "</div>";
+    if (vs.length >= 2) html += "<div>" + escapeHtml(t("agg.avg").replace("%s", vs.length)) + "  " + fmtSize(sum(sz) / vs.length) + " · " + escapeHtml(perSec(sum(v => v.spd) / vs.length)) + "</div>";
+    if (R.batchSum.innerHTML !== html) R.batchSum.innerHTML = html;
+    R.batchSum.classList.remove("m-hide");
+  }
+
+  // ---------- 手势：下拉刷新 / 左滑操作 / 长按多选（touch 实现；touch-action: pan-y 保留纵向原生滚动）----------
+  function wrapOf(gid) { for (const w of Array.from(R.cards.children)) if (w.dataset.gid === gid) return w; return null; }
+  function setSwipe(wrap, open, instant) {
+    const card = wrap && wrap.lastElementChild;
+    if (!card) return;
+    const x = open ? -(Number(wrap.dataset.w) || SWIPE_W) : 0;
+    wrap.dataset.sw = String(x);
+    if (instant) {
+      card.style.transition = "none"; card.style.transform = "translateX(" + x + "px)";
+      void card.offsetWidth; card.style.transition = "";
+    } else card.style.transform = "translateX(" + x + "px)";
+  }
+  function swipeClose() {
+    swipeGid = "";
+    if (!built) return;
+    for (const w of Array.from(R.cards.children)) if (Number(w.dataset.sw)) setSwipe(w, false, false);
+  }
+  function closeOtherSwipes(gid) {
+    for (const w of Array.from(R.cards.children)) if (w.dataset.gid !== gid && Number(w.dataset.sw)) setSwipe(w, false, false);
+  }
+  // 移动端 toast 统一入口：记录「#toast 节点由移动层首次创建」——桌面 toast() 是首次调用才惰性创建该节点，
+  // 卸载时若它确由移动层创建则移除，保证回到桌面后 body 子节点集合与挂载前完全一致
+  let mToastOwn = false;
+  function mToast(msg) { if (!document.getElementById("toast")) mToastOwn = true; toast(msg); }
+  function setPull(px) {
+    R.inner.style.transform = px > 0.5 ? "translateY(" + px.toFixed(1) + "px)" : "";
+    if (!ptrLoading) R.ptrTxt.textContent = px >= PTR_ARM ? t("m.refresh.doing") : t("m.refresh");
+    R.ptr.classList.toggle("armed", px >= PTR_ARM);
+  }
+  function startPtr() {
+    ptrLoading = true;
+    R.ptr.classList.add("loading");
+    R.ptrTxt.textContent = t("m.refresh.loading");
+    R.inner.classList.remove("drag");
+    R.inner.style.transform = "translateY(40px)";     // 加载态固定高度保持指示器可见
+    lastNet = 0;
+    const t0 = Date.now();
+    Promise.resolve(refresh()).catch(() => {}).then(() => {
+      setTimeout(() => { if (!mounted) return; ptrLoading = false; R.ptr.classList.remove("loading"); setPull(0); }, Math.max(500, 700 - (Date.now() - t0)));
+    });
+  }
+  function onTS(e) {
+    if (!mounted || e.touches.length !== 1) { ptrSt = null; return; }
+    const tp = e.touches[0];
+    const card = e.target.closest ? e.target.closest(".m-card") : null;
+    touching = true;
+    const wrap = card ? card.parentElement : null;
+    ptrSt = { x0: tp.clientX, y0: tp.clientY, lock: "", card, gid: wrap ? wrap.dataset.gid : "", base: wrap ? (Number(wrap.dataset.sw) || 0) : 0, cur: 0, pull: 0, vy0: null, lp: 0, moved: false };
+    // 长按 480ms → 进入批量多选（§6.2）
+    if (card && !batchOn) {
+      ptrSt.lp = setTimeout(() => {
+        const g = ptrSt;
+        if (g && !g.moved && g.card && !g.lock) { noClickUntil = Date.now() + 700; gestureClick = 1; enterBatch(g.gid); g.lock = "lp"; }
+      }, 480);
+    }
+  }
+  function onTM(e) {
+    const g = ptrSt;
+    if (!g) return;
+    const tp = e.touches[0];
+    if (!tp) return;
+    const dx = tp.clientX - g.x0, dy = tp.clientY - g.y0;
+    if (!g.lock) {
+      if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
+      g.moved = true;
+      g.lock = Math.abs(dx) > Math.abs(dy) * 1.2 ? "h" : "v";
+      if (g.lp) { clearTimeout(g.lp); g.lp = 0; }
+      if (g.lock === "h" && g.card && !batchOn) { g.card.parentElement.classList.add("swiping"); closeOtherSwipes(g.gid); }
+    }
+    if (g.lock === "lp") return;
+    if (g.lock === "h") {
+      if (!g.card || batchOn) return;
+      if (e.cancelable) e.preventDefault();
+      const W = Number(g.card.parentElement.dataset.w) || SWIPE_W;
+      let x = g.base + dx;
+      if (x > 0) x *= 0.3;                        // 回拉橡皮筋
+      if (x < -W) x = -W + (x + W) * 0.3;         // 过拉橡皮筋
+      g.cur = x;
+      g.card.style.transform = "translateX(" + x.toFixed(1) + "px)";
+    } else if (g.lock === "v") {
+      if (ptrLoading || batchOn) return;
+      if (R.scroll.scrollTop > 0) { g.vy0 = null; if (g.pull) { g.pull = 0; setPull(0); } return; }
+      if (g.vy0 == null) g.vy0 = tp.clientY;      // 滚到顶后才开始计量下拉位移
+      const dy2 = tp.clientY - g.vy0;
+      if (dy2 <= 0) { if (g.pull) { g.pull = 0; setPull(0); } return; }
+      if (e.cancelable) e.preventDefault();
+      R.inner.classList.add("drag");
+      g.pull = dy2 * 0.5;                         // 0.5 阻尼
+      setPull(g.pull);
+    }
+  }
+  function onTE() {
+    const g = ptrSt;
+    ptrSt = null;
+    if (!g) return;
+    if (g.lp) { clearTimeout(g.lp); g.lp = 0; }
+    try {
+      if (g.lock === "h" && g.card && !batchOn) {
+        const wrap = g.card.parentElement, W = Number(wrap.dataset.w) || SWIPE_W;
+        wrap.classList.remove("swiping");
+        const open = g.cur < -W / 2;
+        setSwipe(wrap, open, false);
+        swipeGid = open ? g.gid : "";
+        if (Math.abs(g.cur - g.base) > 4) { noClickUntil = Date.now() + 400; gestureClick = 1; }
+      } else if (g.lock === "v") {
+        R.inner.classList.remove("drag");
+        if (g.pull >= PTR_ARM) startPtr(); else setPull(0);
+      }
+    } finally {
+      touching = false;
+      if (gestureClick) setTimeout(() => { gestureClick = 0; }, 400);   // 合成 click 紧随 touchend；之后到达的都是新手势
+      flushPending();
+    }
+  }
+  function onCardClick(e) {
+    const wrap = e.target.closest(".m-cardwrap");
+    if (!wrap) return;
+    if (Date.now() < noClickUntil) { e.preventDefault(); e.stopPropagation(); return; }   // 手势/长按后的合成 click 不当作点击
+    const gid = wrap.dataset.gid, tk = taskOf(gid);
+    const btn = e.target.closest("[data-act]");
+    if (btn) {
+      e.stopPropagation();
+      if (!tk) return;
+      if (btn.dataset.act === "toggle") { setSwipe(wrap, false, false); if (swipeGid === gid) swipeGid = ""; toggleTask(tk); }
+      else if (btn.dataset.act === "del") { setSwipe(wrap, false, false); if (swipeGid === gid) swipeGid = ""; askDel(tk); }
+      else if (btn.dataset.act === "open") openFile(tk);
+      return;
+    }
+    if (!e.target.closest(".m-card")) return;
+    if (batchOn) {
+      if (tk) { if (selectedGids.has(gid)) selectedGids.delete(gid); else selectedGids.add(gid); updateSelUI(); renderBatchBar(); renderCards(applySort(lastTasks)); }
+      return;
+    }
+    if (swipeGid) { swipeClose(); return; }       // 有展开卡片时，首次点击先收起
+    openDetail(gid);
+  }
+  // ---------- 任务详情全屏页（§6.3；数据源复用桌面 detailCache / startDetailLoop / speedSvg / segBarHtml）----------
+  function detSrc(gid, d) {
+    const dir = String(d.dir || ""), out = String(d.out || "");
+    return { gid, status: d.status || "", totalLength: d.totalLength, completedLength: d.completedLength, downloadSpeed: d.downloadSpeed,
+      created: d.created, elapsed: d.elapsed, errorMessage: d.errorMessage || "",
+      files: [{ path: out || gid, fullPath: dir ? dir.replace(/[\\/]+$/, "") + "/" + out : "" }] };
+  }
+  function kvRow(id, key, ddHtml) {
+    return '<div class="m-kv-row" id="m-det-r-' + id + '"><dt>' + escapeHtml(t(key)) + '</dt><dd id="m-det-' + id + '">' + (ddHtml || "") + '</dd></div>';
+  }
+  function buildDetail() {
+    const eh = k => escapeHtml(t(k));
+    R.detBody.innerHTML =
+      '<div class="m-hero st-other"><div class="m-big-ring"><svg viewBox="0 0 168 168" aria-hidden="true"><circle class="m-bt" cx="84" cy="84" r="76"></circle>' +
+        '<g class="m-rrot"><circle class="m-bp" cx="84" cy="84" r="76"></circle></g></svg>' +
+        '<div class="m-big-in"><b class="m-big-pct">0%</b><span class="m-big-sub"></span></div></div>' +
+        '<div class="m-hero-meta"><span id="m-det-eta"></span><span id="m-det-size"></span></div></div>' +
+      '<div class="m-acts" id="m-det-acts">' +
+        '<button type="button" class="m-btn m-btn-pri" id="m-det-toggle" data-a="toggle"></button>' +
+        '<button type="button" class="m-btn m-hide" data-a="openfile">' + eh("ctx.open_file") + '</button>' +
+        '<button type="button" class="m-btn" data-a="opendir">' + eh("task.detail_open_dir") + '</button>' +
+        '<button type="button" class="m-btn m-btn-pri send-phone m-hide" data-a="send">' + eh("task.send_to_phone") + '</button>' +
+        '<button type="button" class="m-btn m-btn-danger" data-a="del">' + eh("task.remove") + '</button></div>' +
+      '<section class="m-sec"><h3 class="m-sechd">' + eh("task.detail_speed_curve") + '</h3><div class="m-chart" id="m-det-chart"></div></section>' +
+      '<section class="m-sec"><dl class="m-kv">' +
+        kvRow("url", "task.detail_url", '<code class="td-uri"></code><button type="button" class="m-btn-mini" data-a="copy">' + eh("task.detail_copy") + '</button>') +
+        kvRow("dir", "task.detail_dir", '<code class="td-uri"></code><button type="button" class="m-btn-mini" data-a="opendir">' + eh("task.detail_open_dir") + '</button>') +
+        kvRow("created", "task.detail_created") + kvRow("elapsed", "task.detail_elapsed") + kvRow("remaining", "task.detail_remaining") + kvRow("avg", "task.detail_avg_speed") +
+        '<div class="m-kv-row m-hide" id="m-det-r-seeds"><dt>' + eh("task.detail_seeds") + '</dt><dd id="m-det-seeds"></dd></div>' +
+        '<div class="m-kv-row m-hide" id="m-det-r-peers"><dt>' + eh("task.detail_peers") + '</dt><dd id="m-det-peers"></dd></div>' +
+        '<div class="m-kv-row m-hide" id="m-det-r-seg"><dt>' + eh("task.detail_segments") + '</dt><dd id="m-det-seg"></dd></div>' +
+      '</dl></section>' +
+      '<section class="m-sec"><h3 class="m-sechd">' + escapeHtml(t("m.hash.title")) + '</h3><dl class="m-kv" id="m-det-hash"></dl></section>' +
+      '<section class="m-sec m-hide" id="m-det-files-sec"><h3 class="m-sechd">' + eh("task.detail_files") + '</h3><ul class="m-files" id="m-det-files"></ul></section>' +
+      '<section class="m-sec"><h3 class="m-sechd">' + eh("task.detail_conns") + '</h3><div id="m-det-conns"></div></section>';
+  }
+  function hashHtml(gid, actual) {
+    const g = escapeHtml(gid), dt = '<dt>' + escapeHtml(t("m.hash.title")) + '</dt>';
+    if (!actual) return '<div class="m-kv-row">' + dt + '<dd><span class="td-nodata">' + escapeHtml(t("m.hash.none_hint")) + '</span>' +
+      '<input type="text" class="hash-input" id="hash-in-' + g + '" disabled style="flex:1 1 100%;min-width:0"></dd></div>';
+    return '<div class="m-kv-row">' + dt + '<dd><code class="td-uri hash-actual" title="' + escapeHtml(actual) + '">' + escapeHtml(actual) + '</code>' +
+      '<input type="text" class="hash-input" id="hash-in-' + g + '" placeholder="' + escapeHtml(t("m.hash.expected_ph")) + '" style="flex:1 1 100%;min-width:0" spellcheck="false" autocapitalize="off" autocomplete="off">' +
+      '<span class="hash-result" id="hash-res-' + g + '"></span></dd></div>';
+  }
+  // R-20261205-011 同款即时判定（桌面 updateHashResult 的移动端词条版：m.hash.*）
+  function mHashResult(gid, actual) {
+    const res = document.getElementById("hash-res-" + gid), inp = document.getElementById("hash-in-" + gid);
+    if (!res || !inp) return;
+    const v = normalizeHash(inp.value);
+    if (!v) { res.textContent = ""; res.className = "hash-result"; return; }
+    if (!/^[0-9a-f]{32,64}$/.test(v)) { res.textContent = t("m.hash.bad_format"); res.className = "hash-result bad"; return; }
+    if (v === normalizeHash(actual)) { res.textContent = t("m.hash.ok"); res.className = "hash-result ok"; }
+    else { res.textContent = t("m.hash.mismatch"); res.className = "hash-result mismatch"; }
+  }
+  // 连接列表：健康度色点 + 地址 + 来源 + 状态徽标 + 下行速度；点开看全字段（展开态按行键保留）
+  function connsHtml(conns) {
+    if (!conns.length) return '<p class="m-conns-none">' + escapeHtml(t("conn.none")) + '</p>';
+    const cnt = { good: 0, fine: 0, slow: 0, idle: 0, fail: 0 };
+    let sum = 0;
+    for (const c of conns) { cnt[c.level] = (cnt[c.level] || 0) + 1; sum += (c.score || 0); }
+    const avg = Math.round(sum / conns.length);
+    let html = '<div class="conn-summary">' + escapeHtml(t("conn.health_avg")) +
+      ' <b class="conn-score lvl-' + scoreLevel(avg) + '">' + avg + '</b><span class="conn-chips">' +
+      ["good", "fine", "slow", "idle", "fail"].map(l => '<span class="conn-chip lvl-' + l + '">' + escapeHtml(t("conn.level_" + l)) + ' ' + (cnt[l] || 0) + '</span>').join("") + '</span></div>';
+    const full = [
+      ["conn.col_source", c => shortSrc(c) || "—"],
+      ["conn.col_health", c => (c.score || 0) + " · " + t("conn.level_" + c.level)],
+      ["conn.col_age", c => mFmtDur(Math.round(c.ageSec || 0))],
+      ["conn.col_down", c => c.downBps > 0 ? perSec(c.downBps) : "—"],
+      ["conn.col_downbytes", c => fmtSize(c.bytesDown || 0)],
+      ["conn.col_up", c => c.upBps > 0 ? perSec(c.upBps) : "—"],
+      ["conn.col_upbytes", c => fmtSize(c.bytesUp || 0)],
+      ["conn.col_note", c => connNote(c) || "—"]
+    ];
+    conns.forEach((c, i) => {
+      const key = i + "|" + String(c.addr || ""), open = detOpen.has(key);
+      html += '<button type="button" class="m-conn' + (open ? " open" : "") + '" data-k="' + escapeHtml(key) + '" aria-expanded="' + (open ? "true" : "false") + '">' +
+        '<span class="m-dot lvl-' + escapeHtml(c.level || "idle") + '"></span>' +
+        '<span class="m-conn-main"><span class="m-conn-addr">' + escapeHtml(c.addr || "—") + '</span><span class="m-conn-src">' + escapeHtml(shortSrc(c) || "") + '</span></span>' +
+        '<span class="m-conn-st"><span class="conn-badge st-' + escapeHtml(c.state) + '">' + escapeHtml(t("conn.state_" + c.state)) + '</span></span>' +
+        '<span class="m-conn-dl">' + (c.downBps > 0 ? escapeHtml(perSec(c.downBps)) : "—") + '</span></button>';
+      if (open) html += '<div class="m-conn-full"><dl class="m-kv">' + full.map(([k, f]) => '<div class="m-kv-row"><dt>' + escapeHtml(t(k)) + '</dt><dd>' + escapeHtml(f(c)) + '</dd></div>').join("") + '</dl></div>';
+    });
+    return html;
+  }
+  function updateDetail() {
+    if (!detGid) return;
+    const gid = detGid, d = detailCache[gid] || {}, q = sel => R.detBody.querySelector(sel);
+    const v = vmOf(taskOf(gid) || detSrc(gid, d));
+    q(".m-hero").className = "m-hero st-" + v.stCls;
+    q(".m-bp").style.strokeDashoffset = (BIG_C * (1 - (v.st === "complete" ? 1 : v.pct / 100))).toFixed(2);
+    q(".m-big-pct").textContent = v.pct + "%";
+    q(".m-big-sub").textContent = v.st === "active" ? (v.spd > 0 ? "↓ " + perSec(v.spd) : "") :
+      v.st === "paused" ? t("m.card.paused") : v.st === "complete" ? t("m.tab.done") : v.st === "error" ? t("m.card.failed") : "";
+    const el = Number(d.elapsed) || v.elapsedSec;
+    q("#m-det-eta").textContent = v.st === "active" && v.eta > 0 ? t("task.detail_remaining") + " " + mFmtDur(v.eta) : t("task.detail_elapsed") + " " + mFmtDur(el);
+    q("#m-det-size").textContent = v.total > 0 ? fmtSize(v.done) + " / " + fmtSize(v.total) : fmtSize(v.done) + " · " + t("m.card.unknown");
+    const tog = q("#m-det-toggle"), gw = isGateway();
+    tog.classList.toggle("m-hide", v.st === "complete");
+    tog.textContent = v.st === "active" ? t("task.pause") : v.st === "error" ? t("m.card.retry") : t("task.resume");
+    // 桥契约：harmony-gw → 「回传到手机」；desktop / android → 「打开文件 / 打开目录」
+    q('[data-a="openfile"]').classList.toggle("m-hide", gw || v.st !== "complete");
+    R.detBody.querySelectorAll('[data-a="opendir"]').forEach(b => b.classList.toggle("m-hide", gw));
+    const snd = q('[data-a="send"]');
+    snd.classList.toggle("m-hide", !gw || v.st !== "complete");
+    snd.dataset.gid = gid; snd.dataset.fname = v.name;
+    q("#m-det-chart").innerHTML = speedSvg(gid);
+    detUri = String((d.uris && d.uris[0]) || "");
+    detDir = String(d.dir || v.full.replace(/[\\/][^\\/]*$/, "") || "");
+    q("#m-det-url code").textContent = detUri || "—";
+    q("#m-det-dir code").textContent = detDir || "—";
+    q("#m-det-created").textContent = d.created ? new Date(Number(d.created) * 1000).toLocaleString() : "—";
+    q("#m-det-elapsed").textContent = mFmtDur(el);
+    q("#m-det-remaining").textContent = Number(d.remaining) > 0 ? mFmtDur(d.remaining) : "—";
+    q("#m-det-avg").textContent = Number(d.avgSpeed) > 0 ? perSec(Number(d.avgSpeed)) : "—";
+    const bt = d.isBT && d.bt ? d.bt : null;
+    q("#m-det-r-seeds").classList.toggle("m-hide", !bt);
+    q("#m-det-r-peers").classList.toggle("m-hide", !bt);
+    if (bt) {
+      q("#m-det-seeds").textContent = String(bt.seeds != null ? bt.seeds : "—");
+      q("#m-det-peers").textContent = String(bt.peers != null ? bt.peers : "—");
+    }
+    const seg = d.segments || null;
+    q("#m-det-r-seg").classList.toggle("m-hide", !seg);
+    if (seg) q("#m-det-seg").innerHTML = (seg.done != null && seg.total != null ? escapeHtml(seg.done + " / " + seg.total + " ") : "") + segBarHtml(Array.isArray(seg.list) ? seg.list : null);
+    // 校验对比：已算哈希变化时才重建（期望值 localStorage 回填，输入不被轮询打断）
+    const actual = taskHash(d), sig = actual ? "y:" + actual : "n";
+    if (sig !== detHashSig) {
+      detHashSig = sig;
+      q("#m-det-hash").innerHTML = hashHtml(gid, actual);
+      const hi = q("#m-det-hash .hash-input:not([disabled])");
+      if (hi) {
+        try { hi.value = localStorage.getItem("xd-expected-hash-" + gid) || ""; } catch (e) {}
+        hi.oninput = () => { try { localStorage.setItem("xd-expected-hash-" + gid, hi.value); } catch (e) {} mHashResult(gid, actual); };
+        mHashResult(gid, actual);
+      }
+    }
+    const files = bt && Array.isArray(bt.files) ? bt.files : null;
+    q("#m-det-files-sec").classList.toggle("m-hide", !files || !files.length);
+    if (files && files.length) {
+      const fs = JSON.stringify(files);
+      if (fs !== detFilesSig) {
+        detFilesSig = fs;
+        q("#m-det-files").innerHTML = files.slice(0, 200).map(f => '<li><span class="td-fname">' + escapeHtml(f.path || "") + '</span><span class="td-fsize">' + fmtSize(f.completed) + " / " + fmtSize(f.length) + '</span></li>').join("") +
+          (files.length > 200 ? '<li><span class="td-fname">…</span></li>' : "");
+      }
+    }
+    q("#m-det-conns").innerHTML = connsHtml(d.connections || []);
+  }
+  function openDetail(gid) {
+    if (!gid || !taskOf(gid)) return;
+    if (detGid !== gid) {
+      detGid = gid; expandedGid = gid;                 // 复用桌面详情轮询的存活判定（expandedGid）
+      detOpen = new Set(); detHashSig = null; detFilesSig = "";
+      buildDetail();
+      updateDetail();
+      R.detBody.scrollTop = 0;
+    }
+    R.detTitle.textContent = vmOf(taskOf(gid)).name;
+    R.detail.classList.add("show");
+    try { if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); } catch (e) {}
+    startDetailLoop(gid);                             // 2s 连接快照轮询（桌面同款）
+    // 首屏不等 2s 定时器：立即拉一次详情
+    Promise.resolve(rpc("xdownload.getTaskDetail", [gid])).then(dd => { detailCache[gid] = dd; if (detGid === gid) updateDetail(); }, () => {});
+  }
+  function closeDetail() {
+    if (!detGid) return;
+    detGid = ""; expandedGid = null;
+    R.detail.classList.remove("show");
+    stopDetailLoop();
+    lastNet = 0; refresh();
+  }
+  function onDetClick(e) {
+    const conn = e.target.closest(".m-conn");
+    if (conn) {
+      const k = conn.dataset.k;
+      if (detOpen.has(k)) detOpen.delete(k); else detOpen.add(k);
+      updateDetail();
+      return;
+    }
+    const act = e.target.closest("[data-a]");
+    if (!act || !detGid) return;
+    const gid = detGid, tk = taskOf(gid) || detSrc(gid, detailCache[gid] || {});
+    const a = act.dataset.a;
+    if (a === "toggle") toggleTask(tk);
+    else if (a === "openfile") openFile(tk);
+    else if (a === "opendir") openPath(detDir, true);
+    else if (a === "send") {
+      try { window.nxd.downloadTask(gid, act.dataset.fname || ""); act.textContent = t("task.sending"); }
+      catch (err) { mToast(t("m.open_fail") + err); }
+    }
+    else if (a === "del") askDel(tk);
+    else if (a === "copy") {
+      copyText(detUri); act.textContent = t("task.detail_copied");
+      setTimeout(() => { act.textContent = t("task.detail_copy"); }, 1200);
+    }
+  }
+
+  // ---------- 排序菜单 sheet（名称/进度/大小/速度/时长；升降序状态与桌面表头共享 sortState）----------
+  function openSort() {
+    if (R.sortDlg.open) return;
+    const row = (k, on, val) => '<button type="button" class="m-opt" role="radio" aria-checked="' + (on ? "true" : "false") + '" data-k="' + k + '"><span>' +
+      escapeHtml(t(k ? "m.sort." + k : "m.sort.default")) + '</span><span class="m-opt-val">' + escapeHtml(val) + '</span></button>';
+    let html = '<div class="m-handle"></div><h3 class="m-sheet-t">' + escapeHtml(t("m.sort.title")) + '</h3>';
+    html += row("", !sortState.key, "");
+    for (const k of ["name", "progress", "size", "speed", "elapsed"]) html += row(k, sortState.key === k, sortState.key === k ? t(sortState.dir > 0 ? "m.sort.asc" : "m.sort.desc") : "");
+    R.sortDlg.innerHTML = html;
+    R.sortDlg.showModal();
+  }
+
+  // ---------- 新建任务 bottom sheet（§6.4：多行 URL / 保存路径 / 冲突策略 + 剪贴板提示条）----------
+  function newConflictOpt() {
+    const s = newSheetX && newSheetX.sel;
+    return s && s.value ? s.value : null;
+  }
+  function mountNewSheet(on) {
+    const form = document.getElementById("form-new");
+    if (!form) return;
+    if (on && !newSheetX) {
+      const handle = h("div", "m-handle");
+      form.prepend(handle);
+      const clip = h("button", "m-clip", ICO.clip + '<span class="m-clip-t"></span>');
+      clip.type = "button";
+      clip.addEventListener("click", onClipPaste);
+      form.insertBefore(clip, document.getElementById("urls"));
+      const field = h("div", "m-field", '<span></span><select id="m-new-conflict"><option value=""></option><option value="rename"></option><option value="overwrite"></option></select>');
+      const pr = form.querySelector(".path-row");
+      if (pr && pr.nextSibling) form.insertBefore(field, pr.nextSibling); else form.appendChild(field);
+      newSheetX = { handle, clip, field, sel: field.querySelector("select"), lab: field.querySelector("span") };
+    } else if (!on && newSheetX) {
+      newSheetX.handle.remove(); newSheetX.clip.remove(); newSheetX.field.remove();
+      newSheetX = null;
+      return;
+    }
+    mNewSheetI18n();
+  }
+  function mNewSheetI18n() {
+    const x = newSheetX;
+    if (!x) return;
+    x.lab.textContent = t("m.new.conflict");
+    const opts = [t("m.new.conflict.default"), t("m.new.conflict.rename"), t("m.new.conflict.overwrite")];
+    Array.from(x.sel.options).forEach((o, i) => { if (opts[i] != null) o.textContent = opts[i]; });
+    x.clip.querySelector(".m-clip-t").textContent = t("m.clip.paste");
+    x.clip.classList.toggle("m-hide", clipBroken);
+  }
+  // 剪贴板：仅在新建 sheet 内、且用户点击提示条时才读取并填入（不做静默读取）
+  function onClipPaste() {
+    const ta = document.getElementById("urls");
+    const deny = () => { clipBroken = true; mNewSheetI18n(); mToast(t("m.clip.denied")); try { ta.focus(); } catch (e) {} };
+    let read = null;
+    try { read = navigator.clipboard && navigator.clipboard.readText ? navigator.clipboard.readText() : null; } catch (e) { read = null; }
+    if (!read) { deny(); return; }
+    Promise.resolve(read).then(txt => {
+      const lines = String(txt || "").split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+      const links = lines.filter(s => /^(https?:\/\/|ftp:\/\/|magnet:|ed2k:)/i.test(s));
+      const add = (links.length ? links : lines).join("\n");
+      if (!add) { mToast(t("m.clip.empty")); return; }   // 剪贴板可读但为空（与「被拦截」区分提示）
+      const cur = ta.value.replace(/\s+$/, "");
+      ta.value = cur ? cur + "\n" + add : add;
+      ta.dispatchEvent(new Event("input", { bubbles: true }));
+    }, deny);
+  }
+  function openNewSheet(text) {
+    const ta = document.getElementById("urls");
+    if (!isMobileUI()) {          // 桌面断点：直接打开桌面新建对话框（同 btn-new），预填 url
+      if (text) { const cur = ta.value.replace(/\s+$/, ""); ta.value = cur ? cur + "\n" + String(text) : String(text); }
+      if (!dlg.open) dlg.showModal();
+      return;
+    }
+    if (curTab !== "tasks") showTab("tasks");
+    if (detGid) closeDetail();
+    if (batchOn) exitBatch();
+    swipeClose();
+    mountNewSheet(true);
+    if (text) { const cur = ta.value.replace(/\s+$/, ""); ta.value = cur ? cur + "\n" + String(text) : String(text); }
+    if (!dlg.open) dlg.showModal();
+  }
+
+  // ---------- 设置二级页（§6.5：克隆桌面 #sec-<group> 并去重 id；值镜像自桌面孪生控件）----------
+  function holdRepeat(btn, fn) {          // 长按连发（380ms 后每 90ms 一步）
+    let t1 = null, t2 = null;
+    const stop = () => { if (t1) { clearTimeout(t1); t1 = null; } if (t2) { clearInterval(t2); t2 = null; } };
+    btn.addEventListener("pointerdown", e => { e.preventDefault(); fn(); t1 = setTimeout(() => { t2 = setInterval(fn, 90); }, 380); });
+    ["pointerup", "pointerleave", "pointercancel"].forEach(ev => btn.addEventListener(ev, stop));
+    btn.addEventListener("contextmenu", e => e.preventDefault());
+  }
+  function mSave(path, val) {             // 与桌面 saveSetting 同构；移动端结果走 toast 反馈
+    const keys = path.split("."), patch = {};
+    let o = patch;
+    for (let i = 0; i < keys.length - 1; i++) { o[keys[i]] = {}; o = o[keys[i]]; }
+    o[keys[keys.length - 1]] = val;
+    lastNet = 0;
+    Promise.resolve(rpc("xdownload.saveConfig", [patch])).then(() => mToast(t("m.set.saved")), e => mToast(t("m.set.save_fail") + e));
+  }
+  function mirrorToDesktop(el) {          // 双向一致：移动端改动同步回桌面控件值（切回桌面不丢态）
+    const isList = el.hasAttribute("data-cfg-list");
+    const d = document.querySelector('#view-settings [' + (isList ? "data-cfg-list" : "data-cfg") + '="' + (isList ? el.dataset.cfgList : el.dataset.cfg) + '"]');
+    if (!d) return;
+    if (el.classList.contains("switch")) d.setAttribute("aria-checked", el.getAttribute("aria-checked") || "false");
+    else d.value = el.value;
+  }
+  function syncLimits(S) {
+    S.limits.forEach(x => {
+      const v = Number(x.inp.value) || 0;
+      x.rg.value = String(Math.min(20480, v));
+      x.val.textContent = v > 0 ? "" : t("m.set.unlimited");
+    });
+  }
+  function syncSelOpts(S) {               // 下拉选项文案跟桌面孪生（已由 applySettingsI18n 翻译）
+    S.clone.querySelectorAll("select[data-cfg]").forEach(c => {
+      const d = document.querySelector('#view-settings select[data-cfg="' + c.dataset.cfg + '"]');
+      if (!d) return;
+      Array.from(c.options).forEach(o => { const t2 = d.querySelector('option[value="' + o.value + '"]'); if (t2) o.textContent = t2.textContent; });
+    });
+  }
+  function syncSkinSel(S) {
+    const d = document.getElementById("set-skin"), c = S.idOf["set-skin"];
+    if (!d || !c) return;
+    if (c.options.length !== d.options.length) {
+      c.innerHTML = "";
+      Array.from(d.options).forEach(o => { const n = document.createElement("option"); n.value = o.value; n.textContent = o.textContent; c.appendChild(n); });
+    }
+    c.value = d.value;
+  }
+  function mirrorInto(S) {                // 桌面控件值 → 移动克隆
+    S.clone.querySelectorAll("[data-cfg]").forEach(el => {
+      const d = document.querySelector('#view-settings [data-cfg="' + el.dataset.cfg + '"]');
+      if (!d) return;
+      if (el.classList.contains("switch")) el.setAttribute("aria-checked", d.getAttribute("aria-checked") || "false");
+      else el.value = d.value;
+    });
+    S.clone.querySelectorAll("[data-cfg-list]").forEach(el => { const d = document.querySelector('#view-settings [data-cfg-list="' + el.dataset.cfgList + '"]'); if (d) el.value = d.value; });
+    const o = S.idOf;
+    if (o["set-lang"]) o["set-lang"].value = lang;
+    if (o["set-theme"]) o["set-theme"].value = localStorage.getItem("xd-theme") || "dark";
+    syncSelOpts(S); syncSkinSel(S); syncLimits(S);
+  }
+  function syncCloneTexts(S) {
+    const o = S.idOf;
+    ["sc-desktop", "sc-quicklaunch", "fa-register", "fa-unregister", "btn-check-upd", "set-dl-browse", "set-cache-browse"].forEach(id => {   // SHARED-I18N-20261210：路径按钮随桌面孪生译文
+      const d = document.getElementById(id), c = o[id];
+      if (d && c && c.textContent !== d.textContent) c.textContent = d.textContent;
+    });
+    if (o["about-fb"]) o["about-fb"].textContent = t("misc.feedback");   // SHARED-I18N-20261210：语言切换后重刷（克隆缓存只在首次构建时译过一次）
+    syncSelOpts(S); syncSkinSel(S); syncLimits(S);
+    S.badges.forEach(b => { b.textContent = t("m.set.sys_managed"); });
+    if (S.apkNote) S.apkNote.querySelector("span").textContent = t("m.upd.apk_only");
+  }
+  function buildSet(group) {
+    if (setCache[group]) return setCache[group];
+    const src = document.getElementById("sec-" + group);
+    if (!src) return null;
+    const clone = src.cloneNode(true);
+    const S = { group, clone, idOf: {}, limits: [], badges: [] };
+    clone.removeAttribute("id");
+    clone.removeAttribute("class");
+    clone.className = "ssection m-setsec";            // 保留 ssection 以复用 applySettingsI18n 的分组标题翻译
+    clone.querySelectorAll("[id]").forEach(el => { S.idOf[el.id] = el; el.removeAttribute("id"); });
+    // 按小标题（h2）切分为分组卡片
+    const kids = Array.from(clone.children);
+    if (group === "upgrade") {
+      // SHARED-I18N-20261210：更新说明由 R.setExtra 的 .m-notes 镜像桌面 #sec-upd-notes（随语言切换重刷）；
+      // 克隆里残留的「更新说明」小标题 + 说明副本是检查更新时一次性写入的静态文本 → 重复显示且不随语言切换，移除
+      const ni = kids.findIndex(el => el === S.idOf["sec-upd-notes"]);
+      if (ni >= 0) { kids.splice(ni, 1); if (kids[ni - 1] && kids[ni - 1].tagName === "H2") kids.splice(ni - 1, 1); }
+    }
+    clone.innerHTML = "";
+    let box = null;
+    for (const ch of kids) {
+      if (ch.tagName === "H2" || !box) {
+        const grp = h("div", "m-grp");
+        if (ch.tagName === "H2") grp.appendChild(ch);
+        box = h("div", "m-grpbox");
+        grp.appendChild(box);
+        clone.appendChild(grp);
+      }
+      if (ch.tagName !== "H2") box.appendChild(ch);
+    }
+    clone.querySelectorAll(".srow").forEach(row => {
+      const direct = Array.from(row.children);
+      if (row.querySelector('[data-cfg="download.dir"], [data-cfg="download.cache_dir"]')) row.classList.add("m-row-path");
+      else if (direct.some(el => el.tagName === "TEXTAREA" || (el.tagName === "INPUT" && el.type === "text"))) row.classList.add("m-row-stack");
+    });
+    // 数值 → stepper（− / 数值 / +）；限速字段 → slider + 数值双模
+    clone.querySelectorAll('input[type="number"][data-cfg]').forEach(inp => {
+      const row = inp.closest(".srow");
+      const step = Number(inp.getAttribute("step")) || 1;
+      const dec = (String(inp.getAttribute("step") || "").split(".")[1] || "").length;
+      const min = inp.getAttribute("min"), max = inp.getAttribute("max");
+      const wrap = h("div", "m-step");
+      inp.parentNode.insertBefore(wrap, inp);
+      const minus = h("button", "m-step-btn", "−"), plus = h("button", "m-step-btn", "+");
+      minus.type = "button"; plus.type = "button";
+      minus.setAttribute("aria-label", t("m.set.dec")); plus.setAttribute("aria-label", t("m.set.inc"));
+      wrap.append(minus, inp, plus);
+      const bump = dir => {
+        let v = Number(inp.value); if (!isFinite(v)) v = 0;
+        v += dir * step;
+        if (min != null && min !== "") v = Math.max(Number(min), v);
+        if (max != null && max !== "") v = Math.min(Number(max), v);
+        inp.value = v.toFixed(dec);
+        inp.dispatchEvent(new Event("change", { bubbles: true }));
+      };
+      holdRepeat(minus, () => bump(-1)); holdRepeat(plus, () => bump(1));
+      if (LIMIT_KEYS[inp.dataset.cfg] && row) {
+        row.classList.add("m-row-limit");
+        const sl = h("div", "m-slider"), rg = document.createElement("input"), val = h("span", "m-slider-val");
+        rg.type = "range"; rg.min = "0"; rg.max = "20480"; rg.step = "64";
+        rg.setAttribute("aria-label", String((row.querySelector(".fl") || {}).textContent || "").trim());
+        sl.append(rg, val);
+        row.appendChild(sl);
+        rg.addEventListener("input", () => { inp.value = rg.value; inp.dispatchEvent(new Event("change", { bubbles: true })); syncLimits(S); });
+        S.limits.push({ inp, rg, val });
+      }
+    });
+    // 标量 / 开关 / 列表绑定（读写口径与桌面一致）
+    clone.querySelectorAll("[data-cfg]").forEach(el => {
+      if (el.classList.contains("switch")) {
+        el.addEventListener("click", () => {
+          const on = el.getAttribute("aria-checked") !== "true";
+          el.setAttribute("aria-checked", on ? "true" : "false");
+          mirrorToDesktop(el); mSave(el.dataset.cfg, on);
+        });
+      } else {
+        el.addEventListener("change", () => { mirrorToDesktop(el); mSave(el.dataset.cfg, el.type === "number" ? Number(el.value) : el.value); });
+      }
+    });
+    clone.querySelectorAll("[data-cfg-list]").forEach(el => el.addEventListener("change", () => {
+      mirrorToDesktop(el);
+      mSave(el.dataset.cfgList, String(el.value || "").split("\n").map(s => s.trim()).filter(Boolean));
+    }));
+    const o = S.idOf;
+    if (o["set-lang"]) o["set-lang"].addEventListener("change", e => setLanguage(e.target.value));
+    if (o["set-theme"]) o["set-theme"].addEventListener("change", e => {
+      const d = document.getElementById("set-theme");
+      if (d && d.onchange) d.onchange({ target: { value: e.target.value } });
+    });
+    if (o["set-skin"]) o["set-skin"].addEventListener("change", e => {
+      // 桌面 #set-skin.onchange 读取已不存在的 #skin 节点（既有缺陷，不动桌面）；移动端直接调激活 RPC
+      const name = e.target.value;
+      if (name) rpc("xdownload.activateTheme", [name]).catch(() => {}); else location.reload();
+    });
+    if (o["set-dl-browse"]) o["set-dl-browse"].addEventListener("click", () => {
+      mPickFolder((o["set-dl-dir"] || {}).value, p => { const i = o["set-dl-dir"]; if (i) { i.value = p; mirrorToDesktop(i); mSave("download.dir", p); } });
+    });
+    if (o["set-cache-browse"]) o["set-cache-browse"].addEventListener("click", () => {
+      mPickFolder((o["set-cache-dir"] || {}).value, p => { const i = o["set-cache-dir"]; if (i) { i.value = p; mirrorToDesktop(i); mSave("download.cache_dir", p); } });
+    });
+    // 系统集成按钮 / 立即检查 / 反馈：直接触发桌面孪生控件（复用其处理器，结果区由镜像同步）
+    ["sc-desktop", "sc-quicklaunch", "fa-register", "fa-unregister", "btn-check-upd"].forEach(id => {
+      if (o[id]) o[id].addEventListener("click", () => { const d = document.getElementById(id); if (d && !d.disabled) d.click(); });
+    });
+    if (o["about-fb"]) {
+      o["about-fb"].addEventListener("click", e => { e.preventDefault(); if (!dlgFb.open) dlgFb.showModal(); });
+      o["about-fb"].textContent = t("misc.feedback");
+      // SHARED-I18N-20261210：手机端无页脚，去掉「页脚…或」提示文本节点，仅留可点的反馈入口
+      const pn = o["about-fb"].parentNode;
+      if (pn && pn.firstChild && pn.firstChild.nodeType === 3) pn.firstChild.nodeValue = "";
+    }
+    if (group === "general") {
+      // 壳端只读：开机自启/桌面快捷方式/快速启动栏/文件关联 → 「由系统管理」（仅 android / harmony-gw 生效）
+      clone.querySelectorAll(".srow").forEach(row => {
+        // 常规分组仅「开机自启动」一个 switch；其余四个系统按钮行按 id 命中
+        const hasSwitch = !!row.querySelector(".switch"), hasBtn = ["sc-desktop", "sc-quicklaunch", "fa-register", "fa-unregister"].some(id => row.contains(o[id]));
+        if (!hasSwitch && !hasBtn) return;
+        row.classList.add("m-ro-row");
+        const b = h("span", "m-badge", escapeHtml(t("m.set.sys_managed")));
+        row.appendChild(b);
+        S.badges.push(b);
+      });
+    }
+    if (group === "upgrade") {
+      const chk = o["btn-check-upd"] && o["btn-check-upd"].closest(".srow");
+      if (chk) chk.classList.add("m-apk-hide");
+    }
+    setCache[group] = S;
+    return S;
+  }
+  function mPickFolder(startPath, cb) {   // 目录选择：复用桌面 #dlg-folder + loadFolder（仅本次选择回调不同）
+    const sel = document.getElementById("fp-select"), fp = document.getElementById("dlg-folder");
+    if (!sel || !fp) return;
+    const prev = sel.onclick;
+    sel.onclick = () => { const p = fpPath; fp.close(); sel.onclick = prev; if (p) cb(p); };
+    fpPath = String(startPath || "");
+    if (!fp.open) fp.showModal();
+    loadFolder();
+  }
+  function openSet(group) {
+    const S = buildSet(group);
+    if (!S) return;
+    setOpen = group;
+    R.setTitle.textContent = navText(group);
+    R.setExtra.innerHTML = "";
+    if (group === "about") {
+      // BRAND-ICON-20261210：关于页顶部品牌位（LOGO 同源 icon.png + 文本 XDownload），其下为桌面「关于」分组克隆
+      R.setExtra.append(h("div", "m-brand m-brand-card", BRAND_LOGO(64) + '<span class="m-brand-name">' + BRAND_NAME + '</span>'));
+    }
+    if (group === "upgrade") {
+      S.res = h("div", "m-res"); S.prog = h("div", "m-updprog", '<div class="m-upd-bar"><i></i></div><div class="m-upd-txt"></div>'); S.notes = h("div", "m-notes");
+      S.apkNote = h("div", "m-note", ICO.info + "<span></span>");
+      R.setExtra.append(S.apkNote, S.res, S.prog, S.notes);
+    }
+    Array.from(R.setBody.querySelectorAll(".m-setsec")).forEach(el => el.remove());
+    R.setBody.appendChild(S.clone);         // 同一克隆节点缓存复用（事件绑定不丢）
+    applySettingsI18n();                    // 新克隆的标签/分组标题随桌面词典翻译
+    syncCloneTexts(S);
+    R.setPage.classList.add("show");
+    R.setBody.scrollTop = 0;
+    lastNet = 0;
+    Promise.resolve(rpc("xdownload.getConfig")).then(cfg => { if (cfg) { fillSettings(cfg); if (setOpen === group) { mirrorInto(S); syncSetMirrors(); } } }, () => {});
+    syncSetMirrors();
+  }
+  function closeSet() { if (!setOpen) return; setOpen = ""; R.setPage.classList.remove("show"); }
+  // 只读镜像：升级页结果/进度/更新说明、NAT 状态、版本、文件关联按钮态（数据仍由桌面既有函数产出）
+  function syncSetMirrors() {
+    const g = setOpen, S = g && setCache[g];
+    if (!S) return;
+    const o = S.idOf, txt = (c, d) => { if (c && d && c.textContent !== d.textContent) c.textContent = d.textContent; };
+    if (g === "upgrade") {
+      const src = document.getElementById("upd-check-result");
+      if (src && S.res) {
+        const show = src.style.display !== "none" && !!String(src.textContent || "").trim();
+        S.res.style.display = show ? "block" : "none";
+        if (show) { S.res.textContent = src.textContent; S.res.style.color = src.style.color; S.res.style.borderColor = src.style.color; }
+      }
+      const pw = document.getElementById("updProgWrap"), pb = document.getElementById("updProgressBar"), pt = document.getElementById("updProgText");
+      if (S.prog && pw) {
+        const show = !!pw.style.display && pw.style.display !== "none";
+        S.prog.style.display = show ? "block" : "none";
+        if (show) {
+          S.prog.querySelector("i").style.width = pb.style.width;
+          S.prog.querySelector("i").style.background = pb.style.background;
+          const tx = S.prog.querySelector(".m-upd-txt");
+          tx.textContent = pt.textContent; tx.style.color = pt.style.color;
+        }
+      }
+      const nt = document.getElementById("sec-upd-notes");
+      if (nt && S.notes) { if (S.notes.innerHTML !== nt.innerHTML) S.notes.innerHTML = nt.innerHTML; S.notes.style.color = nt.style.color; }
+      // 桥 nxdPlatform==="android"：引擎自升级在非 Windows 短路 → 隐藏「立即检查」，如实说明随 APK 更新
+      const apk = isAndroid();
+      S.clone.classList.toggle("m-android", apk);
+      if (S.apkNote) S.apkNote.classList.toggle("m-hide", !apk);
+      if (S.res) S.res.classList.toggle("m-hide", apk);
+    }
+    if (g === "bt") txt(o["nat-status"], document.getElementById("nat-status"));
+    if (g === "about") txt(o["about-ver"], document.getElementById("brand-ver"));
+    if (g === "general") {
+      ["sc-desktop", "sc-quicklaunch", "fa-register", "fa-unregister"].forEach(id => { const d = document.getElementById(id), c = o[id]; if (d && c) c.disabled = d.disabled; });
+      S.clone.classList.toggle("m-readonly", isShellMobile());
+    }
+    if (g === "appearance") syncSkinSel(S);
+  }
+
+  // ---------- 返回栈（§5：弹层 → 详情页 → 设置二级页 → 批量态 → 交还壳）----------
+  function closeTopDialog() {
+    if (R.sortDlg && R.sortDlg.open) { R.sortDlg.close(); return true; }
+    const order = [["dlg-conflict", "conflict-cancel"], ["dlg-folder", "fp-cancel"], ["dlg-del", "del-cancel"], ["dlg-fb", "fb-cancel"], ["dlg-new", "btn-cancel"]];
+    for (const [id, cancel] of order) {
+      const d = document.getElementById(id);
+      if (d && d.open) { const c = document.getElementById(cancel); if (c) c.click(); else d.close(); return true; }
+    }
+    return false;
+  }
+  function back() {
+    if (closeTopDialog()) return true;    // ① sheet / 对话框（含排序 sheet）
+    if (!mounted) return false;
+    if (detGid) { closeDetail(); return true; }        // ② 详情页 → 返回列表
+    if (setOpen) { closeSet(); return true; }          // ③ 设置二级页 → 返回「我的」
+    if (batchOn) { exitBatch(); return true; }         // ④ 批量态 → 退出多选
+    if (swipeGid) { swipeClose(); return true; }       // 左滑展开的卡片先收起
+    return false;                                     // ⑤ 交还壳默认行为
+  }
+
+  // ---------- i18n：静态节点走 data-i18n（桌面 applyI18n 统一翻译）；动态文案在此重刷 ----------
+  function ovr(sel, key, isPh) {
+    const el = document.querySelector(sel);
+    if (!el) return;
+    if (el.dataset.mOrig == null) el.dataset.mOrig = isPh ? el.placeholder : el.textContent;
+    const v = t(key);
+    if (isPh) el.placeholder = v; else el.textContent = v;
+  }
+  const OVR = [   // [选择器, m.* 键, 是否 placeholder]：共享对话框在移动端改用短键文案（卸载时还原）
+    ["#dlg-title", "m.new.title"], ["#urls", "m.new.url_ph", 1], ["#btn-add", "m.new.add"], ["#btn-cancel", "m.new.cancel"],
+    ["#dlg-new .path-row label", "m.new.save_to"],
+    ["#del-record", "m.del.record"], ["#del-both", "m.del.both"],
+    ["#dlg-conflict h3", "m.conflict.title"], ["#dlg-conflict p", "m.conflict.hint"],
+    ["#conflict-cancel", "m.conflict.cancel"], ["#conflict-overwrite", "m.conflict.overwrite"], ["#conflict-rename", "m.conflict.rename"],
+    ["#fp-title", "m.store.picker"]
+  ];
+  function applyI18n() {
+    if (!mounted) return;
+    // MOBUI-REVIEW：静态 [data-i18n] 节点自刷。运行期动态挂载（桌面→移动：旋转/分屏/折叠屏展开收起）时
+    // init() 的全局翻译早已执行完毕，壳层节点晚于它创建 → 不自刷则底部导航/分段/批量栏文案全部空白
+    R.root.querySelectorAll("[data-i18n]").forEach(el => { el.textContent = t(el.dataset.i18n); });
+    if (ptrLoading) R.ptrTxt.textContent = t("m.refresh.loading");
+    for (const [sel, key, isPh] of OVR) ovr(sel, key, isPh);
+    mNewSheetI18n();
+    R.fab.setAttribute("aria-label", t("task.new_download"));
+    R.sortBtn.setAttribute("aria-label", t("m.sort.title"));
+    R.detBack.setAttribute("aria-label", t("m.detail.back"));
+    R.setBack.setAttribute("aria-label", t("m.detail.back"));
+    R.batchExit.setAttribute("aria-label", t("m.batch.exit"));
+    if (R.sortDlg.open) { R.sortDlg.close(); openSort(); }
+    renderMine();
+    if (detGid) { buildDetail(); updateDetail(); }
+    if (setOpen) { R.setTitle.textContent = navText(setOpen); syncCloneTexts(setCache[setOpen]); }   // 二级页标题跟随语言切换
+    swipeClose();
+    draw(lastTasks);
+    renderBatchBar();
+  }
+  function restoreDlgText() {             // 卸载：还原被移动端覆写的无 data-i18n 文案并清掉临时属性（桌面 DOM 精确复原）
+    for (const [sel, key, isPh] of OVR) {
+      const el = document.querySelector(sel);
+      if (!el || el.dataset.mOrig == null) continue;
+      if (isPh) el.placeholder = el.dataset.mOrig; else el.textContent = el.dataset.mOrig;
+      delete el.dataset.mOrig;
+    }
+    const ti = document.getElementById("del-title");
+    if (ti && ti.dataset.mOrig != null) { ti.textContent = ti.dataset.mOrig; delete ti.dataset.mOrig; }
+  }
+  function setDelTitle(txt) {              // 删除确认标题：桌面 #del-title 无 data-i18n → 移动端用 task.remove 词条，首次覆写前留存原文
+    const ti = document.getElementById("del-title");
+    if (!ti) return;
+    if (ti.dataset.mOrig == null) ti.dataset.mOrig = ti.textContent;
+    ti.textContent = txt;
+  }
+  function askDel(tk) { setDelTitle(t("task.remove")); askDelete(tk); }
+
+  // ---------- 挂载 / 卸载（断点变化动态切换；卸载时被迁入的桌面节点按原位置精确归位）----------
+  function relocate(on) {
+    const qb = document.getElementById("quota-bar"), ub = document.getElementById("updateBanner");
+    if (on) {
+      if (qb && qb.parentNode !== R.quotaSlot) { if (savedPos.quota == null) savedPos.quota = qb.nextSibling; R.quotaSlot.appendChild(qb); }
+      if (ub && ub.parentNode !== R.updSlot) { if (savedPos.upd == null) savedPos.upd = ub.nextSibling; R.updSlot.appendChild(ub); }
+    } else {
+      try { if (qb && savedPos.quota != null && qb.parentNode !== document.body) document.body.insertBefore(qb, savedPos.quota); } catch (e) {}
+      try { if (ub && savedPos.upd != null && ub.parentNode !== document.body) document.body.insertBefore(ub, savedPos.upd); } catch (e) {}
+    }
+  }
+  function mount() {
+    if (mounted) return;
+    build();
+    mounted = true;
+    document.body.classList.add("xd-mobile");
+    const splash = document.getElementById("bootSplash");
+    document.body.insertBefore(R.root, splash || null);   // 壳层插在启动遮罩之前（遮罩之前仍被 xd-boot 规则隐藏）
+    relocate(true);
+    mountNewSheet(true);
+    syncPlatform();
+    curTab = "tasks";
+    firstPaint = {};
+    skelAt = Date.now(); switchedAt = 0;
+    if ((lastTasks || []).length) firstPaint[activeTab] = true;   // 已有数据：免骨架直出
+    applyI18n();
+    showTab("tasks");
+    R.metered.classList.toggle("show", meteredOn && !meteredOk);
+    lastNet = 0; lastDraw = 0;
+    refresh();
+  }
+  function unmount() {
+    if (!mounted) return;
+    closeDetail(); closeSet(); exitBatch(); swipeClose();
+    if (R.sortDlg && R.sortDlg.open) R.sortDlg.close();
+    if (drawTimer) { clearTimeout(drawTimer); drawTimer = null; }
+    touching = false; pendTasks = null; ptrSt = null; ptrLoading = false;
+    mountNewSheet(false);
+    relocate(false);
+    R.root.remove();
+    document.body.classList.remove("xd-mobile", "xd-android");
+    mounted = false;
+    if (mToastOwn) {                    // 还原移动层创建的 #toast 节点（仍在展示则待其收起后移除）
+      mToastOwn = false;
+      const tst = document.getElementById("toast");
+      if (tst) { const kill = () => { if (mounted) return; if (tst.classList.contains("show")) { setTimeout(kill, 400); return; } if (tst.parentNode) tst.remove(); }; kill(); }
+    }
+    if (typeof _origApplyI18n === "function") { try { _origApplyI18n(); } catch (e) {} }   // 还原被移动端覆写的 data-i18n 文案
+    try { applySettingsI18n(); } catch (e) {}   // MOBUI-REVIEW：设置页文案（分组标题/下拉选项）卸载后重刷——挂载期间克隆节点的同选择器可能先于桌面孪生被命中
+    restoreDlgText();
+    refreshBase();                       // 立即按桌面路径重绘
+  }
+  // 断点监听：命中 → 挂载；离开 → 卸载（折叠屏展开/分屏/旋转动态切换）
+  if (mql) {
+    const onChange = () => { if (isMobileUI()) mount(); else unmount(); };
+    if (mql.addEventListener) mql.addEventListener("change", onChange);
+    else if (mql.addListener) mql.addListener(onChange);
+  }
+  if (isMobileUI()) mount();
+  return { isMobileUI: isMobileUI, renderTasks: renderTasks, applyI18n: applyI18n, newConflictOpt: newConflictOpt };
+})(); } catch (e) {
+  console.warn("MOBUI-20261210 mobile layer init failed, fallback to desktop:", e);
+  try {
+    document.body.classList.remove("xd-mobile", "xd-android");
+    var mRootEl = document.getElementById("m-root"); if (mRootEl) mRootEl.remove();
+  } catch (_) {}
 }
 
 async function init() {

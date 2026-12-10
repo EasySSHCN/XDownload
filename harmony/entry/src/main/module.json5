@@ -36,6 +36,36 @@
             "actions": [
               "action.system.home"
             ]
+          },
+          {
+            // MOBUI-20261210 F2：分享接收——viewData 直达 URI（浏览器/文件管理器
+            // 打开 http(s)/magnet 链接投递到本应用，EntryAbility 解析 want.uri）
+            "actions": [
+              "ohos.want.action.viewData"
+            ],
+            "uris": [
+              {
+                "scheme": "http"
+              },
+              {
+                "scheme": "https"
+              },
+              {
+                "scheme": "magnet"
+              }
+            ]
+          },
+          {
+            // MOBUI-20261210 F2：分享接收——分享面板文本（systemShare 文本分享，
+            // 链接在 want.parameters['ability.picker.params.text']，多行逐行过滤）
+            "actions": [
+              "ohos.want.action.sendData"
+            ],
+            "uris": [
+              {
+                "type": "text/plain"
+              }
+            ]
           }
         ]
       }

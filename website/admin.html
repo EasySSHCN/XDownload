@@ -6,8 +6,8 @@
   <title>后台管理 — XDownload</title>
   <meta name="robots" content="noindex,nofollow">
   <link rel="icon" type="image/svg+xml" href="assets/img/logo.svg">
-  <link rel="stylesheet" href="assets/css/style.css?v=40">
-  <script src="assets/js/main.js?v=53" defer></script>
+  <link rel="stylesheet" href="assets/css/style.css?v=39">
+  <script src="assets/js/main.js?v=39" defer></script>
   <style>
     /* ============================================================
        ADMIN-FULLPORT 20.6.31-18：全量保真复刻 XDownload 后台管理页样式到 XDownload。
@@ -637,7 +637,7 @@
        后台管理页不参与官网访客统计：本页页脚无任何打点信标,
        服务端 API/visit/admin.php 的排除名单亦拦截 admin.html。 -->
   <footer style="border-top:1px solid var(--border);margin-top:48px;padding:14px 24px 8px;color:var(--text-dim);text-align:center;font-size:13px;">
-    <div style="padding-top:12px;text-align:center;color:var(--text-dim);font-size:13px;" class="friend-links">友情链接：<a href="https://easyrdp.cn/" target="_blank" rel="noopener">EasyRDP官网</a> · <a href="https://easyssh.cn/" target="_blank" rel="noopener">EasySSH官网</a></div>
+    <div style="padding-top:12px;text-align:center;color:var(--text-dim);font-size:13px;" class="friend-links">友情链接：<a href="https://easyrdp.cn/" target="_blank" rel="noopener">EasyRDP官网</a> · <a href="https://easyssh.cn/" target="_blank" rel="noopener">EasySSH官网</a> · <a href="https://jmail.cn/" target="_blank" rel="noopener">Jmail官网</a></div>
     <div style="border-top:1px solid var(--border);margin-top:12px;display:flex;justify-content:center;align-items:center;padding:14px 0 4px;">
       <span>© <span data-year>2026</span> XDownload Contributors · 以 MIT 协议开源<span id="admin-site-ver"></span>
       · <a href="index.html">官网首页</a> · <a href="changelog.html">更新日志</a> · 内部后台管理页</span>
@@ -3686,14 +3686,17 @@
 
     $("login-form").addEventListener("submit", function (e) {
       e.preventDefault();
-      $("login-msg").textContent = "";
-      fbApi({
+      $("login-msg").textContent = "安全校验…";
+      window.ABCaptcha.ensureTicket("admin-login").then(function (abTicket) {
+        $("login-msg").textContent = "";
+        fetch("API/feedback/login.php", { method: "POST", headers: { "Content-Type": "application/json", "X-Requested-With": "fetch", "X-AB-Ticket": abTicket }, body: JSON.stringify({
         action: "login",
         user: $("login-user").value.trim(),
         pass: $("login-pass").value,
         captchaId: captchaId,
         captchaCode: $("login-captcha").value.trim()
-      }).then(function (j) {
+      }) }).then(function (r) { return r.json(); }).then(function (j) {
+
         if (!j.ok) {
           $("login-msg").textContent = j.message || "登录失败";
           loadCaptcha(); // 验证码一次性消费,失败后必须刷新
@@ -3703,7 +3706,8 @@
         /* 登录记忆（ADMIN-MEM-20.6.317）：localStorage 持久化，启动时 profile 校验自动进入后台 */
         try { localStorage.setItem("fb_user", state.user); localStorage.setItem("fb_token", state.token); } catch (err) {}
         enterAdmin();
-      }).catch(function () { $("login-msg").textContent = "网络错误，请重试"; loadCaptcha(); });
+              }).catch(function () { $("login-msg").textContent = "网络错误，请重试"; loadCaptcha(); });
+      }).catch(function () { $("login-msg").textContent = "安全校验未通过，请重试"; });
     });
 
     /* ---------- 找回密码 ---------- */
@@ -3967,5 +3971,8 @@
   </script>
 
   <!-- 后台管理页不嵌入任何访客打点信标；服务端 API/visit/admin.php 亦排除 admin.html -->
+<script src="/ab-sensor.js?v=20261208d"></script>
+<script src="/ab-captcha.js?v=20261209a"></script>
+<script src="/ab-pow.worker.js?v=20261208d"></script>
 </body>
 </html>

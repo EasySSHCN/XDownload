@@ -14,22 +14,27 @@ import { notificationManager } from '@kit.NotificationKit';
 // （与 notificationManager.ContentType 成员集不同，双模块 nominal 不兼容）
 import notification from '@ohos.notification';
 import { getSecure, setSecure, auditPrefsKeys } from '../common/securestore';
-// I18N-20261203：UI 文案四语言化（zh/en/de/fr，跟随系统语言）
+// I18N-20261203：UI 文案四语言化（跟随系统语言）；MOBUI-20261210 扩为 zh-CN/zh-TW/en/ko 四套
 import { t, tf } from '../common/i18n';
+// MOBUI-20261210 F2：系统分享接收（want 解析 + WebUI 桥 JS 常量；
+// KEY_SHARE_PULSE 由 EntryAbility 写入，页面侧以 @StorageProp('xd_share_pulse') 字面量监听）
+import { KEY_PENDING_SHARE, JS_PLATFORM_INJECT, jsCheckNxdOpen, jsCallNxdOpen } from '../common/sharebridge';
 const PREFS_NAME: string = 'xdownload_gateway';
 const KEY_URL: string = 'gateway_url';
 const KEY_TOKEN: string = 'rpc_token';
 const TAG: string = 'xdownload-hap';
 
-const THEME_BG: string = '#0f1115';
-const THEME_CARD: string = '#171a21';
-const THEME_TEXT: string = '#e8eaf0';
-const THEME_SUB: string = '#9aa3b2';
-const THEME_DIM: string = '#6b7484';
-const THEME_ACCENT: string = '#F0961E';
-const THEME_BORDER: string = '#2a2f3a';
-const THEME_ERR: string = '#e05a5a';
-const THEME_OK: string = '#58c07a';
+// MOBUI-20261210：品牌 token 对齐设计方案 §4.1（暗色主题列），替换原硬编码色板
+const THEME_BG: string = '#0f1115';        // --xd-bg（暗色）
+const THEME_CARD: string = '#171a20';      // --xd-surface（暗色；原 #171a21 修正为方案表值）
+const THEME_TEXT: string = '#e5e7eb';      // --xd-text（暗色）
+const THEME_SUB: string = '#9ca3af';       // --xd-muted（暗色）
+const THEME_DIM: string = '#6b7280';       // --xd-muted（浅色档，占位/页脚更弱级）
+const THEME_ACCENT: string = '#8b5cf6';    // --xd-primary 品牌紫（原 #F0961E 橙 → 品牌化）
+const THEME_WARN: string = '#F0961E';      // --m-warn（原橙降级为警示色，仅警示场景）
+const THEME_BORDER: string = 'rgba(255,255,255,0.18)'; // --bd（暗色硬边框，§4.1）
+const THEME_ERR: string = '#e05a5a';       // 语义色·错误（§4.1 收编，沿用）
+const THEME_OK: string = '#58c07a';        // 语义色·成功（§4.1 收编，沿用）
 
 /** FILEDL-20261203：window.nxd 桥接口（API 19 javaScriptProxy 对象注册用） */
 interface NxdBridge {
@@ -48,6 +53,87 @@ struct GatewayWebView {
   @Link webErrMsg: string;
   onReconfigure: () => void = () => { };
   private controller: webview.WebviewController = new webview.WebviewController();
+  // MOBUI-20261210：系统深浅色跟随（EntryAbility onConfigurationUpdate 经 AppStorage 同步）
+  @StorageProp('xd_sys_theme') @Watch('onSysThemeChange') sysTheme: string = '';
+  // MOBUI-20261210 F2：分享到达脉冲（EntryAbility onNewWant 经 AppStorage 通知页面重新 drain）
+  @StorageProp('xd_share_pulse') @Watch('onSharePulse') sharePulse: number = 0;
+  // 已写入 WebUI 并刷新生效的主题值（防 onPageEnd→refresh→onPageEnd 死循环）
+  @State lastThemeApplied: string = '';
+
+  /** MOBUI-20261210：系统深浅色变化 → localStorage['xd-theme'] + refresh（WebUI 预解析） */
+  onSysThemeChange(): void {
+    this.syncTheme(this.sysTheme);
+  }
+
+  /** 写主题并按需 refresh：仅值变化时刷新一次，防止 onPageEnd 回调自触发刷新 */
+  private syncTheme(theme: string): void {
+    if (theme !== 'dark' && theme !== 'light') {
+      return;
+    }
+    const js: string = `try{localStorage.setItem('xd-theme','${theme}')}catch(e){}`;
+    try {
+      this.controller.runJavaScript(js).then(() => {
+        if (theme !== this.lastThemeApplied) {
+          this.lastThemeApplied = theme;
+          try {
+            this.controller.refresh();
+          } catch (e) {
+            // controller 未附着 → 忽略
+          }
+        }
+      }).catch(() => {
+      });
+    } catch (e) {
+      // 页面未就绪 → 静默（onPageEnd 会再同步）
+    }
+  }
+
+  /** MOBUI-20261210：页面每次加载完成——平台标识注入 + 主题同步 + 分享转发 */
+  private onPageLoaded(): void {
+    try {
+      // nxdPlatform="harmony-gw"（WebUI 平台分支：详情页"回传到手机"按钮等）
+      this.controller.runJavaScript(JS_PLATFORM_INJECT).catch(() => {
+      });
+    } catch (e) {
+    }
+    this.syncTheme(this.sysTheme);
+    this.drainPendingShare(0);
+  }
+
+  onSharePulse(): void {
+    this.drainPendingShare(0);
+  }
+
+  /** MOBUI-20261210 F2：pending 分享 → window.nxdOpenNewTask。
+   *  契约：函数未就绪时短轮询 10 次 × 200ms 再调（与 Android 壳一致），消费后清空 pending。 */
+  private drainPendingShare(attempt: number): void {
+    const urls: string = AppStorage.get<string>(KEY_PENDING_SHARE) ?? '';
+    if (urls.length === 0) {
+      return;
+    }
+    try {
+      this.controller.runJavaScript(jsCheckNxdOpen()).then((r: string) => {
+        if (r === 'fn') {
+          try {
+            this.controller.runJavaScript(jsCallNxdOpen(urls)).catch(() => {
+            });
+          } catch (e) {
+          }
+          AppStorage.setOrCreate(KEY_PENDING_SHARE, '');
+          hilog.info(0, TAG, 'share handed to WebUI (%{public}d line(s))',
+            urls.split('\n').length);
+        } else if (attempt < 10) {
+          setTimeout(() => this.drainPendingShare(attempt + 1), 200);
+        }
+      }).catch(() => {
+        if (attempt < 10) {
+          setTimeout(() => this.drainPendingShare(attempt + 1), 200);
+        }
+      });
+    } catch (e) {
+      // controller 未附着 → 由下一次 onPageEnd / share pulse 再试
+    }
+  }
 
   /**
    * FILEDL-20261203（C 段）：回传到手机——WebUI「回传到手机」按钮经
@@ -81,6 +167,7 @@ struct GatewayWebView {
     if (base.length === 0) {
       hilog.error(0, TAG, 'dl refused: no gateway base');
       this.pushProgress(taskId, -1);
+      this.notifyFail(fileName);
       return;
     }
     // 文件名防目录穿越：仅保留基本名
@@ -94,6 +181,8 @@ struct GatewayWebView {
     }
     const filePath: string = `${dir}/${safeName}`;
     hilog.info(0, TAG, 'dl start %{public}s → %{public}s', taskId, filePath);
+    // MOBUI-20261210：下载开始通知（进度/完成经同 id 覆盖更新）
+    this.notifyStart(safeName);
     let file: fs.File | null = null;
     let received: number = 0;
     let total: number = 0;
@@ -130,6 +219,8 @@ struct GatewayWebView {
           if (pct >= 0 && (pct - lastPush >= 5 || pct >= 100)) {
             lastPush = pct;
             this.pushProgress(taskId, pct);
+            // MOBUI-20261210：进度通知（与页内回推同节流，≥5%）
+            this.notifyProgress(safeName, pct);
           }
         }
       });
@@ -156,6 +247,7 @@ struct GatewayWebView {
       } catch (e) {
       }
       this.pushProgress(taskId, -1);
+      this.notifyFail(safeName);
       req.destroy();
     }
   }
@@ -171,19 +263,21 @@ struct GatewayWebView {
     }
   }
 
-  /** 完成系统通知（@ohos.notification）；权限未授予时静默降级。
-   *  API 19 兼容：contentType（非 notificationContentType）；extraInfo 不在
-   *  NotificationBasicContent —— 路径降级写入 additionalText，语义保持。 */
-  private notifyDone(name: string, path: string): void {
+  /** MOBUI-20261210：回传桥通知化——开始/进度/失败/完成四条通知路径共用
+   *  同一 id（2001）覆盖式更新，通知栏始终单条滚动展示。文本型进度通知
+   *  （downloadTemplate 各设备支持度不一，保守不启用，回退百分比文本）。
+   *  API 19 兼容：contentType（非 notificationContentType）；additionalText
+   *  不在 NotificationBasicContent —— 路径降级写入 additionalText，语义保持。 */
+  private notifyText(title: string, text: string, additional: string = ''): void {
     try {
       const request: notificationManager.NotificationRequest = {
         id: 2001,
         content: {
           contentType: notification.ContentType.NOTIFICATION_CONTENT_BASIC_TEXT,
           normal: {
-            title: t('notice.dlDoneTitle'),
-            text: tf('notice.dlDoneText', [name]),
-            additionalText: path
+            title: title,
+            text: text,
+            additionalText: additional
           }
         }
       };
@@ -192,6 +286,26 @@ struct GatewayWebView {
     } catch (e) {
       hilog.warn(0, TAG, 'notify failed: %{public}s', (e as Error).message);
     }
+  }
+
+  /** 下载开始通知 */
+  private notifyStart(name: string): void {
+    this.notifyText(t('notice.dlStartTitle'), tf('notice.dlStartText', [name]));
+  }
+
+  /** 下载进度通知（≥5% 节流，调用方控制） */
+  private notifyProgress(name: string, pct: number): void {
+    this.notifyText(t('notice.dlStartTitle'), tf('notice.dlProgText', [name, String(pct)]));
+  }
+
+  /** 下载失败通知（终态覆盖"回传中"，避免通知栏悬挂误导） */
+  private notifyFail(name: string): void {
+    this.notifyText(t('notice.dlFailTitle'), tf('notice.dlFailText', [name]));
+  }
+
+  /** 完成系统通知（权限未授予时静默降级） */
+  private notifyDone(name: string, path: string): void {
+    this.notifyText(t('notice.dlDoneTitle'), tf('notice.dlDoneText', [name]), path);
   }
 
   /** window.nxd 桥对象（javaScriptProxy 对象注册，API 19 兼容写法） */
@@ -305,6 +419,10 @@ struct GatewayWebView {
       Web({ src: this.webUrl, controller: this.controller })
         .width('100%')
         .height('100%')
+        // MOBUI-20261210：底部沉浸到手势条区（WebUI 侧 env(safe-area-inset-bottom)
+        // 兜底避让，网关 dist index.html 已带 viewport-fit=cover）；顶部保持默认避让，
+        // 状态栏不遮挡 WebUI 顶栏
+        .expandSafeArea([SafeAreaType.SYSTEM], [SafeAreaEdge.BOTTOM])
         .javaScriptAccess(true)
         .domStorageAccess(true)
         .backgroundColor(THEME_BG)
@@ -319,6 +437,10 @@ struct GatewayWebView {
         })
         .onControllerAttached(() => {
           // controller 附着：此后拦截/错误回调均生效
+        })
+        .onPageEnd(() => {
+          // MOBUI-20261210：页面加载完成——平台标识注入 + 主题同步 + 分享转发
+          this.onPageLoaded();
         })
         .onLoadIntercept((event) => {
           const link: string = event.data.getRequestUrl();
@@ -340,7 +462,7 @@ struct GatewayWebView {
         Column({ space: 14 }) {
           Text('!')
             .fontSize(30)
-            .fontColor(THEME_ACCENT)
+            .fontColor(THEME_WARN) // MOBUI-20261210：警示场景用 --m-warn（原橙降级语义）
             .width(64)
             .height(64)
             .textAlign(TextAlign.Center)
@@ -405,6 +527,9 @@ struct Index {
   @State webErrMsg: string = '';
   // 横竖屏断点：min-width 600vp → isWide；配置卡片/错误页用 constraintSize 限宽自动居中
   @State isWide: boolean = false;
+  // MOBUI-20261210：输入框聚焦态（品牌紫描边，§6.6）
+  @State focusUrl: boolean = false;
+  @State focusToken: boolean = false;
   private mqListener: mediaquery.MediaQueryListener | null = null;
   private prefs?: preferences.Preferences;
 
@@ -637,16 +762,15 @@ struct Index {
           Column({ space: 0 }) {
             Blank().height(56)
 
-          // 品牌
-          Text('X')
-            .fontSize(30)
-            .fontWeight(FontWeight.Bold)
-            .fontColor('#ffffff')
+          // BRAND-ICON-20261210：配置页 LOGO 引用与 Windows 端同源的品牌图标（$media:startIcon = icon.png 同源字节），
+          // 不再手绘「X」方块；品牌字符恒为文本 XDownload（方案 §4.4）
+          Image($r('app.media.startIcon'))
             .width(72)
             .height(72)
-            .textAlign(TextAlign.Center)
-            .backgroundColor(THEME_ACCENT)
+            .objectFit(ImageFit.Contain)
             .borderRadius(18)
+            .draggable(false)
+            .accessibilityText('XDownload')
           Text('XDownload')
             .fontSize(24)
             .fontWeight(FontWeight.Bold)
@@ -670,6 +794,17 @@ struct Index {
               .placeholderFont({ size: 14 })
               .backgroundColor(THEME_CARD)
               .borderRadius(10)
+              // MOBUI-20261210：聚焦态品牌紫描边（§6.6 输入框聚焦态）
+              .border({
+                width: 1.5,
+                color: this.focusUrl ? THEME_ACCENT : THEME_BORDER
+              })
+              .onFocus(() => {
+                this.focusUrl = true;
+              })
+              .onBlur(() => {
+                this.focusUrl = false;
+              })
               .height(46)
               .width('100%')
               .onChange((v: string) => {
@@ -687,6 +822,17 @@ struct Index {
               .placeholderFont({ size: 14 })
               .backgroundColor(THEME_CARD)
               .borderRadius(10)
+              // MOBUI-20261210：聚焦态品牌紫描边（§6.6 输入框聚焦态）
+              .border({
+                width: 1.5,
+                color: this.focusToken ? THEME_ACCENT : THEME_BORDER
+              })
+              .onFocus(() => {
+                this.focusToken = true;
+              })
+              .onBlur(() => {
+                this.focusToken = false;
+              })
               .height(46)
               .width('100%')
               .onChange((v: string) => {
@@ -694,7 +840,21 @@ struct Index {
               })
 
             Row({ space: 12 }) {
-              Button(this.testing ? t('cfg.testingBtn') : t('cfg.testBtn'))
+              // MOBUI-20261210：连接测试中 spinner（品牌紫 LoadingProgress，§6.6）
+              Button() {
+                Row({ space: 8 }) {
+                  if (this.testing) {
+                    LoadingProgress()
+                      .width(16)
+                      .height(16)
+                      .color(THEME_ACCENT)
+                  }
+                  Text(this.testing ? t('cfg.testingBtn') : t('cfg.testBtn'))
+                    .fontSize(15)
+                }
+                  .alignItems(VerticalAlign.Center)
+                  .justifyContent(FlexAlign.Center)
+              }
                 .fontSize(15)
                 .fontColor(THEME_TEXT)
                 .backgroundColor(THEME_CARD)
@@ -716,9 +876,26 @@ struct Index {
               .margin({ top: 4 })
 
             if (this.testMsg.length > 0) {
-              Text(this.testMsg)
-                .fontSize(13)
-                .fontColor(this.testOk ? THEME_OK : THEME_ERR)
+              // MOBUI-20261210：成功/失败语义色横幅（§6.6，语义色 §4.1 收编沿用）
+              Row({ space: 8 }) {
+                Text(this.testOk ? '✓' : '!')
+                  .fontSize(14)
+                  .fontWeight(FontWeight.Bold)
+                  .fontColor(this.testOk ? THEME_OK : THEME_ERR)
+                  .width(22)
+                  .height(22)
+                  .textAlign(TextAlign.Center)
+                  .backgroundColor(this.testOk ? 'rgba(88,192,122,0.16)' : 'rgba(224,90,90,0.16)')
+                  .borderRadius(11)
+                Text(this.testMsg)
+                  .fontSize(13)
+                  .fontColor(this.testOk ? THEME_OK : THEME_ERR)
+                  .layoutWeight(1)
+              }
+                .alignItems(VerticalAlign.Center)
+                .padding(10)
+                .backgroundColor(this.testOk ? 'rgba(88,192,122,0.10)' : 'rgba(224,90,90,0.10)')
+                .borderRadius(8)
                 .width('100%')
             }
           }
@@ -735,7 +912,8 @@ struct Index {
             .fontColor(THEME_DIM)
             .textAlign(TextAlign.Center)
             .lineHeight(18)
-            .margin({ bottom: 28 })
+            // MOBUI-20261210：底部避让系统手势条（配合 Scroll 底部安全区展开）
+            .margin({ bottom: 36 })
           }
             .width('100%')
             .padding({ left: 24, right: 24 })
@@ -744,6 +922,8 @@ struct Index {
           .width('100%')
           .height('100%')
           .backgroundColor(THEME_BG)
+          // MOBUI-20261210：底部延伸到手势条区，内容经 footer 下边距避让（§6.6 安全区）
+          .expandSafeArea([SafeAreaType.SYSTEM], [SafeAreaEdge.BOTTOM])
       }
     }
       .width('100%')

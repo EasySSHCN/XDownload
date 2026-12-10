@@ -38,7 +38,7 @@ try {
     .boot-halo .boot-logo{animation:none;}
   }
 </style>
-<link rel="stylesheet" href="app.css?v=1.4.0.20261205">
+<link rel="stylesheet" href="app.css?v=1.4.9.20261210151249">
 
 </head>
 <body class="xd-boot">
@@ -371,27 +371,28 @@ try {
 
 <!-- 意见反馈（EasySSH 同构） -->
 <dialog id="dlg-fb" class="fb-dialog">
-  <h3>提交反馈</h3>
-  <label class="fb-label">反馈类型</label>
+  <h3 data-i18n="fb.title">提交反馈</h3>
+  <label class="fb-label" data-i18n="fb.type_label">反馈类型</label>
   <select id="fb-type">
-    <option>功能建议</option>
-    <option>问题反馈</option>
-    <option>使用咨询</option>
-    <option>其他</option>
+    <!-- FB-I18N-20261210：选项 value 固定为中文原文（随 RPC xdownload.sendFeedback 原样上报、归档脚本据此分类），显示文案随语言 -->
+<option value="功能建议" data-i18n="fb.type_feature">功能建议</option>
+    <option value="问题反馈" data-i18n="fb.type_bug">问题反馈</option>
+    <option value="使用咨询" data-i18n="fb.type_usage">使用咨询</option>
+    <option value="其他" data-i18n="fb.type_other">其他</option>
   </select>
-  <label class="fb-label">联系方式（选填，便于回访邮箱/QQ/微信）</label>
-  <input id="fb-contact" placeholder="选填">
-  <label class="fb-label">反馈内容（5-2000 字）</label>
-  <textarea id="fb-body" rows="8" placeholder="请描述您的建议或遇到的问题；若为问题，欢迎附上复现步骤"></textarea>
+  <label class="fb-label" data-i18n="fb.contact_label">联系方式（选填，便于回访邮箱/QQ/微信）</label>
+  <input id="fb-contact" placeholder="选填" data-i18n-ph="fb.contact_ph">
+  <label class="fb-label" data-i18n="fb.body_label">反馈内容（5-2000 字）</label>
+  <textarea id="fb-body" rows="8" placeholder="请描述您的建议或遇到的问题；若为问题，欢迎附上复现步骤" data-i18n-ph="fb.body_ph"></textarea>
   <div style="margin:8px 0;">
-    <button type="button" id="fb-count" class="mini">⏱ 计算字数</button>
+    <button type="button" id="fb-count" class="mini" data-i18n="fb.count">⏱ 计算字数</button>
     <span id="fb-count-r" style="margin-left:8px;font-size:12px;color:var(--m);"></span>
   </div>
   <div class="dlg-actions">
-    <button type="button" id="fb-cancel">取消</button>
-    <button type="button" id="fb-submit" class="primary">提交反馈</button>
+    <button type="button" id="fb-cancel" data-i18n="task.cancel">取消</button>
+    <button type="button" id="fb-submit" class="primary" data-i18n="fb.submit">提交反馈</button>
   </div>
-  <p style="font-size:11px;color:var(--m);margin-top:12px;line-height:1.6;">
+  <p data-i18n="fb.note" style="font-size:11px;color:var(--m);margin-top:12px;line-height:1.6;">
     反馈将加密上传至官网(xdownload.cn)；内测期间官网未部署时，反馈暂存本地不丢失。
   </p>
 </dialog>
@@ -404,7 +405,7 @@ try {
   <span id="ver">XDownload v1.3.1 · © 2026 XDownload Contributors · MIT License</span>
 </footer>
 
-<script src="app.js?v=1.4.0.20261205"></script>
+<script src="app.js?v=1.4.9.20261210151249"></script>
 </body>
 </html>
 

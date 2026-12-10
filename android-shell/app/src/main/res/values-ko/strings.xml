@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Shell pages (loading / error) -->
+    <string name="shell_starting">XDownload 엔진 시작 중…</string>
+    <string name="shell_start_failed">엔진 시작 실패</string>
+    <string name="shell_start_failed_detail">%1$s 실행 불가\n(extractNativeLibs=true 및 arm64-v8a 기기 필요)</string>
+    <string name="shell_not_ready">엔진이 %1$d초 내에 준비되지 않았습니다</string>
+    <string name="shell_page_failed">페이지 로드 실패</string>
+    <string name="shell_retry">다시 시도</string>
+    <string name="shell_log_missing">(엔진 로그 없음)</string>
+    <string name="shell_log_unreadable">(엔진 로그를 읽을 수 없음)</string>
+
+    <!-- F3 상시 다운로드 알림 (채널 "download") -->
+    <string name="notif_channel_download">다운로드</string>
+    <string name="notif_channel_desc">다운로드 진행률 및 완료 알림</string>
+    <string name="notif_running">다운로드 엔진 연결 중…</string>
+    <string name="notif_speed_fmt">%1$s/s</string>
+    <string name="notif_more_speed">%1$s 외 %2$d개 · %3$s/s</string>
+    <string name="notif_done_title">다운로드 완료</string>
+    <plurals name="notif_active_n">
+        <item quantity="other">다운로드 %1$d개 진행 중</item>
+    </plurals>
+    <plurals name="notif_done_n">
+        <item quantity="other">작업 %1$d개 완료</item>
+    </plurals>
+
+    <!-- F2 시스템 공유 -->
+    <string name="share_no_link">공유된 내용에 다운로드 가능한 링크가 없습니다</string>
+</resources>
