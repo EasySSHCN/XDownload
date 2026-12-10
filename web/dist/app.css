@@ -967,6 +967,8 @@ body.xd-mobile #updateBanner button.mini { min-height: 44px; height: auto; paddi
 body.xd-mobile.xd-android #btnUpdateNow { display: none !important; }
 
 /* ---- 11) 二级页（设置分组）/ 全屏详情页：右进右出推入动画 ---- */
+/* MOBUI-FIX-20261210（D9 兜底）：二级页容器 padding 可能被级联覆盖 → id 级规则保证 #m-set-page 顶部安全区（同属性覆盖不叠加） */
+body.xd-mobile #m-set-page { padding-top: var(--m-safe-top); }
 body.xd-mobile .m-sub, body.xd-mobile .m-detail {
   position: absolute; inset: 0; z-index: 30; display: flex; flex-direction: column; background: var(--xd-bg);
   /* MOBUI-FIX-20261210（真机 D7）：二级页 absolute inset:0 覆盖 #m-root 的 padding 区域，顶部会压进系统状态栏 → 自留安全区 */

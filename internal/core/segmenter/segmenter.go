@@ -64,9 +64,9 @@ var (
 type Segment struct {
 	ID    int64   `json:"id"`
 	Start int64   `json:"start"`
-	End   int64   `json:"end"`  // inclusive
+	End   int64   `json:"end"` // inclusive
 	Done  int64   `json:"done"`
-	Conn  int     `json:"conn"` // carrier connection index, -1 = idle, -2 = evicted
+	Conn  int     `json:"conn"`            // carrier connection index, -1 = idle, -2 = evicted
 	Speed float64 `json:"speed,omitempty"` // bytes/sec, last sampled window (R-20261129-008 ④)
 	// SourceURL is the multi-source binding (R-20261129-011 ①): the URI the
 	// dispatcher bound this segment to. Empty in single-source mode and in
@@ -144,6 +144,11 @@ func ProbeHeaders(ctx context.Context, uri string, client *http.Client, headers 
 		ETag:         resp.Header.Get("ETag"),
 		LastModified: resp.Header.Get("Last-Modified"),
 	}
+	// P0-PROBE-20261210（D6）：非 2xx 状态（404/403/500…）此前被当作"0 字节成功"，
+	// 任务被误标完成（0/0）。探测阶段即判终局错误，让失败原因可见并可重试。
+	if resp.StatusCode != http.StatusOK && resp.StatusCode != http.StatusPartialContent {
+		return nil, fmt.Errorf("probe HTTP %d", resp.StatusCode)
+	}
 	if sampled > 0 && sampleEl >= 20*time.Millisecond {
 		pr.SpeedSample = float64(sampled) / sampleEl.Seconds()
 	}
@@ -154,6 +159,11 @@ func ProbeHeaders(ctx context.Context, uri string, client *http.Client, headers 
 		}
 	} else if resp.StatusCode == http.StatusOK {
 		pr.TotalSize = resp.ContentLength
+	}
+	// P0-PROBE-20261210（D6 补）：206 必须带 Content-Range 才能确定长度；缺失时
+	// TotalSize 会以 0 进入 NewSegments → 单段 End=-1 → 被误标 0/0 完成。此处判错。
+	if resp.StatusCode == http.StatusPartialContent && pr.TotalSize <= 0 {
+		return nil, fmt.Errorf("probe HTTP 206 missing Content-Range")
 	}
 	return pr, nil
 }
@@ -357,7 +367,7 @@ func SplitSlowest(segsPtr *[]Segment) bool {
 	copied := make([]Segment, len(segs))
 	copy(copied, segs)
 	sort.SliceStable(copied, func(i, j int) bool {
-		return (copied[i].End-copied[i].Start+1-copied[i].Done) > (copied[j].End-copied[j].Start+1-copied[j].Done)
+		return (copied[i].End - copied[i].Start + 1 - copied[i].Done) > (copied[j].End - copied[j].Start + 1 - copied[j].Done)
 	})
 	for _, s := range copied {
 		for i := range segs {
@@ -487,10 +497,10 @@ func Download(
 	evictG := &evictGovernor{} // P1-MEDIAN：逐出节流器（本任务私有）
 
 	type connState struct {
-		win     *speedWindow
-		streak  int
-		banned  bool
-		segIdx  int
+		win    *speedWindow
+		streak int
+		banned bool
+		segIdx int
 	}
 	conns := make([]*connState, cfgCeiling) // 槽位按上限预留，供 monitor 扩容
 	for i := range conns {
@@ -1100,8 +1110,8 @@ func Download(
 	}()
 
 	wg.Wait()
-	close(sink)   // P1-WMERGE：通知 writer 排空收尾（队列余包照常落盘记账）
-	<-writerDone  // 硬同步点：终检前所有写盘与 Done 记账必须结清
+	close(sink)  // P1-WMERGE：通知 writer 排空收尾（队列余包照常落盘记账）
+	<-writerDone // 硬同步点：终检前所有写盘与 Done 记账必须结清
 	close(stop)
 	<-tickDone
 	// CONNS-20261202：任务收尾定格一次终态连接快照（面板可见收尾状态）。

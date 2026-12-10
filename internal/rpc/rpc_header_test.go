@@ -203,9 +203,8 @@ func TestAddUriWithRefererDownloadsAntiLeechDirectLink(t *testing.T) {
 }
 
 func TestAddUriWithoutRefererBlocked(t *testing.T) {
-	// 对照组：同一防盗链端点，不带 referer → 引擎 403 探测得 TotalSize=0，
-	// 空任务直接 done（引擎既有 0 字节语义，非本需求管辖）——对照断言落点为
-	// 「防盗链内容未被下载」（产物为空/不存在），验证闸门真实生效。
+	// 对照组：同一防盗链端点，不带 referer → 引擎探测遇 403 判终局错误（P0-PROBE-20261210，
+	// 此前被误判为 0 字节 done）——断言：任务失败、错误信息含 probe、防盗链内容未落盘。
 	s, sched, dir := newTestServer(t)
 	f := newAntiLeechFixture(t)
 
@@ -215,8 +214,13 @@ func TestAddUriWithoutRefererBlocked(t *testing.T) {
 		t.Fatalf("addUri err = %v", resp.Error)
 	}
 	tk := waitTaskDone(t, sched, fmt.Sprint(resp.Result))
-	if tk.State != scheduler.StateDone {
-		t.Fatalf("unexpected state %s err=%s", tk.State, tk.ErrMsg)
+	// P0-PROBE-20261210（D6）：探测遇 403 等非 2xx 现为失败态（此前被误判 0/0 完成），
+	// 断言：任务失败且错误可见（含状态码），防盗链内容未落盘。
+	if tk.State != scheduler.StateError {
+		t.Fatalf("want error state, got %s err=%s", tk.State, tk.ErrMsg)
+	}
+	if !strings.Contains(tk.ErrMsg, "probe") {
+		t.Fatalf("error message should mention probe, got %q", tk.ErrMsg)
 	}
 	b, err := os.ReadFile(filepath.Join(dir, tk.Out))
 	if err == nil && len(b) > 0 {

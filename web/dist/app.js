@@ -78,7 +78,7 @@ const I18N_DEFAULTS = {
   "agg.avg": "平均（%s 个任务）", "agg.total": "汇总",
   "gw.note": "网关代下模式：文件保存于网关服务器，完成后可在任务详情下载回传。",
   // FILEDL-20261203：文件回传手机（鸿蒙壳 javaScriptProxy nxd 注入后可用）
-  "task.send_to_phone": "回传到手机", "task.sent_done": "已回传到手机", "task.sending": "回传中…", "skin.default": "默认皮肤",
+  "task.send_to_phone": "回传到手机", "task.sent_done": "已回传到手机", "task.sending": "回传中…", "skin.default": "默认皮肤", "fp.dir.desktop": "桌面", "fp.dir.documents": "文档", "fp.dir.downloads": "下载", "fp.dir.pictures": "图片", "fp.dir.music": "音乐", "fp.dir.videos": "视频", "fp.dir.thispc": "此电脑",
   // GD 融合批次（R-20261205-009/010/011/012/008/013）新键兜底
   "conflict.dlg_title": "同名文件冲突", "conflict.exists_hint": "目标文件已存在，请选择本次处理方式：",
   "conflict.choose_rename": "本次重命名", "conflict.choose_overwrite": "本次覆盖", "conflict.choose_cancel": "取消",
@@ -1142,6 +1142,23 @@ function fpTh(label, key) {
   return '<th class="fp-th" data-k="' + key + '">' + label + arr + '</th>';
 }
 
+// MOBUI-FIX-20261210（D5）：网页端目录选择器里引擎返回的中文文件夹名按当前语言映射（仅显示，path 不变）
+function fpDirName(name) {
+  const map = {
+    "桌面": "fp.dir.desktop", "Desktop": "fp.dir.desktop",
+    "我的文档": "fp.dir.documents", "文档": "fp.dir.documents", "Documents": "fp.dir.documents",
+    "下载": "fp.dir.downloads", "Downloads": "fp.dir.downloads",
+    "图片": "fp.dir.pictures", "Pictures": "fp.dir.pictures",
+    "音乐": "fp.dir.music", "Music": "fp.dir.music",
+    "视频": "fp.dir.videos", "Videos": "fp.dir.videos",
+    "此电脑": "fp.dir.thispc", "This PC": "fp.dir.thispc"
+  };
+  const k = map[name];
+  if (!k) return name;
+  const v = t(k);
+  return (v && v !== k) ? v : name;
+}
+
 function fpRender() {
   const list = document.getElementById("fp-list");
   list.innerHTML = "";
@@ -1153,7 +1170,7 @@ function fpRender() {
       list.append(qh);
       fpRaw.quick.forEach(q => {
         const row = document.createElement("div");
-        row.textContent = "📌 " + q.name;
+        row.textContent = "📌 " + fpDirName(q.name);
         row.style.cssText = "padding:6px 12px;cursor:pointer;font-size:13px;color:var(--p);word-break:break-all;";
         row.onclick = () => { fpPath = q.path; fpSort = { key: "", asc: true }; loadFolder(); };
         list.append(row);
@@ -1209,7 +1226,7 @@ function fpRender() {
     rows.forEach(r => {
       const tr = document.createElement("tr");
       const mt = r.mtime ? new Date(r.mtime).toLocaleString() : "";
-      tr.innerHTML = "<td>📁 " + r.name + '</td><td style="color:var(--m);font-size:12px;">' + mt + "</td>";
+      tr.innerHTML = "<td>📁 " + fpDirName(r.name) + '</td><td style="color:var(--m);font-size:12px;">' + mt + "</td>";
       tr.style.cursor = "pointer";
       tr.onclick = () => { fpPath = fpJoin(fpPath, r.name); loadFolder(); };
       tb.append(tr);
@@ -1218,8 +1235,7 @@ function fpRender() {
       const empty = document.createElement("tr");
       empty.innerHTML = '<td colspan="2" style="padding:12px;color:var(--m);font-size:12px;">' + t("fp.empty") + "</td>";
       tb.append(empty);
-    }
-    tbl.querySelectorAll("th.fp-th").forEach(th => th.onclick = () => {
+    }    tbl.querySelectorAll("th.fp-th").forEach(th => th.onclick = () => {
       const k = th.dataset.k;
       if (fpSort.key === k) fpSort.asc = !fpSort.asc; else fpSort = { key: k, asc: true };
       fpRender();
@@ -1453,7 +1469,7 @@ function applySettingsI18n() {
     "生效范围":"Scope","仅 GitHub / HuggingFace 域名下载生效，其余下载不受影响":"Only GitHub / HuggingFace downloads; other downloads are unaffected",
     "系统集成":"System integration","注册 .torrent/.m3u8 文件关联":"Register .torrent/.m3u8 file associations","双击种子/HLS 清单文件直接唤起 XDownload 建任务":"Double-click torrent / HLS playlist files to create XDownload tasks directly",
     "注册关联":"Register","取消关联":"Unregister",
-    "更新说明":"Release notes",
+    "更新说明":"Release notes","检查更新后显示新版本更新说明。":"Update notes appear after checking for updates.",
     "桌面快捷方式":"Desktop shortcut","在桌面创建 XDownload.lnk":"Create XDownload.lnk on the desktop",
     "快捷启动栏快捷方式":"Quick Launch shortcut","在 Windows 快捷启动栏（Quick Launch）创建 XDownload.lnk":"Create XDownload.lnk in the Windows Quick Launch toolbar",
     "添加":"Add",
@@ -1479,7 +1495,7 @@ function applySettingsI18n() {
     "生效范围":"生效範圍","仅 GitHub / HuggingFace 域名下载生效，其余下载不受影响":"僅 GitHub / HuggingFace 網域下載生效，其餘下載不受影響",
     "系统集成":"系統整合","注册 .torrent/.m3u8 文件关联":"註冊 .torrent/.m3u8 檔案關聯","双击种子/HLS 清单文件直接唤起 XDownload 建任务":"雙擊種子/HLS 清單檔案直接喚起 XDownload 建立任務",
     "注册关联":"註冊關聯","取消关联":"取消關聯",
-    "更新说明":"更新說明",
+    "更新说明":"更新說明","检查更新后显示新版本更新说明。":"檢查更新後顯示新版本更新說明。",
     "桌面快捷方式":"桌面捷徑","在桌面创建 XDownload.lnk":"在桌面建立 XDownload.lnk",
     "快捷启动栏快捷方式":"快捷啟動列捷徑","在 Windows 快捷启动栏（Quick Launch）创建 XDownload.lnk":"在 Windows 快捷啟動列（Quick Launch）建立 XDownload.lnk",
     "添加":"新增",
@@ -1504,7 +1520,7 @@ function applySettingsI18n() {
     "生效范围":"적용 범위","仅 GitHub / HuggingFace 域名下载生效，其余下载不受影响":"GitHub / HuggingFace 도메인 다운로드에만 적용되며 다른 다운로드는 영향 없음",
     "系统集成":"시스템 통합","注册 .torrent/.m3u8 文件关联":".torrent/.m3u8 파일 연결 등록","双击种子/HLS 清单文件直接唤起 XDownload 建任务":"토렌트/HLS 재생목록 파일을 두 번 클릭해 XDownload 작업 바로 생성",
     "注册关联":"연결 등록","取消关联":"연결 해제",
-    "更新说明":"릴리스 노트",
+    "更新说明":"릴리스 노트","检查更新后显示新版本更新说明。":"업데이트 확인 후 새 버전 릴리스 노트가 표시됩니다.",
     "桌面快捷方式":"바탕 화면 바로 가기","在桌面创建 XDownload.lnk":"바탕 화면에 XDownload.lnk 만들기",
     "快捷启动栏快捷方式":"빠른 실행 바로 가기","在 Windows 快捷启动栏（Quick Launch）创建 XDownload.lnk":"Windows 빠른 실행(Quick Launch)에 XDownload.lnk 만들기",
     "添加":"추가",
@@ -1515,7 +1531,7 @@ function applySettingsI18n() {
   window._s18nKey = key; // R-20261129-013：NAT 状态文案按当前语言取值
   // R-20261205-013：文件关联按钮加入 i18n 翻译集（同 .fl/.fh 中文原文映射机制）
   // SHARED-I18N-20261210：路径选择按钮 / 「检查更新」按钮并入同一映射（文案为静态中文原文）
-  document.querySelectorAll(".ssection h2, .srow .fl, .srow .fh, .settings-body .desc, #sc-desktop, #sc-quicklaunch, #fa-register, #fa-unregister, #set-dl-browse, #set-cache-browse, #btn-check-upd").forEach(el => {
+  document.querySelectorAll(".ssection h2, .srow .fl, .srow .fh, .settings-body .desc, #sc-desktop, #sc-quicklaunch, #fa-register, #fa-unregister, #set-dl-browse, #set-cache-browse, #btn-check-upd, #sec-upd-notes").forEach(el => {
     if (!el.dataset.zh) el.dataset.zh = el.textContent.trim();
     if (dict) el.textContent = dict[el.dataset.zh] || el.dataset.zh;
     else el.textContent = el.dataset.zh;

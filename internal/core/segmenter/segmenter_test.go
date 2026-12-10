@@ -365,3 +365,31 @@ func TestBenchmarkOneFastThreeSlow(t *testing.T) {
 		t.Fatalf("acceptance >15%% not met: gain %.1f%%", gain*100)
 	}
 }
+
+// P0-PROBE-20261210（D6）：探测阶段非 2xx 必须返回错误，不得被当作 0 字节成功。
+func TestProbeHeadersRejectsNon2xx(t *testing.T) {
+	for _, code := range []int{http.StatusNotFound, http.StatusForbidden, http.StatusInternalServerError} {
+		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			w.WriteHeader(code)
+		}))
+		_, err := ProbeHeaders(context.Background(), srv.URL, srv.Client(), nil)
+		srv.Close()
+		if err == nil {
+			t.Fatalf("status %d: expected error, got nil", code)
+		}
+	}
+	// 206 正常路径：Content-Range 解析出总大小
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Range", "bytes 0-0/1024")
+		w.WriteHeader(http.StatusPartialContent)
+		w.Write([]byte("x"))
+	}))
+	defer srv.Close()
+	pr, err := ProbeHeaders(context.Background(), srv.URL, srv.Client(), nil)
+	if err != nil {
+		t.Fatalf("206 probe: %v", err)
+	}
+	if pr.TotalSize != 1024 {
+		t.Fatalf("206 size: want 1024 got %d", pr.TotalSize)
+	}
+}

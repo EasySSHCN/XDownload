@@ -227,5 +227,5 @@
  "m.hash.bad_format": "格式不符",
  "m.hash.none_hint": "該任務暫無已算雜湊，無法比對",
  "m.clip.empty": "剪貼簿裡沒有連結，可長按輸入框貼上",
- "skin.default": "預設皮膚"
+ "skin.default": "預設皮膚","fp.dir.desktop": "桌面", "fp.dir.documents": "文件", "fp.dir.downloads": "下載", "fp.dir.pictures": "圖片", "fp.dir.music": "音樂", "fp.dir.videos": "影片", "fp.dir.thispc": "本機"
 }

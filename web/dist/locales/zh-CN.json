@@ -227,5 +227,5 @@
  "m.hash.bad_format": "格式不符",
  "m.hash.none_hint": "该任务暂无已算哈希，无法对比",
  "m.clip.empty": "剪贴板里没有链接，可长按输入框粘贴",
- "skin.default": "默认皮肤"
+ "skin.default": "默认皮肤","fp.dir.desktop": "桌面", "fp.dir.documents": "文档", "fp.dir.downloads": "下载", "fp.dir.pictures": "图片", "fp.dir.music": "音乐", "fp.dir.videos": "视频", "fp.dir.thispc": "此电脑"
 }

@@ -227,5 +227,5 @@
  "m.hash.bad_format": "형식 오류",
  "m.hash.none_hint": "이 작업에는 체크섬이 없습니다",
  "m.clip.empty": "클립보드에 링크가 없습니다. 입력란을 길게 눌러 붙여넣으세요",
- "skin.default": "기본 스킨"
+ "skin.default": "기본 스킨","fp.dir.desktop": "바탕 화면", "fp.dir.documents": "문서", "fp.dir.downloads": "다운로드", "fp.dir.pictures": "사진", "fp.dir.music": "음악", "fp.dir.videos": "동영상", "fp.dir.thispc": "내 PC"
 }

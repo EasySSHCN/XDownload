@@ -227,5 +227,5 @@
  "m.hash.bad_format": "Bad format",
  "m.hash.none_hint": "No checksum for this task yet",
  "m.clip.empty": "No link in the clipboard; long-press the box to paste",
- "skin.default": "Default skin"
+ "skin.default": "Default skin","fp.dir.desktop": "Desktop", "fp.dir.documents": "Documents", "fp.dir.downloads": "Downloads", "fp.dir.pictures": "Pictures", "fp.dir.music": "Music", "fp.dir.videos": "Videos", "fp.dir.thispc": "This PC"
 }

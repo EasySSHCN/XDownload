@@ -757,12 +757,14 @@ func (s *Scheduler) runTask(ctx context.Context, t *Task) {
 	// to backup-only (failover, never parallel-mixed), failures are demoted.
 	urls := t.pool.PickTrusted()
 	var probe *segmenter.ProbeResult
+	var lastProbeErr error // P0-PROBE-20261210（D6）：聚合错误透出最后一次探测失败原因（含 HTTP 状态码）
 	anchor := ""
 	for _, u := range urls {
 		// R-20261207-009：探测请求携带任务级自定义头（防盗链站点探测同样
 		// 需要 UA/Referer）；Header 为 nil 时 ProbeHeaders 与 Probe 零差异。
 		pr, err := segmenter.ProbeHeaders(ctx, u, s.client, t.Header)
 		if err != nil {
+			lastProbeErr = err
 			t.pool.Demote(u) // failed source stays a penalised candidate
 			continue
 		}
@@ -800,7 +802,11 @@ func (s *Scheduler) runTask(ctx context.Context, t *Task) {
 		}
 	}
 	if probe == nil {
-		t.State, t.ErrMsg = StateError, fmt.Sprintf("probe failed on all %d uri(s)", len(urls))
+		msg := fmt.Sprintf("probe failed on all %d uri(s)", len(urls))
+		if lastProbeErr != nil {
+			msg += ": " + lastProbeErr.Error()
+		}
+		t.State, t.ErrMsg = StateError, msg
 		t.finishAt()
 		s.persist(t)
 		s.store.Flush()                                  // R-20261129-010：错误终态立即落盘
