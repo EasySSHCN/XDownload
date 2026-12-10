@@ -437,7 +437,7 @@ function buildDetailRow(tk) {
   //   ① tr.closest("table") 在 tr 插入 DOM 之前调用恒为 null，动态分支
   //      从未生效，恒走 fallback 6；选择列出现后（多任务）实际 7 列，
   //      colspan=6 → actions 列整列裸露 150px，详情面板/连接表格全被压窄
-  //      （用户 v1.3.5 红框复现的真正根因，CSS 全宽链路无罪）。
+  //      （用户 1.3.5 版红框复现的真正根因，CSS 全宽链路无罪）。
   //   ② querySelectorAll("thead th") 递归匹配，详情面板内连接明细表自己
   //      的 10 个 th 也被计入（实测 17）。改用 #task-table.tHead.rows[0].cells
   //      只数主表头第一行单元格：不受嵌套污染、不受渲染时序影响。
@@ -2083,7 +2083,7 @@ if (!isGatewayHost) {
   document.querySelectorAll(".gw-note").forEach(el => { el.style.display = "none"; });
 }
 
-// ==== MOBUI-20261210：手机布局层（《XDownload手机版UI设计方案》v1.2 · 方案A：单 dist 双布局 · M1+M2+M3 WebUI 侧）====
+// ==== MOBUI-20261210：手机布局层（《XDownload手机版UI设计方案》第 1.2 版 · 方案A：单 dist 双布局 · M1+M2+M3 WebUI 侧）====
 // 边界约定（桌面零回归 = 最高优先级门禁）：
 //  · 断点（§3）：matchMedia("(max-width: 767px), (pointer: coarse) and (max-width: 900px)") 命中才挂
 //    body.xd-mobile 并动态构建 .m-* 壳层 DOM；桌面（≥900px + pointer:fine）既无该类也无对应

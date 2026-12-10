@@ -762,3 +762,4 @@
 - 2026-12-10 18:30:01 v1.4.10 Gitee Release 发布完成（id=1433515）
 - 2026-12-10 18:30:01 v1.4.10 需求池回写跳过（release-request.json 不存在）
 - 2026-12-10 18:30:01 v1.4.10 发布流程完成 ✓（v1.4.10 / 官网 v1.5.10）
+- 2026-12-10 18:50 v1.4.10 发布后静态兜底串同步（index.html brand-ver/about-ver 由 v1.4.9 → v1.4.10；app.js 两处注释伪版本串改写；ko/tw/zh 下载页 stub 标题版本对齐）→ check-version-sync PASS；运行时版本由 xdownload.getInfo 覆盖为引擎版本，故与已发布产物无行为差异，不触发重发版。
