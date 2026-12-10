@@ -45,3 +45,6 @@ harmony/entry/build/
 docs-outer-staged/
 desktop-inner-build/
 pre-merge-backup-*/
+# 构建中间产物（MOBUI-20261210）
+.tmp-gw/
+.tmp/
