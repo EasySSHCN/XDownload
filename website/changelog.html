@@ -72,10 +72,11 @@
 <ul>
 <li><b>鸿蒙触觉反馈</b>：新增 @ohos.vibrator 触觉桥（<code>ohos.permission.VIBRATE</code> 随包声明 + 壳端运行时授权兜底），设置开关与 Android 同语义同落盘键（<code>xd-shell/haptic</code>），新建/暂停继续/删除/完成四类操作轻震。</li>
 <li><b>小组件空闲抖动修复</b>：活动态改为「连续 2 拍空快照」才翻转为空闲（单拍 RPC 失败只算可疑信号），确认期间保持上一帧——引擎 RPC 单次 2.5s 超时不再让桌面闪约 6s「暂无活动任务」。</li>
+<li><b>F8 桌面小组件·真机口径（CH-A 实测）</b>：小组件<b>注册</b> PASS（<code>dumpsys appwidget</code> 命中 <code>cn.xdownload.mobile/SpeedWidgetProvider</code>），但当前宿主桌面不允许自动化放置——<b>小组件需用户手动添加到桌面</b>；自动化环境无法放置，所以<b>出数、点击直达任务页两项未取证</b>，待真机补验（<code>R-20261212-002</code>，状态=待验证）。本条不对这两项作通过结论。</li>
 <li><b>WebUI 触觉行双端可见</b>：触觉设置行在 Android 与鸿蒙壳均显示（以壳端 vibrate 能力兜底判定，避开 <code>nxdPlatform</code> 注入时序窗口）；开关回写补 <code>getHaptic()</code> 回读兜底，桥不回传返回值时不再显示假开关态。</li>
 <li><b>构建链</b>：修复 <code>web/dist</code> 与 <code>internal/webui/dist</code> 缓存戳漂移（两处 <code>?v=</code> 逐字一致，桌面 WebUI 与引擎内嵌 dist 同源）。</li>
 </ul>
-<p class="muted">已知限制：无马达/模拟器设备静默降级、不打断 UI；鸿蒙触觉需重装 HAP 才生效（VIBRATE 权限随包声明，覆盖安装后走壳端兜底申请路径）。</p>
+<p class="muted">已知限制：无马达/模拟器设备静默降级、不打断 UI；鸿蒙触觉需重装 HAP 才生效（VIBRATE 权限随包声明，覆盖安装后走壳端兜底申请路径）；<b>桌面小组件需用户手动添加</b>——自动化环境无法放置，出数/直达任务页待真机补验（<code>R-20261212-002</code>）。</p>
 </div>
 <div class="release">
 <h3>v1.4.16 <span class="date">2026-12-12</span></h3>
