@@ -42,14 +42,24 @@ const HAPTIC_MS_DONE: number = 25;      // done：最长，完成感
 const HAPTIC_MS_FALLBACK: number = 10;  // 未知 kind（含旧版 WebUI 传值）
 
 /** F8-haptic：window.XdShell 注入语句——方法转发到 javaScriptProxy 对象 nxd（幂等，可重复注入）。
- *  独立注入而不注册第二个 javaScriptProxy：本 SDK 对象注册以单对象为准，复用 nxd 最稳。 */
+ *  独立注入而不注册第二个 javaScriptProxy：本 SDK 对象注册以单对象为准，复用 nxd 最稳。
+ *  v1.4.17 复审 nit 1/2：
+ *   ① `setHaptic` **透传 nxd 的真实返回值**（去掉 `!== false` 强转）——否则 WebUI 永远只看到布尔，
+ *      「桥返回非布尔 → 回读 getHaptic」的兜底分支成死代码；`getHaptic` 则把非布尔归一成 `true`
+ *      （与壳侧默认开一致），保证 WebUI 回读拿到的仍是真布尔，不会把 `undefined` 当「关」。
+ *   ② 失败路径**不留残骸**：nxd 未就绪（或三方法不全）时先 `delete window.XdShell` 再 return false，
+ *      只有三个方法全部挂好才赋值 —— 避免平台上出现"存在但不可用"的空壳对象。
+ *  返回值：`true` = 注入完整，`false` = 未注入（调用方据此 200ms 补一次重试）。 */
 const JS_XDSHELL_INJECT: string =
-  "(function(){try{window.XdShell=window.XdShell||{};var b=window.nxd;" +
-  "if(!b||typeof b.vibrate!=='function'){return;}" +
-  "window.XdShell.vibrate=function(kind){try{b.vibrate(String(kind||''));}catch(e){}};" +
-  "window.XdShell.getHaptic=function(){try{return b.getHaptic()!==false;}catch(e){return true;}};" +
-  "window.XdShell.setHaptic=function(on){try{return b.setHaptic(!!on)!==false;}catch(e){return false;}};" +
-  "}catch(e){}})();";
+  "(function(){try{var b=window.nxd;" +
+  "if(!b||typeof b.vibrate!=='function'||typeof b.getHaptic!=='function'||typeof b.setHaptic!=='function'){" +
+  "try{delete window.XdShell;}catch(e0){window.XdShell=undefined;}return false;}" +
+  "var s=window.XdShell||{};" +
+  "s.vibrate=function(kind){try{b.vibrate(String(kind||''));}catch(e){}};" +
+  "s.getHaptic=function(){try{var v=b.getHaptic();return (v===true||v===false)?v:true;}catch(e){return true;}};" +
+  "s.setHaptic=function(on){try{return b.setHaptic(!!on);}catch(e){return false;}};" +
+  "window.XdShell=s;return true;" +
+  "}catch(e){return false;}})();";
 
 // MOBUI-20261210：品牌 token 对齐设计方案 §4.1（暗色主题列），替换原硬编码色板
 const THEME_BG: string = '#0f1115';        // --xd-bg（暗色）
@@ -257,8 +267,8 @@ struct GatewayWebView {
       });
       // F8-haptic-20261212：window.XdShell（vibrate/getHaptic/setHaptic）——每次页面加载后重注入，
       // 供 WebUI 触觉设置行与关键操作轻震（与 Android 壳同名同语义）
-      this.controller.runJavaScript(JS_XDSHELL_INJECT).catch(() => {
-      });
+      // v1.4.17 nit 2：nxd 注册可能晚于 onPageEnd → 注入返回 false 时 200ms 后补一次重试（最多一次）
+      this.injectXdShell(0);
     } catch (e) {
     }
     this.syncTheme(this.sysTheme);
@@ -268,6 +278,29 @@ struct GatewayWebView {
     const kind: MeteredKind = currentMeteredKind();
     if (kind !== 'unknown') {
       this.pushMetered(kind === 'metered');
+    }
+  }
+
+  /** F8-haptic（v1.4.17 nit 2）：注入 window.XdShell，失败（nxd 未就绪/桥方法不全）时 200ms 后补一次重试。
+   *  注入语句自身保证「失败不留空壳」（详见 JS_XDSHELL_INJECT）；这里只负责一次重试与告警。 */
+  private injectXdShell(attempt: number): void {
+    try {
+      this.controller.runJavaScript(JS_XDSHELL_INJECT).then((r: string) => {
+        if (String(r || '').trim() === 'true') {
+          return;
+        }
+        if (attempt < 1) {
+          setTimeout(() => this.injectXdShell(attempt + 1), 200);
+        } else {
+          hilog.warn(0, TAG, 'XdShell inject skipped: nxd bridge not ready (no retry left)');
+        }
+      }).catch(() => {
+        if (attempt < 1) {
+          setTimeout(() => this.injectXdShell(attempt + 1), 200);
+        }
+      });
+    } catch (e) {
+      // controller 未附着 → 由下一次 onPageEnd 再试
     }
   }
 

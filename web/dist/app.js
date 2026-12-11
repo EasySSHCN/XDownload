@@ -3775,8 +3775,9 @@ try { M = (function () {
   function shellFn(name) {                 // 壳端 JS 桥存在性探测（不缓存：壳可能在页面加载后才注入）
     try { return !!(window.XdShell && typeof window.XdShell[name] === "function"); } catch (e) { return false; }
   }
-  // ---------- F8 触觉反馈：壳端 `XdShell.getHaptic/vibrate`（开关落 xd-shell/haptic，默认开）----------
-  // 桌面浏览器没有 XdShell → haptic() 直接 no-op；开关值只缓存一次（设置页改完即写缓存，不必回读）。
+  // ---------- F8 触觉反馈：壳端 `XdShell.getHaptic/vibrate/setHaptic`（开关落 xd-shell/haptic，默认开）----------
+  // 桌面浏览器没有 XdShell → haptic() 直接 no-op；缓存**按需失效**：设置页每次 openSet() 置 null 重读
+  // 壳端真值（壳可能被系统设置/其它入口改动），开关点完即写缓存，平时不重复回读。
   let hapticCache = null;
   function hapticOn() {
     if (hapticCache === null) {
@@ -4070,6 +4071,10 @@ try { M = (function () {
     loadFolder();
   }
   function openSet(group) {
+    // v1.4.17 nit 5：进设置页即作废触觉缓存 → hapticOn() 重读壳端 getHaptic()
+    // （回读结果由 decoratePhoneRows 统一落到开关 aria-checked 上，这里不重复写，桌面浏览器无 XdShell 时保持默认开）
+    hapticCache = null;
+    hapticOn();
     const S = buildSet(group);
     if (!S) return;
     setOpen = group;

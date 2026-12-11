@@ -8,8 +8,8 @@ package cn.xdownload.mobile
  * `refreshWidgetOnIdle()`，桌面小组件随即渲染成「暂无活动任务」；下一拍成功又推回进度帧 ——
  * 下载中桌面会闪约 6s 的错误文案。
  *
- * 修法：null 视为**可疑信号**而非「空闲事实」，需连续 [NULL_FLIP_THRESHOLD] 拍（≈4s，覆盖单次
- * RPC 超时 2.5s 与一次重试）才认定离开活动态；期间保持上一帧不动。任一成功快照 —— 含
+ * 修法：null 视为**可疑信号**而非「空闲事实」，需连续 [NULL_FLIP_THRESHOLD] 拍
+ * （≈7s = 2×2s 轮询 + 2×2.5s 超时，覆盖单次 RPC 超时与一次重试）才认定离开活动态；期间保持上一帧不动。任一成功快照 —— 含
  * `count == 0` 的真实空闲 —— 都把连续失败计数清零，因此：
  *  · 真实空闲（count 由 >0 变 0）仍是**立即**边沿刷新一次，不增加延迟；
  *  · 单次抖动不会翻帧，连续抖动 ≥2 拍才翻一次，且边沿只消费一次（不会每拍重复刷新）。
@@ -19,7 +19,7 @@ package cn.xdownload.mobile
  */
 internal object WidgetIdleGate {
 
-    /** 连续 null 拍数达到该阈值才允许 true→false 翻转（2 拍 ≈ 4s > 单次 RPC 超时 2.5s）。 */
+    /** 连续 null 拍数达到该阈值才允许 true→false 翻转（2 拍 ≈7s = 2×2s 轮询 + 2×2.5s 超时）。 */
     const val NULL_FLIP_THRESHOLD = 2
 
     /** 本拍快照的归一化三态：有活动任务 / 成功快照但无活动任务 / 快照不可达（RPC 失败）。 */

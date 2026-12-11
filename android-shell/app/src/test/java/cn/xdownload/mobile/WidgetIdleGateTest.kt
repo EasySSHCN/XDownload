@@ -71,7 +71,9 @@ class WidgetIdleGateTest {
 
         val idleAgain = WidgetIdleGate.next(idle.state, Kind.IDLE)
         assertFalse("无活动态重复空闲不再刷新", idleAgain.refreshWidget)
-        assertEquals(0, idle.state.consecutiveNullSnaps)
+        // 断言对象必须是本拍结果 idleAgain（早先的 idle 是上一拍对象，断言它等于没断言本拍状态）
+        assertEquals("连续空闲拍上计数保持清零", 0, idleAgain.state.consecutiveNullSnaps)
+        assertFalse(idleAgain.state.wasActive)
     }
 
     @Test
@@ -82,5 +84,11 @@ class WidgetIdleGateTest {
         assertEquals("成功快照（含 count==0）必须清零连续失败计数", 0, idle.state.consecutiveNullSnaps)
         assertFalse(idle.state.wasActive)
         assertTrue("真实空闲边沿仍立即刷新", idle.refreshWidget)
+
+        // null 后的成功空闲再拍一次：计数仍为 0、处于空闲态，且不重复刷新
+        val idleAgain = WidgetIdleGate.next(idle.state, Kind.IDLE)
+        assertEquals("null 后的成功空闲不得残留失败计数", 0, idleAgain.state.consecutiveNullSnaps)
+        assertFalse("空闲态重复快照不再补刷", idleAgain.refreshWidget)
+        assertFalse(idleAgain.state.wasActive)
     }
 }
