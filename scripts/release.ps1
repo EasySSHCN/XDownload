@@ -81,6 +81,43 @@ function Step([string]$name, [scriptblock]$block) {
     if ($LASTEXITCODE -ne 0 -and $null -ne $LASTEXITCODE) { throw "节点失败: $name" }
 }
 
+# ---------- OTA 清单唯一生成口径（OTA-MANIFEST-BEFORE-GATE-20261211） ----------
+# 实证问题（v1.4.15 首次发布，2026-12-11）：3b/9 证据硬闸要求 `dist\v<v>\latest.json` 存在
+#   （release-evidence 判 NOT-BASELINE reason=file-missing → EVIDENCE=FAIL），而旧流程只在 **4/9**
+#   生成该文件 —— 4/9 在 3b/9 之后，故"新版本首次发布"结构上必然 FAIL，只能靠 -SkipEvidenceGate
+#   或重跑上一版残留文件绕过，属真 bug。
+# 修法：把 OTA 清单生成下沉到 **3/9 资产定稿内**（签名之后、SHA256SUMS 终算之前），4/9 保留为
+#   幂等重写。清单内容只由 exe 的 sha256 / size / signature 决定、**不含任何时间戳** → 4/9 重写后
+#   字节完全相同，3/9 终算的 SHA256SUMS.txt 不失效（7b/9 复验 local-sums=match）。
+# 本函数是唯一模板来源（3/9 与 4/9 共用），避免两处 JSON 漂移。
+function Write-OtaManifest([string]$Version, [string]$dist, [string]$web, [string]$root) {
+    $exe = Join-Path $dist "XDownload-$Version-portable.exe"
+    if (-not (Test-Path -LiteralPath $exe)) { throw "OTA 清单生成失败：exe 缺失 $exe" }
+    $sigFile = Join-Path $dist "XDownload-$Version-portable.exe.sig"
+    if (-not (Test-Path -LiteralPath $sigFile)) { throw "OTA 清单生成失败：签名缺失 $sigFile（必须先签名再生成清单）" }
+    $sha = (Get-FileHash $exe -Algorithm SHA256).Hash.ToLower()
+    $size = (Get-Item $exe).Length
+    $sigHex = ([IO.File]::ReadAllText($sigFile)).Trim().ToLower() # OTASIG-20261205：exe.sig 已是 hex 文本，勿再 BitConverter 二次编码（曾致 hex(hex) len=256 → 客户端 ed25519 mismatch）
+    $mf = @"
+{
+    "version":  "$Version",
+    "channel":  "stable",
+    "full":  {
+                 "url":  "https://api.xdownload.cn/v1/update/download/v$Version/XDownload-$Version-portable.exe",
+                 "sha256":  "$sha",
+                 "size":  $size,
+                 "signature":  "$sigHex"
+             }
+}
+"@
+    New-Item -ItemType Directory -Force (Join-Path $web 'versions') | Out-Null
+    [IO.File]::WriteAllText((Join-Path $web 'versions\latest.json'), $mf, [Text.UTF8Encoding]::new($false))
+    Copy-Item (Join-Path $web 'versions\latest.json') (Join-Path $dist 'latest.json') -Force
+    $archDest = Join-Path $root "软件端\v$Version\产物"
+    if (Test-Path -LiteralPath $archDest) { Copy-Item (Join-Path $web 'versions\latest.json') (Join-Path $archDest 'latest.json') -Force }
+    return $sha
+}
+
 # ---------- 0/9 密钥轮换状态 ----------
 # TRANSITION-KEY-20261204 轮换已于 v1.3.3/v1.3.4 完成（默认新钥签包，v1.3.2+ 客户端
 # 烧录新公钥 3b7bc753；决定性验签 TRUE 见 ROLLOUT-20261204 §2）。过渡横幅按操作者
@@ -216,6 +253,14 @@ Step '3/9 资产定稿（白名单 8 件套 + SUMS + 签名 + 归档）' {
     }
     & (Join-Path $goDir 'xd-tools.exe') sign $exe $privKey
     if ($LASTEXITCODE -ne 0) { throw '签名失败' }
+    $LASTEXITCODE = 0   # 坑位 10：判定完立即清零，防残留退出码污染后续 Step 判定
+    # OTA-MANIFEST-BEFORE-GATE-20261211：清单必须在 3b/9 证据硬闸之前落盘（见 Write-OtaManifest 注释）
+    $otaSha = Write-OtaManifest -Version $Version -dist $dist -web $web -root $root
+    Write-Host ('  ✓ OTA 清单已落盘（3b/9 取证用）sha256=' + ([string]$otaSha).Substring(0,12) + '…')
+    # SUMS 终算：必须在 .sig 与 latest.json 都落盘之后，否则证据脚本按 local-sums 判 mismatch/未收录
+    $lines = Get-ChildItem -File | Where-Object { $_.Name -ne 'SHA256SUMS.txt' } |
+        ForEach-Object { "$((Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower())  $($_.Name)" }
+    [IO.File]::WriteAllLines((Join-Path $dist 'SHA256SUMS.txt'), $lines, [Text.UTF8Encoding]::new($false))
     & (Join-Path $PSScriptRoot 'archive-release.ps1') -Version $Version
     if ($LASTEXITCODE -ne 0) { throw '归档失败' }
 }
@@ -297,26 +342,11 @@ Write-Host ''
 
 # ---------- 4/9 OTA 清单 ----------
 Step '4/9 OTA 清单（url=官网直链）' {
-    $exe = Join-Path $dist "XDownload-$Version-portable.exe"
-    $sha = (Get-FileHash $exe -Algorithm SHA256).Hash.ToLower()
-    $size = (Get-Item $exe).Length
-    $sigHex = ([IO.File]::ReadAllText((Join-Path $dist "XDownload-$Version-portable.exe.sig"))).Trim().ToLower() # OTASIG-20261205：exe.sig 已是 hex 文本，勿再 BitConverter 二次编码（曾致 hex(hex) len=256 → 客户端 ed25519 mismatch）
-    $mf = @"
-{
-    "version":  "$Version",
-    "channel":  "stable",
-    "full":  {
-                 "url":  "https://api.xdownload.cn/v1/update/download/v$Version/XDownload-$Version-portable.exe",
-                 "sha256":  "$sha",
-                 "size":  $size,
-                 "signature":  "$sigHex"
-             }
-}
-"@
-    [IO.File]::WriteAllText((Join-Path $web 'versions\latest.json'), $mf, [Text.UTF8Encoding]::new($false))
-    Copy-Item (Join-Path $web 'versions\latest.json') (Join-Path $dist 'latest.json') -Force
-    Copy-Item (Join-Path $web 'versions\latest.json') (Join-Path $root "软件端\v$Version\产物\latest.json") -Force
-    RLog ("OTA 清单生成（sha256=" + $sha.Substring(0,12) + "…，url=官网直链）")
+    # OTA-MANIFEST-BEFORE-GATE-20261211：清单已在 3/9 落盘（3b/9 证据硬闸取证要求），此处幂等重写。
+    #   内容仅由 exe 的 sha256/size/signature 决定、无时间戳 → 与 3/9 落盘字节相同，
+    #   3/9 终算的 SHA256SUMS.txt 不会因本次重写而失效（7b/9 复验 local-sums=match）。
+    $sha = Write-OtaManifest -Version $Version -dist $dist -web $web -root $root
+    RLog ("OTA 清单生成（sha256=" + ([string]$sha).Substring(0,12) + "…，url=官网直链）")
 }
 
 # ---------- 5/9 官网内容回写 ----------

@@ -200,7 +200,9 @@ try {
     Check ($logC -match 'exit=1') 'C8 release-log 记录证据退出码 exit=1'
     Check (-not ($logC -match '证据门禁通过')) 'C9 release-log 未出现「证据门禁通过」（不得假绿）'
     # 后续节点零执行 = 远端零写入
-    Check (-not (Test-Path -LiteralPath (Join-Path $hDist 'latest.json'))) 'C10 4/9 OTA 清单未执行（沙盘 dist 无 latest.json）'
+    # OTA-MANIFEST-BEFORE-GATE-20261211：3/9 资产定稿现已落盘 latest.json（3b/9 取证需要），
+    #   「沙盘 dist 无 latest.json」不再是 4/9 未执行的判据 → 改用 4/9 独有的 RLog 标记「OTA 清单生成」。
+    Check (-not ($logC -match 'OTA 清单生成')) 'C10 4/9 OTA 清单未执行（release-log 无「OTA 清单生成」条目）'
     Check (-not (Test-Path -LiteralPath (Join-Path $h 'website\version.txt'))) 'C11 5/9 官网回写未执行（无 website\version.txt）'
     Check (@($rC.Lines | Where-Object { "$_" -match '==> 4/9|==> 5/9|==> 7/9|==> 8/9' }).Count -eq 0) 'C12 输出无 4/9~8/9 节点横幅'
     Check (-not (Test-Path -LiteralPath (Join-Path $h 'releases'))) 'C13 无 releases 归档/上传写入'
@@ -220,7 +222,7 @@ try {
     Check ($logD -match '证据硬闸被 -SkipEvidenceGate 跳过') 'D1 -SkipEvidenceGate 时 release-log 留痕警告'
     Check (-not ($logD -match '证据门禁通过')) 'D2 -SkipEvidenceGate 时不伪造「门禁通过」记录'
     Check ($rD.Code -eq 0) ("D3 跳闸后流程正常走完，exit=0（实际 {0}）" -f $rD.Code)
-    Check (Test-Path -LiteralPath (Join-Path $hDist 'latest.json')) 'D4 跳闸后 4/9 OTA 清单确实执行（对照 C10）'
+    Check ($logD -match 'OTA 清单生成') 'D4 跳闸后 4/9 OTA 清单确实执行（对照 C10：release-log 出现「OTA 清单生成」）'
     Check ($logD -match '发布流程完成') 'D5 流程走到 9/9（release-log 出现「发布流程完成」）'
     Check ($logD -match ('证据门禁被跳过；理由：' + [regex]::Escape($skipReasonD))) 'D6 release-log 记录「证据门禁被跳过；理由：<reason>」（理由逐字留痕，可 grep 审计）'
     Check ($logD -match '两处证据检查均被跳过') 'D7 仍保留「两处证据检查均被跳过」留痕'

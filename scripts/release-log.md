@@ -820,3 +820,6 @@
 - 2026-12-11 20:47:15 v1.4.14 网关 OTA 清单部署完成（releases/versions/latest.json，纯 Manifest+Ed25519 清单签名，sig 线上验签通过）
 - 2026-12-11 20:47:23 v1.4.14 官网部署节点完成（远端备份后缀 .bak-202612112044）
 - 2026-12-11 20:47:48 v1.4.14 官网门禁(Remote) PASS
+- 2026-12-11 23:58:58 v1.4.15 PREFLIGHT so-stamp=OK（so 含 ?v=1.4.15.）
+- 2026-12-12 00:02:01 [dev-machine] v1.4.15 冒烟门禁: PASS
+- 2026-12-12 00:02:10 v1.4.15 ✗ 证据门禁失败，发布中止（未上传任何远端）: EVIDENCE=FAIL: BASELINE 不匹配: latest.json（reason=file-missing）；线上 OTA 未推进到 v1.4.15（线上=1.4.14） exit=1
