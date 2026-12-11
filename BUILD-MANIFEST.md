@@ -13,7 +13,20 @@
 
 | # | 产物 | sha256 | size (B) | mtime | 源提交 | 构建脚本 |
 |---|---|---|---|---|---|---|
-| 1 | `android-shell/app/src/main/jniLibs/arm64-v8a/libxdengine.so` | `69557a58edff6f8f1f85bd8209816b159f2c33218b7279dcc4839230a2a1a6da` | `33,816,872` | `2026-12-11 23:49:23` | `ee00093` | `android-shell/build-engine.ps1` |
+| 1 | `android-shell/app/src/main/jniLibs/arm64-v8a/libxdengine.so` | `74ae001399375354934e8186e778c40115295086767346803b497dc94f22978a` | `33,816,872` | `2026-12-11 23:55:52` | `ea1707e` | `android-shell/build-engine.ps1` |
+
+**历史值（旧构建，已被上表 v1.4.15 重建取代，仅存档不用于任何发布）**：
+`sha256=69557a58edff6f8f1f85bd8209816b159f2c33218b7279dcc4839230a2a1a6da` / `size=33816872` / `mtime=2026-12-11 23:49:23` / `源提交=ee00093` / `缓存戳=1.4.14.20261211234147`（旧版 v1.4.14 引擎，**尺寸与新版相同但字节不同** → 正是"同尺寸可不同字节"的实例，禁止凭 size/mtime 反推正本）。
+
+### 1.1 本轮（v1.4.15）构建产物指纹——**未入库**，仅随发布/归档使用
+
+| 产物 | sha256 | size (B) | mtime | 构建命令 |
+|---|---|---|---|---|
+| `android-shell/app/build/outputs/apk/debug/app-debug.apk` | `b2fca1986223a0a79467d24c1d42bd2df83372844c63e14deccee7348e090372` | `15,906,286` | `2026-12-11 23:56:39` | `.\gradlew.bat :app:assembleDebug --console=plain` |
+| `harmony/entry/build/default/outputs/default/entry-default-signed.hap` | `6dce2e64d47a85709451cc5141e102ee6fb8435971e0a3fd842ca4f04c564e77` | `270,745` | `2026-12-11 23:57:26` | `hvigorw assembleHap --mode module -p product=default -p buildMode=debug --no-daemon` |
+
+- APK 内 `lib/arm64-v8a/libxdengine.so` 与入库 so **逐字节一致**（P04 校验：`sha256=74ae0013…978a` 双侧相等，entry size=33816872 / compressed=12452745）。
+- APK/HAP 位于 `build/` 输出位（`.gitignore` 忽略），**不入库**，无需 §1 出生证明；指纹在此留档以便与发布侧双向核对。
 
 ---
 
@@ -23,19 +36,21 @@
 
 ```text
 path    = android-shell/app/src/main/jniLibs/arm64-v8a/libxdengine.so
-sha256  = 69557a58edff6f8f1f85bd8209816b159f2c33218b7279dcc4839230a2a1a6da
+sha256  = 74ae001399375354934e8186e778c40115295086767346803b497dc94f22978a
 size    = 33816872 B  (32.25 MiB)
-mtime   = 2026-12-11 23:49:23
-source  = e52db66 (P2 批 mobile 提交) 之后由 build-engine.ps1 重建；改动含 web/dist 与 internal/webui/dist（缓存戳 1.4.14.20261211234147）
+mtime   = 2026-12-11 23:55:52
+source  = ea1707e (v1.4.15 版本串 bump 提交) 之后由 build-engine.ps1 重建；改动含 web/dist 与 internal/webui/dist（缓存戳 1.4.15.20261211235532）；构建自检 SO-STAMP=OK ver=1.4.15
 ```
+
+> 旧构建（v1.4.14）：`sha256=69557a58…a6da` / `mtime=2026-12-11 23:49:23` / `源提交=ee00093` / `缓存戳=1.4.14.20261211234147` —— 已被本轮重建取代，**仅存档**。
 
 ### 2.2 一条命令复算（PowerShell，直接粘贴即可）
 
 ```powershell
 $so = 'android-shell\app\src\main\jniLibs\arm64-v8a\libxdengine.so'
-(Get-FileHash $so -Algorithm SHA256).Hash.ToLower()   # 期望 69557a58edff6f8f1f85bd8209816b159f2c33218b7279dcc4839230a2a1a6da
+(Get-FileHash $so -Algorithm SHA256).Hash.ToLower()   # 期望 74ae001399375354934e8186e778c40115295086767346803b497dc94f22978a
 (Get-Item $so).Length                                 # 期望 33816872
-(Get-Item $so).LastWriteTime.ToString('yyyy-MM-dd HH:mm:ss')  # 期望 2026-12-11 23:49:23
+(Get-Item $so).LastWriteTime.ToString('yyyy-MM-dd HH:mm:ss')  # 期望 2026-12-11 23:55:52
 ```
 
 三行输出与上表逐项相等 → 出生证明成立；任一不等 → 不入库/不打包，按 `docs/build-provenance-20261211.md` §5 重跑构建并更新本表（**历史值保留并标注「旧构建」**，不覆盖）。
@@ -59,7 +74,7 @@ go build -trimpath -ldflags "-s -w -checklinkname=0" -o <android-shell>\app\src\
 
 ```powershell
 cd XDownload
-git checkout e52db66                                   # 严格复现当初源树（仅验证一致性时工作树干净即可）
+git checkout ea1707e                                   # 严格复现当初源树（仅验证一致性时工作树干净即可）
 powershell -NoProfile -ExecutionPolicy Bypass -File .\android-shell\build-engine.ps1
 (Get-FileHash .\android-shell\app\src\main\jniLibs\arm64-v8a\libxdengine.so -Algorithm SHA256).Hash.ToLower()
 # 与 2.1 的 sha256 相等 → 入库 so 与源提交一致（-trimpath 保证可复现）
