@@ -13,7 +13,7 @@
 
 | # | 产物 | sha256 | size (B) | mtime | 源提交 | 构建脚本 |
 |---|---|---|---|---|---|---|
-| 1 | `android-shell/app/src/main/jniLibs/arm64-v8a/libxdengine.so` | `bed398a8f50cb156f53471b8442b406379b5b299c0eca0a3c269fd07837c930d` | `33,816,872` | `2026-12-12 02:35:48` | `pending-v1416`（回填后替换为本轮提交短 hash） | `android-shell/build-engine.ps1` |
+| 1 | `android-shell/app/src/main/jniLibs/arm64-v8a/libxdengine.so` | `bed398a8f50cb156f53471b8442b406379b5b299c0eca0a3c269fd07837c930d` | `33,816,872` | `2026-12-12 02:35:48` | `6b42f0e`（chore(build): 重建 libxdengine.so 与出生证明（v1.4.16）） | `android-shell/build-engine.ps1` |
 
 **历史值/中间构建（已作废，仅存档，不用于任何发布）**：
 1. `sha256=b466a247333567b34f729f1b49f6169594bcb41a544598901d65ee67c650b0ff` / `size=33816872` / `mtime=2026-12-12 02:16:36` / `源提交=f31bd5e` / `缓存戳=1.4.15.20261212011919` —— **作废原因：v1.4.16 重建取代**（该次为 v1.4.15 版本串下的 M4 引擎，不含 v1.4.16 的 web/dist 与版本串，指纹不再代表当前入库 so）。
@@ -52,7 +52,7 @@ path    = android-shell/app/src/main/jniLibs/arm64-v8a/libxdengine.so
 sha256  = bed398a8f50cb156f53471b8442b406379b5b299c0eca0a3c269fd07837c930d
 size    = 33816872 B  (32.25 MiB)
 mtime   = 2026-12-12 02:35:48
-source  = pending-v1416 (回填后替换为本轮提交短 hash；构建自 999abec 工作树 = v1.4.16 版本串提交)；由 build-engine.ps1 重建（改动含 web/dist 与 internal/webui/dist，缓存戳 1.4.16.20261212023021）；构建自检 SO-STAMP=OK ver=1.4.16
+source  = 6b42f0e (chore(build): 重建 libxdengine.so 与出生证明（v1.4.16）；构建自 999abec 工作树 = v1.4.16 版本串提交)；由 build-engine.ps1 重建（改动含 web/dist 与 internal/webui/dist，缓存戳 1.4.16.20261212023021）；构建自检 SO-STAMP=OK ver=1.4.16
 ```
 
 > 历史值/中间构建（**全部作废，仅存档**）：
@@ -100,7 +100,7 @@ go build -trimpath -ldflags "-s -w -checklinkname=0" -o <android-shell>\app\src\
 
 ```powershell
 cd XDownload
-git checkout pending-v1416                             # 源提交 = 本轮 v1.4.16 重建提交（回填后替换短 hash）
+git checkout 6b42f0e                                   # 源提交 = 本轮 v1.4.16 重建提交（chore(build): 重建 libxdengine.so 与出生证明）
 powershell -NoProfile -ExecutionPolicy Bypass -File .\android-shell\build-engine.ps1
 (Get-FileHash .\android-shell\app\src\main\jniLibs\arm64-v8a\libxdengine.so -Algorithm SHA256).Hash.ToLower()
 # 期望 bed398a8f50cb156f53471b8442b406379b5b299c0eca0a3c269fd07837c930d（= 2.1 的 sha256）→ 入库 so 与源一致（-trimpath 保证可复现）
