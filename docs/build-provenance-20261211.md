@@ -136,12 +136,53 @@ $after = (Get-FileHash $so -Algorithm SHA256).Hash
 
 ---
 
+### 5.3 当前 so 缓存戳状态与修复方法（SO-STAMP-20261211，2026-12-11 23:0x 复测）
+
+**当前状态：入库 so 内嵌 WebUI 仍停在 `v1.4.10` 世代 → 打 APK 会成为「新包 + 旧 WebUI」。尚未重建，需在下次打 APK 前处置。**
+
+| 项 | 值（本次实测） |
+|---|---|
+| so 内首个 `?v=` | 字节偏移 `12,440,913` → `?v=1.4.10.20261210182236` |
+| `internal/webui/dist/index.html` 缓存戳（2 处相同） | `?v=1.4.14.20261211203408` |
+| `desktop/src-tauri/tauri.conf.json` → `version` | `1.4.14` |
+| 判定 | `SO-STAMP=MISMATCH so=1.4.10 webui=1.4.14 target=1.4.14`（so 内**找不到** `?v=1.4.14.`） |
+
+一条命令复测（不编译、不重写 so，约 2 秒）：
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\android-shell\build-engine.ps1 -StampCheckOnly
+# 当前输出（末两行）：
+#   so 内嵌戳       : 1.4.10   (33816872 bytes; …\libxdengine.so)
+#   SO-STAMP=MISMATCH so=1.4.10 webui=1.4.14 target=1.4.14
+# exit=1（throw 附带修复提示）
+```
+
+**修复方法（顺序不可换）**：
+
+1. **先把 WebUI 产物同步到 embed 源**：`web/dist`（新构建的 dist）→ `internal/webui/dist`，确认其中 `index.html` 的 `app.css?v=<ver>.` 的 `<ver>` 已等于 `desktop/src-tauri/tauri.conf.json` 的 `version`（本次目标 `1.4.14`）；
+2. **重跑引擎构建**：`powershell -NoProfile -ExecutionPolicy Bypass -File .\android-shell\build-engine.ps1`——构建结束后脚本**自动**做 SO-STAMP 自检（`SO-STAMP=OK ver=1.4.14` 才通过，否则 `throw`）；
+3. **复算并登记新指纹**：`Get-FileHash` + `Length` + `LastWriteTime` 更新本文 §1 与仓库根 `BUILD-MANIFEST.md`（§1 现有的 `e38344b5…c99084 / 33,816,872 / 20:31:51` 标注为「旧构建」，历史值不删除）；
+4. **复核**：再跑一次 `-StampCheckOnly`，必须 `SO-STAMP=OK ver=<ver>`、exit 0。
+
+**已自动化的两道闸（本次新增，杜绝复发）**：
+
+| 位置 | 行为 | 强度 |
+|---|---|---|
+| `android-shell/build-engine.ps1`（构建后） | 读 `internal/webui/dist/index.html` 首个 `?v=<ver>.<stamp>` 的 ver 段，与 `tauri.conf.json` 的 `version` 比对，并字节搜索新 so 是否含 `?v=<ver>.`；不一致 → `SO-STAMP=MISMATCH so=… webui=… target=…` + `throw` | **硬失败**（不给旧 WebUI 入库机会）；`-StampCheckOnly` 可跳过编译单跑 |
+| `scripts/release.ps1` 0b/9 | 检查**已入库** so 是否含 `?v=<本次发布版本>.`：含 → `PREFLIGHT so-stamp=OK`；不含 → 黄字 `PREFLIGHT so-stamp=STALE（APK 会是新包旧 WebUI；打 APK 前请重跑 android-shell/build-engine.ps1）` + RLog | **警告级**（exe/OTA 发布链不依赖 so，不 throw） |
+
+> 与 §5.2 的关系：§5.2 记录的是「当时手工抽取 embed 字节」的一次性取证；§5.3 给出**可复跑**的判定入口（`-StampCheckOnly`）与修复步骤，并把同一判据前置进构建与发布两条链。
+
+---
+
 ## 6. 与发布流程的关系（本次新增的硬闸）
 
 - `scripts/release.ps1` 3b/9「发布证据硬闸」在任何远端写入之前调用 `scripts/release-evidence.ps1`；`EVIDENCE=FAIL` 即中止。
 - so **不在**该硬闸的清单校验范围内（它不是发布物），但 `release-evidence.ps1` 会**打印它的 size/mtime/sha**——凡与本文档 §1 记录不一致，按「中间构建作废」处理并更新本文档。
 - 打 APK 属于移动端发布链，判据（`AGENTS.md` 第 1 条）：装包后「我的」页版本号 = 目标版本号；否则先执行 §5.2 的处置。
 - **evidence-gate 跳过的留痕口径（SKIP-REASON-20261211）**：`release.ps1 -SkipEvidenceGate` 现在**必须**配 `-SkipEvidenceReason "<理由>"`（缺则 0/9 `throw`，无环境变量隐式放行）；跳过时 release-log 记 `证据门禁被跳过；理由：<reason>`，审计 grep 该串即可查到"谁因为什么绕过了证据门禁"。
+- **so 缓存戳 preflight（SO-STAMP-20261211）**：`release.ps1` 新增 0b/9，对**已入库** so 做 `?v=<Version>.` 检查——含则打印 `PREFLIGHT so-stamp=OK`，陈旧则黄字 `PREFLIGHT so-stamp=STALE（APK 会是新包旧 WebUI；打 APK 前请重跑 android-shell/build-engine.ps1）` 并写 release-log，**不 throw**（exe/OTA 发布链不依赖 so）；构建侧硬闸与修复步骤见 §5.3。
+- **OTA 留痕增强（2026-12-11 追加）**：3b/9 豁免的 release-log 条目改为 `GATE=WARN(ota-pending) 发布于 <yyyy-MM-ddTHH:mm:ss+08:00>，预计 ≤30min 内由 7b/9 复验闭环`（stdout 仍保留精确串 `GATE=WARN(ota-pending)` 供 grep）；7b/9 复验成功后把本次 evidence 的 `BASELINE-OK=n / NOT-BASELINE=m / rebuilt-after-release=k` 计数行与 `EVIDENCE=OK` 追加进 release-log；`-SkipSite` 时明确记「本次未部署站点，OTA 未推进；发布闭环需在部署后手动补跑 release-evidence 并追加 release-log」。
 
 ---
 

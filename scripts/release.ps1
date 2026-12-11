@@ -104,6 +104,53 @@ if ((-not $SkipEvidenceGate) -and (-not [string]::IsNullOrWhiteSpace($SkipEviden
     Write-Host '  ⚠ 已给 -SkipEvidenceReason 但未启用 -SkipEvidenceGate（理由不生效，证据门禁照常执行）' -ForegroundColor yellow
 }
 
+# ---------- 0b/9 so 内嵌 WebUI 缓存戳 preflight（SO-STAMP-PREFLIGHT-20261211，警告级、不阻断 exe 发布） ----------
+# 背景：APK 的 WebUI 来自引擎 so 内嵌的 internal/webui/dist（不是 APK 内的独立 web 资源，见
+#   docs/build-provenance-20261211.md §4/§5）。若入库 so 里的 app.css?v=<ver>.<stamp> 仍停在旧版本号，
+#   打出来的 APK 就是「新包 + 旧 WebUI」（真机曾出现「我的」页版本号显示 v1.4.10 的事故）。
+# 口径：**只警告、不 throw** —— exe/OTA 发布链不依赖 so，so 陈旧不得阻断本次 exe 发布；
+#   但打 APK 前必须重跑 android-shell/build-engine.ps1（该脚本构建后有 SO-STAMP 硬失败自检）。
+# 判定：已入库 so 字节里是否含 `?v=<Version>.`（= 本次发布版本对应的缓存戳）。
+$soPreflight = 'SKIP'
+$soPreflightDetail = ''
+try {
+    $soPreflightFile = Join-Path $root 'android-shell\app\src\main\jniLibs\arm64-v8a\libxdengine.so'
+    if (-not (Test-Path -LiteralPath $soPreflightFile)) {
+        $soPreflight = 'SKIP'
+        $soPreflightDetail = '未找到入库 so: ' + $soPreflightFile
+    } else {
+        $soL1  = [Text.Encoding]::GetEncoding(28591)   # 1byte ↔ 1char（Latin-1），对 so 做二进制安全的字节搜索
+        $soTxt = $soL1.GetString([IO.File]::ReadAllBytes($soPreflightFile))
+        if ($soTxt.IndexOf('?v=' + $Version + '.') -ge 0) {
+            $soPreflight = 'OK'
+            $soPreflightDetail = 'so 含 ?v=' + $Version + '.'
+        } else {
+            $soStampVer = 'none'
+            $soIdx = $soTxt.IndexOf('?v=')
+            if ($soIdx -ge 0) {
+                $soSeg = $soTxt.Substring($soIdx, [Math]::Min(40, $soTxt.Length - $soIdx))
+                if ($soSeg -match '^\?v=(\d+\.\d+\.\d+)') { $soStampVer = $Matches[1] }
+            }
+            $soPreflight = 'STALE'
+            $soPreflightDetail = ('so 内戳版本=' + $soStampVer + '，目标版本=' + $Version)
+        }
+    }
+} catch {
+    $soPreflight = 'SKIP'
+    $soPreflightDetail = '读取 so 失败: ' + $_.Exception.Message
+}
+if ($soPreflight -eq 'OK') {
+    Write-Host ('  PREFLIGHT so-stamp=OK（' + $soPreflightDetail + '）') -ForegroundColor Green
+    RLog ('PREFLIGHT so-stamp=OK（' + $soPreflightDetail + '）')
+} elseif ($soPreflight -eq 'STALE') {
+    Write-Host '  PREFLIGHT so-stamp=STALE（APK 会是新包旧 WebUI；打 APK 前请重跑 android-shell/build-engine.ps1）' -ForegroundColor Yellow
+    Write-Host ('    ' + $soPreflightDetail + '（不阻断 exe 发布）') -ForegroundColor Yellow
+    RLog ('PREFLIGHT so-stamp=STALE（APK 会是新包旧 WebUI；打 APK 前请重跑 android-shell/build-engine.ps1）—— ' + $soPreflightDetail)
+} else {
+    Write-Host ('  PREFLIGHT so-stamp=SKIP（' + $soPreflightDetail + '）') -ForegroundColor DarkYellow
+    RLog ('PREFLIGHT so-stamp=SKIP（' + $soPreflightDetail + '）')
+}
+
 # ---------- 1/9 凭据预检（提前暴露，防发布中段失败） ----------
 Write-Host '==> 1/9 凭据预检'
 $ghOk = $false; $geOk = $false
@@ -226,10 +273,15 @@ if ($SkipEvidenceGate) {
     if ($evFailed -and $evOtaOnly -and (-not $StrictEvidenceGate)) {
         $evFailed = $false
         Write-Host '  ⚠ 证据门禁：仅「线上 OTA 尚未推进」不成立（预发布预期，OTA 只能由 7/9 部署推进）→ 放行；其余证据项全部通过' -ForegroundColor Yellow
-        # OTA-LOOP-20261211：精确串（供 grep 审计与发布复盘）；豁免只覆盖此唯一不成立项
+        # OTA-WARN-ETA-20261211：stdout 仍保留精确串 `GATE=WARN(ota-pending)`（grep 审计口径不变）；
+        #   release-log 条目改为带「发布时刻 + 复验 ETA」，让事后复盘能一眼看出这次 WARN 由哪次发布在何时产生、
+        #   以及闭环责任落在 7b/9（≤30min 内）。
+        $otaPublishedAt = ([DateTimeOffset]::Now).ToOffset([TimeSpan]::FromHours(8)).ToString("yyyy-MM-dd'T'HH:mm:ss'+08:00'")
+        $otaWarnLine = 'GATE=WARN(ota-pending) 发布于 ' + $otaPublishedAt + '，预计 ≤30min 内由 7b/9 复验闭环'
         Write-Host '  GATE=WARN(ota-pending)' -ForegroundColor Yellow
+        Write-Host ('  ' + $otaWarnLine) -ForegroundColor Yellow
         RLog ('⚠ 证据门禁放行（唯一不成立项=线上 OTA 未推进，属预发布预期）: ' + $evLast)
-        RLog 'GATE=WARN(ota-pending)'
+        RLog $otaWarnLine
     }
     if ($evFailed) {
         Write-Host '  ---------- release-evidence 输出（末 40 行） ----------' -ForegroundColor DarkGray
@@ -340,7 +392,10 @@ if ($SkipEvidenceGate) {
     RLog ('证据门禁被跳过；理由：' + $SkipEvidenceReason)   # SKIP-REASON-20261211：两处跳过均留理由
 } elseif ($SkipSite) {
     Write-Host '  ⚠ 7b/9 发布后复验跳过（-SkipSite：7/9 官网/OTA 未部署，线上 OTA 不会推进，复验结构上不可成立）' -ForegroundColor Yellow
-    RLog '⚠ 7b/9 发布后复验跳过（-SkipSite 应急：官网/OTA 未部署，无法复验；须人工补部署后补跑 release-evidence）'
+    # OTA-CLOSURE-SKIPSITE-20261211：-SkipSite 时 OTA 必然未推进，必须把「闭环未完成」写成明确待办，
+    #   不允许留一条「跳过」了事（否则发布日志看起来像闭环了，实际线上仍是旧版）。
+    Write-Host '    本次未部署站点，OTA 未推进；发布闭环需在部署后手动补跑 release-evidence 并追加 release-log' -ForegroundColor Yellow
+    RLog '⚠ 7b/9 发布后复验跳过（-SkipSite）：本次未部署站点，OTA 未推进；发布闭环需在部署后手动补跑 release-evidence 并追加 release-log'
 } elseif (-not (Test-Path -LiteralPath $evScript)) {
     Write-Host ('  ✗ 7b/9 复验脚本缺失，发布中止（未上传双仓）: ' + $evScript) -ForegroundColor red
     RLog ('✗ 7b/9 复验脚本缺失，发布中止（未上传双仓）: ' + $evScript)
@@ -360,6 +415,16 @@ if ($SkipEvidenceGate) {
     $rvLast = if ($rvLastRaw.Count -gt 0) { [string]$rvLastRaw[0] } else { '' }
     $rvLast = $rvLast.Trim()
     if ($rvCode -eq 0 -and $rvLast -eq 'EVIDENCE=OK') {
+        # OTA-EVIDENCE-KEYS-20261211：不只记「通过」——把本次 release-evidence 的关键行（计数行 + 终局 OK）
+        #   原样追加进 release-log，使发布日志自身即可复算「哪一次复验、基线几件、重算几件」，无需再翻终端输出。
+        $rvCountLine = @($rvOut | Where-Object { "$_" -match 'BASELINE-OK=\d+' } | Select-Object -Last 1)
+        if ($rvCountLine.Count -gt 0) {
+            $rvCountTxt = (([string]$rvCountLine[0]).Trim()) -replace '^[-|\s]+', ''
+            RLog ('7b/9 复验关键行: ' + $rvCountTxt)
+        } else {
+            RLog '7b/9 复验关键行: BASELINE-OK 计数行缺失（本次 evidence 输出未提供计数行；终局仍为 EVIDENCE=OK）'
+        }
+        RLog '7b/9 复验关键行: EVIDENCE=OK'
         Write-Host '  7b/9 发布后复验通过（EVIDENCE=OK）' -ForegroundColor Green
         RLog '7b/9 发布后复验通过（EVIDENCE=OK）'
     } else {

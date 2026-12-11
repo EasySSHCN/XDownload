@@ -73,7 +73,7 @@
 > **归档位（`软件端/`）与构建位（`dist/`）都不能默认可信——两者都可能是重建/中间产物（实证：v1.4.3 exe 同尺寸不同字节，`dist` 为中间构建；v1.2.8 zip `软件端` 被覆盖而 `dist` 才是正本）。唯一裁决 = 与发布侧双向匹配：文件 size+sha256 必须同时匹配 (a) 已发布清单 `SHA256SUMS.txt`/`latest.json` 与 (b) 远端 Release 附件 digest（GitHub 用 API digest，Gitee 用下载复算）。两侧仅一侧匹配 → 判"来源存疑"，不得作为重传/发布源。**
 > 落地：`scripts/release-evidence.ps1` 已内置该裁决（见本节第 7 条）。
 
-1. **打 APK 前必须先重建引擎 so**：`android-shell/build-engine.ps1`（默认 `GoRepo` 曾拼成 `XDownload\XDownload` 导致 Push-Location 失败、需手传 `-GoRepo`；已修为仓库根）。引擎 so 会内嵌 `internal/webui/dist`，**只改 web/dist 不重建 so，APK 里仍是旧 WebUI**（真机曾出现版本显示 v1.4.10 的事故）。判据：装包后「我的」页版本号 = 目标版本。
+1. **打 APK 前必须先重建引擎 so**：`android-shell/build-engine.ps1`（默认 `GoRepo` 曾拼成 `XDownload\XDownload` 导致 Push-Location 失败、需手传 `-GoRepo`；已修为仓库根）。引擎 so 会内嵌 `internal/webui/dist`，**只改 web/dist 不重建 so，APK 里仍是旧 WebUI**（真机曾出现版本显示 v1.4.10 的事故）。判据：装包后「我的」页版本号 = 目标版本。**so 缓存戳 preflight 已自动化（build-engine 硬失败 + release.ps1 警告）**：`build-engine.ps1` 构建完读 so 内嵌 `app.css?v=<ver>.<stamp>` 的 ver 段与 `desktop/src-tauri/tauri.conf.json` 的 `version` 比对，不一致即 `SO-STAMP=MISMATCH` + `throw`（并有 `-StampCheckOnly` 只比对不编译）；`scripts/release.ps1` 0b/9 对**已入库** so 做同一检查，陈旧只打黄字 `PREFLIGHT so-stamp=STALE` + RLog、**不阻断 exe 发布**。
 2. **SAF「选择目录」按钮不要塞进路径行 flex 容器**：会溢出到可视区外（真机不可见）；应作为独立 `.srow` 插在该行之后。
 3. **平台判定不要只信 `nxdPlatform`**：壳在 `onPageFinished` 注入，存在时序窗口；`isAndroid()` 需加 `window.XdShell` 能力兜底，否则依赖平台的设置项会被 `m-hide` 永久隐藏。
 4. **`ACTION_SEND` 投递到已运行实例**（singleTask → onNewIntent）时，若正停在设置二级页，新建 sheet 会被压住；`nxdOpenNewTask` 需先 `closeSet()` 再 `openSheet`。
