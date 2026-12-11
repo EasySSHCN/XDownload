@@ -19,10 +19,21 @@
 #   8/9 双平台 Release（GitHub/Gitee，幂等；凭据预检失败自动跳过并留痕）+ 仓库同步提示
 #   9/9 回写：release-log + 需求池（存在 release-request.json 时）+ 归档校验
 #
-#   3b/9 发布证据硬闸（EVIDENCE-GATE-20261211）：子进程跑 scripts/release-evidence.ps1，末行非
-#       EVIDENCE=OK 或 exit≠0 → 红字 + RLog + throw，且此时 4/9 OTA 清单、7/9 官网部署/OTA 部署、
-#       8/9 双仓上传、tag 全部尚未执行。应急可用 -SkipEvidenceGate（默认 false，留痕警告）；
-#       -StrictEvidenceGate 关闭「线上 OTA 未推进」这一预发布期预期豁免。
+#   3b/9 发布证据硬闸（EVIDENCE-GATE-20261211）：位置在 3/9 资产定稿之后、4/9~9/9 之前，子进程跑
+#       scripts/release-evidence.ps1；末行非 EVIDENCE=OK 或 exit≠0 → 红字 + RLog + throw，此时
+#       4/9 OTA 清单、7/9 官网部署/OTA 部署、8/9 双仓上传、tag 全部尚未执行。
+#       **OTA 首发豁免（OTA-LOOP-20261211）**：当且仅当失败项**唯一**为「线上 OTA 未推进」时放行
+#       （OTA 只能由 7/9 部署推进，部署前结构上不可证），但必须**打印并 RLog 精确串
+#       `GATE=WARN(ota-pending)`** 供 grep 审计；其余任何失败项仍 throw。该豁免不是放行结论，须由
+#       7b/9 复验闭环。应急可用 -SkipEvidenceGate（默认 false，留痕警告）；
+#       -StrictEvidenceGate 关闭该豁免（连「线上 OTA 未推进」也判失败）。
+#
+#   7b/9 发布后复验（OTA-LOOP-20261211）：7/9 官网部署（含 OTA 清单部署）成功后**再次**调用
+#       scripts/release-evidence.ps1，此时**不再豁免**（OTA 应已推进）：
+#         · EVIDENCE=OK  → 打印 `7b/9 发布后复验通过（EVIDENCE=OK）` 并 RLog；
+#         · 非 OK        → 红字 + RLog `✗ 发布后复验失败` + throw，**阻止 8/9 双仓发布与 9/9 回写**。
+#       -SkipEvidenceGate 同时跳过 3b/9 与 7b/9（留痕「两处证据检查均被跳过」）；
+#       -SkipSite 时 7/9 未部署、线上 OTA 不会推进，7b/9 跳过并留痕（不误判为发布失败）。
 #
 # v1.2.8 实战教训对照表详见 docs/release/发布流程-v2-避坑清单.md（每一坑 → 修正措施 → 预防节点）。
 # 
@@ -149,12 +160,15 @@ Step '3/9 资产定稿（白名单 8 件套 + SUMS + 签名 + 归档）' {
 #   推进），release-evidence 的 [OTA 一致性] 因此报「线上 OTA 未推进」——该条在部署前结构上不可证，
 #   降级为 WARN 并留痕；其余任何 FAIL 理由（清单不符 / dist exe 缺失 / BASELINE 不匹配 / 本地
 #   latest.json 缺失 / 执行异常）一律中止发布。
+# OTA-LOOP-20261211：该豁免必须同时「打印并 RLog 精确串 GATE=WARN(ota-pending)」供 grep 审计（豁免
+#   是留痕的 WARN，不是静默放行），并必须由 7b/9 复验闭环——7/9 部署成功后重跑 evidence 时不再豁免，
+#   非 EVIDENCE=OK 即中止发布。
 $evScript = Join-Path $PSScriptRoot 'release-evidence.ps1'
 $evPsExe  = Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe'
 if (-not (Test-Path -LiteralPath $evPsExe)) { $evPsExe = 'powershell.exe' }
 if ($SkipEvidenceGate) {
     Write-Host '  ⚠⚠ 3b/9 证据硬闸被 -SkipEvidenceGate 跳过（应急模式：本次发布物未经证据取证）' -ForegroundColor red
-    RLog '⚠⚠ 证据硬闸被 -SkipEvidenceGate 跳过（应急模式；发布物未经 release-evidence 取证，须事后补跑并归档）'
+    RLog '⚠⚠ 3b/9 证据硬闸被 -SkipEvidenceGate 跳过（应急模式；发布物未经 release-evidence 取证，须事后补跑并归档；7b/9 复验同样跳过——两处证据检查均被跳过）'
 } elseif (-not (Test-Path -LiteralPath $evScript)) {
     Write-Host ('  ✗ 证据门禁脚本缺失，发布中止（未上传任何远端）: ' + $evScript) -ForegroundColor red
     RLog ('✗ 证据门禁脚本缺失，发布中止（未上传任何远端）: ' + $evScript)
@@ -169,6 +183,9 @@ if ($SkipEvidenceGate) {
         $evOut  = @($_.Exception.Message)
         $evCode = -1
     }
+    # OTA-LOOP-20261211：证据子进程退出码已落入 $evCode，必须清掉 $LASTEXITCODE——
+    #   否则「豁免放行」时子进程 exit=1 会残留，导致紧随其后的 Step('4/9 …') 误判节点失败而中止发布。
+    $LASTEXITCODE = 0
     $evLastRaw = @($evOut | Where-Object { $_ -and "$_".Trim() } | Select-Object -Last 1)
     $evLast = if ($evLastRaw.Count -gt 0) { [string]$evLastRaw[0] } else { '' }
     $evLast = $evLast.Trim()
@@ -185,7 +202,10 @@ if ($SkipEvidenceGate) {
     if ($evFailed -and $evOtaOnly -and (-not $StrictEvidenceGate)) {
         $evFailed = $false
         Write-Host '  ⚠ 证据门禁：仅「线上 OTA 尚未推进」不成立（预发布预期，OTA 只能由 7/9 部署推进）→ 放行；其余证据项全部通过' -ForegroundColor Yellow
+        # OTA-LOOP-20261211：精确串（供 grep 审计与发布复盘）；豁免只覆盖此唯一不成立项
+        Write-Host '  GATE=WARN(ota-pending)' -ForegroundColor Yellow
         RLog ('⚠ 证据门禁放行（唯一不成立项=线上 OTA 未推进，属预发布预期）: ' + $evLast)
+        RLog 'GATE=WARN(ota-pending)'
     }
     if ($evFailed) {
         Write-Host '  ---------- release-evidence 输出（末 40 行） ----------' -ForegroundColor DarkGray
@@ -280,6 +300,52 @@ Step '7/9 官网部署（deploy-website.ps1：备份→上传→OTA 清单部署
     & (Join-Path $PSScriptRoot 'verify-site-release.ps1') -Version $Version -SiteVersion $SiteVersion -Phase Remote
     if ($LASTEXITCODE -ne 0) { throw '官网上线门禁失败（检查回滚备份 .bak-*）' }
 }
+
+# ---------- 7b/9 发布后复验（OTA-LOOP-20261211：OTA 推进必须闭合，不再豁免） ----------
+# 位置：紧随 7/9 官网部署（deploy-website.ps1）+ OTA 清单部署（regen-ota.ps1）+ 线上门禁之后，
+#   8/9 双仓 Release 与 9/9 回写之前——「OTA 已推进，证据必须自洽」的最靠后、最关键时刻。
+# 理由：3b/9 的「线上 OTA 未推进」豁免只是预发布期预期，不是终局结论。7/9 部署完成后线上 OTA
+#   必然已推进到 v<ver>，此刻重跑 release-evidence.ps1 必须得到 EVIDENCE=OK；若不成立即说明
+#   「官网/OTA 部署没真正生效」或「产物与清单/基线不自洽」，必须立刻中止——此时 8/9 双仓上传
+#   与 9/9 回写均未执行，不存在把未生效版本发出去或写错发布记录的半截发布。
+# -SkipEvidenceGate：3b/9 预检与 7b/9 复验「两处证据检查均被跳过」并留痕。
+# -SkipSite：7/9 未部署、线上 OTA 不会推进，7b/9 结构上不可成立 → 跳过并留痕（不误判为发布失败）。
+if ($SkipEvidenceGate) {
+    Write-Host '  ⚠⚠ 7b/9 发布后复验被 -SkipEvidenceGate 跳过（两处证据检查均被跳过：3b/9 预检 + 7b/9 复验）' -ForegroundColor red
+    RLog '⚠⚠ 7b/9 发布后复验被 -SkipEvidenceGate 跳过（两处证据检查均被跳过：3b/9 预检 + 7b/9 复验；须事后补跑 release-evidence 并归档）'
+} elseif ($SkipSite) {
+    Write-Host '  ⚠ 7b/9 发布后复验跳过（-SkipSite：7/9 官网/OTA 未部署，线上 OTA 不会推进，复验结构上不可成立）' -ForegroundColor Yellow
+    RLog '⚠ 7b/9 发布后复验跳过（-SkipSite 应急：官网/OTA 未部署，无法复验；须人工补部署后补跑 release-evidence）'
+} elseif (-not (Test-Path -LiteralPath $evScript)) {
+    Write-Host ('  ✗ 7b/9 复验脚本缺失，发布中止（未上传双仓）: ' + $evScript) -ForegroundColor red
+    RLog ('✗ 7b/9 复验脚本缺失，发布中止（未上传双仓）: ' + $evScript)
+    throw '复验脚本缺失，发布中止'
+} else {
+    Write-Host '==> 7b/9 发布后复验（OTA 已推进，重跑 release-evidence.ps1，不再豁免）'
+    $rvOut = @(); $rvCode = -1
+    try {
+        $rvOut  = @(& $evPsExe -NoProfile -ExecutionPolicy Bypass -File $evScript -Version $Version -Root $root 2>&1 | ForEach-Object { "$_" })
+        $rvCode = $LASTEXITCODE
+    } catch {
+        $rvOut  = @($_.Exception.Message)
+        $rvCode = -1
+    }
+    $LASTEXITCODE = 0   # 复验退出码已落入 $rvCode，勿让子进程退出码污染后续 Step 判定
+    $rvLastRaw = @($rvOut | Where-Object { $_ -and "$_".Trim() } | Select-Object -Last 1)
+    $rvLast = if ($rvLastRaw.Count -gt 0) { [string]$rvLastRaw[0] } else { '' }
+    $rvLast = $rvLast.Trim()
+    if ($rvCode -eq 0 -and $rvLast -eq 'EVIDENCE=OK') {
+        Write-Host '  7b/9 发布后复验通过（EVIDENCE=OK）' -ForegroundColor Green
+        RLog '7b/9 发布后复验通过（EVIDENCE=OK）'
+    } else {
+        Write-Host '  ---------- release-evidence 输出（末 40 行） ----------' -ForegroundColor DarkGray
+        foreach ($rvLine in @($rvOut | Select-Object -Last 40)) { Write-Host ('  | ' + $rvLine) -ForegroundColor DarkGray }
+        Write-Host '  ✗ 发布后复验失败（OTA 已推进但证据仍不成立 → 中止；8/9 双仓上传与 9/9 回写均未执行）' -ForegroundColor red
+        RLog ('✗ 发布后复验失败: ' + $rvLast + ' exit=' + $rvCode + '（8/9 双仓发布与 9/9 回写已阻止）')
+        throw ("发布后复验失败（exit={0}；{1}）：8/9 双仓发布与 9/9 回写中止" -f $rvCode, $rvLast)
+    }
+}
+Write-Host ''
 
 # ---------- 8/9 双平台 Release ----------
 Step '8/9 GitHub + Gitee Release（幂等）' {

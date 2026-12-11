@@ -87,6 +87,11 @@
      1. **`rebuilt-after-release` 标记**：对 `dist\v<ver>\` 下 exe / `.sig` / `latest.json` / `SHA256SUMS.txt`，若 mtime **晚于该版本发布时刻** → 逐行打印 `⚠ rebuilt-after-release <file> mtime=<..> release=<..>`，并计数 `rebuilt-after-release=k`。发布时刻优先级：① GitHub Release `published_at`（`api.github.com/repos/EasySSHCN/XDownload/releases/tags/v<ver>`）② 线上 `versions/latest.json` 的 `pub_date`（**须版本相符**）③ 都取不到 → `release-time=unknown`，**照常标注但不判 FAIL**。含义 = 「发布之后该文件被重写/重建」；若字节仍与 GitHub digest 一致则内容无误，**但不得再用 mtime 反推哪份是正本**（v1.4.3 实证：dist mtime 更晚却是中间构建）。
      2. **`BASELINE-OK` / `NOT-BASELINE` 显式判定**：exe / `.sig` / `latest.json` / `SHA256SUMS.txt` 每件**显式**输出一行 `BASELINE-OK <file> size=… sha256=… local-sums=match|mismatch|未收录 github=match|mismatch|无记录|unreachable` 或 `NOT-BASELINE <file> reason=local-sums-mismatch,github-digest-mismatch`，并计数 `BASELINE-OK=n / NOT-BASELINE=m`。依据仍是**双向匹配**：文件 sha256 须同时匹配 GitHub 附件 digest 与 `dist\v<ver>\SHA256SUMS.txt` 记录 —— 任一侧不符即 `NOT-BASELINE` 并计入 `EVIDENCE=FAIL`（`无记录`/`unreachable` 单侧匹配只标注来源存疑，不判 FAIL）。**禁止自己按「尺寸相同/时间更新」推正本，只认 `BASELINE-OK` 那一行。**
      3. 终局行格式：`- 计数: BASELINE-OK=n / NOT-BASELINE=m / rebuilt-after-release=k` 紧跟 `EVIDENCE=OK|FAIL: <原因列表>`；`-SelfTest` 已覆盖 rebuilt-after-release 边界（mtime 早/晚、release-time 未知、文件缺失）与发布时刻优先级。
+        - **（OTA-LOOP-20261211）首发豁免必须留痕、必须复验闭环**：`release.ps1` 3b/9 的放行**仅限**「失败项唯一 = 线上 OTA 未推进」（OTA 只能由 7/9 部署推进，部署前结构上不可证）；此时除 WARN 外**必须打印并 RLog 精确串 `GATE=WARN(ota-pending)`**（审计口径：`grep "GATE=WARN(ota-pending)" scripts/release-log.md`）；其余任何失败项仍 `throw`，不得放行。
+        - **7b/9 发布后复验（不可豁免）**：7/9 官网部署（含 OTA 清单部署）成功后**必须重跑** `scripts/release-evidence.ps1 -Version <v>`，此时不再豁免——**必须 `EVIDENCE=OK`**，否则红字 + RLog `✗ 发布后复验失败` + `throw`，阻止 8/9 双仓发布与 9/9 回写。收口判据：发布日志须出现 `7b/9 发布后复验通过（EVIDENCE=OK）`。
+        - `-SkipEvidenceGate` **同时跳过 3b/9 与 7b/9 两处证据检查**，并留痕「两处证据检查均被跳过」（应急口子，事后必须补跑 release-evidence 并归档）；`-SkipSite` 时 7/9 未部署、线上 OTA 不会推进，7b/9 同样跳过并留痕（不误判为发布失败）。
+        - 自测：`scripts/test-ota-loop.ps1`（沙盘 + 证据桩，零网络、不碰仓库 `dist/`与`软件端/`）证明三态——仅 OTA 未推进 → 3b 放行且日志含 `GATE=WARN(ota-pending)`；OTA 推进后复验非 OK → 7b `throw` 且 8/9 不执行；双 OK → 走到 9/9；终局 `OTA-LOOP-SELFTEST=OK`（同时打印 `GATE-SELFTEST=OK`）。
+
 ## 会话工作纪律（本项目落地，2026-12-11 LB 下达）
 
 1. **按《手机版 UI 设计方案》/需求池/本 AGENTS.md 推进，不因等 LEAD/通道/审批停摆**：不需真机的活（代码/构建/单测/文档/方案核对）先做；需通道的先申请再继续做别的。
