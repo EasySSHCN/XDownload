@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="app_name">XDownload</string>
     <!-- Shell pages (loading / error) -->
     <string name="shell_starting">XDownload 引擎啟動中…</string>
     <string name="shell_start_failed">引擎啟動失敗</string>
@@ -26,4 +27,13 @@
 
     <!-- F2 系統分享 -->
     <string name="share_no_link">分享內容裡沒有可下載的連結</string>
+
+    <!-- F5 開機自啟（BootReceiver → DownloadForegroundService） -->
+    <string name="notif_boot_started">後臺下載服務已啟動，點按開啟</string>
+
+    <!-- F4 SAF 下載目錄選擇 -->
+    <string name="saf_cancelled">已取消目錄選擇</string>
+    <string name="saf_map_failed_fmt">無法把該目錄映射為可寫路徑（%1$s）</string>
+    <string name="saf_not_writable">該目錄仍不可寫，請換一個目錄</string>
+    <string name="share_torrent_bad">種子檔案解析失敗</string>
 </resources>

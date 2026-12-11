@@ -1,0 +1,12 @@
+﻿package main
+
+import (
+	"net/http"
+	"os"
+)
+
+func main() {
+	dir := os.Args[1]
+	http.Handle("/", http.FileServer(http.Dir(dir)))
+	http.ListenAndServe("127.0.0.1:17001", nil)
+}

@@ -162,12 +162,43 @@ func NewClient(cfg config.NetCfg) (*http.Client, error) {
 // NewClientCompat 同 NewClient，但键名非法 / 为空时回退原生 go 栈，
 // 保证引擎始终可用（供无错误返回路径的调用方使用）。
 func NewClientCompat(cfg config.NetCfg) *http.Client {
-	rt, err := BuildTransport(cfg)
+	opt := Options{}
+	// REVIEW-FIX-20261211（全局代理）：设置页 net.proxy 此前从未进入传输层
+	// （Build 只认 Options.Proxy），填了等于直连。这里把配置里的代理转成
+	// 固定 Proxy 解析函数；空串/非法值退回 http.ProxyFromEnvironment（历史行为）。
+	if p := proxyFunc(cfg.Proxy); p != nil {
+		opt.Proxy = p
+	}
+	rt, err := Build(cfg, opt)
 	if err != nil {
 		cfg.TLSFingerprint = Go
-		rt, _ = BuildTransport(cfg)
+		rt, _ = Build(cfg, opt)
 	}
 	return &http.Client{Transport: rt}
+}
+
+// proxyFunc 把配置里的代理串转成 http.Transport 的 Proxy 解析函数。
+// 支持 http/https/socks5/socks5h（socks5h 归一为 socks5，DNS 交由代理侧解析）；
+// socks5h 的语义差异在原生栈中不可见，这里只保证"填了代理就走代理"。
+func proxyFunc(raw string) func(*http.Request) (*url.URL, error) {
+	s := strings.TrimSpace(raw)
+	if s == "" {
+		return nil
+	}
+	u, err := url.Parse(s)
+	if err != nil || u.Host == "" {
+		return nil
+	}
+	switch strings.ToLower(u.Scheme) {
+	case "http", "https":
+	case "socks5", "socks5h":
+		u.Scheme = "socks5"
+	case "":
+		u.Scheme = "http"
+	default:
+		return nil
+	}
+	return func(*http.Request) (*url.URL, error) { return u, nil }
 }
 
 // nativeTransport 复刻 segmenter 历史 Transport（行为零变化基线）。

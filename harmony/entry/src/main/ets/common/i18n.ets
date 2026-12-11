@@ -48,6 +48,19 @@ const ZH_CN: Dict = {
   'notice.dlProgText': '回传中 {0} · {1}%',
   'notice.dlFailTitle': '回传下载失败',
   'notice.dlFailText': '{0} 回传中断，请在页面重试',
+  // MOBUI-F3-20261211：引擎常驻进度通知（整体速度 + 当前任务）与完成/失败通知
+  'unit.speed.b': '{0} B/s',
+  'unit.speed.kb': '{0} KB/s',
+  'unit.speed.mb': '{0} MB/s',
+  'notice.engUnnamed': '未命名任务',
+  'notice.engTitle': '下载中 · {0}',
+  'notice.engText': '{0} · {1}%',
+  'notice.engTextUnknown': '{0} · 进度未知',
+  'notice.engMore': '另有 {0} 个任务进行中',
+  'notice.engDoneTitle': '下载完成',
+  'notice.engDoneText': '{0} 已完成',
+  'notice.engFailTitle': '下载失败',
+  'notice.engFailText': '{0} 下载失败，请在页面重试',
 };
 
 const ZH_TW: Dict = {
@@ -76,6 +89,19 @@ const ZH_TW: Dict = {
   'notice.dlProgText': '回傳中 {0} · {1}%',
   'notice.dlFailTitle': '回傳下載失敗',
   'notice.dlFailText': '{0} 回傳中斷，請在頁面重試',
+  // MOBUI-F3-20261211：引擎常駐進度通知（整體速度 + 目前任務）與完成/失敗通知
+  'unit.speed.b': '{0} B/s',
+  'unit.speed.kb': '{0} KB/s',
+  'unit.speed.mb': '{0} MB/s',
+  'notice.engUnnamed': '未命名任務',
+  'notice.engTitle': '下載中 · {0}',
+  'notice.engText': '{0} · {1}%',
+  'notice.engTextUnknown': '{0} · 進度未知',
+  'notice.engMore': '另有 {0} 個任務進行中',
+  'notice.engDoneTitle': '下載完成',
+  'notice.engDoneText': '{0} 已完成',
+  'notice.engFailTitle': '下載失敗',
+  'notice.engFailText': '{0} 下載失敗，請在頁面重試',
 };
 
 const EN: Dict = {
@@ -104,6 +130,19 @@ const EN: Dict = {
   'notice.dlProgText': 'Hand-off {0} · {1}%',
   'notice.dlFailTitle': 'Download hand-off failed',
   'notice.dlFailText': '{0} hand-off interrupted, retry on the page',
+  // MOBUI-F3-20261211: engine progress notification (overall speed + current task) and done/fail
+  'unit.speed.b': '{0} B/s',
+  'unit.speed.kb': '{0} KB/s',
+  'unit.speed.mb': '{0} MB/s',
+  'notice.engUnnamed': 'Unnamed task',
+  'notice.engTitle': 'Downloading · {0}',
+  'notice.engText': '{0} · {1}%',
+  'notice.engTextUnknown': '{0} · progress unknown',
+  'notice.engMore': '{0} more task(s) running',
+  'notice.engDoneTitle': 'Download complete',
+  'notice.engDoneText': '{0} finished',
+  'notice.engFailTitle': 'Download failed',
+  'notice.engFailText': '{0} failed, retry on the page',
 };
 
 const KO: Dict = {
@@ -132,6 +171,19 @@ const KO: Dict = {
   'notice.dlProgText': '전송 중 {0} · {1}%',
   'notice.dlFailTitle': '다운로드 전송 실패',
   'notice.dlFailText': '{0} 전송 중단됨, 페이지에서 재시도하세요',
+  // MOBUI-F3-20261211: 엔진 진행 알림(전체 속도 + 현재 작업) 및 완료/실패 알림
+  'unit.speed.b': '{0} B/s',
+  'unit.speed.kb': '{0} KB/s',
+  'unit.speed.mb': '{0} MB/s',
+  'notice.engUnnamed': '이름 없는 작업',
+  'notice.engTitle': '다운로드 중 · {0}',
+  'notice.engText': '{0} · {1}%',
+  'notice.engTextUnknown': '{0} · 진행률 알 수 없음',
+  'notice.engMore': '다른 작업 {0}개 진행 중',
+  'notice.engDoneTitle': '다운로드 완료',
+  'notice.engDoneText': '{0} 완료',
+  'notice.engFailTitle': '다운로드 실패',
+  'notice.engFailText': '{0} 실패, 페이지에서 재시도하세요',
 };
 
 const DICTS: Record<string, Dict> = {};

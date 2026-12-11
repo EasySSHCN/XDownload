@@ -1,9 +1,11 @@
 ﻿# XDownload Android 引擎构建：Go → app\src\main\jniLibs\arm64-v8a\libxdengine.so
 # 用法：在 android-shell 目录执行  .\build-engine.ps1 [-GoRoot C:\go]
 # 注意：每个 pwsh 进程独立，环境变量不跨调用保留；本脚本自带所需的 GOOS/GOARCH/CGO 设置。
+# 2026-12-11 修正：默认 $GoRepo 曾拼成 <parent>\XDownload（仓库根就是 <parent>），导致 Push-Location 失败；已改为仓库根。
+# 打 APK 前必须重跑本脚本：引擎 so 内嵌 internal/webui/dist，只改 web/dist 不重建 → APK 里仍是旧 WebUI（真机曾显示旧版本号）。
 param(
     [string]$GoRoot = "C:\go",
-    [string]$GoRepo = (Join-Path (Split-Path $PSScriptRoot -Parent) "XDownload")
+    [string]$GoRepo = (Split-Path $PSScriptRoot -Parent)
 )
 $ErrorActionPreference = "Stop"
 $env:PATH = "$GoRoot\bin;" + $env:PATH

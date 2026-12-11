@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="app_name">XDownload</string>
     <!-- Shell pages (loading / error) -->
     <string name="shell_starting">XDownload 引擎启动中…</string>
     <string name="shell_start_failed">引擎启动失败</string>
@@ -26,4 +27,13 @@
 
     <!-- F2 系统分享 -->
     <string name="share_no_link">分享内容里没有可下载的链接</string>
+
+    <!-- F5 开机自启（BootReceiver → DownloadForegroundService） -->
+    <string name="notif_boot_started">后台下载服务已启动，点按打开</string>
+
+    <!-- F4 SAF 下载目录选择 -->
+    <string name="saf_cancelled">已取消目录选择</string>
+    <string name="saf_map_failed_fmt">无法把该目录映射为可写路径（%1$s）</string>
+    <string name="saf_not_writable">该目录仍不可写，请换一个目录</string>
+    <string name="share_torrent_bad">种子文件解析失败</string>
 </resources>

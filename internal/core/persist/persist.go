@@ -56,8 +56,8 @@ type TaskRow struct {
 	LastMod    string              `json:"last_modified"`
 	CreatedAt  int64               `json:"created_at"`
 	UpdatedAt  int64               `json:"updated_at"`
-	FinishedAt int64                       `json:"finished_at,omitempty"` // 终态/暂停冻结点（已用时长用）
-	Segments   []segmenter.Segment         `json:"segments,omitempty"`
+	FinishedAt int64               `json:"finished_at,omitempty"` // 终态/暂停冻结点（已用时长用）
+	Segments   []segmenter.Segment `json:"segments,omitempty"`
 	// R-20261205-007：任务类型标记（"" = 普通 HTTP；"hls" = HLS/M3U8 引擎任务）。
 	// 沿用现有行结构的最小扩展——旧 rows 无此字段反序列化为空串，语义不变。
 	Type string `json:"type,omitempty"`
@@ -71,15 +71,25 @@ type TaskRow struct {
 	// user-agent/referer/header 解析产物，键 canonical 化）。旧存档无此字段
 	// → 反序列化为 nil，续传恢复零行为（请求头与历史版本一致）。
 	Headers map[string]string `json:"headers,omitempty"`
+	// R-20261205-017：任务级代理（http/https/socks5 URL）。旧存档无此字段 →
+	// 反序列化为空串 = 走全局 net.proxy（与引入前零行为差异）。
+	Proxy string `json:"proxy,omitempty"`
+	// BTFRAGSEL-20261211：BT/磁力任务的文件选择集合（文件索引，升序去重）。
+	// 三态语义与 Task.SelectedFiles 一致：
+	//   nil（字段缺失/old 存档/非 BT） = 全选，行为与引入前零差异；
+	//   [0,2]                          = 只下这两个文件；
+	//   空数组 []                      = 全部取消（引擎允许，调度层已拒绝写入）。
+	// 旧存档无此字段 → nil = 全选，重启后与历史版本一致。
+	SelectedFiles []int `json:"selected_files,omitempty"`
 }
 
 // Store persists tasks as an atomic JSON file in the data dir.
 // Implements Backend.
 type Store struct {
-	mu     sync.Mutex
-	dir    string
-	rows   map[string]*TaskRow
-	dirty  bool
+	mu      sync.Mutex
+	dir     string
+	rows    map[string]*TaskRow
+	dirty   bool
 	flushes int // 测试/观测用：实际写盘次数（写放大治理验收指标）
 }
 
@@ -218,7 +228,7 @@ func (s *Store) ImportSidecar(path string) (*TaskRow, error) {
 		return nil, err
 	}
 	var env struct {
-		Magic string  `json:"magic"`
+		Magic string   `json:"magic"`
 		Task  *TaskRow `json:"task"`
 	}
 	if err := json.Unmarshal(b, &env); err != nil {

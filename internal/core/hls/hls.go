@@ -55,6 +55,9 @@ type Options struct {
 	// hlsUA，请求头与历史版本一致）。Range 分片控制头后置设置优先不被覆盖；
 	// 任务头携带 User-Agent 时覆盖引擎默认 UA。
 	Header map[string]string
+	// FirstPlaylist 调度层 ProbeLive 已取得的清单（点播：直接复用，避免二次
+	// GET 消耗单次签名清单；REVIEW-FIX-20261211）。nil = 引擎自行拉取。
+	FirstPlaylist *Media
 }
 
 // TempDirFor 返回目标文件对应的分片临时目录（调度层 Remove 清理与引擎默认值
@@ -84,13 +87,13 @@ func IsM3U8URI(uri string) bool {
 // ProbeIsM3U8 轻量 GET 探测：Content-Type 含 mpegurl 族（application/vnd.apple.mpegurl、
 // application/x-mpegurl、audio/mpegurl）即视为 HLS 清单。
 // 仅 http(s)；磁力/BT/file:// 恒 false。探测失败/无 Content-Type → false
-//（按普通 HTTP 任务处理）。默认客户端 3s 超时，探测不阻塞任务创建体验。
+// （按普通 HTTP 任务处理）。默认客户端 3s 超时，探测不阻塞任务创建体验。
 func ProbeIsM3U8(ctx context.Context, uri string, client *http.Client) bool {
 	return ProbeIsM3U8Headers(ctx, uri, client, nil)
 }
 
 // ProbeIsM3U8Headers 同 ProbeIsM3U8，但探测请求携带任务级自定义头
-//（R-20261207-009：防盗链站点的清单识别探测同样需要 Referer/UA）。
+// （R-20261207-009：防盗链站点的清单识别探测同样需要 Referer/UA）。
 // headers 为 nil/空时零行为（缺省 UA 仍为 XDownload/1.4）。
 func ProbeIsM3U8Headers(ctx context.Context, uri string, client *http.Client, headers map[string]string) bool {
 	u, err := url.Parse(strings.TrimSpace(uri))
@@ -126,6 +129,7 @@ func ProbeIsM3U8Headers(ctx context.Context, uri string, client *http.Client, he
 //   - out 显式给定 → 原样保留（用户意图优先）；
 //   - 否则取 playlist URL 路径末段（去 query）：.m3u8 → .ts；无扩展名 → +.ts；
 //   - 推导不出（根路径等）→ "stream.ts"。
+//
 // 调度层与 rpc 冲突检查共用本函数，保证目标路径推导一致。
 func OutputName(uri, out string) string {
 	if strings.TrimSpace(out) != "" {

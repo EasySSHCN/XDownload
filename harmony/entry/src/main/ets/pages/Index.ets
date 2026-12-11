@@ -9,16 +9,21 @@ import { hilog } from '@kit.PerformanceAnalysisKit';
 import { mediaquery, display } from '@kit.ArkUI';
 // API 19 兼容：该 SDK @kit.CoreFileKit 导出名为 fileIo（fs 别名自更高 SDK 版本引入）
 import { fileIo as fs } from '@kit.CoreFileKit';
-import { notificationManager } from '@kit.NotificationKit';
-// API 19 兼容：NotificationRequest.content.contentType 期待 @ohos.notification 的 ContentType
-// （与 notificationManager.ContentType 成员集不同，双模块 nominal 不兼容）
-import notification from '@ohos.notification';
 import { getSecure, setSecure, auditPrefsKeys } from '../common/securestore';
 // I18N-20261203：UI 文案四语言化（跟随系统语言）；MOBUI-20261210 扩为 zh-CN/zh-TW/en/ko 四套
 import { t, tf } from '../common/i18n';
 // MOBUI-20261210 F2：系统分享接收（want 解析 + WebUI 桥 JS 常量；
 // KEY_SHARE_PULSE 由 EntryAbility 写入，页面侧以 @StorageProp('xd_share_pulse') 字面量监听）
 import { KEY_PENDING_SHARE, JS_PLATFORM_INJECT, jsCheckNxdOpen, jsCallNxdOpen } from '../common/sharebridge';
+// MOBUI-F1-20261211（§7 F1）：默认网络计费判定 → window.nxdOnNetworkMetered(<bool>)
+import { MeteredKind, currentMeteredKind, jsMeteredCall, startNetWatch, stopNetWatch } from '../common/netmeter';
+// MOBUI-F3-20261211（§7 F3 / §8 回传桥）：通知中心（常驻进度/完成/点击拉起 UIAbility）
+import {
+  NOTIFY_ID_ENGINE, NOTIFY_ID_ENGINE_DONE, NOTIFY_ID_HANDOFF,
+  cancel, primeClickAgent, publish, requestNotifyPermission
+} from '../common/dlnotify';
+// MOBUI-F3-20261211：引擎进度数据源（整体速度 + 当前任务）
+import { EngineFinished, EngineSnapshot, EngineWatch, fmtSpeed } from '../common/enginewatch';
 const PREFS_NAME: string = 'xdownload_gateway';
 const KEY_URL: string = 'gateway_url';
 const KEY_TOKEN: string = 'rpc_token';
@@ -57,8 +62,92 @@ struct GatewayWebView {
   @StorageProp('xd_sys_theme') @Watch('onSysThemeChange') sysTheme: string = '';
   // MOBUI-20261210 F2：分享到达脉冲（EntryAbility onNewWant 经 AppStorage 通知页面重新 drain）
   @StorageProp('xd_share_pulse') @Watch('onSharePulse') sharePulse: number = 0;
+  // MOBUI-BACK-20261211（§5）：系统返回请求脉冲（Index.onBackPress 递增 → 本组件执行返回栈）
+  @StorageProp('xd_back_req') @Watch('onBackRequest') backReq: number = 0;
   // 已写入 WebUI 并刷新生效的主题值（防 onPageEnd→refresh→onPageEnd 死循环）
   @State lastThemeApplied: string = '';
+  // MOBUI-F3-20261211（§7 F3）：引擎进度轮询器（整体速度 + 当前任务 → 常驻通知）
+  private engWatch: EngineWatch = new EngineWatch();
+  // 常驻进度通知是否在通知栏（空闲/销毁时据此撤销，避免悬挂"下载中"）
+  private engOngoing: boolean = false;
+
+  /** MOBUI-F1/F3-20261211：进入 Web 态——通知授权与点击 agent、网络计费监听、引擎进度轮询 */
+  aboutToAppear(): void {
+    const ctx = this.getUIContext().getHostContext() as common.UIAbilityContext;
+    // 通知授权（首次）+ 点击通知拉起 UIAbility 的 WantAgent
+    requestNotifyPermission(ctx);
+    primeClickAgent(ctx);
+    // §7 F1：默认网络能力变化 → window.nxdOnNetworkMetered(<bool>)
+    startNetWatch((metered: boolean): void => {
+      this.pushMetered(metered);
+    });
+    // §7 F3：引擎进度 → 通知栏（整体速度 + 当前任务）
+    this.startEngineWatch();
+  }
+
+  /** 页面销毁：反注册网络监听（§7 F1 要求）+ 停轮询 + 撤常驻通知 */
+  aboutToDisappear(): void {
+    stopNetWatch();
+    this.engWatch.stop();
+    if (this.engOngoing) {
+      cancel(NOTIFY_ID_ENGINE);
+      this.engOngoing = false;
+    }
+  }
+
+  /** §7 F1：计费判定回推 WebUI（app.js 已有提示条 + toast，WebUI 侧零改动） */
+  private pushMetered(metered: boolean): void {
+    try {
+      this.controller.runJavaScript(jsMeteredCall(metered)).catch(() => {
+      });
+      hilog.info(0, TAG, 'metered → WebUI: %{public}s', metered ? 'true' : 'false');
+    } catch (e) {
+      // controller 未附着 → onPageEnd 会再补一次
+    }
+  }
+
+  /** §7 F3：启动引擎进度轮询（网关基址缺失则跳过） */
+  private startEngineWatch(): void {
+    const base: string = this.normalizeGwBase(this.gwBase);
+    if (base.length === 0) {
+      return;
+    }
+    this.engWatch.start(base, this.rpcToken, (snap: EngineSnapshot): void => {
+      this.onEngineSnapshot(snap);
+    });
+  }
+
+  /** §7 F3：快照 → 常驻进度通知（2002）/ 任务结束通知（2003） */
+  private onEngineSnapshot(snap: EngineSnapshot): void {
+    try {
+      if (snap.active > 0) {
+        // 标题=整体速度，正文=当前任务 + 进度，附加行=其余任务数
+        const title: string = tf('notice.engTitle', [fmtSpeed(snap.speed)]);
+        const body: string = snap.pct >= 0
+          ? tf('notice.engText', [snap.name, String(snap.pct)])
+          : tf('notice.engTextUnknown', [snap.name]);
+        const more: string = snap.active > 1 ? tf('notice.engMore', [String(snap.active - 1)]) : '';
+        publish(NOTIFY_ID_ENGINE, title, body, more, true);
+        this.engOngoing = true;
+      } else if (this.engOngoing) {
+        // 全部任务结束 → 撤销常驻通知（终态通知由 2003 承接）
+        cancel(NOTIFY_ID_ENGINE);
+        this.engOngoing = false;
+      }
+      for (let i = 0; i < snap.finished.length; i++) {
+        const item: EngineFinished = snap.finished[i];
+        if (item.ok) {
+          publish(NOTIFY_ID_ENGINE_DONE, t('notice.engDoneTitle'),
+            tf('notice.engDoneText', [item.name]), '', false);
+        } else {
+          publish(NOTIFY_ID_ENGINE_DONE, t('notice.engFailTitle'),
+            tf('notice.engFailText', [item.name]), '', false);
+        }
+      }
+    } catch (e) {
+      hilog.warn(0, TAG, 'engine notify failed: %{public}s', (e as Error).message);
+    }
+  }
 
   /** MOBUI-20261210：系统深浅色变化 → localStorage['xd-theme'] + refresh（WebUI 预解析） */
   onSysThemeChange(): void {
@@ -70,21 +159,63 @@ struct GatewayWebView {
     if (theme !== 'dark' && theme !== 'light') {
       return;
     }
-    const js: string = `try{localStorage.setItem('xd-theme','${theme}')}catch(e){}`;
+    // MOBUI-BACK-20261211（§4.3 主题三态修复）：先读 WebUI 现有设置——
+    // 用户已显式选 light / dark / follow-system 时一律不覆写（follow-system 由
+    // WebUI 侧 prefers-color-scheme 实时解析）；仅在从未设置（空串）时写入系统值。
+    const probe: string = "(function(){try{return String(localStorage.getItem('xd-theme')||'')}catch(e){return ''}})()";
     try {
-      this.controller.runJavaScript(js).then(() => {
-        if (theme !== this.lastThemeApplied) {
-          this.lastThemeApplied = theme;
-          try {
-            this.controller.refresh();
-          } catch (e) {
-            // controller 未附着 → 忽略
-          }
+      this.controller.runJavaScript(probe).then((cur: string) => {
+        const c: string = String(cur || '').trim();
+        if (c.length > 0) {
+          return; // 已有用户选择（含 follow-system）→ 尊重，不写
+        }
+        const js: string = `try{localStorage.setItem('xd-theme','${theme}')}catch(e){}`;
+        try {
+          this.controller.runJavaScript(js).then(() => {
+            if (theme !== this.lastThemeApplied) {
+              this.lastThemeApplied = theme;
+              try {
+                this.controller.refresh();
+              } catch (e) {
+                // controller 未附着 → 忽略
+              }
+            }
+          }).catch(() => {
+          });
+        } catch (e) {
         }
       }).catch(() => {
       });
     } catch (e) {
       // 页面未就绪 → 静默（onPageEnd 会再同步）
+    }
+  }
+
+  /** MOBUI-BACK-20261211（§5 返回栈）：系统返回 → WebUI 内部返回栈。
+   *  Index.onBackPress 递增 xd_back_req，本组件执行 window.nxdAndroidBack()：
+   *  弹层 → 详情页 → 设置二级页 → 批量态 → 左滑，逐级关闭；
+   *  返回 false（内部无层可关）→ 退出 Ability（等同系统根页返回行为）。 */
+  private onBackRequest(): void {
+    const js: string = "(function(){try{return (window.nxdAndroidBack&&window.nxdAndroidBack())?'true':'false'}catch(e){return 'false'}})()";
+    try {
+      this.controller.runJavaScript(js).then((r: string) => {
+        if (String(r || '').trim() !== 'true') {
+          this.exitAbility();
+        }
+      }).catch(() => {
+        this.exitAbility();
+      });
+    } catch (e) {
+      this.exitAbility();
+    }
+  }
+
+  private exitAbility(): void {
+    try {
+      const ctx = this.getUIContext().getHostContext() as common.UIAbilityContext;
+      ctx.terminateSelf();
+    } catch (e) {
+      hilog.warn(0, TAG, 'back exit failed: %{public}s', (e as Error).message);
     }
   }
 
@@ -98,6 +229,12 @@ struct GatewayWebView {
     }
     this.syncTheme(this.sysTheme);
     this.drainPendingShare(0);
+    // MOBUI-F1-20261211（§7 F1）：页面加载完成补一次网络计费初始态——
+    // WebUI 需初始值才能决定计费提示条是否显示（监听回调只覆盖"变化"）
+    const kind: MeteredKind = currentMeteredKind();
+    if (kind !== 'unknown') {
+      this.pushMetered(kind === 'metered');
+    }
   }
 
   onSharePulse(): void {
@@ -266,26 +403,10 @@ struct GatewayWebView {
   /** MOBUI-20261210：回传桥通知化——开始/进度/失败/完成四条通知路径共用
    *  同一 id（2001）覆盖式更新，通知栏始终单条滚动展示。文本型进度通知
    *  （downloadTemplate 各设备支持度不一，保守不启用，回退百分比文本）。
-   *  API 19 兼容：contentType（非 notificationContentType）；additionalText
-   *  不在 NotificationBasicContent —— 路径降级写入 additionalText，语义保持。 */
+   *  MOBUI-F3-20261211：发布逻辑收口到 common/dlnotify（统一附带 wantAgent，
+   *  点击通知拉起 UIAbility；通知授权与 cancel 时机同处维护）。 */
   private notifyText(title: string, text: string, additional: string = ''): void {
-    try {
-      const request: notificationManager.NotificationRequest = {
-        id: 2001,
-        content: {
-          contentType: notification.ContentType.NOTIFICATION_CONTENT_BASIC_TEXT,
-          normal: {
-            title: title,
-            text: text,
-            additionalText: additional
-          }
-        }
-      };
-      notificationManager.publish(request).catch(() => {
-      });
-    } catch (e) {
-      hilog.warn(0, TAG, 'notify failed: %{public}s', (e as Error).message);
-    }
+    publish(NOTIFY_ID_HANDOFF, title, text, additional, false);
   }
 
   /** 下载开始通知 */
@@ -742,6 +863,21 @@ struct Index {
       }
     }
     this.applyGateway(u, token);
+  }
+
+  /** MOBUI-BACK-20261211（§5 返回栈）：系统返回键/返回手势。
+   *  配置态 → 交系统默认（退出 Ability）；错误页 → 回网关配置；
+   *  Web 态 → 通知 GatewayWebView 执行 WebUI 返回栈（无层可关时由子组件退出）。 */
+  onBackPress(): boolean {
+    if (this.mode !== 'web') {
+      return false;
+    }
+    if (this.webError) {
+      this.goConfig();
+      return true;
+    }
+    AppStorage.setOrCreate('xd_back_req', (AppStorage.get<number>('xd_back_req') ?? 0) + 1);
+    return true;
   }
 
   build() {

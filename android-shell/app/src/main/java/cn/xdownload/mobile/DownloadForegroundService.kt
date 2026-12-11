@@ -35,6 +35,12 @@ import kotlin.concurrent.thread
  *  · Android 12+ 禁止后台启动前台服务 → 拉起点全部位于 Activity started 区间，
  *    startForegroundService 处捕获 ForegroundServiceStartNotAllowedException（见 MainActivity）；
  *  · Android 13+ 未授予 POST_NOTIFICATIONS：startForeground 仍成功，通知不展示（降级不崩溃）。
+ *
+ * F5 开机自启（BootReceiver → action=BOOT）：
+ *  · boot 实例没有引擎 port/token（引擎随 MainActivity 进程走），先发「后台下载服务已启动，点按打开」
+ *    通知；探测轮询照常运行，引擎不可达 → BOOT_FAIL_STOP_ROUNDS 后自行 stopSelf（不崩溃、不空转）；
+ *  · 用户点通知打开 App 后，MainActivity 用真实 port/token 重新下发同一条 startForegroundService，
+ *    onStartCommand 里原地升级为正常进度服务（见 isRunningFor / MainActivity.tryStartForegroundService）。
  */
 class DownloadForegroundService : Service() {
 
@@ -43,6 +49,7 @@ class DownloadForegroundService : Service() {
     @Volatile private var running = true
     @Volatile private var port = 0
     @Volatile private var token = ""
+    @Volatile private var bootMode = false   // F5：开机自启拉起的实例（无引擎参数）
     private var pollStarted = false
     private var hadActive = false       // 本轮服务生命周期内见过活动任务（用于判定「由活动转为无活动」）
     private var stopping = false        // 完成核对已派发，等待收尾（忽略后续轮询）
@@ -58,12 +65,24 @@ class DownloadForegroundService : Service() {
         ensureChannel(this)
         // startForegroundService() 之后必须在本回调栈内尽快 startForeground()
         //（否则 5s 后 ForegroundServiceDidNotStartInTimeException / ANR）。
+        // boot 文案在紧随其后的 onStartCommand 里换（此时才拿到启动 Intent 的 extra）。
         goForeground(getString(R.string.notif_running))
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         port = intent?.getIntExtra(EXTRA_PORT, port) ?: port
         token = intent?.getStringExtra(EXTRA_TOKEN) ?: token
+        if (intent?.getBooleanExtra(EXTRA_BOOT, false) == true) bootMode = true
+        if (port > 0 && bootMode) {
+            // MainActivity 用真实引擎参数升级 boot 实例 → 退出 boot 语义，换成正常「连接引擎」文案
+            bootMode = false
+            failRounds = 0   // P1-5：boot 期的失败计数不能带入正式实例，否则下一拍即自停
+            idleRounds = 0
+            refreshProgress(getString(R.string.notif_running), getString(R.string.app_name))
+        } else if (bootMode) {
+            // F5 开机自启实例：换成「后台下载服务已启动，点按打开」（同 ID 原地刷新，不闪横幅）
+            refreshProgress(getString(R.string.notif_boot_started), getString(R.string.app_name))
+        }
         if (!pollStarted) {
             pollStarted = true
             thread(name = "xd-fgs-poll", isDaemon = true) { pollLoop() }
@@ -97,7 +116,7 @@ class DownloadForegroundService : Service() {
     private fun onPoll(snap: EngineRpc.Snapshot?) {
         if (!running || stopping) return
         if (snap == null) {                                   // 引擎不可达
-            if (++failRounds >= FAIL_STOP_ROUNDS) stopQuietly()
+            if (++failRounds >= failStopRounds()) stopQuietly()
             return
         }
         failRounds = 0
@@ -124,6 +143,12 @@ class DownloadForegroundService : Service() {
         }
         if (++idleRounds >= IDLE_STOP_ROUNDS) stopQuietly()   // 启动即无活动任务（探测窗口内已结束/暂停）→ 静默退出
     }
+
+    /**
+     * 引擎不可达的容忍轮数：正常服务 30s（FAIL_STOP_ROUNDS）后收尾；
+     * 开机自启实例放宽到 ≈5 分钟（BOOT_FAIL_STOP_ROUNDS），给用户留点通知打开 App 的窗口。
+     */
+    private fun failStopRounds(): Int = if (bootMode) BOOT_FAIL_STOP_ROUNDS else FAIL_STOP_ROUNDS
 
     private fun progressText(s: EngineRpc.Snapshot): String {
         val speed = getString(R.string.notif_speed_fmt, EngineRpc.fmtSize(s.speed))
@@ -218,22 +243,34 @@ class DownloadForegroundService : Service() {
         private const val TAG = "XdShell"
         private const val EXTRA_PORT = "port"
         private const val EXTRA_TOKEN = "token"
+        private const val EXTRA_BOOT = "boot"       // F5：开机自启实例（无引擎参数）
         const val CHANNEL_ID = "download"
         private const val NOTIF_ID = 1001
         private const val NOTIF_DONE_ID = 1002
         private const val POLL_MS = 2_000L
         private const val IDLE_STOP_ROUNDS = 3      // 连续 3 轮（≈6s）无活动任务 → 收尾
         private const val FAIL_STOP_ROUNDS = 15     // 连续 15 轮（≈30s）RPC 失败 → 引擎已退出
+        private const val BOOT_FAIL_STOP_ROUNDS = 150   // 开机自启实例：连续 150 轮（≈5min）不可达 → 收尾
 
         @Volatile private var instance: DownloadForegroundService? = null
 
         /** 与宿主同进程：直接读实例，避免 bindService 探测。 */
         val isRunning: Boolean get() = instance != null
 
-        fun intent(ctx: Context, port: Int, token: String): Intent =
+        /**
+         * 当前实例是否已绑定给定引擎端口。
+         * boot 实例（port=0）恒为 false → MainActivity 可用真实 port/token 重新下发并原地升级。
+         */
+        fun isRunningFor(port: Int): Boolean = port > 0 && instance?.port == port
+
+        fun serviceIntent(ctx: Context, port: Int, token: String): Intent =
             Intent(ctx, DownloadForegroundService::class.java)
                 .putExtra(EXTRA_PORT, port)
                 .putExtra(EXTRA_TOKEN, token)
+
+        /** F5：开机自启启动意图（action=BOOT，无 port/token；引擎启动后由 Activity 升级）。 */
+        fun bootIntent(ctx: Context): Intent =
+            Intent(ctx, DownloadForegroundService::class.java).putExtra(EXTRA_BOOT, true)
 
         /** 渠道「download」必须在 startForeground() 之前注册（API 26–28 未注册渠道会抛 IllegalArgumentException）。 */
         fun ensureChannel(ctx: Context) {

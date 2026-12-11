@@ -4,13 +4,19 @@ import android.Manifest
 import android.annotation.SuppressLint
 import android.content.ActivityNotFoundException
 import android.content.Intent
+import android.content.IntentFilter
 import android.content.pm.PackageManager
 import android.graphics.Color
 import android.net.Uri
+import android.os.BatteryManager
 import android.os.Build
 import android.os.Bundle
+import android.os.Environment
 import android.os.Handler
 import android.os.Looper
+import android.os.StatFs
+import android.provider.DocumentsContract
+import android.provider.Settings
 import android.util.Log
 import android.webkit.ConsoleMessage
 import android.webkit.JavascriptInterface
@@ -23,6 +29,8 @@ import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
+import androidx.activity.result.ActivityResultLauncher
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
@@ -74,6 +82,14 @@ import kotlin.concurrent.thread
  *                      （页面未就绪时缓存 pendingShare，冷启动待 UI 加载后投递；桥函数就绪前 10×200ms 短轮询）。
  *  · 前台服务       ：活动任务 > 0 时拉起 DownloadForegroundService（F3 常驻进度通知）；onDestroy 停止。
  *  · 网络监听       ：NetworkMonitor → `window.nxdOnNetworkMetered(boolean)`（F1 计费网络提示）。
+ *  · SAF 目录       ：`XdShell.pickDownloadDir()` → ACTION_OPEN_DOCUMENT_TREE → tree Uri 映射为引擎可用的
+ *                     文件系统路径（`primary:Download/x` → /storage/emulated/0/Download/x；
+ *                     `1A2B-3C4D:foo` → /storage/1A2B-3C4D/foo）→ `window.nxdOnDirPicked(path)`；
+ *                     映射失败/用户取消 → `window.nxdOnDirPickFailed(msg)`（F4）。不申请存储权限。
+ *  · 开机自启开关   ：`XdShell.setBootAutostart(boolean)` / `getBootAutostart()` → SharedPreferences
+ *                     键 `boot_autostart`（默认 false），由 BootReceiver 在 BOOT_COMPLETED 时读取（F5）。
+ *  · 电量/存储守护   ：30s 上报 `{battery,charging,freeBytes}` → `window.nxdOnDeviceState(obj)`（F7）；
+ *                     阈值判定（低电量/存储不足）全部在 WebUI，壳只报事实。
  */
 class MainActivity : AppCompatActivity() {
 
@@ -103,6 +119,17 @@ class MainActivity : AppCompatActivity() {
     @Volatile private var safeBottom = 0
     @Volatile private var safeLeft = 0
     @Volatile private var safeRight = 0
+    // F7：上次上报的设备状态 JSON（仅变化时投递，避免 30s 空刷页面）
+    @Volatile private var lastDeviceJson: String? = null
+    // F4：映射成功但写探测失败、等「所有文件访问权限」授权的目录（授权回来后自动重试）
+    @Volatile private var pendingTreePath: String? = null
+
+    /**
+     * F4 SAF 目录选择器：ActivityResult 契约必须在 Activity 进入 STARTED 之前注册，
+     * 故放在属性初始化（构造期）而非 onCreate；回调在主线程。
+     */
+    private val openTreeLauncher: ActivityResultLauncher<Uri?> =
+        registerForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri -> onTreePicked(uri) }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -166,11 +193,13 @@ class MainActivity : AppCompatActivity() {
         super.onStart()
         started = true
         startActiveWatch()
+        if (engineReady) startDeviceWatch()   // F7：电量/存储守护（回到前台立即补报一次）
     }
 
     override fun onStop() {
         started = false
         watchGen++   // 停掉活动任务巡检线程
+        uiHandler.removeCallbacks(deviceWatch)   // F7 轮询随页面退后台停摆（WebUI 未可见时不刷状态）
         // 末次探测：覆盖「刚加任务立刻按 Home」的竞态——引擎仍有活动任务则尽力拉起前台服务
         if (engineReady && !destroyed) {
             val port = enginePort.get()
@@ -187,6 +216,8 @@ class MainActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
         resumed = true
+        // F4：从「所有文件访问权限」设置页返回时复查授权，已获得则重试上次选择的目录
+        if (pendingTreePath != null && hasAllFilesAccess()) retryPendingDir()
     }
 
     override fun onPause() {
@@ -431,6 +462,53 @@ class MainActivity : AppCompatActivity() {
             fun uiDark(dark: Boolean) {
                 runOnUiThread { if (!destroyed) setBarsAppearance(lightBars = !dark) }
             }
+
+            /**
+             * F4：打开系统目录选择器（ACTION_OPEN_DOCUMENT_TREE / SAF）。
+             * 结果异步回传：`window.nxdOnDirPicked(<path>)` 或 `window.nxdOnDirPickFailed(<msg>)`。
+             * 不申请 READ/WRITE_EXTERNAL_STORAGE——SAF 授权由 takePersistableUriPermission 持久化。
+             */
+            @JavascriptInterface
+            fun pickDownloadDir() {
+                runOnUiThread { if (!destroyed && !isFinishing) launchTreePicker() }
+            }
+
+            /**
+             * F4 兜底：是否已获得「所有文件访问权限」（MANAGE_EXTERNAL_STORAGE）。
+             * API < 30（Android 10 及以下无该权限体系）恒为 true。
+             * WebUI 用它区分「没权限」（提示去授权）与「目录本身写不了」（提示换目录）。
+             */
+            @JavascriptInterface
+            fun hasAllFilesAccess(): Boolean = this@MainActivity.hasAllFilesAccess()
+
+            /**
+             * F4 兜底：跳系统「所有文件访问权限」页（Android 11+，带 package: 直达本应用）。
+             * API < 30 直接返回；已授权则立刻重试上次选择的目录。用户返回后 onResume 会再复查一次。
+             */
+            @JavascriptInterface
+            fun requestAllFilesAccess() {
+                runOnUiThread { if (!destroyed && !isFinishing) openAllFilesAccessSettings() }
+            }
+
+            /**
+             * F5：开机自启开关写 SharedPreferences（键 `boot_autostart`，默认 false），返回落盘后的当前值。
+             * BootReceiver 在 BOOT_COMPLETED 时读取该键决定是否拉起下载前台服务。
+             */
+            @JavascriptInterface
+            fun setBootAutostart(enabled: Boolean): Boolean {
+                runCatching {
+                    getSharedPreferences(BootReceiver.PREFS, MODE_PRIVATE).edit()
+                        .putBoolean(BootReceiver.KEY_BOOT_AUTOSTART, enabled).apply()
+                }.onFailure { Log.w(TAG, "setBootAutostart failed: $it") }
+                return getBootAutostart()
+            }
+
+            /** F5：开机自启开关当前值（设置页回显；未设置过 = false）。 */
+            @JavascriptInterface
+            fun getBootAutostart(): Boolean = runCatching {
+                getSharedPreferences(BootReceiver.PREFS, MODE_PRIVATE)
+                    .getBoolean(BootReceiver.KEY_BOOT_AUTOSTART, false)
+            }.getOrDefault(false)
         }, "XdShell")
 
         webView.webViewClient = object : WebViewClient() {
@@ -450,6 +528,7 @@ class MainActivity : AppCompatActivity() {
                 pushSafeArea()
                 runJs(THEME_PROBE_JS)
                 meteredNow?.let { m -> runJs("window.nxdOnNetworkMetered($m);") }
+                startDeviceWatch()   // F7：页面就绪立即上报一次电量/存储事实（之后 30s 一拍）
                 deliverPendingShare()
             }
 
@@ -639,14 +718,133 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun handleShareIntent(i: Intent?) {
-        val link = extractShareLink(i) ?: return
-        if (link.isEmpty()) {
-            Toast.makeText(this, R.string.share_no_link, Toast.LENGTH_SHORT).show()
+        if (i == null) return
+        val link = extractShareLink(i)          // null = 非 SEND；"" = SEND 但文本里没有链接
+        if (!link.isNullOrEmpty()) {
+            deliverShareLink(link)
             return
         }
-        pendingShare = link
+        // F2 扩展：.torrent 文件（ACTION_SEND/VIEW application/x-bittorrent）→ 落盘 cache 后交 WebUI
+        val local = copySharedTorrent(i)
+        if (local != null) {
+            // P1-2：引擎 BT 分支只认 magnet:（裸 .torrent 路径会被当 http URL 探测失败）。
+            // 这里按 bencode 的 info 字典算 info-hash → 生成 magnet 投递；解析失败给明确提示。
+            val magnet = torrentToMagnet(local)
+            if (magnet != null) {
+                deliverShareLink(magnet)
+            } else {
+                Toast.makeText(this, R.string.share_torrent_bad, Toast.LENGTH_SHORT).show()
+            }
+            return
+        }
+        if (link != null) Toast.makeText(this, R.string.share_no_link, Toast.LENGTH_SHORT).show()
+    }
+
+    private fun deliverShareLink(target: String) {
+        pendingShare = target
         shareTries = 0
         deliverPendingShare()
+    }
+
+    /**
+     * 分享/打开的 .torrent：把 content:// 流复制到 cacheDir/torrents（引擎与 WebUI 都能读的裸路径），
+     * 以绝对路径投递给 `nxdOpenNewTask`——WebUI 侧按「本地 .torrent 文件」预填新建任务。
+     * 非 torrent、流不可读或超过 20MB 返回 null（保持原「无链接」提示，不产生半截文件）。
+     */
+    @Suppress("DEPRECATION")   // EXTRA_STREAM 的 getParcelableExtra(String) 在 API 33+ 才被新签名取代
+    private fun copySharedTorrent(i: Intent): File? {
+        val uri = when (i.action) {
+            Intent.ACTION_VIEW -> i.data
+            Intent.ACTION_SEND -> i.getParcelableExtra(Intent.EXTRA_STREAM) as? Uri
+            else -> null
+        } ?: return null
+        val type = i.type.orEmpty().lowercase(Locale.US)
+        val name = uri.lastPathSegment.orEmpty()
+        if (type != MIME_TORRENT && !name.endsWith(".torrent", ignoreCase = true)) return null
+        return try {
+            val dir = File(cacheDir, "torrents").apply { mkdirs() }
+            val out = File(dir, "shared-${System.currentTimeMillis()}.torrent")
+            val copied = contentResolver.openInputStream(uri)?.use { input ->
+                out.outputStream().use { output -> input.copyTo(output) }
+            } ?: return null
+            if (copied <= 0 || copied > TORRENT_MAX_BYTES) {
+                out.delete()
+                null
+            } else {
+                Log.i(TAG, "shared torrent saved: $out ($copied bytes) from $uri")
+                out
+            }
+        } catch (e: Exception) {
+            Log.w(TAG, "copy shared torrent $uri failed: $e")
+            null
+        }
+    }
+
+    /**
+     * .torrent → magnet：按 bencode 取顶层 "info" 字典字节区间做 SHA-1（BEP 3 info-hash），
+     * 生成 `magnet:?xt=urn:btih:<hex40>`；最小 bencode 解析（dict/list/int/string），失败返回 null。
+     */
+    private fun torrentToMagnet(f: File): String? {
+        return try {
+            val b = f.readBytes()
+            if (b.size < 2 || b[0] != '{'.code.toByte()) return null
+            var i = 1
+            var infoStart = -1
+            var infoEnd = -1
+            while (i < b.size && b[i] != 'e'.code.toByte()) {
+                val ks = bencodeString(b, i) ?: return null
+                i = ks.second
+                val vStart = i
+                i = bencodeSkip(b, i) ?: return null
+                if (String(ks.first, Charsets.UTF_8) == "info") { infoStart = vStart; infoEnd = i }
+            }
+            if (infoStart < 0 || infoEnd <= infoStart) return null
+            val md = java.security.MessageDigest.getInstance("SHA-1")
+            md.update(b, infoStart, infoEnd - infoStart)
+            val hex = md.digest().joinToString("") { "%02x".format(it) }
+            "magnet:?xt=urn:btih:$hex"
+        } catch (e: Exception) {
+            Log.w(TAG, "torrentToMagnet failed: $e")
+            null
+        }
+    }
+
+    /** 从 from 起找目标字节（ByteArray.indexOf 无起始偏移重载）。 */
+    private fun findByte(b: ByteArray, from: Int, v: Byte): Int {
+        var i = from
+        while (i < b.size) { if (b[i] == v) return i; i++ }
+        return -1
+    }
+
+    /** bencode 字符串：返回 (字节, 结束位置)；非字符串返回 null。 */
+    private fun bencodeString(b: ByteArray, at: Int): Pair<ByteArray, Int>? {
+        var i = at
+        var n = 0
+        while (i < b.size && b[i] in '0'.code.toByte()..'9'.code.toByte()) {
+            n = n * 10 + (b[i] - '0'.code.toByte())
+            if (n > 64 * 1024 * 1024) return null
+            i++
+        }
+        if (i == at || i >= b.size || b[i] != ':'.code.toByte()) return null
+        i++
+        if (n < 0 || i + n > b.size) return null
+        return Pair(b.copyOfRange(i, i + n), i + n)
+    }
+
+    /** 跳过任意 bencode 值，返回结束位置。 */
+    private fun bencodeSkip(b: ByteArray, at: Int): Int? {
+        if (at >= b.size) return null
+        return when (b[at].toInt().toChar()) {
+            'i' -> { val e = findByte(b, at + 1, 'e'.code.toByte()); if (e < 0) null else e + 1 }
+            'l', 'd' -> {
+                var i = at + 1
+                while (i < b.size && b[i] != 'e'.code.toByte()) {
+                    i = if (b[i] in '0'.code.toByte()..'9'.code.toByte()) (bencodeString(b, i)?.second ?: return null) else (bencodeSkip(b, i) ?: return null)
+                }
+                if (i >= b.size) null else i + 1
+            }
+            else -> bencodeString(b, at)?.second
+        }
     }
 
     /** 冷启动分享：页面就绪（桥函数存在且启动遮罩已撤）后投递；就绪前 10 × 200ms 短轮询。 */
@@ -687,7 +885,7 @@ class MainActivity : AppCompatActivity() {
         thread(name = "xd-active-watch", isDaemon = true) {
             while (gen == watchGen && started && !destroyed) {
                 val n = runCatching { EngineRpc.active(enginePort.get(), token)?.count ?: 0 }.getOrDefault(0)
-                if (n > 0 && !DownloadForegroundService.isRunning) {
+                if (n > 0 && !DownloadForegroundService.isRunningFor(enginePort.get())) {
                     runOnUiThread { if (gen == watchGen && started) tryStartForegroundService(askPermission = true) }
                 }
                 try {
@@ -700,13 +898,16 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun tryStartForegroundService(askPermission: Boolean) {
-        if (destroyed || isFinishing || !engineReady || DownloadForegroundService.isRunning) return
+        if (destroyed || isFinishing || !engineReady) return
+        // 已有实例且已绑定真实引擎端口 → 不必重拉；开机自启留下的 boot 实例（port=0）在此用真实
+        // port/token 重新下发，onStartCommand 里原地升级为可轮询的服务（不重复启动新实例）。
+        if (DownloadForegroundService.isRunningFor(enginePort.get())) return
         val now = System.currentTimeMillis()
         if (now - lastFgsStartAt < FGS_START_COOLDOWN_MS) return
         lastFgsStartAt = now
         if (askPermission) askNotificationPermissionOnce()
         try {
-            startForegroundService(DownloadForegroundService.intent(this, enginePort.get(), token))
+            startForegroundService(DownloadForegroundService.serviceIntent(this, enginePort.get(), token))
         } catch (e: Exception) {
             // Android 12+：不在前台启动位时抛 ForegroundServiceStartNotAllowedException；静默降级（无前台服务）
             Log.w(TAG, "foreground service start not allowed: $e")
@@ -728,6 +929,273 @@ class MainActivity : AppCompatActivity() {
         } catch (e: Exception) {
             Log.w(TAG, "requestPermissions(POST_NOTIFICATIONS) failed: $e")
         }
+    }
+
+    // ------------------------------------------------------------------ MOBUI：SAF 目录选择（F4）
+
+    /**
+     * 打开系统目录选择器（ACTION_OPEN_DOCUMENT_TREE）。
+     * 传 null：不固定初始目录，交给系统记住上次位置；Activity 销毁后不再拉起。
+     */
+    private fun launchTreePicker() {
+        pendingTreePath = null          // 新一轮选择：作废上一轮的待重试目录
+        try {
+            openTreeLauncher.launch(null)
+        } catch (e: Exception) {
+            // 少数 ROM/无 DocumentsUI 环境会抛 ActivityNotFoundException
+            Log.w(TAG, "OpenDocumentTree launch failed: $e")
+            deliverDirPickFailed(getString(R.string.saf_map_failed_fmt, e.message ?: e.javaClass.simpleName))
+        }
+    }
+
+    /**
+     * SAF 结果回调（主线程）：持久化授权 → tree Uri 映射成文件系统路径 → 写探测 → 回传 WebUI。
+     * 用户取消（uri == null）按失败回传，让 WebUI 能清掉「等待选择」态。
+     */
+    private fun onTreePicked(uri: Uri?) {
+        if (destroyed || isFinishing) return
+        if (uri == null) {
+            pendingTreePath = null
+            deliverDirPickFailed(getString(R.string.saf_cancelled))
+            return
+        }
+        // 持久化读/写授权：重启后引擎（直接按路径写盘）仍保有该目录的授权语义
+        try {
+            contentResolver.takePersistableUriPermission(
+                uri,
+                Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION,
+            )
+        } catch (e: Exception) {
+            // 只读授权/不支持持久化的 provider：不阻断（路径照样可用则继续，否则由映射阶段报错）
+            Log.w(TAG, "takePersistableUriPermission($uri) failed: $e")
+        }
+        val path = try {
+            treeToPath(uri)
+        } catch (e: Exception) {
+            pendingTreePath = null
+            Log.w(TAG, "map tree $uri failed: $e")
+            deliverDirPickFailed(e.message ?: getString(R.string.saf_map_failed_fmt, uri.toString()))
+            return
+        }
+        // 写探测：SAF 给的是 Uri 级授权，引擎按裸路径写公共目录可能被 scoped storage 拦（EACCES），
+        // 故「能映射」≠「能写」。失败回传固定代码串 need_all_files，由 WebUI 引导授权后自动重试。
+        finishTreePath(path)
+    }
+
+    /**
+     * 写探测 + 结果投递（后台线程探测，主线程回传）。
+     * 成功 → `window.nxdOnDirPicked(path)`；失败 → `window.nxdOnDirPickFailed("need_all_files")`
+     * （固定 ASCII 代码串；WebUI 可再用 hasAllFilesAccess() 区分「没授权」与「目录本身写不了」）。
+     */
+    private fun finishTreePath(path: String) {
+        thread(name = "xd-saf-probe", isDaemon = true) {
+            val ok = probeWritable(path)
+            runOnUiThread {
+                if (destroyed || isFinishing) return@runOnUiThread
+                if (ok) {
+                    pendingTreePath = null
+                    Log.i(TAG, "SAF dir writable: $path")
+                    runJs("window.nxdOnDirPicked(${JSONObject.quote(path)});")
+                } else {
+                    pendingTreePath = path      // 记住待重试目录：授权返回后 onResume 自动再探一次
+                    Log.w(TAG, "SAF dir not writable by raw path: $path (allFilesAccess=${hasAllFilesAccess()})")
+                    deliverDirPickFailed(CODE_NEED_ALL_FILES)
+                }
+            }
+        }
+    }
+
+    /**
+     * 写探测：在选定目录里真实 create → delete 一个探针文件。
+     * 探针名固定（`.xd-write-probe`），进程被杀留下的残留会先被清掉。
+     */
+    private fun probeWritable(path: String): Boolean {
+        val dir = File(path)
+        if (!dir.isDirectory) {
+            Log.w(TAG, "probe: not a directory: $path")
+            return false
+        }
+        val probe = File(dir, PROBE_NAME)
+        return try {
+            if (probe.exists()) probe.delete()
+            if (!probe.createNewFile()) return false
+            probe.delete()
+        } catch (e: Exception) {
+            Log.w(TAG, "probe write failed under $path: $e")
+            false
+        }
+    }
+
+    /** 「所有文件访问权限」（MANAGE_EXTERNAL_STORAGE）：API < 30 无该权限体系，按已获得处理。 */
+    private fun hasAllFilesAccess(): Boolean =
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) Environment.isExternalStorageManager() else true
+
+    /** 跳「所有文件访问权限」设置页：优先按应用直达，ROM 缺入口时退回总列表。 */
+    private fun openAllFilesAccessSettings() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return
+        if (hasAllFilesAccess()) {          // 已授权：不必跳页，直接重试待定目录
+            retryPendingDir()
+            return
+        }
+        try {
+            startActivity(
+                Intent(
+                    Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION,
+                    Uri.parse("package:$packageName"),
+                ),
+            )
+        } catch (e: Exception) {
+            Log.w(TAG, "ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION failed: $e")
+            try {
+                startActivity(Intent(Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION))
+            } catch (e2: Exception) {
+                Log.w(TAG, "ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION failed: $e2")
+            }
+        }
+    }
+
+    /**
+     * 授权返回后的重试：onResume 复查到已获得所有文件访问权限 → 对 pendingTreePath 重新写探测，
+     * 成功补投 nxdOnDirPicked（用户不必重选目录）；仍失败则清 pending 并回传本地化「不可写」文案。
+     */
+    private fun retryPendingDir() {
+        val path = pendingTreePath ?: return
+        if (!uiReady || destroyed || isFinishing) return   // 页面没就绪时保留 pending，下次 onResume 再来
+        pendingTreePath = null
+        thread(name = "xd-saf-reprobe", isDaemon = true) {
+            val ok = probeWritable(path)
+            runOnUiThread {
+                if (destroyed || isFinishing) return@runOnUiThread
+                if (ok) {
+                    Log.i(TAG, "SAF dir writable after all-files access: $path")
+                    runJs("window.nxdOnDirPicked(${JSONObject.quote(path)});")
+                } else {
+                    Log.w(TAG, "SAF dir still not writable (all-files access granted): $path")
+                    deliverDirPickFailed(getString(R.string.saf_not_writable))
+                }
+            }
+        }
+    }
+
+    private fun deliverDirPickFailed(msg: String) {
+        runJs("window.nxdOnDirPickFailed(${JSONObject.quote(msg)});")
+    }
+
+    /**
+     * SAF tree Uri → 引擎可用的文件系统绝对路径（引擎按裸路径读写，不认 content://）。
+     *
+     * DocumentsContract.getTreeDocumentId 的形态是 `<卷ID>:<卷内相对路径>`：
+     *  · `primary:Download/x` → Environment.getExternalStorageDirectory() + /Download/x
+     *    （不硬编码 /storage/emulated/0：多用户/工作资料设备的路径不同）；
+     *  · `1A2B-3C4D:foo`      → /storage/1A2B-3C4D/foo（可移除卷 / SD 卡，UUID 由挂载表反查）；
+     *  · `home:`              → 公共 Documents 目录。
+     * 卷无法解析时抛异常（宁可不返回路径，也不猜一个可能写错分区的目录）。
+     */
+    private fun treeToPath(uri: Uri): String {
+        val docId = DocumentsContract.getTreeDocumentId(uri)
+            ?: throw IllegalStateException(getString(R.string.saf_map_failed_fmt, uri.toString()))
+        val vol = docId.substringBefore(':', "").trim()
+        val rel = docId.substringAfter(':', "").trim('/')
+        if (vol.isEmpty()) throw IllegalStateException(getString(R.string.saf_map_failed_fmt, docId))
+        val root = when {
+            vol.equals("primary", ignoreCase = true) ->
+                Environment.getExternalStorageDirectory().absolutePath
+            vol.equals("home", ignoreCase = true) ->
+                Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOCUMENTS).absolutePath
+            else -> volumeRoot(vol)
+                ?: throw IllegalStateException(getString(R.string.saf_map_failed_fmt, docId))
+        }
+        return if (rel.isEmpty()) root else "$root/$rel"
+    }
+
+    /**
+     * 可移除卷 UUID → 挂载根。遍历 getExternalFilesDirs（形如
+     * /storage/1A2B-3C4D/Android/data/<pkg>/files）取 "/Android/" 前的挂载前缀，
+     * 按去掉连字符的 UUID 比较；反查不到再试 /storage/<uuid>，仍无则返回 null。
+     */
+    private fun volumeRoot(uuid: String): String? {
+        val want = uuid.replace("-", "").lowercase(Locale.US)
+        var candidate: String? = null
+        for (dir in getExternalFilesDirs(null)) {
+            val p = dir?.absolutePath ?: continue
+            val cut = p.indexOf("/Android/")
+            if (cut <= 0) continue
+            val root = p.substring(0, cut)
+            val name = root.substringAfterLast('/').replace("-", "").lowercase(Locale.US)
+            if (name == want) return root
+            if (candidate == null) candidate = root
+        }
+        val direct = File("/storage/$uuid")
+        if (direct.isDirectory) return direct.absolutePath
+        Log.w(TAG, "volume $uuid unresolved (candidates=$candidate)")
+        return null
+    }
+
+    // ------------------------------------------------------------------ MOBUI：电量/存储守护（F7）
+
+    /**
+     * 30s 一拍的设备状态巡检：电池百分比 / 是否充电 / data 分区可用字节。
+     * 只在事实变化时投递（App 前台 + 页面就绪区间），阈值判定与提示文案全部在 WebUI。
+     */
+    private val deviceWatch = object : Runnable {
+        override fun run() {
+            pushDeviceState(force = false)
+            if (started && uiReady && !destroyed) uiHandler.postDelayed(this, DEVICE_POLL_MS)
+        }
+    }
+
+    private fun startDeviceWatch() {
+        uiHandler.removeCallbacks(deviceWatch)
+        pushDeviceState(force = true)   // 页面刚就绪/回到前台：强制投一次，WebUI 不必等首个 30s
+        if (started && uiReady && !destroyed) uiHandler.postDelayed(deviceWatch, DEVICE_POLL_MS)
+    }
+
+    private fun pushDeviceState(force: Boolean) {
+        if (!uiReady || destroyed) return
+        val json = deviceStateJson() ?: return
+        if (!force && json == lastDeviceJson) return
+        lastDeviceJson = json
+        runJs("window.nxdOnDeviceState($json);")
+    }
+
+    private fun deviceStateJson(): String? = try {
+        JSONObject()
+            .put("battery", batteryPercent())
+            .put("charging", isCharging())
+            .put("freeBytes", StatFs(Environment.getDataDirectory().absolutePath).availableBytes)
+            .toString()
+    } catch (e: Exception) {
+        Log.w(TAG, "read device state failed: $e")
+        null
+    }
+
+    /** ACTION_BATTERY_CHANGED 是 sticky 广播：registerReceiver(null, …) 只读取当前值，不注册常驻接收者。 */
+    private fun batterySticky(): Intent? = try {
+        registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
+    } catch (e: Exception) {
+        Log.w(TAG, "read battery sticky failed: $e")
+        null
+    }
+
+    /** 电量百分比（0–100）；读不到返回 -1（WebUI 按「未知」处理，不误报低电量）。 */
+    private fun batteryPercent(): Int {
+        val i = batterySticky()
+        val level = i?.getIntExtra(BatteryManager.EXTRA_LEVEL, -1) ?: -1
+        val scale = i?.getIntExtra(BatteryManager.EXTRA_SCALE, -1) ?: -1
+        if (level >= 0 && scale > 0) return (level * 100 / scale).coerceIn(0, 100)
+        // 部分 ROM 不发 sticky 广播：退回 BatteryManager 属性
+        val p = getSystemService(BatteryManager::class.java)
+            ?.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY) ?: -1
+        return if (p in 0..100) p else -1
+    }
+
+    private fun isCharging(): Boolean {
+        val i = batterySticky() ?: return false
+        val status = i.getIntExtra(BatteryManager.EXTRA_STATUS, -1)
+        val plugged = i.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0)
+        return status == BatteryManager.BATTERY_STATUS_CHARGING ||
+            status == BatteryManager.BATTERY_STATUS_FULL ||
+            plugged != 0
     }
 
     // ------------------------------------------------------------------ pages
@@ -778,7 +1246,13 @@ button{margin-top:20px;background:#4f8cff;color:#fff;border:0;border-radius:8px;
         private const val SHARE_RETRY_MS = 200L
         private const val WATCH_POLL_MS = 1_000L              // 活动任务巡检间隔
         private const val FGS_START_COOLDOWN_MS = 3_000L      // 前台服务拉起冷却（startForegroundService 异步生效）
-        private const val PREFS = "xd-shell"
+        private const val DEVICE_POLL_MS = 30_000L            // F7 电量/存储守护上报间隔（事实变化才投递）
+        private const val MIME_TORRENT = "application/x-bittorrent"
+        private const val TORRENT_MAX_BYTES = 20L * 1024 * 1024   // 分享进来的 .torrent 体积上限
+        private const val PROBE_NAME = ".xd-write-probe"      // F4 写探测文件名（create → delete）
+        /** F4 固定 ASCII 代码串：目录映射成功但裸路径不可写 → 提示授予「所有文件访问权限」 */
+        private const val CODE_NEED_ALL_FILES = "need_all_files"
+        private const val PREFS = "xd-shell"                  // 与 BootReceiver.PREFS 同一文件（boot_autostart 落这里）
         private const val KEY_NOTIF_ASKED = "notif_asked"
         private const val REQ_POST_NOTIFICATIONS = 1001
         /** 分享文本中的可下载链接：http(s):// 或 magnet:?xt=，遇空白/引号/尖括号结束。 */

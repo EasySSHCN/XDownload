@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">XDownload</string>
+    <!-- Shell pages (loading / error) -->
+    <string name="shell_starting">XDownload 引擎啟動中…</string>
+    <string name="shell_start_failed">引擎啟動失敗</string>
+    <string name="shell_start_failed_detail">無法執行 %1$s\n（需 extractNativeLibs=true 與 arm64-v8a 裝置）</string>
+    <string name="shell_not_ready">引擎未在 %1$d 秒內就緒</string>
+    <string name="shell_page_failed">頁面載入失敗</string>
+    <string name="shell_retry">重試</string>
+    <string name="shell_log_missing">（無引擎日誌）</string>
+    <string name="shell_log_unreadable">（引擎日誌不可讀）</string>
+
+    <!-- F3 常駐下載通知（渠道 "download"） -->
+    <string name="notif_channel_download">下載</string>
+    <string name="notif_channel_desc">下載進度與完成通知</string>
+    <string name="notif_running">正在連接下載引擎…</string>
+    <string name="notif_speed_fmt">%1$s/s</string>
+    <string name="notif_more_speed">%1$s 等 %2$d 個 · %3$s/s</string>
+    <string name="notif_done_title">下載完成</string>
+    <plurals name="notif_active_n">
+        <item quantity="other">%1$d 個任務下載中</item>
+    </plurals>
+    <plurals name="notif_done_n">
+        <item quantity="other">%1$d 個任務已完成</item>
+    </plurals>
+
+    <!-- F2 系統分享 -->
+    <string name="share_no_link">分享內容裡沒有可下載的連結</string>
+
+    <!-- F5 開機自啟（BootReceiver → DownloadForegroundService） -->
+    <string name="notif_boot_started">後臺下載服務已啟動，點按開啟</string>
+
+    <!-- F4 SAF 下載目錄選擇 -->
+    <string name="saf_cancelled">已取消目錄選擇</string>
+    <string name="saf_map_failed_fmt">無法把該目錄映射為可寫路徑（%1$s）</string>
+    <string name="saf_not_writable">該目錄仍不可寫，請換一個目錄</string>
+    <string name="share_torrent_bad">種子檔案解析失敗</string>
+</resources>

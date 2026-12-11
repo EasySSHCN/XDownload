@@ -20,11 +20,13 @@ import (
 	"os"
 	"path/filepath"
 	"sort"
+	"strings"
 	"sync"
 	"sync/atomic"
 	"time"
 
 	"github.com/xdownload/xdownload/internal/config"
+	"github.com/xdownload/xdownload/internal/core/h3"
 	"github.com/xdownload/xdownload/internal/core/integrity"
 	"github.com/xdownload/xdownload/internal/core/tlsfp"
 )
@@ -255,14 +257,24 @@ func NetConfig() *config.NetCfg { return netDefaults.Load() }
 // ForceAttemptHTTP2），与改造前逐字段一致。
 func NewHTTPClient(verifyTLS bool) *http.Client {
 	if n := netDefaults.Load(); n != nil {
-		return tlsfp.NewClientCompat(*n)
+		return NewHTTPClientWithNet(*n)
 	}
-	return tlsfp.NewClientCompat(config.NetCfg{VerifyTLS: verifyTLS})
+	return NewHTTPClientWithNet(config.NetCfg{VerifyTLS: verifyTLS})
 }
 
 // NewHTTPClientWithNet 按显式网络配置构建客户端（不读进程级默认值）。
 // 指纹名非法时回退原生 go 栈，保证引擎始终可用。
-func NewHTTPClientWithNet(n config.NetCfg) *http.Client { return tlsfp.NewClientCompat(n) }
+// GD-13（R-20261205-016）：net.http3=true 时在 tlsfp 客户端外层包一层 h3
+// （Alt-Svc 自协商 → QUIC 升级，失败自动降级）；关闭时逐字节等价原路径。
+func NewHTTPClientWithNet(n config.NetCfg) *http.Client {
+	c := tlsfp.NewClientCompat(n)
+	// REVIEW-FIX-20261211b：QUIC 无 CONNECT 隧道语义，h3 会绕过代理直拨 UDP；
+	// 配置了代理时禁用 h3（回退 h1/h2 走代理），避免"开了代理却漏真实 IP"。
+	if !n.HTTP3 || strings.TrimSpace(n.Proxy) != "" {
+		return c
+	}
+	return h3.Wrap(c, h3.Options{Enabled: true, ProbeTimeout: 3 * time.Second, HostTTL: 10 * time.Minute})
+}
 
 // speedWindow is one connection's sliding-window byte counter. Rotate()
 // finalises a window once at least speedWindowDur has elapsed since the

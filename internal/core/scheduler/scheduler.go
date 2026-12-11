@@ -69,11 +69,29 @@ type Task struct {
 	// 创建后只读（AddURIOpts/AddHLSOpts 写入一次，此后无写者），并发读取
 	// 沿用 Task 既有模式（与 URIs/Dir/Out 同级：创建期写入 + 只读共享）。
 	// BT/磁力任务写入但生命周期不消费（header 对 BT 无意义，忽略语义）。
+	//
+	// R-20261205-017：UpdateTask 是唯一运行期写者——写入时机被约束在
+	// "运行 goroutine 已退出（runDone 关闭）之后"（见 scheduler_edit.go），
+	// 因此与其他字段的并发读模型保持一致（写者独占运行期之外）。
 	Header map[string]string `json:"-"`
+	// Proxy 任务级代理（R-20261205-017）：http/https/socks5 URL；
+	// 空串 = 无任务级代理，走现役全局 client（与引入前零差异）。
+	// 运行期写入时机同 Header（UpdateTask 暂停落地后替换）。落盘到任务 JSON
+	// （persist.TaskRow.Proxy），旧存档无此字段 → 反序列化为空串 = 全局语义。
+	Proxy string `json:"proxy,omitempty"`
 	// BTPHASE-20261202：BT/磁力任务元数据发现阶段的细分提示（"正在发现节点…"）。
 	// 空串 = 无细分阶段（HTTP 任务恒空；BT 拿到元数据或失败后清空）。
 	// 与 aria2 兼容层无关的扩展字段，仅 WebUI 展示。
 	StatusText string `json:"statusText,omitempty"`
+	// SelectedFiles BT/磁力任务的文件选择集合（BTFRAGSEL-20261211，手机版
+	// 方案 §6.3「文件列表（勾选下载）」）。三态语义：
+	//   nil（字段缺失/旧任务/非 BT 任务） = 全选，与引入前零行为差异；
+	//   [0,2]                            = 只下索引 0、2 两个文件（升序去重）；
+	//   空切片 []                        = 全部取消（引擎允许，SelectBTFiles 拒绝）。
+	// 并发模型：RPC goroutine 写（SelectBTFiles），运行 goroutine 每秒读
+	// （进度口径）与恢复路径读（元数据就绪后应用），故 selMu 保护——读写一律
+	// 走 SelectedFilesSnapshot / SetSelectedFiles，勿直接取字段。
+	SelectedFiles []int `json:"selected_files,omitempty"`
 
 	// P5 INTEGRITY（R-20261129-012）：终态后台异步校验结果
 	Fingerprint *integrity.Fingerprint `json:"-"` // 本地指纹（path,size,sha256,mtime）③
@@ -83,8 +101,17 @@ type Task struct {
 	pool    *multiuri.Pool
 	cancel  context.CancelFunc
 	created time.Time
+	// runDone 本次运行的退出信号（R-20261205-017）：Start 每次重建，
+	// 运行 goroutine 的 defer 关闭。UpdateTask 的"暂停等待落地"用它做条件
+	// 等待（≤2s，见 scheduler_edit.go）——不阻塞 RPC，也不靠 sleep 猜时序。
+	// nil = 从无运行实例（paused/done/error/重启恢复的任务）。
+	runDone chan struct{}
 	// bt 当前 BT/磁力会话（BTDEL-20261128：Remove 时连数据一起删）
 	bt *bt.Torrent
+	// selMu 保护 SelectedFiles（BTFRAGSEL-20261211）：RPC 写 + 运行 goroutine
+	// 每秒读 + 落盘读三方并发，裸切片读写在 Go 内存模型下即数据竞争。
+	// 与 t.bt 的既有约定不同——t.bt 只在运行 goroutine 内写、RPC 只读。
+	selMu sync.Mutex
 	// CONNS-20261202：HTTP 连接快照集散点（runTask 时注入；BT 任务恒 nil，
 	// BT 侧连接信息走 bt.Torrent.PeerSnapshot）
 	connHub *segmenter.ConnHub
@@ -129,6 +156,34 @@ func (t *Task) resume() { t.finished = time.Time{} }
 // BTSession 返回 BT/磁力会话句柄（RPC 任务详情面板用），无会话返回 nil。
 func (t *Task) BTSession() *bt.Torrent { return t.bt }
 
+// SelectedFilesSnapshot 返回文件选择集合的副本（BTFRAGSEL-20261211）。
+// nil = 全选（旧任务/非 BT 任务）；非 nil 的返回值恒为独立底层数组，
+// 调用方可安全遍历/缓存而不担心被 SelectBTFiles 并发改写。
+func (t *Task) SelectedFilesSnapshot() []int {
+	t.selMu.Lock()
+	defer t.selMu.Unlock()
+	if t.SelectedFiles == nil {
+		return nil
+	}
+	out := make([]int, len(t.SelectedFiles))
+	copy(out, t.SelectedFiles)
+	return out
+}
+
+// SetSelectedFiles 写入文件选择集合（nil = 全选，空切片 = 全部取消）。
+// 恒复制入参：调用方的切片后续变化不会回写任务状态。
+func (t *Task) SetSelectedFiles(v []int) {
+	t.selMu.Lock()
+	defer t.selMu.Unlock()
+	if v == nil {
+		t.SelectedFiles = nil
+		return
+	}
+	cp := make([]int, len(v))
+	copy(cp, v)
+	t.SelectedFiles = cp
+}
+
 // Segments 返回分片位图快照（RPC 任务详情面板用）。
 func (t *Task) SegSnapshot() []segmenter.Segment { return t.Segments }
 
@@ -171,9 +226,22 @@ type Scheduler struct {
 	// 在 Go 内存模型下即数据竞争（R-20261207 终审修正）。
 	notifierMu sync.Mutex
 	notifier   WebhookNotifier
-	ctx        context.Context
-	cancel     context.CancelFunc
-	wg         sync.WaitGroup
+	// R-20261205-017：任务级代理 client 缓存（实现见 scheduler_edit.go 的
+	// clientFor）。proxyMu 独立于 s.mu：clientFor 在下载 goroutine 高频调用，
+	// 不能与任务表锁串行；netGen 在 SetNetClient 时自增，使旧 TLS 配置构建
+	// 的缓存项自然失效（key = netGen|proxy）。
+	proxyMu      sync.Mutex
+	proxyClients map[string]*http.Client
+	proxyOrder   []string
+	netGen       uint64
+	// R-20261205-015 ②：HLS 直播录制配置（nil = 出厂默认：录制开、上限 30
+	// 分钟）。设置页热更（SetHLSConfig，见 scheduler_hls.go）与任务 goroutine
+	// 的读取并发，hlsMu 保护——与 verifyMu/notifierMu 同款：热更字段一律加锁。
+	hlsMu  sync.Mutex
+	hlsCfg *config.HLSCfg
+	ctx    context.Context
+	cancel context.CancelFunc
+	wg     sync.WaitGroup
 }
 
 // SetVerifyConfig 热更校验开关（整文件 SHA-256 / 4MB 分块校验）。
@@ -190,6 +258,11 @@ func (s *Scheduler) SetNetClient(n config.NetCfg) {
 	s.mu.Lock()
 	s.client = segmenter.NewHTTPClientWithNet(n)
 	s.mu.Unlock()
+	// R-20261205-017：全局传输配置变了，任务级代理 client 的 TLS 指纹也过期
+	// （缓存 key 含 netGen，自增即令旧项不可达，无需逐项重建连接池）。
+	s.proxyMu.Lock()
+	s.netGen++
+	s.proxyMu.Unlock()
 }
 
 // SetSeedEnabled 热更做种开关（SEEDCTL-20261205）：false=任务下载完成后立即
@@ -366,6 +439,12 @@ func (s *Scheduler) restore() {
 			// R-20261207-009：恢复任务级自定义头（旧存档无 headers 字段 →
 			// row.Headers 为 nil，续传请求头与历史版本零差异）
 			Header: row.Headers,
+			// R-20261205-017：恢复任务级代理（旧存档无 proxy 字段 → 空串 =
+			// 走全局 net.proxy，与历史版本零差异）
+			Proxy: row.Proxy,
+			// BTFRAGSEL-20261211：恢复文件选择集合（旧存档无 selected_files →
+			// nil = 全选，与历史版本零差异）。恢复期无并发，直接落字段。
+			SelectedFiles: row.SelectedFiles,
 		}
 		if row.FinishedAt > 0 {
 			t.finished = time.Unix(row.FinishedAt, 0)
@@ -452,9 +531,12 @@ func (s *Scheduler) AddURIOpts(uris []string, dir, out string, opts TaskOpts) (*
 
 	// BT/磁力分支：magnet: 前缀走 BT 子系统
 	if s.BT != nil && strings.HasPrefix(uris[0], "magnet:") {
+		runDone := make(chan struct{})
+		t.runDone = runDone
 		s.wg.Add(1)
 		go func() {
 			defer s.wg.Done()
+			defer close(runDone) // R-20261205-017：运行退出信号
 			s.runBTTask(t, uris[0])
 		}()
 	}
@@ -522,6 +604,19 @@ func (s *Scheduler) runBTTask(t *Task, magnet string) {
 	}
 	t.bt = btT
 	t.Out = btT.Name
+	// BTFRAGSEL-20261211：元数据就绪（AddMagnetIn 返回 ⟺ GotInfo 已触发、文件表
+	// 已构建）→ 立刻应用用户勾选，再进入下载循环。这是唯一的应用点：新任务
+	// （AddURIOpts 起的 goroutine）与恢复（Start 的 BT 分支）都汇聚到本函数，
+	// 因此两条路径口径必然一致，不会出现"恢复后按全选下"的偏差。
+	//   nil  = 全选（AddMagnetIn 内部已 DownloadAll，无需再动优先级）；
+	//   非 nil = 先把片级优先级清零、再按集合重排（见 bt.select.go 注释）。
+	if sel := t.SelectedFilesSnapshot(); sel != nil {
+		if err := btT.SelectFiles(sel); err != nil {
+			// 非致命：仅在"旧存档索引 vs 种子文件表变化"这类极端情形才会失败，
+			// 记录诊断后按引擎当前状态（全选）继续，不让选择失败毁掉整个下载。
+			editLogf("BT 文件选择应用失败（gid=%s, sel=%v）：%v", t.ID, sel, err)
+		}
+	}
 	var prevRead int64
 	tick := time.NewTicker(1 * time.Second)
 	defer tick.Stop()
@@ -534,6 +629,13 @@ func (s *Scheduler) runBTTask(t *Task, magnet string) {
 			// 旧代码直接把它当每秒速度导致速率虚高（累计量/秒口径错误）。
 			// 改为每秒差分，与 HTTP 分支 t.Speed = cur - prev 同口径。
 			total, done, read := btT.Stats()
+			// BTFRAGSEL-20261211：部分选择时改用"选中文件口径"。Stats() 的
+			// total 是全种子 Length()，未选中的文件永远不会下完 → done 永远
+			// 追不上 total，任务会一直停在下载中、做种与终态回调永不触发。
+			// 全选（SelectedFiles == nil）时不改变口径，与引入前逐字段相同。
+			if sel := t.SelectedFilesSnapshot(); sel != nil {
+				total, done = btT.SelectedTotals()
+			}
 			t.Total, t.Done = total, done
 			t.Speed = read - prevRead
 			prevRead = read
@@ -633,6 +735,10 @@ func (s *Scheduler) persist(t *Task) {
 		ErrorMessage: t.ErrMsg,      // BTERR-20261202：失败原因落盘
 		Type:         t.Kind,        // R-20261205-007：任务类型（hls / ""）
 		Headers:      t.Header,      // R-20261207-009：任务级自定义头落盘（续传恢复）
+		Proxy:        t.Proxy,       // R-20261205-017：任务级代理落盘（重启后仍生效）
+		// BTFRAGSEL-20261211：文件选择集合落盘（nil = 全选，omitempty 不写键，
+		// 旧版本读到也不会多出字段）；暂停/重启后仍按用户勾选继续。
+		SelectedFiles: t.SelectedFilesSnapshot(),
 	})
 }
 
@@ -662,9 +768,14 @@ func (s *Scheduler) Start(id string) error {
 		t.cancel = cancel
 		t.State = StateRunning
 		t.resume()
+		// BTFRAGSEL-20261211：文件选择（t.SelectedFiles）不在这里应用——
+		// runBTTask 在元数据就绪处统一应用（新任务/恢复同一条路径）。
+		runDone := make(chan struct{})
+		t.runDone = runDone
 		s.wg.Add(1)
 		go func() {
 			defer s.wg.Done()
+			defer close(runDone) // R-20261205-017
 			s.runBTTask(t, t.URIs[0])
 		}()
 		return nil
@@ -675,9 +786,12 @@ func (s *Scheduler) Start(id string) error {
 		t.cancel = cancel
 		t.State = StateProbing
 		t.resume()
+		runDone := make(chan struct{})
+		t.runDone = runDone
 		s.wg.Add(1)
 		go func() {
 			defer s.wg.Done()
+			defer close(runDone) // R-20261205-017：运行退出信号（UpdateTask 暂停等待用）
 			s.runHLSTask(ctx, t)
 		}()
 		return nil
@@ -686,9 +800,12 @@ func (s *Scheduler) Start(id string) error {
 	t.cancel = cancel
 	t.State = StateProbing
 	t.resume()
+	runDone := make(chan struct{})
+	t.runDone = runDone
 	s.wg.Add(1)
 	go func() {
 		defer s.wg.Done()
+		defer close(runDone) // R-20261205-017
 		s.runTask(ctx, t)
 	}()
 	return nil
@@ -750,6 +867,9 @@ func (s *Scheduler) Remove(id string) error {
 }
 
 func (s *Scheduler) runTask(ctx context.Context, t *Task) {
+	// R-20261205-017：本任务的传输客户端（无任务级代理时 = 现役全局 client，
+	// 零差异；有代理时按代理缓存构建）。探测/分片/坏块修复全链路共用同一实例。
+	client := s.clientFor(t)
 	// R-20261129-011 ⑤③ + R-20261129-014 P8: probe every mirror candidate
 	// exhaustively; anchors come ONLY from trusted (user-entered) sources —
 	// indexhub-suggested mirrors are consistency-probed afterwards but never
@@ -762,7 +882,7 @@ func (s *Scheduler) runTask(ctx context.Context, t *Task) {
 	for _, u := range urls {
 		// R-20261207-009：探测请求携带任务级自定义头（防盗链站点探测同样
 		// 需要 UA/Referer）；Header 为 nil 时 ProbeHeaders 与 Probe 零差异。
-		pr, err := segmenter.ProbeHeaders(ctx, u, s.client, t.Header)
+		pr, err := segmenter.ProbeHeaders(ctx, u, client, t.Header)
 		if err != nil {
 			lastProbeErr = err
 			t.pool.Demote(u) // failed source stays a penalised candidate
@@ -785,7 +905,7 @@ func (s *Scheduler) runTask(ctx context.Context, t *Task) {
 	// anchor but can never become it — mismatch ⇒ backup-only, match ⇒
 	// SetProbe (they join P4 parallel scheduling from the pool anyway).
 	for _, u := range t.pool.PickSuggested() {
-		pr, err := segmenter.ProbeHeaders(ctx, u, s.client, t.Header) // R-20261207-009
+		pr, err := segmenter.ProbeHeaders(ctx, u, client, t.Header) // R-20261207-009
 		if err != nil {
 			t.pool.Demote(u)
 			continue
@@ -874,7 +994,7 @@ func (s *Scheduler) runTask(ctx context.Context, t *Task) {
 		tracker = integrity.NewTracker(probe.TotalSize)
 		opts = append(opts, segmenter.WithBlockTracker(tracker))
 	}
-	err := segmenter.Download(ctx, anchor, dst, probe, t.Segments, t.ETag, t.LastMod, s.client,
+	err := segmenter.Download(ctx, anchor, dst, probe, t.Segments, t.ETag, t.LastMod, client,
 		func(bm segmenter.Bitmap) {
 			t.Segments = bm.Segments
 			s.persist(t)
@@ -1003,9 +1123,10 @@ func (s *Scheduler) repairSpan(t *Task, dst string, sp integrity.Span) bool {
 	}
 	add(t.pool.FallbackURL())
 	const triesPerSource = 2
+	client := s.clientFor(t) // R-20261205-017：坏块修复同样走任务级传输客户端
 	for _, u := range candidates {
 		for try := 0; try < triesPerSource; try++ {
-			if repairRange(s.ctx, u, dst, sp, t.ETag, s.client, t.Header) { // R-20261207-009
+			if repairRange(s.ctx, u, dst, sp, t.ETag, client, t.Header) { // R-20261207-009
 				t.pool.Report(u, sp.End-sp.Start, 0, false)
 				return true
 			}

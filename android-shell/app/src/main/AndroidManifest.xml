@@ -13,6 +13,17 @@
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <!-- MOBUI-20261210（F1 计费网络提示）：ConnectivityManager.registerNetworkCallback / getNetworkCapabilities -->
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <!-- MOBUI-20261210（F5 开机自启）：收 BOOT_COMPLETED（+ LOCKED_BOOT_COMPLETED）广播，
+         据 SharedPreferences 开关 boot_autostart 拉起下载前台服务 -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <!-- 注意：F4 SAF 目录选择不需要 READ/WRITE_EXTERNAL_STORAGE（授权由 takePersistableUriPermission 持久化），
+         故意不声明存储权限 -->
+    <!-- MOBUI-20261211（F4 兜底）：SAF 给的是 Uri 级授权，引擎按裸路径写公共目录会被 scoped storage 拦（EACCES）。
+         故提供「所有文件访问权限」兜底：壳侧写探测失败 → WebUI 引导用户在此页授权 → onResume 复查后自动重试。
+         该权限仅 Android 11+（API 30）存在；未授权时只有 App 专属目录（/Android/data/<pkg>/…）可裸路径写。 -->
+    <uses-permission
+        android:name="android.permission.MANAGE_EXTERNAL_STORAGE"
+        tools:ignore="ScopedStorage" />
 
     <application
         android:allowBackup="false"
@@ -38,11 +49,34 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
             <!-- MOBUI-20261210（F2 系统分享接收）：浏览器等「分享…」文本中的 http(s)/magnet 链接 → 新建任务 sheet。
+                 text/* 覆盖 text/plain 与各厂商「分享为文本」实现；
                  与 LAUNCHER 分属两个 intent-filter（合并会使启动器条目失效） -->
             <intent-filter>
                 <action android:name="android.intent.action.SEND" />
                 <category android:name="android.intent.category.DEFAULT" />
-                <data android:mimeType="text/plain" />
+                <data android:mimeType="text/*" />
+            </intent-filter>
+            <!-- MOBUI-20261210（F2 扩展）：.torrent 文件分享（SEND）→ 落盘 cache 后预填新建任务 -->
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="application/x-bittorrent" />
+            </intent-filter>
+            <!-- MOBUI-20261210（F2 扩展）：文件管理器「打开」.torrent（VIEW）。
+                 ① 声明了 BitTorrent MIME 的 provider（content:// 与 file://）；
+                 ② 文件名以 .torrent 结尾的 URI（部分 provider 只给 application/octet-stream，
+                    该分支不带 mimeType，故单独成 filter 以免与①的 MIME 匹配互斥） -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="content" android:host="*" android:mimeType="application/x-bittorrent" />
+                <data android:scheme="file" android:host="*" android:mimeType="application/x-bittorrent" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="content" android:host="*" android:pathPattern=".*\\.torrent" />
+                <data android:scheme="file" android:pathPattern=".*\\.torrent" />
             </intent-filter>
         </activity>
 
@@ -52,6 +86,22 @@
             android:name=".DownloadForegroundService"
             android:exported="false"
             android:foregroundServiceType="dataSync" />
+
+        <!-- MOBUI-20261210（F5 开机自启 · 方案 §7 F5）：BOOT_COMPLETED / LOCKED_BOOT_COMPLETED → BootReceiver。
+             · exported=true：BOOT_COMPLETED 为系统广播，接收器必须导出；
+             · directBootAware=true：LOCKED_BOOT_COMPLETED（上电未解锁）也能收到，但此时凭据加密存储不可用，
+               BootReceiver 只记日志、等 BOOT_COMPLETED 再处理；
+             · 开关默认 false，未在设置页打开时不拉起任何服务 -->
+        <receiver
+            android:name=".BootReceiver"
+            android:directBootAware="true"
+            android:enabled="true"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.LOCKED_BOOT_COMPLETED" />
+            </intent-filter>
+        </receiver>
     </application>
 
 </manifest>

@@ -23,10 +23,12 @@ import (
 	"time"
 
 	"github.com/xdownload/xdownload/internal/config"
+	"github.com/xdownload/xdownload/internal/core/bt"
 	"github.com/xdownload/xdownload/internal/core/hls"
 	"github.com/xdownload/xdownload/internal/core/scheduler"
 	"github.com/xdownload/xdownload/internal/core/segmenter"
 	"github.com/xdownload/xdownload/internal/sysutil"
+	"github.com/xdownload/xdownload/internal/ytdlp"
 	"golang.org/x/net/http/httpguts"
 )
 
@@ -96,6 +98,11 @@ type Server struct {
 	// 测试可注入 mock 验证方法注册与错误透传）。
 	RegisterFileAssoc   func() error
 	UnregisterFileAssoc func() error
+
+	// R-20261205-015：视频站解析桥接（yt-dlp 外部进程）。
+	// nil = 未接线；Enabled()=false = 未启用——两种情形 addUri 都完全跳过桥接，
+	// 与引入前零行为差异（判定集中在 tryYtdlp 首行）。
+	Ytdlp *ytdlp.Resolver
 }
 
 // errGatewayPaused 供 addUri 入口返回统一错误码。
@@ -109,7 +116,7 @@ type jsonRpcRequest struct {
 }
 
 // jsonRpcError aria2 线格式错误对象；R-20261205-009 契约A起支持 data 载荷
-//（file-exists 冲突应答），不带 data 的旧错误形态不受影响。
+// （file-exists 冲突应答），不带 data 的旧错误形态不受影响。
 type jsonRpcError struct {
 	Code    int    `json:"code"`
 	Message string `json:"message"`
@@ -185,7 +192,9 @@ func dirSize(root string) int64 {
 // quotaCheck 在任务创建入口（aria2.addUri / xdownload.addUri）前置执行：
 // ① 物理磁盘水位硬保护：downloads 所在盘剩余 < 1GB 无条件拒绝（防配额外写满）；
 // ② 配额：已用 + 新任务预估 > 配额 → 拒绝。预估 = 首个可测 HTTP URI 的远端
-//    Content-Length（HEAD / Range GET 双探）；BT/磁力与无法探测的按 0 计。
+//
+//	Content-Length（HEAD / Range GET 双探）；BT/磁力与无法探测的按 0 计。
+//
 // R-20261207-009：探测请求携带任务级自定义头（防盗链直链的配额预估同样需要
 // Referer/UA）；headers 为 nil/空时缺省仍用原 UA，零行为。
 // 返回错误消息已含已用/预估/配额数字与释放指引，WebUI 直接展示。
@@ -210,7 +219,7 @@ func (s *Server) quotaCheck(uris []string, taskHeaders map[string]string) error 
 // BT/磁力（magnet: 等）与非 HTTP 协议按 0 计；4s 超时、探测失败不阻断
 // 创建（仅退化为「已用 ≥ 配额」水位语义）。
 // R-20261207-009：先叠加任务级自定义头，未携带 User-Agent 时缺省仍用原 UA
-//（"XDownload/1.3"，历史命名 UA 放行行为不变）；Range 控制头后置优先。
+// （"XDownload/1.3"，历史命名 UA 放行行为不变）；Range 控制头后置优先。
 func estimateRemoteSize(uris []string, taskHeaders map[string]string) int64 {
 	client := &http.Client{Timeout: 4 * time.Second}
 	for _, raw := range uris {
@@ -446,6 +455,12 @@ func (s *Server) dispatch(r *http.Request, req *jsonRpcRequest) (resp *jsonRpcRe
 				}
 			}
 		}
+		// R-20261205-015：视频站解析桥接——命中（enabled 且单条白名单地址）时
+		// 由 yt-dlp 解析成直链后接管建任务；未命中返回 handled=false，后续路径与
+		// 引入前完全一致（解析出 uris 之后、quotaCheck 之前挂载）。
+		if resp, handled := s.tryYtdlp(req.ID, uris, dir, out, conflict, topts); handled {
+			return resp
+		}
 		// GWSRV-QUOTA-20261203：创建入口配额/磁盘水位前置检查（解析出 uris 后——
 		// HTTP 任务按远端 Content-Length 预估计入配额；R-20261207-009：探测
 		// 请求携带任务级自定义头，防盗链直链的配额预估计同样需要 Referer/UA）
@@ -663,6 +678,11 @@ func (s *Server) dispatch(r *http.Request, req *jsonRpcRequest) (resp *jsonRpcRe
 			return fail(-1, "no uri")
 		}
 		topts := buildTaskOpts(addReq.UserAgent, addReq.Referer, addReq.Header)
+		// R-20261205-015：视频站解析桥接（与 aria2.addUri 同一挂载点语义：
+		// len(urls) 校验之后、quotaCheck 之前；未命中 handled=false 时零差异）。
+		if resp, handled := s.tryYtdlp(req.ID, addReq.Urls, addReq.Dir, addReq.Out, addReq.XdConflict, topts); handled {
+			return resp
+		}
 		// GWSRV-QUOTA-20261203：配额/水位前置检查（解析出 urls 后——HTTP 任务
 		// 按远端 Content-Length 预估计入配额）
 		if err := s.quotaCheck(addReq.Urls, topts.Header); err != nil {
@@ -685,6 +705,84 @@ func (s *Server) dispatch(r *http.Request, req *jsonRpcRequest) (resp *jsonRpcRe
 		}
 		s.sched.Start(t.ID)
 		return ok(req.ID, t.ID)
+	case "xdownload.ytdlpStatus":
+		// R-20261205-015：桥接状态（设置页展示用）。二进制定位失败不算错误——
+		// found=false + binary/version 空，前端据此提示「未安装」。
+		st := map[string]any{
+			"enabled":          false,
+			"found":            false,
+			"binary":           "",
+			"version":          "",
+			"format":           "",
+			"playlist":         false,
+			"maxPlaylistItems": 0,
+			"toolsDir":         "",
+			"downloadUrl":      "",
+			"installed":        false,
+		}
+		if s.Ytdlp != nil {
+			o := s.Ytdlp.Options()
+			toolPath := ytdlp.ToolPath(s.Ytdlp.DataDir)
+			st["enabled"] = o.Enabled
+			st["format"] = o.Format
+			st["playlist"] = o.Playlist
+			st["maxPlaylistItems"] = o.MaxPlaylistItems
+			st["toolsDir"] = filepath.Dir(toolPath)
+			st["downloadUrl"] = o.DownloadURL
+			st["installed"] = ytdlp.InstalledTool(s.Ytdlp.DataDir)
+			if bin, err := s.Ytdlp.Locate(); err == nil {
+				st["found"] = true
+				st["binary"] = bin
+				if v, verr := s.Ytdlp.Version(context.Background()); verr == nil {
+					st["version"] = v
+				}
+			}
+		}
+		return ok(req.ID, st)
+	case "xdownload.ytdlpInstall":
+		// R-20261205-015：一键安装 yt-dlp.exe 到 <dataDir>/tools/——走自家分段引擎
+		// （AddURIOpts + Start），因此断点续传/镜像加速/终态通知全部沿用现有能力。
+		if s.Ytdlp == nil {
+			return fail(-1, "yt-dlp 未配置")
+		}
+		o := s.Ytdlp.Options()
+		if strings.TrimSpace(o.DownloadURL) == "" {
+			return fail(-1, "yt-dlp 未配置")
+		}
+		toolPath := ytdlp.ToolPath(s.Ytdlp.DataDir)
+		if _, err := os.Stat(toolPath); err == nil {
+			return ok(req.ID, map[string]any{"exists": true, "path": toolPath, "gid": ""})
+		}
+		toolsDir := filepath.Dir(toolPath)
+		if err := os.MkdirAll(toolsDir, 0o755); err != nil {
+			return fail(-1, err.Error())
+		}
+		t, err := s.sched.AddURIOpts([]string{o.DownloadURL}, toolsDir, "yt-dlp.exe", scheduler.TaskOpts{})
+		if err != nil {
+			return fail(-1, err.Error())
+		}
+		s.sched.Start(t.ID)
+		return ok(req.ID, map[string]any{"exists": false, "path": toolPath, "gid": t.ID})
+	case "xdownload.ytdlpResolve":
+		// R-20261205-015：解析预览（设置页/调试用）——params[0]={"url":"..."}。
+		var yr struct {
+			URL string `json:"url"`
+		}
+		if len(params) > 0 {
+			json.Unmarshal(params[0], &yr)
+		}
+		if s.Ytdlp == nil {
+			return fail(-1, "yt-dlp 未配置")
+		}
+		ms, handled, err := s.Ytdlp.Resolve(context.Background(), strings.TrimSpace(yr.URL))
+		if err != nil {
+			return fail(-1, err.Error())
+		}
+		items := make([]map[string]any, 0, len(ms))
+		for _, m := range ms {
+			items = append(items, map[string]any{"title": m.Title, "ext": m.Ext, "url": m.URL})
+		}
+		return ok(req.ID, map[string]any{"handled": handled, "items": items})
 	case "xdownload.removeFile":
 		// 删除下载文件（安全防护：仅允许删除 dataDir 下的文件）
 		var rfReq struct {
@@ -925,6 +1023,80 @@ func (s *Server) dispatch(r *http.Request, req *jsonRpcRequest) (resp *jsonRpcRe
 			return fail(-1, err.Error())
 		}
 		return ok(req.ID, "ok")
+	case "xdownload.updateTask":
+		// R-20261205-017：任务下载途中编辑链接/请求头/代理（进度不丢）。
+		// params[0] = {"gid":"...","urls":[...],"header":{"K":"V"},"proxy":"..."}。
+		// 指针字段用于区分"字段缺失（不改）"与"显式空值（清空）"：
+		//   urls 缺失 → 只改头/代理；header 缺失 → 不改头，header:{} → 清空头；
+		//   proxy 缺失 → 保持现有任务级代理，proxy:"" → 清除（回落全局 net.proxy）。
+		// 只改链接/头、却要保住代理时，前端不必回填——未提供即保持。
+		var updReq struct {
+			GID    string             `json:"gid"`
+			URLs   *[]string          `json:"urls"`
+			Header *map[string]string `json:"header"`
+			Proxy  *string            `json:"proxy"`
+		}
+		if len(params) > 0 {
+			if err := json.Unmarshal(params[0], &updReq); err != nil {
+				return fail(-1, "updateTask 参数解析失败: "+err.Error())
+			}
+		}
+		if strings.TrimSpace(updReq.GID) == "" {
+			return fail(-1, "gid 不能为空")
+		}
+		updReq.GID = strings.TrimSpace(updReq.GID)
+		patch := scheduler.EditPatch{}
+		if updReq.URLs != nil {
+			patch.URIs = *updReq.URLs
+		}
+		if updReq.Header != nil {
+			// 与 addUri 的 buildTaskOpts 同一 httpguts 校验口径，但这里是严格
+			// 模式（编辑是显式变更，非法头必须报错而不是静默丢弃）。
+			h, err := sanitizeHeaderPatch(*updReq.Header)
+			if err != nil {
+				return fail(-1, err.Error())
+			}
+			patch.Header = h
+		}
+		if updReq.Proxy != nil {
+			patch.Proxy = strings.TrimSpace(*updReq.Proxy)
+		} else {
+			patch.Proxy = s.sched.ProxyOf(updReq.GID) // 未提供 = 保持原值
+		}
+		if err := s.sched.UpdateTask(updReq.GID, patch); err != nil {
+			return fail(-1, err.Error())
+		}
+		return ok(req.ID, "OK")
+	case "xdownload.selectFiles":
+		// BTFRAGSEL-20261211：BT/磁力任务的文件勾选（手机版方案 §6.3「文件列表
+		// （勾选下载）」）。params[0] = {"gid":"...","indices":[0,2]}，成功返回 "OK"。
+		// 语义（与 WebUI/桌面详情面板对接，索引即 detail.bt.files[i].index）：
+		//   indices 必填且非空——空集等价于"全部取消"，引擎允许但任务永远
+		//   无法完成，调度层以 ErrSelectEmpty 拒绝，这里提前判空给更直的文案；
+		//   重复索引由调度层去重、无序由调度层升序。
+		// 会话已在（本回合已拿到元数据）→ 引擎立即按新集合重排；会话不在
+		// （还在找元数据 / paused / 刚重启）→ 只落盘，元数据就绪时自动应用。
+		var sfReq struct {
+			GID     string `json:"gid"`
+			Indices []int  `json:"indices"`
+		}
+		if len(params) == 0 {
+			return fail(-1, "selectFiles 需要参数 {gid, indices}")
+		}
+		if err := json.Unmarshal(params[0], &sfReq); err != nil {
+			return fail(-1, "selectFiles 参数解析失败: "+err.Error())
+		}
+		gid := strings.TrimSpace(sfReq.GID)
+		if gid == "" {
+			return fail(-1, "gid 不能为空")
+		}
+		if len(sfReq.Indices) == 0 {
+			return fail(-1, "indices 不能为空（至少要保留一个文件：全部取消会让任务永远无法完成）")
+		}
+		if err := s.sched.SelectBTFiles(gid, sfReq.Indices); err != nil {
+			return fail(-1, err.Error())
+		}
+		return ok(req.ID, "OK")
 	case "aria2.changeGlobalOption", "aria2.changeUri", "aria2.shutdown":
 		if req.Method == "aria2.shutdown" {
 			go s.sched.Shutdown()
@@ -974,15 +1146,15 @@ func (s *Server) globalConflictPolicy() string {
 //     空白裁剪；无冒号或空键的项宽松忽略）。
 //
 // 合并口径：数组项先入 map，独立键后覆盖——独立键与数组同键时独立键优先
-//（aria2 语义：user-agent/referer 是 header 的具名快捷方式）。键名经
+// （aria2 语义：user-agent/referer 是 header 的具名快捷方式）。键名经
 // http.Header.Set 落键 canonical 化（"user-agent" → "User-Agent"，大小写
 // 不敏感同键）。全部为空时返回零值 TaskOpts（Header=nil，零行为）；
 // 非法类型/空值宽松忽略不报错（对 AriaNg 等前端零打扰）。
 //
 // 合法性（终审修正）：头名/头值按 net/http 传输层同一口径校验
-//（httpguts：RFC 9110 token / 可见字节 + SP/HTAB），不合法的项同样宽松
+// （httpguts：RFC 9110 token / 可见字节 + SP/HTAB），不合法的项同样宽松
 // 丢弃——否则该头会让探测/分片的每一个请求都在 net/http 层整体报错
-//（"invalid header field name/value"），任务全败且真实原因被
+// （"invalid header field name/value"），任务全败且真实原因被
 // "probe failed on all N uri(s)" 掩盖。含换行的值（头注入形态）一并丢弃。
 func buildTaskOpts(userAgent, referer string, headerList []string) scheduler.TaskOpts {
 	h := map[string]string{}
@@ -1006,6 +1178,120 @@ func buildTaskOpts(userAgent, referer string, headerList []string) scheduler.Tas
 		return scheduler.TaskOpts{}
 	}
 	return scheduler.TaskOpts{Header: h}
+}
+
+// sanitizeHeaderPatch 校验 xdownload.updateTask 的 header 补丁
+// （R-20261205-017）。校验口径与 buildTaskOpts 完全一致（httpguts：RFC 9110
+// token / 可见字节 + SP/HTAB），差异只是**严格报错**而非宽松丢弃：
+//   - 头名非法 / 头值含控制字符（含换行 → 头注入形态）→ 报错并指出具体键；
+//   - 头名 canonical 化（"x-test" → "X-Test"），与引擎落键一致；
+//   - 值为空串 = 删除该头（调度器侧按此语义合并）。
+func sanitizeHeaderPatch(in map[string]string) (map[string]string, error) {
+	out := make(map[string]string, len(in))
+	for k, v := range in {
+		name, val := strings.TrimSpace(k), strings.TrimSpace(v)
+		if name == "" {
+			return nil, fmt.Errorf("header 参数含空头名")
+		}
+		if !httpguts.ValidHeaderFieldName(name) {
+			return nil, fmt.Errorf("header 头名非法: %q", k)
+		}
+		if !httpguts.ValidHeaderFieldValue(val) {
+			return nil, fmt.Errorf("header 头值非法（含控制字符/换行）: %s", name)
+		}
+		ck := textproto.CanonicalMIMEHeaderKey(name)
+		if ck == "" {
+			return nil, fmt.Errorf("header 头名非法: %q", k)
+		}
+		out[ck] = val
+	}
+	return out, nil
+}
+
+// mergeHeaders 合并任务头：extra（yt-dlp 解析出的防盗链头）为基底，
+// base（请求显式头）覆盖其上——显式优先。两边都空返回 nil，让 TaskOpts
+// 保持零值（与未引入桥接时的 TaskOpts{} 完全一致）。
+func mergeHeaders(base, extra map[string]string) map[string]string {
+	if len(base) == 0 && len(extra) == 0 {
+		return nil
+	}
+	out := make(map[string]string, len(base)+len(extra))
+	for k, v := range extra {
+		out[k] = v
+	}
+	for k, v := range base {
+		if strings.TrimSpace(v) == "" {
+			continue
+		}
+		out[k] = v
+	}
+	return out
+}
+
+// tryYtdlp 是任务创建入口的视频站解析桥接（R-20261205-015）。
+//
+// handled=false 表示「本次请求与我无关」，调用方必须原样走原有 addUri 路径。
+// 这正是「未启用零行为差异」的位置保证：s.Ytdlp==nil、!Enabled()、非单 URI、
+// 不在视频站白名单——四种情形在首行就返回 false，连一次文件探测都不会发生，
+// 更不会起进程、不会改 TaskOpts、不会影响 prepareAdd/quota 的既有判定顺序。
+//
+// handled=true 时本方法已接管整个请求：返回 ok(首个 gid) 或错误应答。
+func (s *Server) tryYtdlp(id json.RawMessage, uris []string, dir, out, conflict string, topts scheduler.TaskOpts) (*jsonRpcResponse, bool) {
+	if s.Ytdlp == nil || !s.Ytdlp.Enabled() || len(uris) != 1 || !ytdlp.Match(uris[0]) {
+		return nil, false
+	}
+	medias, handled, err := s.Ytdlp.Resolve(context.Background(), uris[0])
+	if !handled {
+		return nil, false
+	}
+	if err != nil {
+		return failWithData(id, -1, "yt-dlp 解析失败: "+err.Error(), nil), true
+	}
+	if len(medias) == 0 {
+		return failWithData(id, -1, "yt-dlp 未返回可下载资源", nil), true
+	}
+	// 配额口径：桥接在 quotaCheck 之前接管，因此这里用解析出的**直链**补做一次
+	// 配额/水位检查——否则「先加视频页 URL 再解析」会绕过网关配额。
+	// QuotaBytes<=0（桌面默认）= 立即返回 nil，零网络开销、零行为差异。
+	targets := make([]string, 0, len(medias))
+	for _, m := range medias {
+		targets = append(targets, m.URL)
+	}
+	if qerr := s.quotaCheck(targets, mergeHeaders(topts.Header, medias[0].Headers)); qerr != nil {
+		return failWithData(id, -32001, qerr.Error(), nil), true
+	}
+	firstID := ""
+	for _, m := range medias {
+		u := []string{m.URL}
+		name := ytdlp.SafeName(m.Title, m.Ext)
+		// 请求显式给了 out 且只解析出 1 条 → 尊重显式文件名（多条时无法一一对应，
+		// 统一用解析出的标题名，避免 N 条任务抢同一个文件名互相 rename）。
+		if len(medias) == 1 && strings.TrimSpace(out) != "" {
+			name = out
+		}
+		opts := topts
+		opts.Header = mergeHeaders(topts.Header, m.Headers) // 请求显式头优先
+		finalOut, isHLS, conflictResp := s.prepareAdd(id, u, dir, name, conflict, opts.Header)
+		if conflictResp != nil {
+			return conflictResp, true
+		}
+		var t *scheduler.Task
+		var aerr error
+		if isHLS || hls.IsM3U8URI(m.URL) {
+			// 直链是 HLS 清单（后缀或 Content-Type 探测命中）→ 走 HLS 引擎
+			t, aerr = s.sched.AddHLSOpts(u, dir, finalOut, opts)
+		} else {
+			t, aerr = s.sched.AddURIOpts(u, dir, finalOut, opts)
+		}
+		if aerr != nil {
+			return failWithData(id, -1, aerr.Error(), nil), true
+		}
+		s.sched.Start(t.ID)
+		if firstID == "" {
+			firstID = t.ID
+		}
+	}
+	return ok(id, firstID), true
 }
 
 // prepareAdd 任务创建前置处理（R-20261205-009 契约A + R-20261205-007）：
@@ -1127,6 +1413,40 @@ func uniquePath(path string) string {
 	return fmt.Sprintf("%s (%d)%s", base, time.Now().UnixNano(), ext)
 }
 
+// btFileItems 把 BT 会话的文件表投影为详情面板条目（BTFRAGSEL-20261211）。
+//
+// 字段契约（前端勾选依赖，改名即破坏协议）：
+//
+//	index     文件索引（0 起，稳定；回传 xdownload.selectFiles 的 indices 元素）
+//	path      种子内相对路径（'/' 分隔，含种子名）
+//	length    文件字节数（字符串，与 aria2 数值字段同口径）
+//	completed 已完成字节（字符串，同上）
+//	selected  当前是否下载（引擎文件优先级：高/普通 = true，none = false）
+//
+// selected 取引擎真值：selectFiles 写入后调度层会立即调用引擎重排优先级，
+// 因此详情面板读到的勾选态与磁盘上的选择集合一致（重启恢复后同样由
+// runBTTask 在元数据就绪时应用后一致）。
+//
+// 元数据未就绪（磁力还在找 info）时会话文件表为空 → 返回空列表，不伪造条目：
+// 文件路径只能来自元数据。此前的勾选集合由详情顶层 selectedFiles 承载
+// （nil = 全选），前端可先用它渲染"待选清单"，拿到元数据后再渲染真实文件表。
+func btFileItems(session *bt.Torrent) []map[string]any {
+	files := []map[string]any{}
+	if session == nil {
+		return files
+	}
+	for _, f := range session.Files() {
+		files = append(files, map[string]any{
+			"index":     f.Index,
+			"path":      f.Path,
+			"length":    fmt.Sprint(f.Length),
+			"completed": fmt.Sprint(f.Completed),
+			"selected":  f.Selected,
+		})
+	}
+	return files
+}
+
 // taskDetail 汇总单任务详情（R-20261129-002）：链接、目录、时间统计、
 // BT 做种/Peer/文件列表、HTTP 分片概况。只读，不改任务状态。
 func taskDetail(t *scheduler.Task) map[string]any {
@@ -1159,6 +1479,12 @@ func taskDetail(t *scheduler.Task) map[string]any {
 		"remaining":       fmt.Sprint(remaining),
 		"eta":             fmt.Sprint(eta),
 		"isBT":            isBT,
+		// R-20261205-017：任务级代理透出（编辑弹窗预填；空串 = 走全局 net.proxy）
+		"proxy": t.Proxy,
+		// BTFRAGSEL-20261211：任务级文件选择集合（nil → JSON null = 全选；
+		// [0,2] = 只下这两个文件）。元数据未就绪、bt.files 还空的时候，
+		// 前端靠这个字段回显"上次勾了哪几个"，不必等元数据。
+		"selectedFiles": t.SelectedFilesSnapshot(),
 	}
 	// GD-07（R-20261205-011）数据源暴露：完成校验后的本地指纹（前端校验粘贴对比
 	// 按 d.sha256 → d.integrity.sha256 兜底链读取，beta-1 实测此前字段缺失）。
@@ -1174,15 +1500,11 @@ func taskDetail(t *scheduler.Task) map[string]any {
 		if session := t.BTSession(); session != nil {
 			seeds, peers := session.PeerStats()
 			bt := map[string]any{"seeds": seeds, "peers": peers}
-			files := []map[string]any{}
-			for _, f := range session.T.Files() {
-				files = append(files, map[string]any{
-					"path":      f.Path(),
-					"length":    fmt.Sprint(f.Length()),
-					"completed": fmt.Sprint(f.BytesCompleted()),
-				})
-			}
-			bt["files"] = files
+			// BTFRAGSEL-20261211：文件列表带 index/selected（手机版 §6.3 勾选）。
+			// index 是前端回传 xdownload.selectFiles.indices 的唯一标识；
+			// selected 取引擎当前文件优先级（高/普通=选中，none=未选）——
+			// 这是权威真值：调度器的 SelectedFiles 写入后引擎立即重排，两者同步。
+			bt["files"] = btFileItems(session)
 			out["bt"] = bt
 		}
 	}

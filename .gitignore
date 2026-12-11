@@ -48,3 +48,9 @@ pre-merge-backup-*/
 # 构建中间产物（MOBUI-20261210）
 .tmp-gw/
 .tmp/
+
+# 本地 E2E 夹具（含 rpc.token/浏览器 profile，禁止入库）
+.tmp-e2e/
+
+# 本地测试暂存（临时脚本/日志，禁止入库）
+.tmp-test/

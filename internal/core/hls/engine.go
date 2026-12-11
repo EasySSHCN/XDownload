@@ -33,10 +33,10 @@ type engine struct {
 	workCh   chan int     // 分片索引派发队列
 
 	mu          sync.Mutex
-	segs        []*Segment // 全量已知分段（直播运行中追加）
+	segs        []*Segment   // 全量已知分段（直播运行中追加）
 	expectedEnd atomic.Int64 // 已知最大 SeqNo + 1（writer 拼接进度基准；派发/拼接并发读写）
-	final       bool       // 清单封口（VOD / ENDLIST / 达直播上限）
-	replayed    int64      // 重放恢复覆盖到的 SeqNo（派发时跳过 ≤ 它的分片）
+	final       bool         // 清单封口（VOD / ENDLIST / 达直播上限）
+	replayed    int64        // 重放恢复覆盖到的 SeqNo（派发时跳过 ≤ 它的分片）
 	// bytesTotalExpected = 已获知尺寸分片的字节累计（R-20261207-012 终版口径）。
 	// 分片尺寸一经获知（dispatch 实测尺寸 / EXT-X-BYTERANGE 区间长度 / 清单
 	// 声明长度）即恒在账、永不结转：bytesTotal 单调不减且终态收敛于拼接总长，
@@ -125,9 +125,15 @@ func (e *engine) run(ctx context.Context, root, dst string) error {
 	runCtx, cancel := context.WithCancel(ctx)
 	defer cancel()
 
-	media, err := e.loadMedia(runCtx, root)
-	if err != nil {
-		return err
+	var media *Media
+	if e.opt.FirstPlaylist != nil {
+		media = e.opt.FirstPlaylist
+	} else {
+		var lerr error
+		media, lerr = e.loadMedia(runCtx, root)
+		if lerr != nil {
+			return lerr
+		}
 	}
 	if !media.Live && len(media.Segments) == 0 {
 		return fmt.Errorf("invalid m3u8: no segments")
@@ -275,7 +281,7 @@ func (e *engine) run(ctx context.Context, root, dst string) error {
 		case <-runCtx.Done():
 			close(e.workCh)
 			wg.Wait()
-			writerWG.Wait() // 等 writer 停写再返回（句柄关闭/恢复重跑安全）
+			writerWG.Wait()  // 等 writer 停写再返回（句柄关闭/恢复重跑安全）
 			return ctx.Err() // 外层暂停/关停（状态保留，分片临时文件保留）
 		case <-time.After(reload):
 		}
@@ -599,15 +605,18 @@ func (e *engine) replayAndInit(ctx context.Context, out *os.File, media *Media, 
 
 // readFileRetry 读取临时分片，容忍 Windows Defender/索引器对新建文件的短暂
 // 共享锁（sharing violation 瞬态冲突）：20ms 间隔重试 10 次后放弃。
+// readFileRetry / renameRetry：Windows 上 .done 刚落地时可能被杀软实时扫描或
+// 上一轮句柄短暂占用，200ms 窗口在高负载/并发测试下不够 → 提到 ~1s（20×50ms）。
+// 仅影响暂停-恢复路径的瞬态重试，不影响成功路径时延（首次即成功不 sleep）。
 func readFileRetry(p string) ([]byte, error) {
 	var b []byte
 	var err error
-	for i := 0; i < 10; i++ {
+	for i := 0; i < 20; i++ {
 		b, err = os.ReadFile(p)
 		if err == nil {
 			return b, nil
 		}
-		time.Sleep(20 * time.Millisecond)
+		time.Sleep(50 * time.Millisecond)
 	}
 	return nil, err
 }
@@ -615,11 +624,11 @@ func readFileRetry(p string) ([]byte, error) {
 // renameRetry 同口径容忍 .part → .done 原子改名阶段的瞬态共享锁。
 func renameRetry(from, to string) error {
 	var err error
-	for i := 0; i < 10; i++ {
+	for i := 0; i < 20; i++ {
 		if err = os.Rename(from, to); err == nil {
 			return nil
 		}
-		time.Sleep(20 * time.Millisecond)
+		time.Sleep(50 * time.Millisecond)
 	}
 	return err
 }
@@ -720,7 +729,7 @@ func sliceRange(b []byte, rangeHdr string) []byte {
 // ---- AES-128-CBC ----
 
 // decryptCBC AES-128-CBC 解密；密文长度非块对齐时解密对齐前缀、尾部原样保留
-//（截断分片容错）；PKCS7 去填充容错（末块非合法填充则不剥——TS 分片常无填充）。
+// （截断分片容错）；PKCS7 去填充容错（末块非合法填充则不剥——TS 分片常无填充）。
 func decryptCBC(data, key, iv []byte) ([]byte, error) {
 	if len(key) != 16 {
 		return nil, fmt.Errorf("bad AES-128 key length %d", len(key))

@@ -38,6 +38,7 @@ import (
 	"github.com/xdownload/xdownload/internal/uriutil"
 	"github.com/xdownload/xdownload/internal/webhook"
 	"github.com/xdownload/xdownload/internal/webui"
+	"github.com/xdownload/xdownload/internal/ytdlp"
 )
 
 var version = "v1.3.1"
@@ -270,6 +271,7 @@ func mainRun() {
 	// URL 空判零行为（Notify 的 POST 段自身 no-op），按 URL!="" 门控会让"只配
 	// on_success_cmd/on_error_cmd 不配 URL"的下载后脚本永不执行。
 	sched.SetNotifier(webhook.New(cfg.Webhook))
+	sched.SetHLSConfig(cfg.HLS) // R-20261205-015 ②：HLS 直播录制开关/上限（默认录制开、30 分钟）
 	// BT/磁力子系统（桌面模式启用；失败不阻断 HTTP 引擎）
 	btDataDir := dataDir
 	if cacheDir != "" {
@@ -352,6 +354,21 @@ func mainRun() {
 		sched.DirOverride = *dir
 	}
 	rpcSrv := rpc.New(sched, token)
+	// R-20261205-015：视频站解析桥接（外部 yt-dlp 进程）。
+	// Opts 回调每次重新读 cfg（SaveConfig 后 *cfg 已更新）→ 设置页保存的
+	// enabled/binary/format/playlist/超时立即生效，无需热更代码或重启引擎；
+	// enabled=false（出厂默认）时 rpc.tryYtdlp 首行即返回 handled=false，零行为差异。
+	rpcSrv.Ytdlp = ytdlp.New(dataDir, func() ytdlp.Options {
+		return ytdlp.Options{
+			Enabled:          cfg.Ytdlp.Enabled,
+			Binary:           cfg.Ytdlp.Binary,
+			Format:           cfg.Ytdlp.Format,
+			Playlist:         cfg.Ytdlp.Playlist,
+			MaxPlaylistItems: cfg.Ytdlp.MaxPlaylistItems,
+			TimeoutSec:       cfg.Ytdlp.TimeoutSec,
+			DownloadURL:      cfg.Ytdlp.DownloadURL,
+		}
+	}, func(f string, a ...any) { logf(f, a...) })
 	// AUTH-READ-20261202：显式传入 --rpc-token（桌面壳/Android 壳/网关部署）时，
 	// 读接口与 /ui/ 静态页同样要求 token；桌面壳 WebUI URL 本就带 ?token=
 	// （desktop/src-tauri/src/main.rs:110），行为不变。仅隐式自动生成 token
@@ -952,6 +969,7 @@ func mainRun() {
 		sched.SetIndexHub(indexhub.New(cfg.IndexHub.Endpoint))
 		// R-20261207-008 ③：webhook 配置热更（无条件注入，与启动路径同配方）
 		sched.SetNotifier(webhook.New(cfg.Webhook))
+		sched.SetHLSConfig(cfg.HLS) // R-20261205-015 ②：HLS 直播录制开关/上限（默认录制开、30 分钟）
 		// SEEDCTL-20261205：做种开关 + 做种期上行总带宽热更
 		sched.SetSeedEnabled(cfg.BT.SeedEnabled)
 		if btMgr != nil {

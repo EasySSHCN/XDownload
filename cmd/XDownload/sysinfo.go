@@ -84,7 +84,7 @@ func sysInfoFields(version string) map[string]string {
 		"软件版本":   strings.TrimPrefix(version, "v"),
 		"操作系统":   osLabel(),
 		"系统架构":   arch,
-		"系统语言代码": sysFields["系统语言代码"],
+		"系统语言代码": localeCode(),
 		"客户端类型":  clientKind(),
 	}
 	for _, k := range []string{"CPU", "内存", "磁盘容量", "显卡", "操作系统"} {
@@ -93,6 +93,19 @@ func sysInfoFields(version string) map[string]string {
 		}
 	}
 	return f
+}
+
+// localeCode 返回上报用系统语言代码：优先 CIM 查询结果，失败/为空时回退
+// 原生 GetUserDefaultLocaleName（Windows）/ LANG 环境变量（其它平台）——
+// 设备信息采集不得因 PowerShell 被策略拦截或超时而缺失「系统语言代码」。
+func localeCode() string {
+	if v := strings.TrimSpace(sysFields["系统语言代码"]); v != "" {
+		return v
+	}
+	if v := strings.TrimSpace(sysutil.LocaleName()); v != "" {
+		return v
+	}
+	return ""
 }
 
 // osLabel 上报用操作系统名；Windows 上报值仍为 "Windows"（随后被 PowerShell CIM

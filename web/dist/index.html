@@ -62,7 +62,7 @@ try {
 <div id="titlebar">
   <span class="tb-icon" data-tauri-drag-region><img src="icon.png" width="22" height="22" alt="XDownload" style="display:block" draggable="false"></span>
   <span class="tb-title" data-tauri-drag-region>XDownload</span>
-  <span class="brand-ver" id="brand-ver" data-tauri-drag-region title="当前版本">v1.4.10</span>
+  <span class="brand-ver" id="brand-ver" data-tauri-drag-region title="当前版本">v1.4.14</span>
   <span class="tb-spacer" data-tauri-drag-region></span>
   <div class="tb-controls">
     <button id="tb-min" title="最小化"><svg width="11" height="11" viewBox="0 0 11 11" aria-hidden="true" style="display:block"><line x1="1" y1="5.5" x2="10" y2="5.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button>
@@ -248,6 +248,19 @@ try {
         <h2>完整性校验</h2>
         <div class="srow"><div><div class="fl">整文件 SHA-256 校验</div><div class="fh">下载完成后后台校验，不阻塞界面；强 ETag 直接复用</div></div><button class="switch" data-cfg="download.verify_sha256" role="switch"></button></div>
         <div class="srow"><div><div class="fl">4MB 分块校验与坏块重拉</div><div class="fh">检出损坏块后仅重拉对应分片（BCID）</div></div><button class="switch" data-cfg="download.verify_blocks" role="switch"></button></div>
+        <!-- R-20261205-015：视频站解析（yt-dlp）。结构与本节既有分组一致（裸 h2 + .srow），
+             故移动端 buildSet 的「按 h2 切分组卡片」逻辑会把它切成独立卡片，无需改移动层。
+             控件全部走 data-cfg 点路径（ytdlp.*），保存复用既有 saveSetting/fillSettings，不另写保存代码。
+             状态行/按钮额外带 class（ytdlp-status / ytdlp-install）：移动端克隆会剥离 id，
+             故状态按 class 全量重刷、按钮走 document 级点击委托（见 app.js R-20261205-015 区块）。 -->
+        <h2>视频站解析（yt-dlp）</h2>
+        <div class="srow"><div><div class="fl">启用视频站解析</div><div class="fh">命中 YouTube/B站等视频站链接时，调用外部 yt-dlp.exe 解析直链/播放列表后再交给分段引擎</div></div><button class="switch" data-cfg="ytdlp.enabled" role="switch"></button></div>
+        <div class="srow"><div><div class="fl">格式选择表达式</div><div class="fh">yt-dlp -f 表达式；b = 最佳单文件</div></div><input type="text" data-cfg="ytdlp.format" placeholder="b"></div>
+        <div class="srow"><div><div class="fl">解析播放列表</div><div class="fh">开启后按条数上限（下方可调，1-50）批量入队</div></div><button class="switch" data-cfg="ytdlp.playlist" role="switch"></button></div>
+        <div class="srow"><div><div class="fl">播放列表最多条目数</div><div class="fh">单个链接最多解析条目数，默认 10</div></div><input type="number" data-cfg="ytdlp.max_playlist_items" min="1" max="50" step="1" style="max-width:96px;"></div>
+        <div class="srow"><div><div class="fl">HLS 直播录制</div><div class="fh">m3u8 直播流（无 ENDLIST）自动录制为 .ts；点播不受影响</div></div><button class="switch" data-cfg="hls.live_record" role="switch"></button></div>
+        <div class="srow"><div><div class="fl">直播录制上限 (分钟)</div><div class="fh">达上限自动截断收尾（默认 30）</div></div><input type="number" data-cfg="hls.live_max_minutes" min="1" max="720"></div>
+        <div class="srow"><div><div class="fl">解析状态</div><span id="ytdlp-status" class="ytdlp-status" style="display:block;margin-top:2px;font-size:12px;color:var(--m);">检测中…</span></div><button type="button" class="mini ytdlp-install" id="ytdlp-install">下载 yt-dlp.exe</button></div>
       </section>
 
       <section id="sec-bt" class="ssection hidden">
@@ -266,6 +279,7 @@ try {
         <h2>代理</h2>
         <div class="srow"><div><div class="fl">HTTP 代理</div><div class="fh">如 http://127.0.0.1:7890，留空直连</div></div><input type="text" data-cfg="net.proxy"></div>
         <h2>安全</h2>
+        <div class="srow"><div><div class="fl">HTTP/3（QUIC）</div><div class="fh">按 Alt-Svc 自动协商；UDP 受限环境自动回退（默认关）</div></div><button class="switch" data-cfg="net.http3" role="switch"></button></div>
         <div class="srow"><div><div class="fl">TLS 证书校验</div><div class="fh">关闭后下载不再校验服务器证书（不推荐）</div></div><button class="switch" data-cfg="net.verify_tls" role="switch"></button></div>
         <!-- R-20261205-008：镜像加速（GD-04）。仅 GitHub / HuggingFace 域命中下载生效，
              其余下载零影响；镜像列表留空使用引擎内置默认列表。列表为字符串数组，
@@ -296,7 +310,7 @@ try {
 
       <section id="sec-about" class="ssection hidden">
         <h2>关于</h2>
-        <div class="srow"><div><div class="fl">版本</div></div><span id="about-ver">v1.4.10</span></div>
+        <div class="srow"><div><div class="fl">版本</div></div><span id="about-ver">v1.4.14</span></div>
         <div class="srow"><div><div class="fl">许可证</div></div><span>MIT License</span></div>
         <div class="srow"><div><div class="fl">官网</div></div><span><a href="https://xdownload.cn/" style="color:var(--p);">XDownload.CN</a></span></div>
         <div class="srow"><div><div class="fl">反馈</div></div><span>页脚「意见反馈」或 <a href="#" id="about-fb" style="color:var(--p);">意见反馈</a></span></div>
@@ -367,7 +381,22 @@ try {
 <div id="ctx-menu" class="ctx-menu" hidden>
   <div class="ctx-item" data-act="open-file">打开文件</div>
   <div class="ctx-item" data-act="open-dir">打开下载目录</div>
+  <div class="ctx-item" data-act="edit">编辑任务（链接/请求头/代理）</div>
 </div>
+
+<dialog id="dlg-edit" class="edit-dialog">
+  <h3 data-i18n="task.edit.title">编辑任务</h3>
+  <label class="fb-label" data-i18n="task.edit.urls">下载链接（每行一个）</label>
+  <textarea id="edit-urls" rows="3" spellcheck="false"></textarea>
+  <label class="fb-label" data-i18n="task.edit.header">请求头</label>
+  <textarea id="edit-header" rows="2" spellcheck="false" data-i18n-ph="task.edit.header_ph"></textarea>
+  <label class="fb-label" data-i18n="task.edit.proxy">代理</label>
+  <input id="edit-proxy" type="text" data-i18n-ph="task.edit.proxy_ph">
+  <label class="edit-check"><input id="edit-proxy-clear" type="checkbox"> <span data-i18n="task.edit.proxy_clear">清除任务级代理（回落全局）</span></label>
+  <p class="edit-hint" data-i18n="task.edit.hint">留空项保持原值；换源需与原文件同尺寸/同 ETag 才能续传。</p>
+  <div class="dlg-actions"><button type="button" id="edit-cancel" data-i18n="task.cancel">取消</button>
+    <button type="button" class="primary" id="edit-save" data-i18n="task.edit.save">保存</button></div>
+</dialog>
 
 <!-- 意见反馈（EasySSH 同构） -->
 <dialog id="dlg-fb" class="fb-dialog">
@@ -402,7 +431,7 @@ try {
   <span id="tip" data-i18n="misc.tip">就绪</span>
   <span class="spacer"></span>
   <a id="fbLink" href="#" data-i18n="misc.feedback" style="color:var(--m);margin-right:10px;">意见反馈</a>
-  <span id="ver">XDownload v1.4.10 · © 2026 XDownload Contributors · MIT License</span>
+  <span id="ver">XDownload v1.4.14 · © 2026 XDownload Contributors · MIT License</span>
 </footer>
 
 <script src="app.js?v=1.4.10.20261210182236"></script>

@@ -1,4 +1,4 @@
-/* XDownload WebUI 鈥?theme tokens only (design 搂3.7) */
+/* XDownload WebUI — theme tokens only (design §3.7) */
 :root, :root[data-theme=light] {
   --xd-primary: #8b5cf6;
   --xd-accent: #22c55e;
@@ -10,7 +10,7 @@
   --xd-density: 1;
   /* 组件语义色（浅色） */
   --bd-soft: rgba(0,0,0,.08);
-  --xd-row-divider: rgba(0,0,0,.14);`r`n  --xd-row-divider: rgba(0,0,0,.14);
+  --xd-row-divider: rgba(0,0,0,.14);
   --bd: rgba(0,0,0,.18);
   --hover: rgba(0,0,0,.06);
   --active-bg: rgba(37,99,235,.14);
@@ -89,7 +89,7 @@ dialog textarea { width: 100%; }
 dialog label { display: flex; gap: 8px; margin: 10px 0; align-items: center; }
 .dlg-actions { display: flex; justify-content: flex-end; gap: 8px; }
 .mini { padding: 2px 8px; font-size: 12px; }
-/* ---- 璁剧疆瑙嗗浘锛圗asySSH 鍚屾瀯锛?---- */
+/* ---- 设置视图（EasySSH 同构） ---- */
 /* ---- 全局隐藏（最高优先级） ---- */
 .hidden { display: none !important; }
 
@@ -117,7 +117,7 @@ dialog label { display: flex; gap: 8px; margin: 10px 0; align-items: center; }
 .srow .fl { font-size: 14px; }
 .srow .fh { font-size: 12px; color: var(--m); margin-top: 2px; }
 .srow input, .srow select { max-width: 560px; width: 100%; box-sizing: border-box; }
-/* 寮€鍏?*/
+/* 开关 */
 /* 滑块开关：关 = 石板灰轨道 + 白点在左；开 = 实心绿轨道 + 白点在右（双主题高对比） */
 .switch { width: 52px; height: 28px; border-radius: 14px; background: #4b5563; border: 2px solid #1f2937; position: relative; cursor: pointer; flex-shrink: 0; padding: 0; }
 .switch[aria-checked="true"] { background: #16a34a; border-color: #0b5d28; }
@@ -714,6 +714,9 @@ html body.xd-mobile {
   --m-err-bg: #c53030;            /* 白字按钮底色（对比度 4.96:1） */
   --m-ok-text: #15803d;
   --m-grad: linear-gradient(135deg, #8b5cf6, #22c55e);
+  /* MOBUI-P2-20261211（§4.2）：补齐两枚扩展 token（原为内联硬编码，值不变） */
+  --m-card-radius: 12px;
+  --m-nav-h: 56px;
 }
 html[data-theme=dark] body.xd-mobile {
   --m-primary-press: #a78bfa;
@@ -796,7 +799,7 @@ body.xd-mobile .m-metered-t { flex: 1 1 auto; min-width: 0; word-break: keep-all
 /* ---- 3) 底部导航（任务 / 中央新建 FAB / 我的；56px + 安全区） ---- */
 body.xd-mobile .m-nav {
   flex: 0 0 auto; position: relative; z-index: 20; display: grid; grid-template-columns: 1fr 76px 1fr;
-  align-items: center; height: calc(56px + var(--m-safe-bottom)); padding-bottom: var(--m-safe-bottom);
+  align-items: center; height: calc(var(--m-nav-h, 56px) + var(--m-safe-bottom)); padding-bottom: var(--m-safe-bottom);
   background: var(--xd-surface); border-top: 1px solid var(--bd-soft);
 }
 body.xd-mobile .m-navbtn {
@@ -887,7 +890,7 @@ body.xd-mobile .m-empty > .m-brand-logo { width: 64px; height: 64px; flex: 0 0 a
 
 /* ---- 9) 任务卡片流（进度环品牌渐变描边 + 底部细进度条；等待灰环 / 失败红环 / 完成绿勾环） ---- */
 body.xd-mobile .m-cards { display: flex; flex-direction: column; gap: 10px; padding: 10px 12px 0; }
-body.xd-mobile .m-cardwrap { position: relative; flex: 0 0 auto; border-radius: 12px; overflow: hidden; }
+body.xd-mobile .m-cardwrap { position: relative; flex: 0 0 auto; border-radius: var(--m-card-radius, 12px); overflow: hidden; }
 body.xd-mobile .m-cardacts { position: absolute; top: 0; right: 0; bottom: 0; display: flex; }
 body.xd-mobile .m-act { width: 72px; min-height: 56px; padding: 0; border: none; border-radius: 0; color: #fff; font-size: 13px; font-weight: 600; white-space: nowrap; word-break: keep-all; }
 body.xd-mobile .m-act-a { background: var(--xd-primary); }
@@ -895,7 +898,7 @@ body.xd-mobile .m-act-a:active { background: var(--m-primary-press); }
 body.xd-mobile .m-act-del { background: var(--m-err-bg); }
 body.xd-mobile .m-card {
   position: relative; z-index: 1; display: flex; align-items: center; gap: 12px; min-height: 76px; padding: 12px;
-  background: var(--xd-surface); border: 1px solid var(--bd-soft); border-radius: 12px;
+  background: var(--xd-surface); border: 1px solid var(--bd-soft); border-radius: var(--m-card-radius, 12px);
   transform: translateX(0); transition: transform .22s ease-out, background .15s;
   touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; cursor: pointer;
 }
@@ -942,6 +945,14 @@ body.xd-mobile .m-card.st-complete .m-cbar i { background: var(--xd-accent); }
 body.xd-mobile .m-cerr { display: none; font-size: 12px; line-height: 1.5; color: var(--m-err-text); white-space: normal; word-break: break-all; overflow-wrap: anywhere; }
 body.xd-mobile .m-card.has-err .m-cerr { display: block; }
 body.xd-mobile .m-copen { flex: 0 0 auto; min-height: 44px; padding: 0 14px; border: 1px solid var(--bd); border-radius: 22px; background: transparent; color: var(--m-primary-text); font-size: 13px; font-weight: 600; }
+/* MOBUI-P2-20261211（§6.2 卡片 ⋮ 菜单）：44dp 触控目标，文案走 m.menu.* 词条 */
+body.xd-mobile .m-cmenu {
+  flex: 0 0 44px; width: 44px; height: 44px; min-height: 44px; padding: 0; border: none; border-radius: 50%;
+  background: transparent; color: var(--xd-muted); font-size: 20px; line-height: 1;
+  display: inline-flex; align-items: center; justify-content: center; align-self: center;
+}
+body.xd-mobile .m-cmenu:active { background: var(--hover); }
+body.xd-mobile .m-opt-danger { color: var(--m-err-text); }
 
 /* ---- 10) 「我的」：升级横幅 + 分组列表 ---- */
 body.xd-mobile .m-list { margin: 12px; border: 1px solid var(--bd-soft); border-radius: 12px; background: var(--xd-surface); overflow: hidden; }
@@ -1030,6 +1041,16 @@ body.xd-mobile .m-upd-bar { height: 6px; border-radius: 4px; background: var(--m
 body.xd-mobile .m-upd-bar i { display: block; height: 100%; width: 0; border-radius: 4px; background: var(--xd-accent); transition: width .25s ease; }
 body.xd-mobile .m-upd-txt { margin-top: 4px; font-size: 12px; color: var(--xd-muted); word-break: break-all; overflow-wrap: anywhere; }
 body.xd-mobile .m-notes { margin: 0 0 12px; padding: 10px 12px; border: 1px solid var(--bd-soft); border-radius: 10px; background: var(--xd-surface); color: var(--xd-muted); font-size: 13px; }
+/* MOBUI-P2-20261211（R-20261205-017 编辑 sheet）：输入控件与底部双按钮 */
+body.xd-mobile .m-input {
+  width: 100%; box-sizing: border-box; min-height: 44px; padding: 10px 12px; border: 1px solid var(--bd);
+  border-radius: 10px; background: var(--xd-surface); color: var(--xd-text); font-size: 15px;
+}
+body.xd-mobile textarea.m-input { min-height: 72px; resize: vertical; line-height: 1.5; word-break: break-all; }
+body.xd-mobile .m-field-l { display: block; margin: 10px 2px 4px; font-size: 13px; color: var(--xd-muted); }
+body.xd-mobile .m-check { display:flex; align-items:center; gap:8px; min-height:44px; margin:6px 2px 0; font-size:14px; color:var(--xd-text); }
+body.xd-mobile .m-check input { width:20px; height:20px; }
+body.xd-mobile .m-edit-acts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
 
 /* ---- 13) 任务详情全屏页：大进度环 / 速度曲线 / 信息组 / 文件 / 分片 / 连接 ---- */
 body.xd-mobile .m-hero { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 18px 16px 8px; }
@@ -1124,6 +1145,12 @@ body.xd-mobile .m-handle { width: 36px; height: 4px; margin: 2px auto 8px; borde
 body.xd-mobile .m-clip { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 44px; margin: 0 0 8px; padding: 0 12px; border: 1px dashed rgba(139,92,246,.55); border-radius: 10px; background: var(--m-primary-soft); color: var(--m-primary-text); font-size: 13px; text-align: left; }
 body.xd-mobile .m-clip svg { flex: 0 0 18px; width: 18px; height: 18px; }
 body.xd-mobile .m-clip-t { flex: 1 1 auto; min-width: 0; }
+/* MOBUI-F1F6-20261211（方案 §7 F6 / §6.4）：剪贴板智能提示条——实线主色边（区别于「从剪贴板粘贴」的虚线按钮），
+   左侧链接文案单行省略（长 magnet/URL 不撑破 sheet），右侧「填入」为实心胶囊按钮 */
+body.xd-mobile .m-cliphint { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 44px; margin: 0 0 8px; padding: 0 12px; border: 1px solid var(--xd-primary); border-radius: 10px; background: var(--m-primary-soft); color: var(--m-primary-text); font-size: 13px; text-align: left; }
+body.xd-mobile .m-cliphint svg { flex: 0 0 18px; width: 18px; height: 18px; }
+body.xd-mobile .m-cliphint-t { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+body.xd-mobile .m-cliphint-b { flex: 0 0 auto; padding: 5px 12px; border-radius: 999px; background: var(--xd-primary); color: #fff; font-size: 12px; font-weight: 600; white-space: nowrap; }
 body.xd-mobile .m-field { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 44px; margin: 10px 0 2px; font-size: 14px; }
 body.xd-mobile .m-field > span { flex: 1 1 auto; min-width: 0; }
 body.xd-mobile .m-field select { flex: 0 1 auto; min-width: 0; max-width: 58%; }
@@ -1150,3 +1177,10 @@ body.xd-mobile #toast { left: 12px; right: 12px; top: calc(12px + var(--m-safe-t
   body.xd-mobile .m-ptr.loading .m-ptr-ico { animation: none; }
 }
 /* ==== MOBUI-20261210 移动布局层样式结束（以上规则全部位于 body.xd-mobile 作用域） ==== */
+
+/* 桌面任务编辑对话框（R-20261205-017 补桌面入口） */
+.edit-dialog { width: min(620px, 92vw); border-radius: 12px; padding: 22px; }
+.edit-dialog textarea, .edit-dialog input[type=text] { width: 100%; box-sizing: border-box; padding: 8px 10px; font-size: 14px; background: var(--xd-surface); color: var(--xd-text); border: 1px solid var(--bd); border-radius: 6px; margin-bottom: 10px; font-family: inherit; }
+.edit-dialog textarea { resize: vertical; line-height: 1.5; word-break: break-all; }
+.edit-check { display: flex; align-items: center; gap: 8px; font-size: 14px; margin: 4px 0 8px; }
+.edit-hint { font-size: 12px; color: var(--xd-muted); margin: 4px 0 12px; line-height: 1.5; }

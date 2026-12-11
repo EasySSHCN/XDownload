@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="app_name">XDownload</string>
     <!-- Shell pages (loading / error) -->
     <string name="shell_starting">XDownload 엔진 시작 중…</string>
     <string name="shell_start_failed">엔진 시작 실패</string>
@@ -26,4 +27,13 @@
 
     <!-- F2 시스템 공유 -->
     <string name="share_no_link">공유된 내용에 다운로드 가능한 링크가 없습니다</string>
+
+    <!-- F5 부팅 시 자동 시작 (BootReceiver → DownloadForegroundService) -->
+    <string name="notif_boot_started">백그라운드 다운로드 서비스가 시작되었습니다 · 탭하여 열기</string>
+
+    <!-- F4 SAF 다운로드 폴더 선택 -->
+    <string name="saf_cancelled">디렉터리 선택이 취소되었습니다</string>
+    <string name="saf_map_failed_fmt">이 폴더를 쓰기 가능한 경로로 확인할 수 없습니다 (%1$s)</string>
+    <string name="saf_not_writable">이 폴더에는 여전히 쓸 수 없습니다. 다른 폴더를 선택하세요</string>
+    <string name="share_torrent_bad">토렌트 파일을 해석할 수 없습니다</string>
 </resources>

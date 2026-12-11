@@ -2,11 +2,21 @@ package hls
 
 import (
 	"encoding/hex"
+	"errors"
 	"fmt"
 	"net/url"
 	"strconv"
 	"strings"
 )
+
+// ErrUnsupportedDRM 清单声明了当前引擎不支持的加密方式（SAMPLE-AES / DRM）。
+// 解析期即拒绝：这类分片要按 NAL/AU 边界解包、且常伴 Widevine 级 DRM 信令，
+// 直拼产物不可解——宁可在解析期报错，也不产出坏文件。
+//
+// v1.4.12 遗留项：AES-128 已支持（engine.go 与直播录制均走同一 decryptCBC），
+// 本错误只覆盖 SAMPLE-AES 与非 AES-128 方法；错误文案保留「SAMPLE-AES 暂不支持」
+// 前缀（既有 VOD 测试与用户可读文案同源）。
+var ErrUnsupportedDRM = errors.New("SAMPLE-AES 暂不支持")
 
 // Variant is one entry of a master playlist (#EXT-X-STREAM-INF).
 type Variant struct {
@@ -56,7 +66,11 @@ type Media struct {
 	TargetDuration int
 	MediaSequence  int64
 	Live           bool
-	Segments       []*Segment
+	// EndList R-20261205-015 ②：清单显式声明了 #EXT-X-ENDLIST（点播已封口）。
+	// 与 Live 互为反义（Live = !EndList）：两个名字并存是因为 Live 是引擎
+	// 循环的判定量，EndList 是"清单已封口"的语义量，直播录制路径读 EndList。
+	EndList  bool
+	Segments []*Segment
 
 	// variantURL 清单来源 URL（直播循环重拉用；master 下钻后指向变体清单）。
 	variantURL string
@@ -155,6 +169,7 @@ func Parse(base *url.URL, data []byte) (*Master, *Media, error) {
 					media = &Media{Live: true}
 				}
 				media.Live = false
+				media.EndList = true
 			case "EXT-X-DISCONTINUITY":
 				pendingDisc = true
 			default:
@@ -281,8 +296,8 @@ func attrValue(attrs []string, key string) (string, bool) {
 }
 
 // parseKey 解析 #EXT-X-KEY 属性。METHOD=NONE → (nil, nil)；
-// METHOD=SAMPLE-AES → 明确不支持错误；AES-128 必须带 URI；
-// IV 可选十六进制（0x 前缀可省，16 字节）。
+// METHOD=SAMPLE-AES → ErrUnsupportedDRM（DRM 类，明确不支持）；AES-128 必须
+// 带 URI；IV 可选十六进制（0x 前缀可省，16 字节）。
 func parseKey(attrsStr string, base *url.URL) (*Key, error) {
 	attrs := splitAttrs(attrsStr)
 	method, _ := attrValue(attrs, "METHOD")
@@ -290,10 +305,11 @@ func parseKey(attrsStr string, base *url.URL) (*Key, error) {
 	case "NONE":
 		return nil, nil
 	case "SAMPLE-AES":
-		return nil, fmt.Errorf("SAMPLE-AES 暂不支持")
+		return nil, fmt.Errorf("%w（METHOD=SAMPLE-AES：分片按 NAL/AU 边界解包，直拼不可解）",
+			ErrUnsupportedDRM)
 	case "AES-128":
 	default:
-		return nil, fmt.Errorf("不支持的加密方式: %q", method)
+		return nil, fmt.Errorf("%w：不支持的加密方式 %q", ErrUnsupportedDRM, method)
 	}
 	uri, ok := attrValue(attrs, "URI")
 	if !ok || uri == "" {

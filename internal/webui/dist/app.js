@@ -945,7 +945,7 @@ function renderTasks(tasks) {
     rm.onclick = () => askDelete(tk);
     act.append(rm);
     tr.append(act);
-    tr.oncontextmenu = e => { e.preventDefault(); showCtx(e, tr.dataset.fullPath); };
+    tr.oncontextmenu = e => { e.preventDefault(); showCtx(e, tr.dataset.fullPath, tr.dataset.gid); };
     // DETAIL-20261129：点击行展开/收起详情（按钮点击除外），同时仅展开一个
     tr.addEventListener("click", e => {
       if (e.target.closest("button")) return;
@@ -1032,17 +1032,59 @@ async function refresh() {
 // ---- 右键菜单 ----
 const ctx = document.getElementById("ctx-menu");
 let ctxPath = "";
-function showCtx(e, fullPath) {
+let ctxGid = "";
+function showCtx(e, fullPath, gid) {
   ctxPath = fullPath;
+  ctxGid = gid || "";
+  // 编辑入口只对有 gid 的任务行有意义
+  const ed = ctx.querySelector('.ctx-item[data-act="edit"]');
+  if (ed) ed.hidden = !ctxGid;
   ctx.style.left = e.clientX + "px"; ctx.style.top = e.clientY + "px"; ctx.hidden = false;
 }
 document.addEventListener("click", () => ctx.hidden = true);
 ctx.addEventListener("click", e => {
   const act = e.target.dataset.act; ctx.hidden = true;
+  if (act === "edit") { if (ctxGid) openEditDialog(ctxGid); return; }
   if (!act || !ctxPath) return;
   const openArgs = act === "open-dir" ? [ctxPath, { mode: "dir" }] : [ctxPath];
   rpc("xdownload.openPath", openArgs).catch(e => alert("打开失败：" + e));
 });
+
+// ---- 桌面任务编辑（R-20261205-017 / REVIEW-FIX-20261211）：右键「编辑任务」 ----
+const dlgEdit = document.getElementById("dlg-edit");
+let editGid = "";
+function openEditDialog(gid) {
+  if (!dlgEdit || !gid) return;
+  editGid = gid;
+  const fill = d => {
+    const det = d || {};
+    if (det.isBT) { toast(t("task.edit.bt_unsupported")); return; }
+    document.getElementById("edit-urls").value = (det.uris && det.uris[0]) || "";
+    document.getElementById("edit-header").value = "";
+    document.getElementById("edit-proxy").value = det.proxy || "";
+    document.getElementById("edit-proxy-clear").checked = false;
+    if (!dlgEdit.open) dlgEdit.showModal();
+  };
+  Promise.resolve(rpc("xdownload.getTaskDetail", [gid])).then(fill, () => fill(null));
+}
+document.getElementById("edit-cancel").onclick = () => dlgEdit.close();
+document.getElementById("edit-save").onclick = () => {
+  const urls = document.getElementById("edit-urls").value.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+  const htxt = document.getElementById("edit-header").value.trim();
+  const proxy = document.getElementById("edit-proxy").value.trim();
+  const clear = document.getElementById("edit-proxy-clear").checked;
+  const payload = { gid: editGid };
+  if (urls.length) payload.urls = urls;
+  if (htxt) {
+    const h = {};
+    htxt.split(/\r?\n/).forEach(line => { const i = line.indexOf(":"); if (i > 0) { const k = line.slice(0, i).trim(); if (k) h[k] = line.slice(i + 1).trim(); } });
+    if (Object.keys(h).length) payload.header = h;
+  }
+  if (clear) payload.proxy = ""; else if (proxy) payload.proxy = proxy;
+  rpc("xdownload.updateTask", [payload]).then(() => {
+    dlgEdit.close(); toast(t("task.edit.ok")); refresh();
+  }, e => alert(t("task.edit.fail") + ((e && e.message) || e)));
+};
 
 // ---- 删除任务（三选确认） ----
 const dlgDel = document.getElementById("dlg-del");
@@ -1283,6 +1325,8 @@ async function submitAdd(uris, dir, conflictOpt) {
     const gid = await rpc("xdownload.addUri", [payload]);
     if (gid) { try { localStorage.setItem("addts_" + gid, String(Date.now())); } catch (e) {} }
     dlg.close(); document.getElementById("urls").value = ""; refresh();
+    // P1-4：计费网络下新建的任务同样受「仅 WiFi」策略约束（否则新任务照旧跑满流量）。
+    if (meteredOn && wifiOnlyOn()) applyWifiOnlyPause();
   } catch (err) {
     const msg = String(err && err.message || err);
     if (err && Number(err.code) === -32001 && err.data && err.data.code === "file-exists") {
@@ -1336,7 +1380,15 @@ document.getElementById("form-new").onsubmit = async e => {
   const dir = document.getElementById("dir").value.trim();
   if (!uris.length) return;
   // MOBUI-20261210：移动端新建 sheet 的「同名冲突时」选择（桌面断点恒为 null = 跟随设置，行为不变）
-  await submitAdd(uris, dir, M.newConflictOpt());
+  // MOBUI-P2-20261211：新增「取消本次添加」项——选中即放弃提交，不建任务
+  const cf = M.newConflictOpt();
+  if (cf === "cancel") {
+    dlg.close();
+    document.getElementById("urls").value = "";
+    toast(t("m.new.conflict.cancel_done"));
+    return;
+  }
+  await submitAdd(uris, dir, cf);
 };
 
 // ---- 意见反馈（EasySSH 同构对话框） ----
@@ -1393,6 +1445,7 @@ function showSettingsView() {
   document.getElementById("view-settings").style.display = "flex";
   document.getElementById("update-banner").style.display = "none";
   rpc("xdownload.getConfig").then(cfg => fillSettings(cfg)).catch(() => {});
+  refreshYtdlpStatus(true);   // R-20261205-015：并行拉取 yt-dlp 状态，独立于 getConfig 链，失败只改状态行不影响其它设置填充
 }
 function backToTasksView() {
   document.getElementById("view-settings").style.display = "none";
@@ -1476,7 +1529,27 @@ function applySettingsI18n() {
     "应用基础行为配置，改动即时保存。":"App behavior settings. Changes are saved instantly.",
     // SHARED-I18N-20261210：下载页「路径」分组与路径选择按钮此前仅有中文（手机端克隆页同样暴露），补齐三语言
     "路径":"Paths","下载保存路径":"Download folder","新任务的默认保存位置（重启应用后生效）":"Default save location for new tasks (takes effect after restart)",
-    "缓存路径":"Cache folder","续传数据库与 BT 状态存放位置（重启应用后生效）":"Where the resume database and BT state are stored (takes effect after restart)","浏览…":"Browse…" };
+    "缓存路径":"Cache folder","续传数据库与 BT 状态存放位置（重启应用后生效）":"Where the resume database and BT state are stored (takes effect after restart)","浏览…":"Browse…",
+    // R-20261205-015：视频站解析（yt-dlp）——静态行文案进本词典；状态行/按钮是动态文案，
+    // 由 s18n() 以同一词典取译文（含 {version}/{binary} 占位的模板也在词典里）。
+    "视频站解析（yt-dlp）":"Video site parsing (yt-dlp)",
+    "启用视频站解析":"Enable video site parsing",
+    "命中 YouTube/B站等视频站链接时，调用外部 yt-dlp.exe 解析直链/播放列表后再交给分段引擎":"For YouTube/Bilibili and similar video links, call the external yt-dlp.exe to resolve direct links/playlists, then hand them to the segmented engine",
+    "格式选择表达式":"Format expression",
+    "yt-dlp -f 表达式；b = 最佳单文件":"yt-dlp -f expression; b = best single file",
+    "解析播放列表":"Parse playlists",
+    "开启后按条数上限（下方可调，1-50）批量入队":"When on, queue up to the item limit below (1-50) in one go",
+    "播放列表最多条目数":"Max playlist items",
+    "单个链接最多解析条目数，默认 10":"Max items resolved per link; default 10",
+    "解析状态":"Parser status",
+    "检测中…":"Checking…",
+    "下载 yt-dlp.exe":"Download yt-dlp.exe",
+    "下载中…":"Downloading…",
+    "已开始下载，完成后状态会自动显示":"Download started; the status updates automatically when it finishes",
+    "未检测到 yt-dlp（可一键下载到数据目录，或安装后在 PATH 中）":"yt-dlp not found (download it into the data folder, or install it into PATH)",
+    "已检测到 yt-dlp {version}：{binary}":"yt-dlp {version} detected: {binary}",
+    "状态获取失败":"Failed to get status",
+    "下载启动失败：":"Failed to start download: " };
   const TW = { "启动":"啟動","开机自启动":"開機自啟動","随 Windows 登录自动运行 XDownload":"隨 Windows 登入自動執行 XDownload","目录":"目錄","默认下载目录":"預設下載目錄",
     "主题与语言":"主題與語言","界面语言":"介面語言","界面主题":"介面主題","皮肤包":"皮膚包",
     "并发与分段":"並發與分段","最大并发任务数":"最大並發任務數","单任务最大连接数":"單任務最大連接數","最小分段大小 (MB)":"最小分段大小 (MB)","位图落盘间隔 (秒)":"位圖落盤間隔 (秒)","断电丢失进度上限":"斷電丟失進度上限",
@@ -1501,7 +1574,26 @@ function applySettingsI18n() {
     "添加":"新增",
     "应用基础行为配置，改动即时保存。":"應用基礎行為配置，改動即時保存。",
     "路径":"路徑","下载保存路径":"下載儲存路徑","新任务的默认保存位置（重启应用后生效）":"新任務的預設儲存位置（重啟應用後生效）",
-    "缓存路径":"快取路徑","续传数据库与 BT 状态存放位置（重启应用后生效）":"續傳資料庫與 BT 狀態存放位置（重啟應用後生效）","浏览…":"瀏覽…" };
+    "缓存路径":"快取路徑","续传数据库与 BT 状态存放位置（重启应用后生效）":"續傳資料庫與 BT 狀態存放位置（重啟應用後生效）","浏览…":"瀏覽…",
+    // R-20261205-015：视频站解析（yt-dlp）——繁体
+    "视频站解析（yt-dlp）":"影片站解析（yt-dlp）",
+    "启用视频站解析":"啟用影片站解析",
+    "命中 YouTube/B站等视频站链接时，调用外部 yt-dlp.exe 解析直链/播放列表后再交给分段引擎":"命中 YouTube/B站等影片站連結時，呼叫外部 yt-dlp.exe 解析直連/播放清單後再交給分段引擎",
+    "格式选择表达式":"格式選擇表達式",
+    "yt-dlp -f 表达式；b = 最佳单文件":"yt-dlp -f 表達式；b = 最佳單檔",
+    "解析播放列表":"解析播放清單",
+    "开启后按条数上限（下方可调，1-50）批量入队":"開啟後按條數上限（下方可調，1-50）批次入列",
+    "播放列表最多条目数":"播放清單最多條目數",
+    "单个链接最多解析条目数，默认 10":"單一連結最多解析條目數，預設 10",
+    "解析状态":"解析狀態",
+    "检测中…":"偵測中…",
+    "下载 yt-dlp.exe":"下載 yt-dlp.exe",
+    "下载中…":"下載中…",
+    "已开始下载，完成后状态会自动显示":"已開始下載，完成後狀態會自動顯示",
+    "未检测到 yt-dlp（可一键下载到数据目录，或安装后在 PATH 中）":"未偵測到 yt-dlp（可一鍵下載到資料目錄，或安裝後放在 PATH 中）",
+    "已检测到 yt-dlp {version}：{binary}":"已偵測到 yt-dlp {version}：{binary}",
+    "状态获取失败":"狀態取得失敗",
+    "下载启动失败：":"下載啟動失敗：" };
   const KO = { "启动":"시작","开机自启动":"시작 시 실행","随 Windows 登录自动运行 XDownload":"Windows 로그인 시 XDownload 실행","目录":"폴더","默认下载目录":"기본 다운로드 폴더",
     "主题与语言":"테마 및 언어","界面语言":"언어","界面主题":"테마","皮肤包":"스킨 팩",
     "并发与分段":"동시성 및 분할","最大并发任务数":"최대 동시 작업 수","单任务最大连接数":"작업당 최대 연결 수","最小分段大小 (MB)":"최소 분할 크기 (MB)","位图落盘间隔 (秒)":"비트맵 저장 간격 (초)","断电丢失进度上限":"정전 시 손실 상한",
@@ -1526,13 +1618,63 @@ function applySettingsI18n() {
     "添加":"추가",
     "应用基础行为配置，改动即时保存。":"앱 동작 설정. 변경 즉시 저장.",
     "路径":"경로","下载保存路径":"다운로드 저장 폴더","新任务的默认保存位置（重启应用后生效）":"새 작업의 기본 저장 위치 (앱 재시작 후 적용)",
-    "缓存路径":"캐시 폴더","续传数据库与 BT 状态存放位置（重启应用后生效）":"이어받기 DB와 BT 상태 저장 위치 (앱 재시작 후 적용)","浏览…":"찾아보기…" };
+    "缓存路径":"캐시 폴더","续传数据库与 BT 状态存放位置（重启应用后生效）":"이어받기 DB와 BT 상태 저장 위치 (앱 재시작 후 적용)","浏览…":"찾아보기…",
+    // R-20261205-015：视频站解析（yt-dlp）——韩语
+    "视频站解析（yt-dlp）":"동영상 사이트 파싱 (yt-dlp)",
+    "启用视频站解析":"동영상 사이트 파싱 사용",
+    "命中 YouTube/B站等视频站链接时，调用外部 yt-dlp.exe 解析直链/播放列表后再交给分段引擎":"YouTube/Bilibili 등 동영상 사이트 링크를 만나면 외부 yt-dlp.exe로 직링크/재생목록을 해석한 뒤 분할 엔진에 넘깁니다",
+    "格式选择表达式":"형식 선택식",
+    "yt-dlp -f 表达式；b = 最佳单文件":"yt-dlp -f 식; b = 최적 단일 파일",
+    "解析播放列表":"재생목록 파싱",
+    "开启后按条数上限（下方可调，1-50）批量入队":"켜면 아래 항목 수 상한(1-50)까지 한 번에 대기열에 추가",
+    "播放列表最多条目数":"재생목록 최대 항목 수",
+    "单个链接最多解析条目数，默认 10":"링크당 최대 해석 항목 수, 기본 10",
+    "解析状态":"파서 상태",
+    "检测中…":"확인 중…",
+    "下载 yt-dlp.exe":"yt-dlp.exe 다운로드",
+    "下载中…":"다운로드 중…",
+    "已开始下载，完成后状态会自动显示":"다운로드를 시작했습니다. 완료되면 상태가 자동으로 표시됩니다",
+    "未检测到 yt-dlp（可一键下载到数据目录，或安装后在 PATH 中）":"yt-dlp를 찾지 못했습니다 (데이터 폴더로 내려받거나 설치 후 PATH에 두세요)",
+    "已检测到 yt-dlp {version}：{binary}":"yt-dlp {version} 감지됨: {binary}",
+    "状态获取失败":"상태를 가져오지 못했습니다",
+    "下载启动失败：":"다운로드 시작 실패: " };
+  // R-20261205-015②/016：直播录制与 HTTP/3 设置行译文（词典补丁，三语言）
+  const EXTRA_SET = {
+    en: {
+      "HLS 直播录制": "HLS live recording",
+      "m3u8 直播流（无 ENDLIST）自动录制为 .ts；点播不受影响": "Record live m3u8 streams (no ENDLIST) to .ts; VOD is unaffected",
+      "直播录制上限 (分钟)": "Live recording limit (minutes)",
+      "达上限自动截断收尾（默认 30）": "Stop and finalize at the limit (default 30)",
+      "HTTP/3（QUIC）": "HTTP/3 (QUIC)",
+      "按 Alt-Svc 自动协商；UDP 受限环境自动回退（默认关）": "Negotiated via Alt-Svc; falls back automatically when UDP is blocked (off by default)"
+    },
+    "zh-TW": {
+      "HLS 直播录制": "HLS 直播錄製",
+      "m3u8 直播流（无 ENDLIST）自动录制为 .ts；点播不受影响": "m3u8 直播流（無 ENDLIST）自動錄製為 .ts；隨選不受影響",
+      "直播录制上限 (分钟)": "直播錄製上限（分鐘）",
+      "达上限自动截断收尾（默认 30）": "達上限自動截斷收尾（預設 30）",
+      "HTTP/3（QUIC）": "HTTP/3（QUIC）",
+      "按 Alt-Svc 自动协商；UDP 受限环境自动回退（默认关）": "依 Alt-Svc 自動協商；UDP 受限環境自動回退（預設關）"
+    },
+    ko: {
+      "HLS 直播录制": "HLS 라이브 녹화",
+      "m3u8 直播流（无 ENDLIST）自动录制为 .ts；点播不受影响": "m3u8 라이브 스트림(ENDLIST 없음)을 .ts로 자동 녹화하며 VOD에는 영향 없음",
+      "直播录制上限 (分钟)": "라이브 녹화 상한(분)",
+      "达上限自动截断收尾（默认 30）": "상한 도달 시 자동 종료(기본 30)",
+      "HTTP/3（QUIC）": "HTTP/3(QUIC)",
+      "按 Alt-Svc 自动协商；UDP 受限环境自动回退（默认关）": "Alt-Svc로 자동 협상하며 UDP 차단 시 자동 폴백(기본 꺼짐)"
+    }
+  };
+  if (dict) Object.assign(dict, EXTRA_SET[key] || {});
   const dict = key === "en" ? EN : key === "zh-TW" ? TW : key === "ko" ? KO : null;
   window._s18nKey = key; // R-20261129-013：NAT 状态文案按当前语言取值
+  window._s18nDict = dict; // R-20261205-015：词典外露，供 yt-dlp 动态状态文案（含 {version}/{binary} 占位）取译文
   // R-20261205-013：文件关联按钮加入 i18n 翻译集（同 .fl/.fh 中文原文映射机制）
   // SHARED-I18N-20261210：路径选择按钮 / 「检查更新」按钮并入同一映射（文案为静态中文原文）
-  document.querySelectorAll(".ssection h2, .srow .fl, .srow .fh, .settings-body .desc, #sc-desktop, #sc-quicklaunch, #fa-register, #fa-unregister, #set-dl-browse, #set-cache-browse, #btn-check-upd, #sec-upd-notes").forEach(el => {
+  document.querySelectorAll(".ssection h2, .srow .fl, .srow .fh, .settings-body .desc, #sc-desktop, #sc-quicklaunch, #fa-register, #fa-unregister, #set-dl-browse, #set-cache-browse, #btn-check-upd, .ytdlp-install, #sec-upd-notes").forEach(el => {
     if (!el.dataset.zh) el.dataset.zh = el.textContent.trim();
+    // R-20261205-015：yt-dlp 下载按钮处于「下载中…」态时保留进行中文案（不得被词典复位成常态文案）
+    if (el.classList.contains("busy")) { el.textContent = (window._s18nDict || {})["下载中…"] || "下载中…"; return; }
     if (dict) el.textContent = dict[el.dataset.zh] || el.dataset.zh;
     else el.textContent = el.dataset.zh;
   });
@@ -1609,6 +1751,9 @@ function applySettingsI18n() {
       });
     }
   }
+  // R-20261205-015：yt-dlp 状态行是动态文案（不进上面 dataset.zh 机制），语言切换后按新词典整行重刷，
+  // 否则 en 环境下未刷新前的「检测中…」会露中文。_ytdlpReady 防止词典常量尚未初始化时被早调。
+  if (window._ytdlpReady) renderYtdlpStatus();
 }
 // 挂到 applyI18n 之后
 const _origApplyI18n = applyI18n;
@@ -1717,6 +1862,78 @@ function setTipEl(text) {
   const el = document.getElementById("set-tip-msg");
   if (el) { el.textContent = text; setTimeout(() => el.textContent = "", 2000); }
 }
+
+// ==== R-20261205-015：视频站解析（yt-dlp）状态 / 一键下载 / 轮询 ====
+// 桌面与移动端共用一套逻辑：移动端设置页是 #sec-download 的深克隆（MOBUI buildSet 只剥离 id、保留 class），因此
+//   ① 状态文案按 .ytdlp-status 全量重刷（克隆节点同样带该 class，无需补绑）；
+//   ② 「下载 yt-dlp.exe」按钮走 document 级点击委托（克隆节点无 id，桌面 id 直绑覆盖不到克隆）；
+//   ③ 语言切换时 applySettingsI18n 重刷 .ytdlp-install 文案，进行中（.busy）保留「下载中…」。
+const YTDLP_Q = {
+  loading: "检测中…",
+  found: "已检测到 yt-dlp {version}：{binary}",
+  notFound: "未检测到 yt-dlp（可一键下载到数据目录，或安装后在 PATH 中）",
+  failed: "状态获取失败",
+  install: "下载 yt-dlp.exe",
+  installing: "下载中…",
+  started: "已开始下载，完成后状态会自动显示",
+  installFail: "下载启动失败："
+};
+window._ytdlpState = { phase: "idle", st: null, inflight: null, installing: false };
+window._ytdlpReady = true;                                                     // 词典/状态就绪（applySettingsI18n 用它判断可否重刷状态行）
+function s18n(zh) { const d = window._s18nDict; return (d && d[zh]) || zh; }   // 中文原文 → 当前语言（复用 applySettingsI18n 词典）
+function renderYtdlpStatus() {                                                 // 状态行：桌面 + 移动克隆一起刷
+  const S = window._ytdlpState, els = document.querySelectorAll(".ytdlp-status");
+  let txt;
+  if (S.phase === "ok" && S.st && S.st.found) txt = s18n(YTDLP_Q.found).replace("{version}", String(S.st.version || "?")).replace("{binary}", String(S.st.binary || ""));
+  else if (S.phase === "ok") txt = s18n(YTDLP_Q.notFound);
+  else if (S.phase === "error") txt = s18n(YTDLP_Q.failed);
+  else txt = s18n(YTDLP_Q.loading);
+  els.forEach(el => { el.textContent = txt; el.title = txt; });
+}
+function refreshYtdlpStatus(silent) {
+  const S = window._ytdlpState;
+  if (S.inflight) return S.inflight;                                           // 并发去重（打开设置页 + 移动端同步可能同帧触发）
+  if (!silent) { S.phase = "loading"; renderYtdlpStatus(); }
+  S.inflight = rpc("xdownload.ytdlpStatus").then(st => {
+    S.inflight = null; S.st = st || {}; S.phase = "ok"; renderYtdlpStatus(); return S.st;
+  }, () => {
+    S.inflight = null; S.st = null; S.phase = "error"; renderYtdlpStatus(); return null;
+  });
+  return S.inflight;
+}
+function setYtdlpInstallBusy(busy) {                                           // 下载态：全部同名按钮（桌面 + 克隆）
+  window._ytdlpState.installing = !!busy;
+  document.querySelectorAll(".ytdlp-install").forEach(b => {
+    b.disabled = !!busy;
+    b.classList.toggle("busy", !!busy);
+    b.textContent = s18n(busy ? YTDLP_Q.installing : YTDLP_Q.install);
+  });
+}
+function startYtdlpInstall() {
+  const S = window._ytdlpState;
+  if (S.installing) return;
+  setYtdlpInstallBusy(true);
+  const done = () => setYtdlpInstallBusy(false);
+  rpc("xdownload.ytdlpInstall").then(() => {
+    toast(s18n(YTDLP_Q.started));
+    let n = 0;                                                                // 1s 间隔轮询 ytdlpStatus，最多 60 次
+    const poll = () => refreshYtdlpStatus(true).then(st => {
+      n++;
+      if ((st && st.installed) || n >= 60) { done(); if (!(st && st.installed)) refreshYtdlpStatus(true); return; }
+      setTimeout(poll, 1000);
+    });
+    setTimeout(poll, 1000);
+  }, err => {
+    done();
+    toast(s18n(YTDLP_Q.installFail) + (err && err.message ? err.message : err));
+  });
+}
+document.addEventListener("click", e => {                                     // 事件委托：桌面按钮 + 移动端克隆按钮共用
+  const b = e.target && e.target.closest ? e.target.closest(".ytdlp-install") : null;
+  if (!b || b.disabled) return;
+  e.preventDefault();
+  startYtdlpInstall();
+});
 
 // ---- NXDPUSH-20261203：鸿蒙壳 javaScriptProxy nxd 下载进度回推 ----
 // pct = 0-100（按 Content-Length 分块累计）；-1 = 总长未知/出错；100 = 完成并已存
@@ -2103,7 +2320,7 @@ try { M = (function () {
   }
   function platform() { try { return typeof window.nxdPlatform === "string" ? window.nxdPlatform : ""; } catch (e) { return ""; } }
   // android = 本机引擎（升级随 APK）；harmony-gw = 鸿蒙网关代下（详情页「回传到手机」）；空 = 桌面/普通浏览器
-  function isAndroid() { return platform() === "android"; }
+  function isAndroid() { return platform() === "android" || !!(window.XdShell && (window.XdShell.pickDownloadDir || window.XdShell.getBootAutostart)); }
   function isGateway() {
     if (platform() === "harmony-gw") return true;
     try { return !!(window.nxd && typeof window.nxd.downloadTask === "function"); } catch (e) { return false; }
@@ -2168,14 +2385,26 @@ try { M = (function () {
   let switchedAt = 0, skelAt = 0;      // 分段切换时刻 / 骨架屏起始时刻（在途旧响应丢弃窗 + 骨架屏最短停留）
   const SKEL_MIN = 400;
   let cardGids = [];                // 当前 DOM 卡片 gid 顺序（键控 diff：顺序/集合不变则原地更新）
+  // MOBUI-P2-20261211（§6.2 上滑加载）：卡片渐进渲染——首屏 30 条，滚近底部再追加 30 条。
+  // 数据仍来自既有 RPC 全量快照（不改协议）；仅控制 DOM 数量，避免 100+ 卡片一次性重建。
+  const PAGE_N = 30;
+  let shownN = PAGE_N;
   let firstPaint = {};              // 各分段是否已首绘（未首绘 → 骨架屏）
   let gHist = [], gStat = null, gStatAt = 0; // 全局速度迷你曲线 / getGlobalStat 兜底
   let detGid = "", detOpen = new Set(), detHashSig = null, detFilesSig = "", detUri = "", detDir = "";
+  let detFilesAll = [];             // 最近一次详情里的全量文件表（>200 条时勾选并集用）
   let ptrSt = null, ptrLoading = false;
   let noClickUntil = 0;             // 手势/长按后抑制随后的合成 click
   let gestureClick = 0;             // 手势收尾产生的合成 click 待吞标记（仅吞一次；抬手后 400ms 自清）
   let meteredOn = false, meteredOk = false;
   let clipBroken = false, hintDone = false;
+  // MOBUI-F1F6-20261211（方案 §7 F1 / §7 F6）：仅 WiFi 策略与剪贴板提示状态
+  //  · WIFI_KEY：开关落在 localStorage（引擎配置无 mobile.wifi_only 字段，且本期不改 Go 侧）→ 仅本机生效
+  //  · wifiPaused：只记录「被本策略暂停」的 gid —— 与用户手动暂停严格区分，恢复时只 unpause 集合内成员
+  //  · clipHint：F6 检测到的剪贴板链接全文（空 = 不显示提示条；显示时按 80 字截断省略）
+  const WIFI_KEY = "xd-wifi-only";
+  let wifiPaused = new Set();
+  let clipHint = "";
   let newSheetX = null;             // 新建 sheet 的移动端增补节点（把手/剪贴板条/冲突策略）
   const setCache = {};              // 设置分组 → 克隆节点缓存
   const savedPos = {};              // 被迁入壳层的桌面节点原位置（卸载时精确归位）
@@ -2190,9 +2419,55 @@ try { M = (function () {
     return refreshBase();
   };
 
+  // ---------- F1（方案 §7）仅 WiFi 自动下载：计费网络暂停 / 回 WiFi 恢复 ----------
+  function wifiOnlyOn() { try { return localStorage.getItem(WIFI_KEY) === "1"; } catch (e) { return false; } }
+  function setWifiOnly(on) { try { localStorage.setItem(WIFI_KEY, on ? "1" : "0"); } catch (e) {} }
+  // 暂停时序：tellActive 取快照 → 过滤（跳过已在 wifiPaused 内的 gid，保证同一 gid 不重复 pause）
+  //          → 串行 aria2.pause（引擎无 pauseAll）→ 每个成功才入集合 → 汇总一条 toast + 立即重绘。
+  // 去重依据是集合本身：重复收到 metered=true（如 WiFi→5G→WiFi 抖动）不会重复暂停、不会重复计数。
+  function applyWifiOnlyPause() {
+    if (!wifiOnlyOn()) return Promise.resolve(0);
+    let list = null;
+    try { list = rpc("aria2.tellActive"); } catch (e) { return Promise.resolve(0); }
+    return Promise.resolve(list).then(rows => {
+      const gids = (Array.isArray(rows) ? rows : [])
+        .map(tk => (tk && tk.gid ? String(tk.gid) : ""))
+        .filter(g => g && !wifiPaused.has(g));
+      if (!gids.length) return 0;
+      let n = 0;
+      return gids.reduce((p, g) => p.then(() => Promise.resolve(rpc("aria2.pause", [g])).then(
+        () => { wifiPaused.add(g); n++; },        // 暂停成功 → 记为「我们暂停的」
+        () => { }                                  // 单个失败不影响其余，且不入集合（后续事件可重试）
+      )), Promise.resolve()).then(() => {
+        if (n) { mToast(t("m.wifi.paused").replace("%s", n)); lastNet = 0; refresh(); }
+        return n;
+      });
+    }).catch(() => 0);
+  }
+  // 恢复时序：只 unpause wifiPaused 内成员；成功即移出集合（失败保留 → 下次网络事件/开关关闭再试），最后汇总 toast
+  function resumeWifiPaused() {
+    if (!wifiPaused.size) return Promise.resolve(0);
+    const gids = Array.from(wifiPaused);
+    let n = 0;
+    return gids.reduce((p, g) => p.then(() => Promise.resolve(rpc("aria2.unpause", [g])).then(
+      () => { wifiPaused.delete(g); n++; },
+      () => { }
+    )), Promise.resolve()).then(() => {
+      if (n) { mToast(t("m.wifi.resumed").replace("%s", n)); lastNet = 0; refresh(); }
+      return n;
+    }).catch(() => 0);
+  }
+
   // ---------- 桥函数（三端契约，签名不得偏离）----------
   // 壳 → WebUI：系统分享接收后打开新建 sheet 并填入 url（可含多行，每行一个）
-  window.nxdOpenNewTask = function (url) { try { openNewSheet(url == null ? "" : String(url)); } catch (e) { console.warn("nxdOpenNewTask", e); } };
+  window.nxdOpenNewTask = function (url) {
+    try {
+      // 外部投递（分享/开机通知）时若正停在设置子页，先收起再开 sheet，避免被设置层压住。
+      const setView = document.getElementById("m-view-set");
+      if (typeof setOpen !== "undefined" && setOpen && typeof closeSet === "function") { try { closeSet(); } catch (e) {} }
+      openNewSheet(url == null ? "" : String(url));
+    } catch (e) { console.warn("nxdOpenNewTask", e); }
+  };
   // Android 返回键 → WebUI 问询：sheet/详情页/批量态打开则同步关闭并返回 true，否则 false
   window.nxdAndroidBack = function () {
     // MOBUI-FIX-20261210（真机 D10）：逐步隔离异常——原实现 back() 内任一子步骤（如 closeTopDialog）抛错即整体 false → 壳退出 APP。
@@ -2203,7 +2478,7 @@ try { M = (function () {
     try { if (swipeGid) { swipeClose(); return true; } } catch (e) { }
     return false;
   };
-  // Android ConnectivityManager 网络类型变化 → 计费网络提示条（本期仅提示，不自动暂停）
+  // Android ConnectivityManager 网络类型变化 → 计费网络提示条（F1：横幅恒保留；开关开启时另加「暂停/恢复」策略）
   window.nxdOnNetworkMetered = function (metered) {
     try {
       const on = !!metered;
@@ -2211,6 +2486,42 @@ try { M = (function () {
       meteredOn = on;
       if (!mounted) { if (on) toast(t("m.wifi.billing_warn")); return; }   // 桌面断点：退化为 toast
       R.metered.classList.toggle("show", on && !meteredOk);
+      // F1：计费网络 + 「仅 WiFi」开 → 暂停在跑任务；回到非计费网络 → 恢复「被本策略暂停」的任务
+      if (on) { if (wifiOnlyOn()) applyWifiOnlyPause(); }
+      else resumeWifiPaused();
+    } catch (e) {}
+  };
+  // F4 契约（android-shell → WebUI，方案 §8 SAF）。壳建 JS 桥时直接调用；用 evaluateJavascript 时
+  // 只传纯路径字符串（含 \ 与 ' 的路径需壳侧转义）。WebUI 只写 download.dir 并复用既有 saveCfg 落盘。
+  window.nxdOnDirPicked = function (path) {
+    try {
+      const p = String(path == null ? "" : path);
+      if (!p) { mToast(t("m.saf.fail")); return; }
+      document.querySelectorAll('input[data-cfg="download.dir"]').forEach(el => { if (el.value !== p) el.value = p; });
+      // 与 mSave 同一 RPC（xdownload.saveConfig 点路径补丁），成功/失败改用 SAF 专属词条反馈
+      lastNet = 0;
+      Promise.resolve(rpc("xdownload.saveConfig", [{ download: { dir: p } }]))
+        .then(() => mToast(t("m.saf.ok")), e => mToast(t("m.saf.fail") + String(e || "")));
+    } catch (e) { try { mToast(t("m.saf.fail") + String(e || "")); } catch (_) {} }
+  };
+  // F4 失败回调：壳侧 need_all_files = 目录可映射但裸路径写探测失败（scoped storage）。
+  // 先看是否已拿「所有文件访问权限」：没拿就引导授权（授权返回后壳会自动重试并补投 nxdOnDirPicked）；
+  // 已拿仍失败说明目标目录本身不可写（只读卷/虚拟目录），提示换目录，避免反复引导成死循环。
+  window.nxdOnDirPickFailed = function (msg) {
+    const m = msg == null ? "" : String(msg);
+    try {
+      if (m === "need_all_files") {
+        let granted = false;
+        try { granted = !!(window.XdShell && window.XdShell.hasAllFilesAccess && window.XdShell.hasAllFilesAccess()); } catch (e) { granted = false; }
+        if (!granted && window.XdShell && window.XdShell.requestAllFilesAccess) {
+          mToast(t("m.saf.need_all"));
+          window.XdShell.requestAllFilesAccess();
+          return;
+        }
+        mToast(t("m.saf.not_writable"));
+        return;
+      }
+      mToast(t("m.saf.fail") + (m ? "：" + m : ""));
     } catch (e) {}
   };
   // window.nxd.downloadTask(taskId, fileName) 与 window.nxdOnProgress(...)：鸿蒙既有回传桥，
@@ -2266,6 +2577,8 @@ try { M = (function () {
   <button type="button" class="m-navbtn" id="m-nav-mine">${ICO.mine}<span class="m-nav-lab" data-i18n="m.nav.mine"></span><span class="m-dot m-hide"></span></button>
 </nav>
 <dialog id="m-dlg-sort" class="m-sheet"></dialog>
+<dialog id="m-dlg-menu" class="m-sheet"></dialog>
+<dialog id="m-dlg-edit" class="m-sheet"></dialog>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="m-grad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8b5cf6"/><stop offset="1" stop-color="#22c55e"/></linearGradient></defs></svg>`;
     const q = id => root.querySelector("#" + id);
     R = { root,
@@ -2280,7 +2593,7 @@ try { M = (function () {
       setPage: q("m-set-page"), setTitle: q("m-set-title"), setBody: q("m-set-body"), setExtra: q("m-set-extra"), setBack: q("m-set-back"),
       detail: q("m-detail"), detBody: q("m-det-body"), detTitle: q("m-det-title"), detBack: q("m-det-back"),
       navTasks: q("m-nav-tasks"), navMine: q("m-nav-mine"), navMineDot: q("m-nav-mine").querySelector(".m-dot"), fab: q("m-fab"),
-      sortDlg: q("m-dlg-sort")
+      sortDlg: q("m-dlg-sort"), menuDlg: q("m-dlg-menu"), editDlg: q("m-dlg-edit")
     };
     // 「我的」分组列表：下载 / BT / 网络 / 外观 / 升级 / 关于 / 常规 + 意见反馈
     ALL_GROUPS.forEach(g => {
@@ -2300,6 +2613,17 @@ try { M = (function () {
     // ---- 事件绑定（一次性；卡片/连接列表用事件委托，重渲染不重绑）----
     R.seg.addEventListener("click", e => { const b = e.target.closest(".m-segb"); if (b) switchTab(b.dataset.tab); });
     R.sortBtn.addEventListener("click", openSort);
+    R.menuDlg.addEventListener("click", onCardMenuClick);
+    R.editDlg.addEventListener("click", onEditSheetClick);
+    R.detBody.addEventListener("change", onDetFilesChange);
+    // MOBUI-P2-20261211（§6.2 上滑加载）：滚近底部追加下一批卡片（数据仍是全量快照）
+    R.scroll.addEventListener("scroll", () => {
+      if (shownN >= lastTasks.length) return;
+      if (R.scroll.scrollTop + R.scroll.clientHeight >= R.scroll.scrollHeight - 120) {
+        shownN += PAGE_N;
+        renderCards(applySort(lastTasks));
+      }
+    }, { passive: true });
     R.fab.addEventListener("click", () => openNewSheet(""));
     R.navTasks.addEventListener("click", () => showTab("tasks"));
     R.navMine.addEventListener("click", () => showTab("mine"));
@@ -2314,7 +2638,11 @@ try { M = (function () {
     R.batchPause.addEventListener("click", () => batchRun("aria2.pause", "batch.pause_done"));
     R.batchResume.addEventListener("click", () => batchRun("aria2.unpause", "batch.resume_done"));
     R.batchDel.addEventListener("click", batchDelete);
-    R.meteredOk.addEventListener("click", () => { meteredOk = true; R.metered.classList.remove("show"); });
+    // F1：「仍要下载」= 本次放行（恢复本策略暂停的任务）但不改动开关状态；下一计较费周期仍会重新提示
+    R.meteredOk.addEventListener("click", () => {
+      meteredOk = true; R.metered.classList.remove("show");
+      resumeWifiPaused();
+    });
     R.setBack.addEventListener("click", closeSet);
     R.detBack.addEventListener("click", closeDetail);
     R.scroll.addEventListener("touchstart", onTS, { passive: true });
@@ -2344,6 +2672,8 @@ try { M = (function () {
       draw(lastTasks);
     });
     R.detBody.addEventListener("click", onDetClick);
+    // F6：新建 sheet 关闭（取消/添加/返回键）→ 清空剪贴板检测态，下次打开重新探测（不缓存旧链接）
+    dlg.addEventListener("close", clearClipHint);
     // 回到前台：丢弃后台节流窗（5s）遗留的延后绘制并立即按最新数据刷新——
     // 否则用户在后台切回的瞬间可能看到骨架屏或旧列表滞留数秒
     document.addEventListener("visibilitychange", () => {
@@ -2378,7 +2708,7 @@ try { M = (function () {
     activeTab = tab;
     document.querySelectorAll(".tab").forEach(x => x.classList.toggle("active", x.dataset.tab === tab));
     firstPaint[tab] = false;          // 切换分段 → 先出骨架屏，数据到达再出卡片（§6.1）
-    lastTasks = []; cardGids = []; switchedAt = skelAt = Date.now();
+    lastTasks = []; cardGids = []; shownN = PAGE_N; switchedAt = skelAt = Date.now();
     swipeClose();
     if (batchOn) exitBatch();
     if (drawTimer) { clearTimeout(drawTimer); drawTimer = null; }   // 旧分段的延后绘制不得占据骨架屏快速通道
@@ -2426,6 +2756,8 @@ try { M = (function () {
           '<div class="m-cm2"><span class="m-cspd"></span><span class="m-cstat"></span></div>' +
           '<div class="m-cbar"><i></i></div><span class="m-cerr"></span></div>' +
         '<button type="button" class="m-copen m-hide" data-act="open"></button>' +
+        // MOBUI-P2-20261211（§6.2 卡片 ⋮ 菜单）：详情/复制链接/暂停继续/打开文件/打开目录/删除
+        '<button type="button" class="m-cmenu" data-act="menu">⋮</button>' +
       '</div></div>';
   }
   function fillCard(wrap, v) {
@@ -2434,7 +2766,7 @@ try { M = (function () {
       const card = wrap.lastElementChild;
       r = wrap._r = { card, rp: card.querySelector(".m-rp"), rtxt: card.querySelector(".m-rtxt"), name: card.querySelector(".m-cname"),
         size: card.querySelector(".m-csize"), eta: card.querySelector(".m-ceta"), spd: card.querySelector(".m-cspd"), stat: card.querySelector(".m-cstat"),
-        bar: card.querySelector(".m-cbar i"), err: card.querySelector(".m-cerr"), open: card.querySelector(".m-copen"), actA: wrap.querySelector(".m-act-a"), del: wrap.querySelector(".m-act-del") };
+        bar: card.querySelector(".m-cbar i"), err: card.querySelector(".m-cerr"), open: card.querySelector(".m-copen"), menu: card.querySelector(".m-cmenu"), actA: wrap.querySelector(".m-act-a"), del: wrap.querySelector(".m-act-del") };
     }
     const tk = v.tk;
     r.card.className = "m-card st-" + v.stCls + (selectedGids.has(tk.gid) ? " sel" : "") + (v.st === "error" && tk.errorMessage ? " has-err" : "");
@@ -2450,6 +2782,7 @@ try { M = (function () {
     r.err.textContent = v.st === "error" ? String(tk.errorMessage || "") : "";
     r.open.textContent = t("m.card.open");
     r.open.classList.toggle("m-hide", v.st !== "complete");
+    if (r.menu) { r.menu.setAttribute("aria-label", t("m.menu.title")); r.menu.title = t("m.menu.title"); }
     // 左滑操作区：未完成 = 暂停/继续/重试 + 删除；已完成 = 仅删除（打开走卡片右侧按钮）
     const two = v.st !== "complete";
     r.actA.classList.toggle("m-hide", !two);
@@ -2459,7 +2792,7 @@ try { M = (function () {
   }
   function renderCards(list) {
     const cont = R.cards;
-    const vms = list.map(x => vmOf(x));
+    const vms = list.slice(0, shownN).map(x => vmOf(x));
     let same = vms.length === cardGids.length;
     if (same) for (let i = 0; i < vms.length; i++) if (vms[i].tk.gid !== cardGids[i]) { same = false; break; }
     if (!same) { cont.innerHTML = vms.map(cardHtml).join(""); cardGids = vms.map(v => v.tk.gid); }
@@ -2817,6 +3150,7 @@ try { M = (function () {
       if (btn.dataset.act === "toggle") { setSwipe(wrap, false, false); if (swipeGid === gid) swipeGid = ""; toggleTask(tk); }
       else if (btn.dataset.act === "del") { setSwipe(wrap, false, false); if (swipeGid === gid) swipeGid = ""; askDel(tk); }
       else if (btn.dataset.act === "open") openFile(tk);
+      else if (btn.dataset.act === "menu") openCardMenu(tk);
       return;
     }
     if (!e.target.closest(".m-card")) return;
@@ -2966,11 +3300,21 @@ try { M = (function () {
     }
     const files = bt && Array.isArray(bt.files) ? bt.files : null;
     q("#m-det-files-sec").classList.toggle("m-hide", !files || !files.length);
+    detFilesAll = files || [];
     if (files && files.length) {
-      const fs = JSON.stringify(files);
+      // 签名只含结构性字段：completed 每轮都变，会让勾选态被重绘覆盖、焦点丢失。
+      const fs = files.map(f => (f.index != null ? f.index : "") + "|" + (f.path || "") + "|" + (f.length || "") + "|" + (f.selected !== false)).join(",");
       if (fs !== detFilesSig) {
         detFilesSig = fs;
-        q("#m-det-files").innerHTML = files.slice(0, 200).map(f => '<li><span class="td-fname">' + escapeHtml(f.path || "") + '</span><span class="td-fsize">' + fmtSize(f.completed) + " / " + fmtSize(f.length) + '</span></li>').join("") +
+        // BT 文件选择（1.4.12）：每条带勾选框，改动即调用 xdownload.selectFiles；
+        // 后端返回 index/selected；旧后端缺字段时按数组位置与"全选"降级。
+        q("#m-det-files").innerHTML = files.slice(0, 200).map((f, i) => {
+          const idx = (f.index != null ? f.index : i);
+          const sel = f.selected !== false;
+          return '<li class="m-file"><label class="m-file-l"><input type="checkbox" data-file-idx="' + idx + '"' + (sel ? " checked" : "") + '>' +
+            '<span class="td-fname">' + escapeHtml(f.path || "") + '</span></label>' +
+            '<span class="td-fsize">' + fmtSize(f.completed) + " / " + fmtSize(f.length) + '</span></li>';
+        }).join("") +
           (files.length > 200 ? '<li><span class="td-fname">…</span></li>' : "");
       }
     }
@@ -3025,6 +3369,29 @@ try { M = (function () {
     }
   }
 
+  // ---------- BT 文件选择（1.4.12）：详情页文件勾选 → xdownload.selectFiles ----------
+  function onDetFilesChange(e) {
+    const cb = e.target && e.target.closest ? e.target.closest("input[data-file-idx]") : null;
+    if (!cb || !detGid) return;
+    const idxs = [];
+    R.detBody.querySelectorAll("#m-det-files input[data-file-idx]").forEach(x => { if (x.checked) idxs.push(Number(x.dataset.fileIdx)); });
+    // 列表只渲染前 200 条：未渲染但原本被选中的文件保持选中（selectFiles 是全集语义）
+    const shown = new Set(idxs);
+    (detFilesAll || []).slice(200).forEach(f => {
+      const i = (f.index != null ? f.index : -1);
+      if (i >= 0 && f.selected !== false) shown.add(i);
+    });
+    const finalIdxs = Array.from(shown).sort((a, b) => a - b);
+    if (!finalIdxs.length) {
+      cb.checked = true; // 不允许全部取消（引擎语义：至少选一个）
+      mToast(t("m.files.keep_one"));
+      return;
+    }
+    rpc("xdownload.selectFiles", [{ gid: detGid, indices: finalIdxs }]).then(() => {
+      Promise.resolve(rpc("xdownload.getTaskDetail", [detGid])).then(d => { if (d) { detailCache[detGid] = d; updateDetail(); } }, () => {});
+    }, err => { cb.checked = !cb.checked; mToast(t("m.files.fail") + ((err && err.message) || err)); });
+  }
+
   // ---------- 排序菜单 sheet（名称/进度/大小/速度/时长；升降序状态与桌面表头共享 sortState）----------
   function openSort() {
     if (R.sortDlg.open) return;
@@ -3035,6 +3402,110 @@ try { M = (function () {
     for (const k of ["name", "progress", "size", "speed", "elapsed"]) html += row(k, sortState.key === k, sortState.key === k ? t(sortState.dir > 0 ? "m.sort.asc" : "m.sort.desc") : "");
     R.sortDlg.innerHTML = html;
     R.sortDlg.showModal();
+  }
+
+  // ---------- 任务中途编辑 sheet（R-20261205-017：换源/请求头/代理，位图进度不丢） ----------
+  function openEditSheet(tk) {
+    if (!tk || !R.editDlg) return;
+    const gid = tk.gid;
+    const build = detail => {
+      const d = detail || {};
+      const uris = String((d.uris && d.uris[0]) || (tk.uris && tk.uris[0]) || "");
+      const proxy = String(d.proxy || "");
+      R.editDlg.innerHTML =
+        '<div class="m-handle"></div><h3 class="m-sheet-t">' + escapeHtml(t("m.edit.title")) + '</h3>' +
+        '<label class="m-field-l">' + escapeHtml(t("m.edit.urls")) + '</label>' +
+        '<textarea id="m-edit-urls" class="m-input" rows="3" spellcheck="false"></textarea>' +
+        '<label class="m-field-l">' + escapeHtml(t("m.edit.header")) + '</label>' +
+        '<textarea id="m-edit-header" class="m-input" rows="2" spellcheck="false" placeholder="' +
+          escapeHtml(t("m.edit.header_ph")) + '"></textarea>' +
+        '<label class="m-field-l">' + escapeHtml(t("m.edit.proxy")) + '</label>' +
+        '<input id="m-edit-proxy" class="m-input" type="text" placeholder="' + escapeHtml(t("m.edit.proxy_ph")) + '">' +
+        '<label class="m-check"><input id="m-edit-proxy-clear" type="checkbox"> <span>' + escapeHtml(t("m.edit.proxy_clear")) + '</span></label>' +
+        '<div class="m-notes">' + escapeHtml(t("m.edit.keep_hint")) + '</div>' +
+        '<div class="m-edit-acts"><button type="button" class="m-btn" data-e="cancel">' + escapeHtml(t("task.cancel")) + '</button>' +
+        '<button type="button" class="m-btn m-btn-pri" data-e="save">' + escapeHtml(t("m.edit.save")) + '</button></div>';
+      R.editDlg.querySelector("#m-edit-urls").value = uris;
+      R.editDlg.querySelector("#m-edit-proxy").value = proxy;
+      R.editDlg._gid = gid;
+      if (!R.editDlg.open) R.editDlg.showModal();
+    };
+    Promise.resolve(rpc("xdownload.getTaskDetail", [gid])).then(d => build(d), () => build(null));
+  }
+  function saveEditSheet() {
+    const el = R.editDlg;
+    if (!el) return;
+    const gid = el._gid || "";
+    const urls = String((el.querySelector("#m-edit-urls") || {}).value || "")
+      .split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+    const htxt = String((el.querySelector("#m-edit-header") || {}).value || "").trim();
+    const proxy = String((el.querySelector("#m-edit-proxy") || {}).value || "").trim();
+    const payload = { gid };
+    if (urls.length) payload.urls = urls;
+    if (htxt) {
+      const h = {};
+      htxt.split(/\r?\n/).forEach(line => {
+        const i = line.indexOf(":");
+        if (i > 0) {
+          const k = line.slice(0, i).trim(), v = line.slice(i + 1).trim();
+          if (k) h[k] = v;
+        }
+      });
+      if (Object.keys(h).length) payload.header = h;
+    }
+    const proxyClear = !!(el.querySelector("#m-edit-proxy-clear") || {}).checked;
+    if (proxyClear) payload.proxy = "";        // 显式清空任务级代理（回落全局）
+    else if (proxy) payload.proxy = proxy;
+    rpc("xdownload.updateTask", [payload]).then(() => {
+      mToast(t("m.edit.ok"));
+      try { el.close(); } catch (e) { }
+      lastNet = 0;
+      refresh();
+    }, e => mToast(t("m.edit.fail") + ((e && e.message) || e)));
+  }
+  function onEditSheetClick(e) {
+    const b = e.target.closest("[data-e]");
+    if (!b) { if (e.target === R.editDlg) R.editDlg.close(); return; }
+    if (b.dataset.e === "cancel") { R.editDlg.close(); return; }
+    saveEditSheet();
+  }
+
+  // ---------- 卡片 ⋮ 菜单（MOBUI-P2-20261211，§6.2：详情/复制链接/暂停·继续/打开文件/打开目录/删除） ----------
+  function openCardMenu(tk) {
+    if (!tk || !R.menuDlg) return;
+    const v = vmOf(tk);
+    const rows = [];
+    rows.push(["detail", t("m.menu.detail")]);
+    rows.push(["edit", t("m.menu.edit")]);
+    rows.push(["copy", t("m.menu.copy")]);
+    rows.push(["toggle", v.st === "active" ? t("task.pause") : v.st === "error" ? t("m.card.retry") : t("task.resume")]);
+    if (v.st === "complete") rows.push(["openfile", t("ctx.open_file")]);
+    rows.push(["opendir", t("task.detail_open_dir")]);
+    rows.push(["del", t("task.remove")]);
+    R.menuDlg.innerHTML = '<div class="m-handle"></div><h3 class="m-sheet-t">' + escapeHtml(v.name) + '</h3>' +
+      rows.map(r => '<button type="button" class="m-opt' + (r[0] === "del" ? " m-opt-danger" : "") + '" data-a="' + r[0] + '"><span>' +
+        escapeHtml(r[1]) + '</span></button>').join("");
+    R.menuDlg._tk = tk;
+    if (!R.menuDlg.open) R.menuDlg.showModal();
+  }
+  function onCardMenuClick(e) {
+    const b = e.target.closest(".m-opt[data-a]");
+    if (!b || !R.menuDlg) return;
+    const tk = R.menuDlg._tk;
+    const a = b.dataset.a;
+    try { R.menuDlg.close(); } catch (err) { }
+    if (!tk) return;
+    if (a === "detail") openDetail(tk.gid);
+    else if (a === "edit") openEditSheet(tk);
+    else if (a === "copy") {
+      const u = (tk.uris && tk.uris[0]) || (tk.files && tk.files[0] && (tk.files[0].fullPath || tk.files[0].path)) || "";
+      copyText(String(u || ""));
+      mToast(t("m.menu.copied"));
+    }
+    else if (a === "toggle") toggleTask(tk);
+    else if (a === "openfile") openFile(tk);
+    else if (a === "opendir") openPath(String(tk.dir || ""), true);
+    else if (a === "del") askDel(tk);
   }
 
   // ---------- 新建任务 bottom sheet（§6.4：多行 URL / 保存路径 / 冲突策略 + 剪贴板提示条）----------
@@ -3052,13 +3523,20 @@ try { M = (function () {
       clip.type = "button";
       clip.addEventListener("click", onClipPaste);
       form.insertBefore(clip, document.getElementById("urls"));
-      const field = h("div", "m-field", '<span></span><select id="m-new-conflict"><option value=""></option><option value="rename"></option><option value="overwrite"></option></select>');
+      // F6（方案 §7 F6 / §6.4）：剪贴板智能提示条——仅在用户主动打开 sheet 时探测一次，点按填入，不静默读取
+      const chint = h("button", "m-cliphint m-hide",
+        ICO.clip + '<span class="m-cliphint-t"></span><span class="m-cliphint-b"></span>');
+      chint.type = "button";
+      chint.addEventListener("click", fillClipHint);
+      form.insertBefore(chint, document.getElementById("urls"));
+      const field = h("div", "m-field", '<span></span><select id="m-new-conflict"><option value=""></option><option value="rename"></option><option value="overwrite"></option><option value="cancel"></option></select>');
       const pr = form.querySelector(".path-row");
       if (pr && pr.nextSibling) form.insertBefore(field, pr.nextSibling); else form.appendChild(field);
-      newSheetX = { handle, clip, field, sel: field.querySelector("select"), lab: field.querySelector("span") };
+      newSheetX = { handle, clip, chint, chintT: chint.querySelector(".m-cliphint-t"), chintB: chint.querySelector(".m-cliphint-b"),
+                    field, sel: field.querySelector("select"), lab: field.querySelector("span") };
     } else if (!on && newSheetX) {
-      newSheetX.handle.remove(); newSheetX.clip.remove(); newSheetX.field.remove();
-      newSheetX = null;
+      newSheetX.handle.remove(); newSheetX.clip.remove(); newSheetX.chint.remove(); newSheetX.field.remove();
+      newSheetX = null; clipHint = "";
       return;
     }
     mNewSheetI18n();
@@ -3067,10 +3545,50 @@ try { M = (function () {
     const x = newSheetX;
     if (!x) return;
     x.lab.textContent = t("m.new.conflict");
-    const opts = [t("m.new.conflict.default"), t("m.new.conflict.rename"), t("m.new.conflict.overwrite")];
+    const opts = [t("m.new.conflict.default"), t("m.new.conflict.rename"), t("m.new.conflict.overwrite"), t("m.new.conflict.cancel")];
     Array.from(x.sel.options).forEach((o, i) => { if (opts[i] != null) o.textContent = opts[i]; });
     x.clip.querySelector(".m-clip-t").textContent = t("m.clip.paste");
     x.clip.classList.toggle("m-hide", clipBroken);
+    // F6：提示条文案「检测到链接：<url 截断>」+ 填入按钮；无检测结果则整条隐藏
+    const short = clipHint.length > 80 ? clipHint.slice(0, 77) + "…" : clipHint;
+    x.chintT.textContent = clipHint ? t("m.clip.hint") + " " + short : "";
+    x.chintB.textContent = t("m.clip.fill");
+    x.chint.classList.toggle("m-hide", !clipHint);
+  }
+  // F6：清空检测态（关闭 sheet / 填入后）
+  function clearClipHint() {
+    clipHint = "";
+    if (newSheetX && newSheetX.chint) newSheetX.chint.classList.add("m-hide");
+    if (newSheetX && newSheetX.chintT) newSheetX.chintT.textContent = "";
+  }
+  function fillClipHint() {
+    const ta = document.getElementById("urls");
+    const v = clipHint;
+    clearClipHint();
+    if (!ta || !v) return;
+    const cur = ta.value.replace(/\s+$/, "");
+    ta.value = cur ? cur + "\n" + v : v;
+    ta.dispatchEvent(new Event("input", { bubbles: true }));
+  }
+  // F6：仅在「用户主动打开新建 sheet + 输入框为空」时读一次剪贴板。
+  // 无 Clipboard API / 权限被拒 / 无匹配链接 → 静默（不弹 toast、不报错），绝不后台静默轮询。
+  function probeClipHint() {
+    clearClipHint();
+    const ta = document.getElementById("urls");
+    if (!ta || String(ta.value || "").trim()) return;
+    let read = null;
+    try { read = navigator.clipboard && navigator.clipboard.readText ? navigator.clipboard.readText() : null; } catch (e) { read = null; }
+    if (!read) return;
+    Promise.resolve(read).then(txt => {
+      if (!newSheetX || !dlg.open) return;                       // sheet 已关：丢弃晚到结果
+      const ta2 = document.getElementById("urls");
+      if (!ta2 || String(ta2.value || "").trim()) return;        // 用户已开始输入：不再打扰
+      const lines = String(txt || "").split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+      const link = lines.find(s => /(https?:\/\/|magnet:)/i.test(s)) || "";
+      if (!link) return;                                         // 剪贴板里没有链接 → 不显示
+      clipHint = link;
+      mNewSheetI18n();
+    }, () => { });                                               // 权限失败：静默
   }
   // 剪贴板：仅在新建 sheet 内、且用户点击提示条时才读取并填入（不做静默读取）
   function onClipPaste() {
@@ -3103,6 +3621,8 @@ try { M = (function () {
     mountNewSheet(true);
     if (text) { const cur = ta.value.replace(/\s+$/, ""); ta.value = cur ? cur + "\n" + String(text) : String(text); }
     if (!dlg.open) dlg.showModal();
+    // F6：打开后探测一次剪贴板（仅移动端且输入框为空；分享预填时 value 非空 → 自动跳过）
+    if (newSheetX) probeClipHint();
   }
 
   // ---------- 设置二级页（§6.5：克隆桌面 #sec-<group> 并去重 id；值镜像自桌面孪生控件）----------
@@ -3164,6 +3684,104 @@ try { M = (function () {
     if (o["set-theme"]) o["set-theme"].value = localStorage.getItem("xd-theme") || "dark";
     syncSelOpts(S); syncSkinSel(S); syncLimits(S);
   }
+  // ---------- MOBUI-F1F4F5：手机专属设置项（只往「下载」分组的移动克隆里注入，桌面 #sec-* 原样不动）----------
+  function shellFn(name) {                 // 壳端 JS 桥存在性探测（不缓存：壳可能在页面加载后才注入）
+    try { return !!(window.XdShell && typeof window.XdShell[name] === "function"); } catch (e) { return false; }
+  }
+  // F1/F4/F5 新词条的中文原文：applySettingsI18n 会按 .fl/.fh 的中文原文复位文案（其词典只含既有中文键），
+  // 原文为空时会被复位成空串。这里预置原文 + data-i18n 双轨，任何执行顺序下都不会出现空白标签。
+  const PHONE_SRC = {
+    "m.phone.title": "手机",
+    "m.wifi.only": "仅 WiFi 自动下载",
+    "m.wifi.only_desc": "计费网络下自动暂停进行中的任务，回到 WiFi 后自动恢复；开关仅保存在本机（不写入引擎配置）",
+    "m.boot.title": "开机自启下载服务",
+    "m.boot.desc": "开机后自动拉起下载服务（由系统管理）",
+    "m.saf.pick": "选择目录"
+  };
+  function buildPhoneRows(S) {
+    const clone = S.clone;
+    // F4（§8 SAF）：路径行的按钮容器（input + 浏览…）末尾追加「选择目录」——仅在 android 平台显示
+    const dirIn = clone.querySelector('input[data-cfg="download.dir"]');
+    if (dirIn) {
+      // 放在路径行「下方单独一行」：塞进 flex 容器会溢出到可视区外（真机 20:30 实证看不到按钮）。
+      const row = h("div", "srow m-saf-row"), host = h("div", "");
+      host.style.cssText = "display:flex;justify-content:flex-end;width:100%";
+      const b = h("button", "m-tbtn m-saf-pick m-hide", PHONE_SRC["m.saf.pick"]);
+      host.appendChild(b); row.appendChild(host);
+      dirIn.closest(".srow").insertAdjacentElement("afterend", row);
+      b.type = "button";
+      b.addEventListener("click", () => {
+        if (!shellFn("pickDownloadDir")) { mToast(t("m.saf.fail")); return; }
+        try { window.XdShell.pickDownloadDir(); }
+        catch (e) { mToast(t("m.saf.fail") + String(e || "")); }
+      });
+      S.safBtn = b;
+    }
+    // F1 / F5：单独一张「手机」分组卡片，插在下载分组末尾
+    const grp = h("div", "m-grp"), h2 = h("h2", "m-phone-h2", PHONE_SRC["m.phone.title"]);
+    h2.dataset.i18n = "m.phone.title";
+    h2.dataset.zh = PHONE_SRC["m.phone.title"];   // 见 PHONE_SRC 注释：applySettingsI18n 会按中文原文复位，必须留非空原文
+    const bx = h("div", "m-grpbox");
+    const mk = (key, desc) => {
+      const r = h("div", "srow");
+      r.innerHTML = '<div><div class="fl"></div><div class="fh"></div></div>';
+      const fl = r.querySelector(".fl"), fh = r.querySelector(".fh");
+      fl.dataset.i18n = key; fl.dataset.zh = PHONE_SRC[key]; fl.textContent = PHONE_SRC[key];
+      fh.dataset.i18n = desc; fh.dataset.zh = PHONE_SRC[desc]; fh.textContent = PHONE_SRC[desc];
+      return r;
+    };
+    // F1：仅 WiFi 自动下载
+    const r1 = mk("m.wifi.only", "m.wifi.only_desc"), sw = h("button", "switch");
+    sw.type = "button"; sw.setAttribute("role", "switch"); sw.setAttribute("aria-checked", wifiOnlyOn() ? "true" : "false");
+    r1.appendChild(sw);
+    sw.addEventListener("click", () => {
+      const on = sw.getAttribute("aria-checked") !== "true";
+      sw.setAttribute("aria-checked", on ? "true" : "false");
+      setWifiOnly(on);
+      if (on) { if (meteredOn) applyWifiOnlyPause(); }     // 当前已在计费网络 → 立即按新策略暂停
+      else resumeWifiPaused();                             // 关开关 → 立即恢复本策略暂停的任务
+      mToast(t("m.set.saved"));
+    });
+    // F5：开机自启（Android 且壳提供 getBootAutostart 才显示）
+    const r2 = mk("m.boot.title", "m.boot.desc"), sw2 = h("button", "switch");
+    r2.classList.add("m-hide");
+    sw2.type = "button"; sw2.setAttribute("role", "switch"); sw2.setAttribute("aria-checked", "false");
+    r2.appendChild(sw2);
+    sw2.addEventListener("click", () => {
+      const on = sw2.getAttribute("aria-checked") !== "true";
+      if (!shellFn("setBootAutostart")) { mToast(t("m.saf.fail")); return; }   // 壳未提供写接口：如实报错，不留假开关态
+      sw2.setAttribute("aria-checked", on ? "true" : "false");
+      try {
+        const r = window.XdShell.setBootAutostart(on);
+        if (r && typeof r.then === "function") r.then(() => mToast(t("m.set.saved")), () => mToast(t("m.set.save_fail")));
+        else mToast(t("m.set.saved"));
+      } catch (e) { mToast(t("m.set.save_fail") + String(e || "")); }
+    });
+    bx.append(r1, r2); grp.append(h2, bx); clone.appendChild(grp);
+    S.phoneBox = bx; S.wifiSw = sw; S.bootSw = sw2; S.bootRow = r2;
+    decoratePhoneRows(S);   // 构建即按平台落一次可见性（syncCloneTexts 时序不可依赖）
+    // F5 初始值：读一次壳端状态（同步值或 Promise 皆可）
+    if (shellFn("getBootAutostart")) {
+      try {
+        const v = window.XdShell.getBootAutostart();
+        const set = x => sw2.setAttribute("aria-checked", x ? "true" : "false");
+        if (v && typeof v.then === "function") v.then(set, () => { }); else set(v);
+      } catch (e) { }
+    }
+  }
+  // 平台/语言/壳桥变化时的刷新（openSet 与语言切换都会走到；幂等）
+  function decoratePhoneRows(S) {
+    if (!S || !S.clone) return;   // 不依赖 S.group（buildPhoneRows 调用时 group 可能尚未赋值）
+    // 文案：data-i18n 直取词典（这些新键不在 applySettingsI18n 的中文原文映射里，必须由这里落本地化文）
+    if (S.clone) S.clone.querySelectorAll("[data-i18n]").forEach(el => { el.textContent = t(el.dataset.i18n); });
+    if (S.safBtn) {
+      S.safBtn.textContent = t("m.saf.pick");
+      // 可见性只看平台：桥方法若缺失，点击时再明确报错（避免注入时序导致入口消失）
+      S.safBtn.classList.toggle("m-hide", !isAndroid());
+    }
+    if (S.bootRow) S.bootRow.classList.toggle("m-hide", !isAndroid());
+    if (S.wifiSw) S.wifiSw.setAttribute("aria-checked", wifiOnlyOn() ? "true" : "false");
+  }
   function syncCloneTexts(S) {
     const o = S.idOf;
     ["sc-desktop", "sc-quicklaunch", "fa-register", "fa-unregister", "btn-check-upd", "set-dl-browse", "set-cache-browse"].forEach(id => {   // SHARED-I18N-20261210：路径按钮随桌面孪生译文
@@ -3171,6 +3789,13 @@ try { M = (function () {
       if (d && c && c.textContent !== d.textContent) c.textContent = d.textContent;
     });
     if (o["about-fb"]) o["about-fb"].textContent = t("misc.feedback");   // SHARED-I18N-20261210：语言切换后重刷（克隆缓存只在首次构建时译过一次）
+    // MOBUI-F1F4F5：手机专属行（F1/F5 开关 + F4 SAF 按钮文案与可见性）。
+    // 放在 yt-dlp 状态刷新之前：后者依赖引擎 RPC，桌面断点/无引擎时逻辑独立，绝不能因它异常而丢掉这段文案刷新
+    decoratePhoneRows(S);
+    // R-20261205-015：yt-dlp 状态行在克隆里已剥离 id → 按 class 重刷；下载分组首次打开时补拉一次状态
+    if (S.group === "download") {
+      try { renderYtdlpStatus(); if (window._ytdlpState.phase === "idle") refreshYtdlpStatus(true); } catch (e) { }
+    }
     syncSelOpts(S); syncSkinSel(S); syncLimits(S);
     S.badges.forEach(b => { b.textContent = t("m.set.sys_managed"); });
     if (S.apkNote) S.apkNote.querySelector("span").textContent = t("m.upd.apk_only");
@@ -3302,6 +3927,9 @@ try { M = (function () {
       const chk = o["btn-check-upd"] && o["btn-check-upd"].closest(".srow");
       if (chk) chk.classList.add("m-apk-hide");
     }
+    // MOBUI-F1F4F5：下载分组追加手机专属行（F1 仅 WiFi / F5 开机自启 / F4 SAF 选择目录）。
+    // 必须放在上面 [data-cfg] 绑定之后：这些开关走 localStorage / 壳桥，不能进 mSave(点路径) 的通用绑定。
+    if (group === "download") buildPhoneRows(S);
     setCache[group] = S;
     return S;
   }
@@ -3331,7 +3959,8 @@ try { M = (function () {
     }
     Array.from(R.setBody.querySelectorAll(".m-setsec")).forEach(el => el.remove());
     R.setBody.appendChild(S.clone);         // 同一克隆节点缓存复用（事件绑定不丢）
-    applySettingsI18n();                    // 新克隆的标签/分组标题随桌面词典翻译
+    // 词典翻译失败不得阻断后续同步：否则 clone 的开关态/数值镜像/手机专属行文案会整批丢失
+    try { applySettingsI18n(); } catch (e) { }   // 新克隆的标签/分组标题随桌面词典翻译
     syncCloneTexts(S);
     R.setPage.classList.add("show");
     R.setBody.scrollTop = 0;
@@ -3382,6 +4011,8 @@ try { M = (function () {
 
   // ---------- 返回栈（§5：弹层 → 详情页 → 设置二级页 → 批量态 → 交还壳）----------
   function closeTopDialog() {
+    if (R.editDlg && R.editDlg.open) { R.editDlg.close(); return true; }
+    if (R.menuDlg && R.menuDlg.open) { R.menuDlg.close(); return true; }
     if (R.sortDlg && R.sortDlg.open) { R.sortDlg.close(); return true; }
     const order = [["dlg-conflict", "conflict-cancel"], ["dlg-folder", "fp-cancel"], ["dlg-del", "del-cancel"], ["dlg-fb", "fb-cancel"], ["dlg-new", "btn-cancel"]];
     for (const [id, cancel] of order) {

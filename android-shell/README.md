@@ -66,7 +66,19 @@ go build -trimpath -ldflags "-s -w -checklinkname=0" -o <jniLibs>\libxdengine.so
 | 日志 | 引擎 stdout/stderr → `filesDir/xd/engine.log`（2 MB 滚动）；壳 logcat tag `XdShell`；debug 构建开启 `WebView.setWebContentsDebuggingEnabled` |
 | 升级 | 引擎内置 exe 自替换在非 Windows 短路（`selfUpdateSupported()==false`）：CheckUpdate 恒"无更新"，UpdateNow 返回错误；APK 升级由下一阶段处理 |
 
+## MOBUI M3/M4 壳端能力（2026-12-11）
+
+对应《XDownload手机版UI设计方案》§7 F2/F4/F5/F7 与 §8 Android 表；WebUI 侧按右列契约接入。
+
+| 项 | 壳端实现 | JS 契约 |
+|---|---|---|
+| F4 SAF 目录选择（+ 所有文件访问权限兜底） | `ActivityResultContracts.OpenDocumentTree` → `DocumentsContract.getTreeDocumentId` 映射裸路径（`primary:Download/x` → `/storage/emulated/0/Download/x`；`1A2B-3C4D:foo` → `/storage/1A2B-3C4D/foo`，UUID 卷由 `getExternalFilesDirs` 反查挂载点），`takePersistableUriPermission`，随后做**写探测**（`.xd-write-probe` create→delete）。探测失败 → 回传 `need_all_files`，WebUI 引导授予 `MANAGE_EXTERNAL_STORAGE`（Android 11+），授权返回后 `onResume` 复查授权并自动重试该目录。不申请 READ/WRITE_EXTERNAL_STORAGE | 调 `XdShell.pickDownloadDir()` → 成功 `window.nxdOnDirPicked(path)`；映射失败/取消 `window.nxdOnDirPickFailed(本地化文案)`；**裸路径不可写 `window.nxdOnDirPickFailed("need_all_files")`**。查询/申请权限：`XdShell.hasAllFilesAccess() -> boolean`、`XdShell.requestAllFilesAccess()`。无该权限时只有 App 专属目录（`/storage/emulated/0/Android/data/cn.xdownload.mobile/…`）可裸路径写 |
+| F5 开机自启 | `RECEIVE_BOOT_COMPLETED` + `BootReceiver`（exported、directBootAware，收 `BOOT_COMPLETED` / `LOCKED_BOOT_COMPLETED`）读 SharedPreferences 开关 `boot_autostart`（**默认 false**）→ `DownloadForegroundService`（action=BOOT）发「后台下载服务已启动，点按打开」通知；不直接 `startActivity`（Android 10+ 后台启动 Activity 受限） | `XdShell.setBootAutostart(true|false) -> boolean`（写 prefs，返回落盘值）；`XdShell.getBootAutostart() -> boolean` |
+| F7 电量/存储守护 | 30s（`Handler`）读 `BatteryManager`（百分比/充电）+ `StatFs(Environment.getDataDirectory())` 可用字节；**仅事实变化时**投递，阈值判定全在 WebUI | `window.nxdOnDeviceState({battery:Int,charging:Boolean,freeBytes:Long})`（页面就绪/回前台各补投一次） |
+| F2 分享扩展 | SEND `text/*` 与 `application/x-bittorrent`；VIEW `content://`/`file://` 的 `.torrent` → 复制到 `cacheDir/torrents/`（≤20 MB） | `window.nxdOpenNewTask(<http(s)/magnet URL>)`；`.torrent` 分享投递本地绝对路径 |
+
 ## 验证（本机已做）
+
 
 ```
 aapt dump badging app-debug.apk

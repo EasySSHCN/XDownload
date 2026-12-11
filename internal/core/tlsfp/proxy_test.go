@@ -262,3 +262,33 @@ func TestSocks5ProxyTunnel(t *testing.T) {
 		t.Errorf("隧道内握手不是浏览器指纹: %s", cs.lastHello(t))
 	}
 }
+
+// TestClientCompatUsesConfigProxy（REVIEW-FIX-20261211）：设置页 net.proxy 必须
+// 真正进入传输层——此前 Build 只认 Options.Proxy，cfg.Proxy 被忽略，填了等于直连。
+func TestClientCompatUsesConfigProxy(t *testing.T) {
+	cs := newCaptureServer(t, false, okHandler("cfg-proxy"))
+	proxy, proxyURL := startConnectProxy(t)
+	c := NewClientCompat(config.NetCfg{VerifyTLS: false, TLSFingerprint: Go, Proxy: proxyURL.String()})
+	resp := get(t, c, cs.URL)
+	if body := drain(resp); body != "cfg-proxy" {
+		t.Fatalf("body %q", body)
+	}
+	targets, _, _ := proxy.stats()
+	backendHost := strings.TrimPrefix(cs.URL, "https://")
+	if len(targets) == 0 || targets[len(targets)-1] != backendHost {
+		t.Fatalf("配置代理未生效，CONNECT 目标=%v", targets)
+	}
+}
+
+// TestProxyFuncParsing：代理串归一化（socks5h→socks5、非法/空串退回环境默认）。
+func TestProxyFuncParsing(t *testing.T) {
+	if proxyFunc("") != nil || proxyFunc("not a url") != nil || proxyFunc("ftp://x:1") != nil {
+		t.Fatal("空/非法/不支持 scheme 应返回 nil（退回 ProxyFromEnvironment）")
+	}
+	if u, _ := proxyFunc("socks5h://127.0.0.1:1080")(nil); u == nil || u.Scheme != "socks5" {
+		t.Fatalf("socks5h 应归一为 socks5，got %v", u)
+	}
+	if u, _ := proxyFunc("http://127.0.0.1:7890")(nil); u == nil || u.Host != "127.0.0.1:7890" {
+		t.Fatalf("http 代理解析错误，got %v", u)
+	}
+}
