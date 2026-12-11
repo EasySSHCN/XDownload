@@ -3,6 +3,7 @@
 > 目的：给「已入库的二进制」留下可复算的来源档案——**谁构建的、用什么命令、对应哪次提交、怎么复现、怎么判定它与源码是否一致**。
 > 依据：`XDownload/AGENTS.md` §构建链坑位「可信度原则」（归档位/构建位都不能默认可信，只认可复算证据）+ 第 1 条（改 web 资源不重建 so，APK 里仍是旧 WebUI）。
 > 本文件只描述**已入库**产物与判定方法，不含私钥、不含可执行内容。
+> 统一登记表（三要素 + 一条命令复算 + 「入库二进制必须给出生证明」规则）：仓库根 **[BUILD-MANIFEST.md](../BUILD-MANIFEST.md)**；本文件提供完整判定与复现口径。
 
 ---
 
@@ -140,6 +141,16 @@ $after = (Get-FileHash $so -Algorithm SHA256).Hash
 - `scripts/release.ps1` 3b/9「发布证据硬闸」在任何远端写入之前调用 `scripts/release-evidence.ps1`；`EVIDENCE=FAIL` 即中止。
 - so **不在**该硬闸的清单校验范围内（它不是发布物），但 `release-evidence.ps1` 会**打印它的 size/mtime/sha**——凡与本文档 §1 记录不一致，按「中间构建作废」处理并更新本文档。
 - 打 APK 属于移动端发布链，判据（`AGENTS.md` 第 1 条）：装包后「我的」页版本号 = 目标版本号；否则先执行 §5.2 的处置。
+- **evidence-gate 跳过的留痕口径（SKIP-REASON-20261211）**：`release.ps1 -SkipEvidenceGate` 现在**必须**配 `-SkipEvidenceReason "<理由>"`（缺则 0/9 `throw`，无环境变量隐式放行）；跳过时 release-log 记 `证据门禁被跳过；理由：<reason>`，审计 grep 该串即可查到"谁因为什么绕过了证据门禁"。
+
+---
+
+## 7. 附带清理：鸿蒙侧 `rawfile/index.html` 已移除（免二次考古）
+
+`harmony/entry/src/main/resources/rawfile/index.html` 已无引用（`git grep "rawfile/index.html" -- harmony` 零命中），WebUI 统一由引擎内嵌 dist 提供，故于 v1.4.13/v1.4.14 提交中移除（最后一次改动该路径的提交 = `ee00093`）；如需考古无需再 grep。
+
+> 与本文档的关系：这条清理正是「WebUI 只从 so 内嵌 dist 提供」的直接推论（见 §4.1）——so 是 WebUI 的唯一来源，鸿蒙壳不再需要独立 `rawfile/index.html` 副本，避免"改了一份、另一份遗漏"的双份资产问题。
+> 入库二进制的统一登记表（含本文档 §1 的三要素 + 一条命令复算）见仓库根 **[BUILD-MANIFEST.md](../BUILD-MANIFEST.md)**。
 
 ---
 

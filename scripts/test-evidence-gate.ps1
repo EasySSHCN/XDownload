@@ -5,7 +5,9 @@
 #   [B] 篡改产物字节（清单哈希不符） → 末行 EVIDENCE=FAIL（exit 1）并打印 MISMATCH —— 硬闸「有牙齿」
 #   [C] 真实 release.ps1 在 3b/9 硬闸处 throw 中止：退出码≠0、release-log 留痕，
 #       且 4/9 OTA 清单 / 5/9 官网回写 / 7/9 官网部署 / 8/9 双仓上传 全部未执行（远端零写入的等价证明）
-#   [D] -SkipEvidenceGate 应急口子：只跳过硬闸、必须留痕警告，且流程能继续走到 9/9（证明确为「闸」而非死结）
+#   [D] -SkipEvidenceGate 应急口子：只跳过硬闸、必须留痕警告 **且必须带 -SkipEvidenceReason**，
+#       release-log 记「证据门禁被跳过；理由：<reason>」，流程能继续走到 9/9（证明确为「闸」而非死结）
+#   [F] -SkipEvidenceGate 无 -SkipEvidenceReason → 0/9 立即 throw（用法提示），1/9 起零执行 = 不可隐式绕过
 #
 # 做法：证据根（release-evidence.ps1 的 -Root）指向 %TEMP%\xd-gate-test-<pid>，在临时目录造最小产物
 #   （exe / exe.sig / latest.json / SHA256SUMS.txt），完全不碰仓库 dist\v1.4.14 与 软件端\。
@@ -205,11 +207,13 @@ try {
     Write-Output ''
 
     # ---------------------------------------------------------------- D) -SkipEvidenceGate 留痕 + 流程可继续
-    Write-Output '[D] 同一沙盘加 -SkipEvidenceGate 再跑 → 期望留痕警告、不伪造通过、流程走到 9/9'
+    Write-Output '[D] 同一沙盘加 -SkipEvidenceGate -SkipEvidenceReason（SKIP-REASON-20261211）再跑 → 期望留痕警告+理由、不伪造通过、流程走到 9/9'
     Remove-Item -LiteralPath $hLog -Force -ErrorAction SilentlyContinue
+    $skipReasonD = '自测：验证 -SkipEvidenceGate 留痕（dry-run 沙盘，无真实发布）'
     $rD = Invoke-Cli $psExe @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', (Join-Path $hScr 'release.ps1'),
                              '-Version', $TestVersion, '-SiteVersion', '9.9.9',
                              '-SkipBuild', '-SkipSmoke', '-SkipSite', '-SkipPlatform', '-PrevAppVersion', $TestVersion, '-SkipEvidenceGate',
+                             '-SkipEvidenceReason', $skipReasonD,
                              '-Note', 'gate skip dry-run')
     $logD = Read-LogText $hLog
     Write-Output ('   exit=' + $rD.Code + '  末行=' + $rD.Last)
@@ -218,6 +222,27 @@ try {
     Check ($rD.Code -eq 0) ("D3 跳闸后流程正常走完，exit=0（实际 {0}）" -f $rD.Code)
     Check (Test-Path -LiteralPath (Join-Path $hDist 'latest.json')) 'D4 跳闸后 4/9 OTA 清单确实执行（对照 C10）'
     Check ($logD -match '发布流程完成') 'D5 流程走到 9/9（release-log 出现「发布流程完成」）'
+    Check ($logD -match ('证据门禁被跳过；理由：' + [regex]::Escape($skipReasonD))) 'D6 release-log 记录「证据门禁被跳过；理由：<reason>」（理由逐字留痕，可 grep 审计）'
+    Check ($logD -match '两处证据检查均被跳过') 'D7 仍保留「两处证据检查均被跳过」留痕'
+    Check (@($rD.Lines | Where-Object { "$_" -match '证据门禁被跳过；理由：' }).Count -ge 1) 'D8 stdout 同样打印跳过理由'
+    Write-Output ''
+
+    # ---------------------------------------------------------------- F) 无理由跳过 → throw（不可隐式绕过）
+    Write-Output '[F] 同沙盘 -SkipEvidenceGate 但不给 -SkipEvidenceReason → 期望 0/9 立即 throw、1/9 起零执行'
+    Remove-Item -LiteralPath $hLog -Force -ErrorAction SilentlyContinue
+    $rF = Invoke-Cli $psExe @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', (Join-Path $hScr 'release.ps1'),
+                             '-Version', $TestVersion, '-SiteVersion', '9.9.9',
+                             '-SkipBuild', '-SkipSmoke', '-SkipSite', '-SkipPlatform', '-PrevAppVersion', $TestVersion, '-SkipEvidenceGate',
+                             '-Note', 'gate skip no-reason dry-run')
+    $logF = Read-LogText $hLog
+    Write-Output ('   exit=' + $rF.Code + '  末行=' + $rF.Last)
+    Check ($rF.Code -ne 0) ("F1 无理由跳过退出码≠0（实际 {0}）" -f $rF.Code)
+    Check (@($rF.Lines | Where-Object { "$_" -match '证据门禁跳过必须给出理由' }).Count -ge 1) 'F2 抛错信息含「证据门禁跳过必须给出理由」（多行错误回显，按整段输出判定）'
+    Check (@($rF.Lines | Where-Object { "$_" -match 'SkipEvidenceReason' }).Count -ge 1) 'F3 抛错带用法提示（含参数名 -SkipEvidenceReason）'
+    Check (@($rF.Lines | Where-Object { "$_" -match '==> 1/9' }).Count -eq 0) 'F4 1/9 凭据预检未执行（0/9 即中止，不存在隐式绕过前的任何节点）'
+    Check (@($rF.Lines | Where-Object { "$_" -match '==> 3b/9|==> 4/9' }).Count -eq 0) 'F5 3b/9 与 4/9 均未执行（证据闸未被"静默跳过"）'
+    Check ($logF -match '-SkipEvidenceGate 缺少 -SkipEvidenceReason') 'F6 release-log 记录无理由跳过被拒绝'
+    Check (-not ($logF -match '证据门禁被跳过；理由：')) 'F7 release-log 无「证据门禁被跳过；理由：」（拒绝时不产生跳过留痕）'
     Write-Output ''
 }
 catch {

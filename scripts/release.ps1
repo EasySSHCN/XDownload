@@ -32,13 +32,19 @@
 #       scripts/release-evidence.ps1，此时**不再豁免**（OTA 应已推进）：
 #         · EVIDENCE=OK  → 打印 `7b/9 发布后复验通过（EVIDENCE=OK）` 并 RLog；
 #         · 非 OK        → 红字 + RLog `✗ 发布后复验失败` + throw，**阻止 8/9 双仓发布与 9/9 回写**。
-#       -SkipEvidenceGate 同时跳过 3b/9 与 7b/9（留痕「两处证据检查均被跳过」）；
+#       -SkipEvidenceGate 同时跳过 3b/9 与 7b/9（留痕「两处证据检查均被跳过」「证据门禁被跳过；理由：<reason>」）；
 #       -SkipSite 时 7/9 未部署、线上 OTA 不会推进，7b/9 跳过并留痕（不误判为发布失败）。
+#
+#   0/9 证据跳过理由必填（SKIP-REASON-20261211）：-SkipEvidenceGate **必须**同时给 -SkipEvidenceReason
+#       <非空理由>，否则在 0/9（任何节点执行之前）立即 throw 并打印用法；跳过时 release-log 记
+#       「证据门禁被跳过；理由：<reason>」供事后审计（grep 口径）。本脚本**不读任何环境变量**做放行默认值，
+#       不存在隐式绕过：跳过只能由命令行显式 switch + 显式理由触发。
 #
 # v1.2.8 实战教训对照表详见 docs/release/发布流程-v2-避坑清单.md（每一坑 → 修正措施 → 预防节点）。
 # 
 # 用法:
 #   .\release.ps1 -Version 1.2.9 -SiteVersion 1.2.2 -Note "说明" [-SkipBuild] [-SkipSmoke]
+#   .\release.ps1 ... -SkipEvidenceGate -SkipEvidenceReason "<跳过证据门禁的具体理由>"   # 理由必填
 param(
     [Parameter(Mandatory=$true)][string]$Version,       # app 版本（不带 v）
     [Parameter(Mandatory=$true)][string]$SiteVersion,   # 官网语义化版本（不带 v，按 X/Y/Z 规则递增）
@@ -46,6 +52,7 @@ param(
     [switch]$SkipBuild,
     [switch]$SkipSmoke,
     [switch]$SkipEvidenceGate,   # 应急：跳过 3b/9「发布证据硬闸」（默认 false；启用时写 release-log 警告）
+    [string]$SkipEvidenceReason = '',  # SKIP-REASON-20261211：-SkipEvidenceGate 的**必填**非空理由（缺则 0/9 throw，无隐式绕过）
     [switch]$StrictEvidenceGate, # 证据硬闸严格模式：连「线上 OTA 尚未推进」也判失败（默认把该条视为预发布预期并放行）
     [switch]$SkipSite,      # 应急：跳过官网节点（仅引擎产物发布；必须留痕）
     [switch]$SkipPlatform,  # 应急：跳过 GitHub/Gitee（token 失效等；自动留痕）
@@ -80,6 +87,22 @@ function Step([string]$name, [scriptblock]$block) {
 # 指令于 v1.3.4 发布后移除。历史档案：docs/release/密钥轮换过渡-ROLLOUT-20261204.md
 # 与《XDownload软件开发手册》§12（钥身份表长期有效）。
 # 若未来再次轮换密钥：发布包签名钥变化时参考 ROLLOUT §3 方法论做存量兼容过渡。
+
+# ---------- 0/9 证据跳过理由必填（SKIP-REASON-20261211） ----------
+# 规则：-SkipEvidenceGate 是应急口子，**必须**同时给 -SkipEvidenceReason <非空理由>；缺理由立即 throw
+#   （位于 1/9 之前 → 凭据预检/构建/上传/官网部署一次性全未执行，不存在半截跳过）。
+# 反隐式绕过：本脚本**不读任何环境变量**当放行默认值；跳过只能由命令行显式 switch + 显式理由触发，
+#   理由写入 release-log（「证据门禁被跳过；理由：<reason>」）供事后 grep 审计。
+if ($SkipEvidenceGate -and [string]::IsNullOrWhiteSpace($SkipEvidenceReason)) {
+    $skipUsage = '用法: .\scripts\release.ps1 -Version <v> -SiteVersion <sv> [-SkipBuild] [-SkipSmoke] -SkipEvidenceGate -SkipEvidenceReason "<跳过证据门禁的具体理由>"'
+    Write-Host '  ✗ -SkipEvidenceGate 必须同时提供非空 -SkipEvidenceReason（不允许无理由跳过证据门禁）' -ForegroundColor red
+    Write-Host ('  ' + $skipUsage) -ForegroundColor yellow
+    RLog '✗ -SkipEvidenceGate 缺少 -SkipEvidenceReason（无理由跳过被拒绝，发布中止；1/9~9/9 全部未执行）'
+    throw ('证据门禁跳过必须给出理由：-SkipEvidenceGate 需同时提供 -SkipEvidenceReason "<理由>"。' + $skipUsage)
+}
+if ((-not $SkipEvidenceGate) -and (-not [string]::IsNullOrWhiteSpace($SkipEvidenceReason))) {
+    Write-Host '  ⚠ 已给 -SkipEvidenceReason 但未启用 -SkipEvidenceGate（理由不生效，证据门禁照常执行）' -ForegroundColor yellow
+}
 
 # ---------- 1/9 凭据预检（提前暴露，防发布中段失败） ----------
 Write-Host '==> 1/9 凭据预检'
@@ -167,8 +190,9 @@ $evScript = Join-Path $PSScriptRoot 'release-evidence.ps1'
 $evPsExe  = Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe'
 if (-not (Test-Path -LiteralPath $evPsExe)) { $evPsExe = 'powershell.exe' }
 if ($SkipEvidenceGate) {
-    Write-Host '  ⚠⚠ 3b/9 证据硬闸被 -SkipEvidenceGate 跳过（应急模式：本次发布物未经证据取证）' -ForegroundColor red
+    Write-Host ('  ⚠⚠ 3b/9 证据硬闸被 -SkipEvidenceGate 跳过（应急模式：本次发布物未经证据取证）；理由：' + $SkipEvidenceReason) -ForegroundColor red
     RLog '⚠⚠ 3b/9 证据硬闸被 -SkipEvidenceGate 跳过（应急模式；发布物未经 release-evidence 取证，须事后补跑并归档；7b/9 复验同样跳过——两处证据检查均被跳过）'
+    RLog ('证据门禁被跳过；理由：' + $SkipEvidenceReason)   # SKIP-REASON-20261211：理由必留痕，供 grep 审计
 } elseif (-not (Test-Path -LiteralPath $evScript)) {
     Write-Host ('  ✗ 证据门禁脚本缺失，发布中止（未上传任何远端）: ' + $evScript) -ForegroundColor red
     RLog ('✗ 证据门禁脚本缺失，发布中止（未上传任何远端）: ' + $evScript)
@@ -308,11 +332,12 @@ Step '7/9 官网部署（deploy-website.ps1：备份→上传→OTA 清单部署
 #   必然已推进到 v<ver>，此刻重跑 release-evidence.ps1 必须得到 EVIDENCE=OK；若不成立即说明
 #   「官网/OTA 部署没真正生效」或「产物与清单/基线不自洽」，必须立刻中止——此时 8/9 双仓上传
 #   与 9/9 回写均未执行，不存在把未生效版本发出去或写错发布记录的半截发布。
-# -SkipEvidenceGate：3b/9 预检与 7b/9 复验「两处证据检查均被跳过」并留痕。
+# -SkipEvidenceGate：3b/9 预检与 7b/9 复验「两处证据检查均被跳过」并留痕，两处均写「证据门禁被跳过；理由：<reason>」。
 # -SkipSite：7/9 未部署、线上 OTA 不会推进，7b/9 结构上不可成立 → 跳过并留痕（不误判为发布失败）。
 if ($SkipEvidenceGate) {
-    Write-Host '  ⚠⚠ 7b/9 发布后复验被 -SkipEvidenceGate 跳过（两处证据检查均被跳过：3b/9 预检 + 7b/9 复验）' -ForegroundColor red
+    Write-Host ('  ⚠⚠ 7b/9 发布后复验被 -SkipEvidenceGate 跳过（两处证据检查均被跳过：3b/9 预检 + 7b/9 复验）；理由：' + $SkipEvidenceReason) -ForegroundColor red
     RLog '⚠⚠ 7b/9 发布后复验被 -SkipEvidenceGate 跳过（两处证据检查均被跳过：3b/9 预检 + 7b/9 复验；须事后补跑 release-evidence 并归档）'
+    RLog ('证据门禁被跳过；理由：' + $SkipEvidenceReason)   # SKIP-REASON-20261211：两处跳过均留理由
 } elseif ($SkipSite) {
     Write-Host '  ⚠ 7b/9 发布后复验跳过（-SkipSite：7/9 官网/OTA 未部署，线上 OTA 不会推进，复验结构上不可成立）' -ForegroundColor Yellow
     RLog '⚠ 7b/9 发布后复验跳过（-SkipSite 应急：官网/OTA 未部署，无法复验；须人工补部署后补跑 release-evidence）'

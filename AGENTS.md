@@ -89,8 +89,11 @@
      3. 终局行格式：`- 计数: BASELINE-OK=n / NOT-BASELINE=m / rebuilt-after-release=k` 紧跟 `EVIDENCE=OK|FAIL: <原因列表>`；`-SelfTest` 已覆盖 rebuilt-after-release 边界（mtime 早/晚、release-time 未知、文件缺失）与发布时刻优先级。
         - **（OTA-LOOP-20261211）首发豁免必须留痕、必须复验闭环**：`release.ps1` 3b/9 的放行**仅限**「失败项唯一 = 线上 OTA 未推进」（OTA 只能由 7/9 部署推进，部署前结构上不可证）；此时除 WARN 外**必须打印并 RLog 精确串 `GATE=WARN(ota-pending)`**（审计口径：`grep "GATE=WARN(ota-pending)" scripts/release-log.md`）；其余任何失败项仍 `throw`，不得放行。
         - **7b/9 发布后复验（不可豁免）**：7/9 官网部署（含 OTA 清单部署）成功后**必须重跑** `scripts/release-evidence.ps1 -Version <v>`，此时不再豁免——**必须 `EVIDENCE=OK`**，否则红字 + RLog `✗ 发布后复验失败` + `throw`，阻止 8/9 双仓发布与 9/9 回写。收口判据：发布日志须出现 `7b/9 发布后复验通过（EVIDENCE=OK）`。
-        - `-SkipEvidenceGate` **同时跳过 3b/9 与 7b/9 两处证据检查**，并留痕「两处证据检查均被跳过」（应急口子，事后必须补跑 release-evidence 并归档）；`-SkipSite` 时 7/9 未部署、线上 OTA 不会推进，7b/9 同样跳过并留痕（不误判为发布失败）。
+        - `-SkipEvidenceGate` **同时跳过 3b/9 与 7b/9 两处证据检查**，并留痕「两处证据检查均被跳过」（应急口子，事后必须补跑 release-evidence 并归档）；**且必须配 `-SkipEvidenceReason "<理由>"`，否则 0/9 直接 `throw`**（详见下条 SKIP-REASON-20261211）；`-SkipSite` 时 7/9 未部署、线上 OTA 不会推进，7b/9 同样跳过并留痕（不误判为发布失败）。
         - 自测：`scripts/test-ota-loop.ps1`（沙盘 + 证据桩，零网络、不碰仓库 `dist/`与`软件端/`）证明三态——仅 OTA 未推进 → 3b 放行且日志含 `GATE=WARN(ota-pending)`；OTA 推进后复验非 OK → 7b `throw` 且 8/9 不执行；双 OK → 走到 9/9；终局 `OTA-LOOP-SELFTEST=OK`（同时打印 `GATE-SELFTEST=OK`）。
+        - **（SKIP-REASON-20261211）跳过证据门禁必须带理由、禁止隐式绕过**：`-SkipEvidenceGate` **必须**同时给 `-SkipEvidenceReason "<非空理由>"`，否则在 0/9（任何节点执行前）立即 `throw` 并打印用法；跳过时 release-log 两处都记 `证据门禁被跳过；理由：<reason>`（grep 口径），并保留「两处证据检查均被跳过」留痕。脚本**不读任何环境变量**做放行默认值。自测断言：`scripts/test-evidence-gate.ps1` / `scripts/test-ota-loop.ps1` 的 `[F]` 用例 = 无理由跳过 → throw 且 1/9 起零执行，`[D]` 用例 = 有理由 → 放行且日志含理由。
+8. **`harmony/entry/src/main/resources/rawfile/index.html` 已无引用**（`git grep "rawfile/index.html" -- harmony` 零命中），WebUI 统一由引擎内嵌 dist 提供，故于 v1.4.13/v1.4.14 提交中移除（最后一次改动该文件即 `ee00093`）；如需考古无需再 grep。
+9. **入库二进制必须给出生证明**：`.so`/`.exe`/`.apk`/`.hap` 入库前必须登记 `sha256` + `size`/`mtime` + 构建来源（脚本+命令原文+环境变量+源提交），清单见仓库根 `BUILD-MANIFEST.md`（可直接 `Get-FileHash` 复算）；缺任一项不得入库，已入库缺证明的先补齐再改。口径详文见 `docs/build-provenance-20261211.md`。
 
 ## 会话工作纪律（本项目落地，2026-12-11 LB 下达）
 

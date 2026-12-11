@@ -10,8 +10,11 @@
 #   [B] 3b/9 同上放行，但 7b/9 复验非 OK → 红字 + release-log「✗ 发布后复验失败」+ throw：
 #       8/9 双仓发布与 9/9 回写**均未执行**（输出无 ==> 8/9、==> 9/9 横幅，无「发布流程完成」）。
 #   [C] 双 OK（3b 与 7b 均 EVIDENCE=OK）→ 无 GATE=WARN 留痕，7b 通过，流程到 9/9（豁免非必需路径）。
-#   [D] -SkipEvidenceGate → 3b/9 与 7b/9「两处证据检查均被跳过」留痕，且 release-evidence **一次都没被
+#   [D] -SkipEvidenceGate **+ -SkipEvidenceReason**（SKIP-REASON-20261211）→ 3b/9 与 7b/9「两处证据检查均被
+#       跳过」留痕、两处均写「证据门禁被跳过；理由：<reason>」，且 release-evidence **一次都没被
 #       调用**（不伪造通过、不静默跳过），流程仍能走到 9/9。
+#   [F] -SkipEvidenceGate 但**缺** -SkipEvidenceReason → 0/9 立即 throw（打印用法）：evidence 0 次调用、
+#       4/9 起零执行 —— 证明「跳过证据门禁」不存在隐式绕过路径。
 #   [E] 全部沙盘用完即删，0 残留；仓库 dist\v<TestVersion> 与 软件端 未被创建。
 #
 # 做法（沙盘 + 桩；零远端写入，不碰仓库 dist\ 与 软件端\）：
@@ -224,14 +227,16 @@ try {
     Check ($logC -match '发布流程完成') 'C5 流程走到 9/9'
     Write-Output ''
 
-    # ================================================================ [D] -SkipEvidenceGate → 两处均跳过
-    Write-Output '[D] -SkipEvidenceGate → 期望「两处证据检查均被跳过」留痕、evidence 0 次调用、流程仍到 9/9'
+    # ================================================================ [D] -SkipEvidenceGate + 理由 → 两处均跳过
+    Write-Output '[D] -SkipEvidenceGate -SkipEvidenceReason（SKIP-REASON-20261211）→ 期望「两处证据检查均被跳过」+ 理由留痕、evidence 0 次调用、流程仍到 9/9'
     $hD = Join-Path $tmp 'D'
     $sbD = New-Sandbox $hD
     Set-EvidencePlan $hD @('ok', 'ok')
+    $skipReasonD = '自测：OTA-LOOP -SkipEvidenceGate 理由留痕（沙盘，无真实发布）'
     $rD = Invoke-Cli $psExe @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', (Join-Path $sbD.Scripts 'release.ps1'),
                              '-Version', $TestVersion, '-SiteVersion', '9.9.9',
                              '-SkipBuild', '-SkipSmoke', '-SkipPlatform', '-PrevAppVersion', $TestVersion, '-SkipEvidenceGate',
+                             '-SkipEvidenceReason', $skipReasonD,
                              '-Note', 'ota-loop case D')
     $logD = Read-LogText (Join-Path $sbD.Scripts 'release-log.md')
     Write-Output ('   exit=' + $rD.Code + '  evidence调用=' + (Get-EvidenceCalls $hD) + '  末行=' + $rD.Last)
@@ -242,6 +247,27 @@ try {
     Check (-not ($logD -match '证据门禁通过')) 'D5 不伪造「证据门禁通过」记录'
     Check ($rD.Code -eq 0) ("D6 跳闸后流程可继续，exit=0（实际 {0}）" -f $rD.Code)
     Check ($logD -match '发布流程完成') 'D7 流程走到 9/9（证明确为「闸」而非死结）'
+    Check (@($logD -split "`n" | Where-Object { $_ -match ('证据门禁被跳过；理由：' + [regex]::Escape($skipReasonD)) }).Count -ge 2) 'D8 3b/9 与 7b/9 两处均逐字留痕理由（证据门禁被跳过；理由：<reason>）'
+    Write-Output ''
+
+    # ================================================================ [F] 无理由跳过 → throw，零执行
+    Write-Output '[F] -SkipEvidenceGate 但缺 -SkipEvidenceReason → 期望 0/9 立即 throw、evidence 0 次调用、4/9 起零执行'
+    $hF = Join-Path $tmp 'F'
+    $sbF = New-Sandbox $hF
+    Set-EvidencePlan $hF @('ok', 'ok')
+    $rF = Invoke-Cli $psExe @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', (Join-Path $sbF.Scripts 'release.ps1'),
+                             '-Version', $TestVersion, '-SiteVersion', '9.9.9',
+                             '-SkipBuild', '-SkipSmoke', '-SkipPlatform', '-PrevAppVersion', $TestVersion, '-SkipEvidenceGate',
+                             '-Note', 'ota-loop case F')
+    $logF = Read-LogText (Join-Path $sbF.Scripts 'release-log.md')
+    Write-Output ('   exit=' + $rF.Code + '  evidence调用=' + (Get-EvidenceCalls $hF) + '  末行=' + $rF.Last)
+    Check ($rF.Code -ne 0) ("F1 无理由跳过退出码≠0（实际 {0}）" -f $rF.Code)
+    Check (@($rF.Lines | Where-Object { "$_" -match '证据门禁跳过必须给出理由' }).Count -ge 1) 'F2 抛错信息含「证据门禁跳过必须给出理由」（多行错误回显，按整段输出判定）'
+    Check ((Get-EvidenceCalls $hF) -eq 0) 'F3 release-evidence 0 次调用（既未放行也未假执行）'
+    Check (@($rF.Lines | Where-Object { "$_" -match '==> 4/9' }).Count -eq 0) 'F4 4/9 OTA 清单未执行（0/9 即中止）'
+    Check (@($rF.Lines | Where-Object { "$_" -match '==> 8/9' }).Count -eq 0) 'F5 8/9 双仓发布未执行'
+    Check ($logF -match '-SkipEvidenceGate 缺少 -SkipEvidenceReason') 'F6 release-log 记录无理由跳过被拒绝'
+    Check (-not ($logF -match '证据门禁被跳过；理由：')) 'F7 拒绝时不产生跳过留痕（无隐式绕过残留）'
     Write-Output ''
 }
 catch {
