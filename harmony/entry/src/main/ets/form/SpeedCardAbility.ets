@@ -17,7 +17,7 @@
  *
  * 刷新策略（FormExtensionAbility 生命周期限制：空闲 10s 被回收，无常驻进程）：
  *   ① onAddForm：先返回上次成功快照（persist 在 'xdownload_card'），再异步拉一次并 updateForm；
- *   ② onUpdateForm：系统按 form_config.updateDuration 周期（2×30min=1h）回调，同样拉取后 updateForm；
+ *   ② onUpdateForm：系统按 form_config.updateDuration 周期（1×30min=30min，动态卡同为系统回调）拉取后 updateForm；
  *   ③ onFormEvent：卡片内「状态角标」发 message 事件 method=refresh → 立即刷新（手动兜底）；
  *   ④ 引擎不可达/解析异常 → status=off（卡片显示"引擎未连接"），且不覆盖上次成功快照。
  */

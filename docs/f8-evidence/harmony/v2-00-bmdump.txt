@@ -1,0 +1,45 @@
+﻿
+        "apiCompatibleVersion": 50101019,
+        "apiTargetVersion": 50101019,
+            "bundleName": "",
+                "versionCode": 0,
+                "versionName": ""
+                "versionCode": 0,
+                "versionName": ""
+            "versionCode": 0,
+            "versionName": ""
+        "bundleName": "cn.xdownload.mobile",
+        "compatibleMinorVersion": 0,
+        "compatiblePatchVersion": 0,
+        "compileSdkVersion": "26.0.1.130",
+            "bundleName": "cn.xdownload.mobile",
+            "bundleName": "cn.xdownload.mobile",
+            "bundleName": "cn.xdownload.mobile",
+        "minCompatibleVersionCode": 1041700,
+        "targetBundleName": "",
+        "targetMinorApiVersion": 0,
+        "targetPatchApiVersion": 0,
+        "versionCode": 1041700,
+        "versionName": "1.4.17"
+    "buildVersion": "",
+    "compatibleMinorVersion": 0,
+    "compatiblePatchVersion": 0,
+    "compatibleVersion": 50101019,
+                    "bundleName": "cn.xdownload.mobile",
+                    "continueBundleName": [],
+            "bundleName": "cn.xdownload.mobile",
+                    "bundleName": "cn.xdownload.mobile",
+            "versionCode": 1041700,
+    "isNewVersion": true,
+    "maxSdkVersion": -1,
+    "minCompatibleVersionCode": 1041700,
+    "minSdkVersion": -1,
+    "sandboxCreatorBundleName": "",
+    "targetMinorApiVersion": 0,
+    "targetPatchApiVersion": 0,
+    "targetVersion": 50101019,
+            "bundleName": "cn.xdownload.mobile",
+    "versionCode": 1041700,
+    "versionName": "1.4.17"
+
+

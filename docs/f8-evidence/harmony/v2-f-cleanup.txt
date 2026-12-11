@@ -1,0 +1,12 @@
+﻿== 07:45 cleanup ==
+force stop process successfully.
+you raised the key 1
+clean bundle cache files successfully.
+clean bundle data files successfully.
+                "versionName": ""
+                "versionName": ""
+            "versionName": ""
+        "versionName": "1.4.17"
+    "versionName": "1.4.17"
+ps_count=0
+success: snapshot display 0 , write to /data/local/tmp/s8.jpeg as jpeg, width: 1260, height: 2720
