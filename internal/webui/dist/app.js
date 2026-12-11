@@ -2321,6 +2321,13 @@ try { M = (function () {
   function platform() { try { return typeof window.nxdPlatform === "string" ? window.nxdPlatform : ""; } catch (e) { return ""; } }
   // android = 本机引擎（升级随 APK）；harmony-gw = 鸿蒙网关代下（详情页「回传到手机」）；空 = 桌面/普通浏览器
   function isAndroid() { return platform() === "android" || !!(window.XdShell && (window.XdShell.pickDownloadDir || window.XdShell.getBootAutostart)); }
+  // F8-haptic-20261212：鸿蒙壳（platform="harmony-gw"）；nxdPlatform 注入存在时序窗口，
+  // 以壳端 vibrate 能力兜底（Android 壳先由 isAndroid 命中，不会误判）
+  function isHarmony() {
+    const p = platform();
+    if (p === "harmony" || p === "harmony-gw") return true;
+    return !isAndroid() && !!(window.XdShell && typeof window.XdShell.vibrate === "function");
+  }
   function isGateway() {
     if (platform() === "harmony-gw") return true;
     try { return !!(window.nxd && typeof window.nxd.downloadTask === "function"); } catch (e) { return false; }
@@ -3853,7 +3860,7 @@ try { M = (function () {
         else mToast(t("m.set.saved"));
       } catch (e) { mToast(t("m.set.save_fail") + String(e || "")); }
     });
-    // F8：触觉反馈（只对 Android 壳显示，默认开；开关落 xd-shell/haptic）
+    // F8：触觉反馈（Android / 鸿蒙壳均显示，默认开；开关落 xd-shell/haptic）
     const r3 = mk("m.haptic.title", "m.haptic.desc"), sw3 = h("button", "switch");
     r3.classList.add("m-hide");
     sw3.type = "button"; sw3.setAttribute("role", "switch"); sw3.setAttribute("aria-checked", hapticOn() ? "true" : "false");
@@ -3864,7 +3871,11 @@ try { M = (function () {
       sw3.setAttribute("aria-checked", on ? "true" : "false");
       try {
         const r = window.XdShell.setHaptic(on);
-        const applyVal = v => { hapticCache = v !== false; sw3.setAttribute("aria-checked", hapticCache ? "true" : "false"); };
+        const applyVal = v => {
+          // 桥返回非布尔（部分 WebView 不回传返回值）→ 回读壳端真值，避免开关假态
+          if (v !== true && v !== false) { try { v = window.XdShell.getHaptic(); } catch (e) { } }
+          hapticCache = v !== false; sw3.setAttribute("aria-checked", hapticCache ? "true" : "false");
+        };
         if (r && typeof r.then === "function") r.then(applyVal, () => mToast(t("m.set.save_fail")));
         else applyVal(r);
         mToast(t("m.set.saved"));
@@ -3894,7 +3905,7 @@ try { M = (function () {
       S.safBtn.classList.toggle("m-hide", !isAndroid());
     }
     if (S.bootRow) S.bootRow.classList.toggle("m-hide", !isAndroid());
-    if (S.hapticRow) S.hapticRow.classList.toggle("m-hide", !(isAndroid() && shellFn("setHaptic")));
+    if (S.hapticRow) S.hapticRow.classList.toggle("m-hide", !((isAndroid() || isHarmony()) && shellFn("setHaptic")));
     if (S.hapticSw) S.hapticSw.setAttribute("aria-checked", hapticOn() ? "true" : "false");
     if (S.wifiSw) S.wifiSw.setAttribute("aria-checked", wifiOnlyOn() ? "true" : "false");
   }

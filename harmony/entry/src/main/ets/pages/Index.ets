@@ -4,9 +4,11 @@
 import { webview } from '@kit.ArkWeb';
 import { preferences } from '@kit.ArkData';
 import { http } from '@kit.NetworkKit';
-import { common, Want } from '@kit.AbilityKit';
+import { abilityAccessCtrl, common, PermissionRequestResult, Permissions, Want } from '@kit.AbilityKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { mediaquery, display } from '@kit.ArkUI';
+// F8-haptic-20261212：触觉反馈——@ohos.vibrator（@kit.SensorServiceKit 再导出）
+import { vibrator } from '@kit.SensorServiceKit';
 // API 19 兼容：该 SDK @kit.CoreFileKit 导出名为 fileIo（fs 别名自更高 SDK 版本引入）
 import { fileIo as fs } from '@kit.CoreFileKit';
 import { getSecure, setSecure, auditPrefsKeys } from '../common/securestore';
@@ -29,6 +31,26 @@ const KEY_URL: string = 'gateway_url';
 const KEY_TOKEN: string = 'rpc_token';
 const TAG: string = 'xdownload-hap';
 
+// F8-haptic-20261212：触觉反馈（与 Android 壳同名同语义——prefs 名 'xd-shell'，键 'haptic'，默认 true）
+const HAPTIC_PREFS_NAME: string = 'xd-shell';
+const KEY_HAPTIC: string = 'haptic';
+const PERM_VIBRATE: Permissions = 'ohos.permission.VIBRATE';
+// kind → 时长（ms），与 Android MainActivity HAPTIC_MS_* 逐值对齐
+const HAPTIC_MS_CONFIRM: number = 12;   // pause / resume：轻确认
+const HAPTIC_MS_DELETE: number = 20;    // delete：略重
+const HAPTIC_MS_DONE: number = 25;      // done：最长，完成感
+const HAPTIC_MS_FALLBACK: number = 10;  // 未知 kind（含旧版 WebUI 传值）
+
+/** F8-haptic：window.XdShell 注入语句——方法转发到 javaScriptProxy 对象 nxd（幂等，可重复注入）。
+ *  独立注入而不注册第二个 javaScriptProxy：本 SDK 对象注册以单对象为准，复用 nxd 最稳。 */
+const JS_XDSHELL_INJECT: string =
+  "(function(){try{window.XdShell=window.XdShell||{};var b=window.nxd;" +
+  "if(!b||typeof b.vibrate!=='function'){return;}" +
+  "window.XdShell.vibrate=function(kind){try{b.vibrate(String(kind||''));}catch(e){}};" +
+  "window.XdShell.getHaptic=function(){try{return b.getHaptic()!==false;}catch(e){return true;}};" +
+  "window.XdShell.setHaptic=function(on){try{return b.setHaptic(!!on)!==false;}catch(e){return false;}};" +
+  "}catch(e){}})();";
+
 // MOBUI-20261210：品牌 token 对齐设计方案 §4.1（暗色主题列），替换原硬编码色板
 const THEME_BG: string = '#0f1115';        // --xd-bg（暗色）
 const THEME_CARD: string = '#171a20';      // --xd-surface（暗色；原 #171a21 修正为方案表值）
@@ -41,9 +63,13 @@ const THEME_BORDER: string = 'rgba(255,255,255,0.18)'; // --bd（暗色硬边框
 const THEME_ERR: string = '#e05a5a';       // 语义色·错误（§4.1 收编，沿用）
 const THEME_OK: string = '#58c07a';        // 语义色·成功（§4.1 收编，沿用）
 
-/** FILEDL-20261203：window.nxd 桥接口（API 19 javaScriptProxy 对象注册用） */
+/** FILEDL-20261203：window.nxd 桥接口（API 19 javaScriptProxy 对象注册用）
+ *  F8-haptic-20261212：新增 vibrate/getHaptic/setHaptic，经 window.XdShell 转发给 WebUI */
 interface NxdBridge {
   downloadTask: (taskId: string, fileName: string) => string;
+  vibrate: (kind: string) => void;
+  getHaptic: () => boolean;
+  setHaptic: (enabled: boolean) => boolean;
 }
 
 // ─── 全屏网关 Web 容器 ────────────────────────────────────────────
@@ -70,6 +96,10 @@ struct GatewayWebView {
   private engWatch: EngineWatch = new EngineWatch();
   // 常驻进度通知是否在通知栏（空闲/销毁时据此撤销，避免悬挂"下载中"）
   private engOngoing: boolean = false;
+  // F8-haptic-20261212：触觉偏好 preferences（'xd-shell'）+ VIBRATE 运行时申请去重
+  private hapticPrefs?: preferences.Preferences;
+  private vibratePermReady: boolean = false;
+  private vibratePermAsked: boolean = false;
 
   /** MOBUI-F1/F3-20261211：进入 Web 态——通知授权与点击 agent、网络计费监听、引擎进度轮询 */
   aboutToAppear(): void {
@@ -224,6 +254,10 @@ struct GatewayWebView {
     try {
       // nxdPlatform="harmony-gw"（WebUI 平台分支：详情页"回传到手机"按钮等）
       this.controller.runJavaScript(JS_PLATFORM_INJECT).catch(() => {
+      });
+      // F8-haptic-20261212：window.XdShell（vibrate/getHaptic/setHaptic）——每次页面加载后重注入，
+      // 供 WebUI 触觉设置行与关键操作轻震（与 Android 壳同名同语义）
+      this.controller.runJavaScript(JS_XDSHELL_INJECT).catch(() => {
       });
     } catch (e) {
     }
@@ -429,13 +463,102 @@ struct GatewayWebView {
     this.notifyText(t('notice.dlDoneTitle'), tf('notice.dlDoneText', [name]), path);
   }
 
-  /** window.nxd 桥对象（javaScriptProxy 对象注册，API 19 兼容写法） */
+  /** F8-haptic-20261212：触觉开关（preferences 'xd-shell/haptic'，默认 true；
+   *  读取失败按开处理——与 Android hapticEnabled() 的 runCatching 默认值一致） */
+  private hapticEnabled(): boolean {
+    try {
+      if (!this.hapticPrefs) {
+        const ctx = this.getUIContext().getHostContext() as common.UIAbilityContext;
+        this.hapticPrefs = preferences.getPreferencesSync(ctx, { name: HAPTIC_PREFS_NAME });
+      }
+      return (this.hapticPrefs.getSync(KEY_HAPTIC, true) as boolean) !== false;
+    } catch (e) {
+      hilog.warn(0, TAG, 'haptic prefs read failed: %{public}s', (e as Error).message);
+      return true;
+    }
+  }
+
+  /** F8-haptic：写开关并 flush，返回落盘后实际值（与 Android setHaptic 语义一致） */
+  private setHapticPref(enabled: boolean): boolean {
+    try {
+      this.hapticEnabled(); // 确保 hapticPrefs 已初始化
+      if (this.hapticPrefs) {
+        this.hapticPrefs.putSync(KEY_HAPTIC, enabled);
+        this.hapticPrefs.flush().catch(() => {
+        });
+      }
+    } catch (e) {
+      hilog.warn(0, TAG, 'setHaptic(%{public}s) failed: %{public}s', String(enabled), (e as Error).message);
+    }
+    return this.hapticEnabled();
+  }
+
+  /** F8-haptic：kind → 时长映射与 Android 对齐后短震；无马达/模拟器/权限缺失一律静默降级 */
+  private vibrateFor(kind: string): void {
+    if (!this.hapticEnabled()) {
+      return; // 开关关闭：与 Android vibrateFor 首行一致
+    }
+    this.ensureVibratePermission();
+    const k: string = (kind ?? '').trim();
+    let ms: number = HAPTIC_MS_FALLBACK;
+    if (k === 'pause' || k === 'resume') {
+      ms = HAPTIC_MS_CONFIRM;
+    } else if (k === 'delete') {
+      ms = HAPTIC_MS_DELETE;
+    } else if (k === 'done') {
+      ms = HAPTIC_MS_DONE;
+    }
+    try {
+      const effect: vibrator.VibrateTime = { type: 'time', duration: ms };
+      const attr: vibrator.VibrateAttribute = { id: 0, usage: 'unknown' };
+      vibrator.startVibration(effect, attr).then(() => {
+        this.vibratePermReady = true;
+      }).catch((err: Error) => {
+        hilog.warn(0, TAG, 'vibrate(%{public}s) failed: %{public}s', k, err.message);
+      });
+    } catch (e) {
+      hilog.warn(0, TAG, 'vibrate(%{public}s) failed: %{public}s', k, (e as Error).message);
+    }
+  }
+
+  /** F8-haptic：VIBRATE 权限兜底申请（module.json5 声明为 system_grant，安装即授予；
+   *  运行时申请仅覆盖 SDK/设备额外校验场景，失败只告警、不弹窗打断） */
+  private ensureVibratePermission(): void {
+    if (this.vibratePermReady || this.vibratePermAsked) {
+      return;
+    }
+    this.vibratePermAsked = true;
+    try {
+      const ctx = this.getUIContext().getHostContext() as common.UIAbilityContext;
+      const at = abilityAccessCtrl.createAtManager();
+      at.requestPermissionsFromUser(ctx, [PERM_VIBRATE]).then((res: PermissionRequestResult) => {
+        const results: Array<number> = res.authResults;
+        const ok: boolean = results.length > 0 && results[0] === 0;
+        this.vibratePermReady = ok;
+        if (!ok) {
+          hilog.warn(0, TAG, 'VIBRATE permission not granted: %{public}s', JSON.stringify(results));
+        }
+      }).catch((err: Error) => {
+        hilog.warn(0, TAG, 'VIBRATE request failed: %{public}s', err.message);
+      });
+    } catch (e) {
+      hilog.warn(0, TAG, 'VIBRATE request failed: %{public}s', (e as Error).message);
+    }
+  }
+
+  /** window.nxd 桥对象（javaScriptProxy 对象注册，API 19 兼容写法；
+   *  F8-haptic：vibrate/getHaptic/setHaptic 供注入的 window.XdShell 转发） */
   private nxdProxy(): NxdBridge {
     const bridge: NxdBridge = {
       downloadTask: (taskId: string, fileName: string): string => {
         this.startDownload(taskId, fileName);
         return 'accepted';
-      }
+      },
+      vibrate: (kind: string): void => {
+        this.vibrateFor(kind);
+      },
+      getHaptic: (): boolean => this.hapticEnabled(),
+      setHaptic: (enabled: boolean): boolean => this.setHapticPref(enabled)
     };
     return bridge;
   }
@@ -553,7 +676,7 @@ struct GatewayWebView {
         .javaScriptProxy({
           object: this.nxdProxy(),
           name: 'nxd',
-          methodList: ['downloadTask'],
+          methodList: ['downloadTask', 'vibrate', 'getHaptic', 'setHaptic'],
           controller: this.controller,
         })
         .onControllerAttached(() => {

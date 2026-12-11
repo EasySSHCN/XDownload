@@ -21,6 +21,12 @@
         // connection.register），用于判定计费网络并回推 window.nxdOnNetworkMetered。
         // 级别 normal + system_grant，安装即授予，无需用户弹窗。
         "name": "ohos.permission.GET_NETWORK_INFO"
+      },
+      {
+        // MOBUI-F8-20261212（设计方案 §7 触觉行）：关键操作轻震（@ohos.vibrator.startVibration）。
+        // 级别 normal + system_grant，安装即授予；壳侧首次调用仍用 abilityAccessCtrl 兜底申请，
+        // 失败静默降级（模拟器/无马达设备不打断 UI）。
+        "name": "ohos.permission.VIBRATE"
       }
     ],
     "abilities": [

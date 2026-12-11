@@ -53,11 +53,16 @@ class DownloadForegroundService : Service() {
     @Volatile private var bootMode = false   // F5：开机自启拉起的实例（无引擎参数）
     private var pollStarted = false
     private var hadActive = false       // 本轮服务生命周期内见过活动任务（用于判定「由活动转为无活动」）
-    private var wasActive = false       // 上一拍是否有活动任务：true→false 边沿补刷一次小组件（避免每 2s 重复触发）
+    // 「上一拍是否活动」已迁入 [widgetGate]（WidgetIdleGate.State.wasActive），单拍 null 不再立即翻帧
     private var stopping = false        // 完成核对已派发，等待收尾（忽略后续轮询）
     private var lastGids: List<String> = emptyList()
     private var idleRounds = 0
     private var failRounds = 0
+    /**
+     * 小组件活动态闸门（v1.4.17：连续 [WidgetIdleGate.NULL_FLIP_THRESHOLD] 拍 null 才翻转）。
+     * 单拍 RPC 超时（2.5s）不再把活动态误判为空闲 —— 旧实现单拍即刷「暂无活动任务」，桌面闪约 6s。
+     */
+    private var widgetGate = WidgetIdleGate.State()
     /** F8 时效：上次把快照直推给桌面小组件的时刻（elapsedRealtime，节流用）。 */
     private var lastWidgetPushAt = 0L
 
@@ -119,27 +124,27 @@ class DownloadForegroundService : Service() {
 
     private fun onPoll(snap: EngineRpc.Snapshot?) {
         if (!running || stopping) return
+        // 小组件活动态闸门：null 只攒拍数（连续 2 拍才翻转），成功快照（含 count==0）清零并即时判定边沿
+        val kind = when {
+            snap == null -> WidgetIdleGate.Kind.UNREACHABLE
+            snap.count > 0 -> WidgetIdleGate.Kind.ACTIVE
+            else -> WidgetIdleGate.Kind.IDLE
+        }
+        val gate = WidgetIdleGate.next(widgetGate, kind)
+        widgetGate = gate.state
+        if (gate.refreshWidget) refreshWidgetOnIdle()      // true→false 边沿：一拍至多一次
         if (snap == null) {                                   // 引擎不可达
-            if (wasActive) {                                  // 活动→不可达边沿：小组件补刷一次（否则停在最后一帧）
-                wasActive = false
-                refreshWidgetOnIdle()
-            }
             if (++failRounds >= failStopRounds()) stopQuietly()
             return
         }
         failRounds = 0
         if (snap.count > 0) {                                 // 有活动任务 → 刷新常驻进度通知
-            wasActive = true
             hadActive = true
             idleRounds = 0
             lastGids = snap.gids
             refreshProgress(progressText(snap), if (snap.count > 1) pluralsActive(snap.count) else snap.firstName)
             maybePushWidget(snap)                             // F8：同一份快照节流直推桌面小组件
             return
-        }
-        if (wasActive) {                                      // 活动→空闲边沿（全部完成/全部暂停/任务被删）：小组件补刷一次
-            wasActive = false
-            refreshWidgetOnIdle()
         }
         if (hadActive) {                                      // 由活动转为无活动：等待任务列表稳定后核对是否完成
             if (++idleRounds < IDLE_STOP_ROUNDS) return
@@ -206,9 +211,10 @@ class DownloadForegroundService : Service() {
      * ①快照 count==0 走完成核对分支、②RPC 失败走 stopQuietly、③服务停止后无人再触达小组件，
      * 桌面就会停在最后一帧（如 99% / 3.2MB/s）直到系统 30 分钟周期 —— 用户可见错值。
      *
-     * 触发点（均由 [onPoll] 的 `wasActive` true→false 边沿调用，一拍至多一次）：
-     *  · 全部完成 / 全部暂停 / 任务被删（count 由 >0 变 0）；
-     *  · 引擎不可达（快照由非空变 null，随后 stopQuietly 收尾）。
+     * 触发点（均由 [onPoll] 经 [WidgetIdleGate] 判定的 true→false 边沿调用，一拍至多一次）：
+     *  · 全部完成 / 全部暂停 / 任务被删（count 由 >0 变 0）→ 成功快照立刻判边沿，立即刷新；
+     *  · 引擎不可达（快照变 null）→ **连续 [WidgetIdleGate.NULL_FLIP_THRESHOLD] 拍**才判边沿
+     *    （v1.4.17：单拍 RPC 超时 2.5s 不再误翻成「暂无活动任务」，避免桌面闪约 6s 错帧）。
      *
      * 走 [SpeedWidgetProvider.requestUpdate] 而非 [SpeedWidgetProvider.pushUpdate]：后者要求调用方
      * 自己算好文案，而此处已无活动任务，交给 Provider 的 `buildViews` 按真实状态渲染
