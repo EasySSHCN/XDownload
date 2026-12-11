@@ -1,0 +1,1 @@
+﻿# hdc tconn 192.168.200.218:38735 -> [Fail]Connect failed (stale port) ; hdc list targets -> 192.168.200.218:35457

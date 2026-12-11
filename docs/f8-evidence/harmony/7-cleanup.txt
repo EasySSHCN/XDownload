@@ -1,0 +1,6 @@
+﻿aa force-stop: force stop process successfully.
+HOME(uinput -K 1): you raised the key 1
+bm clean -c: clean bundle cache files successfully.
+bm clean -d: clean bundle data files successfully.
+bm dump -a | xdownload: 	cn.xdownload.mobile
+pidof after: []

@@ -1,0 +1,2 @@
+﻿post-clean version lines:
+        "versionCode": 1041700,         "versionName": "1.4.17"             "versionCode": 1041700,     "versionCode": 1041700,     "versionName": "1.4.17"
