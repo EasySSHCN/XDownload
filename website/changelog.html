@@ -31,7 +31,7 @@
     <div class="nav-inner">
       <a class="logo" href="index.html" aria-label="XDownload 首页">
         <img src="assets/img/icon.png" width="30" height="30" alt="" style="display:block;border-radius:7px;">
-        XDownload <span class="ver-badge" data-version>v1.4.15</span>
+        XDownload <span class="ver-badge" data-version>v1.4.16</span>
       </a>
       <button class="nav-toggle" aria-label="打开菜单" aria-expanded="false">
         <span></span><span></span><span></span>
@@ -61,12 +61,22 @@
   <section class="page-header">
     <div class="container">
       <h1>更新日志</h1>
-      <p class="section-desc">当前版本 <strong data-version>v1.4.15</strong>：Windows x64 绿色单文件（约 30.1 MB），其他平台规划中，发布节奏以本页与更新日志为准。构建方法见 <a href="contributing.html">参与贡献</a>。</p>
+      <p class="section-desc">当前版本 <strong data-version>v1.4.16</strong>：Windows x64 绿色单文件（约 30.1 MB），其他平台规划中，发布节奏以本页与更新日志为准。构建方法见 <a href="contributing.html">参与贡献</a>。</p>
     </div>
   </section>
 
 <section class="section">
     <div class="container">
+<div class="release">
+<h3>v1.4.16 <span class="date">2026-12-12</span></h3>
+<ul>
+<li><b>Android 桌面小组件（F8）</b>：桌面可加 4 项数据的小组件（速度/进度/任务数等），引擎侧 5s 节流后直推壳端刷新（不做轮询唤醒），点击组件直达任务页。</li>
+<li><b>鸿蒙 2x2 服务卡片</b>：卡面展示下载概况，三重刷新（定时刷新 + 主动推送 + 点击/前台回到卡片时补刷），点击卡片打开应用。</li>
+<li><b>触觉反馈开关</b>：设置页新增开关，覆盖四类操作（新建任务、暂停/继续、删除、错误提示），可整体关闭。</li>
+<li><b>复审阻断项修复</b>：①活动→空闲边沿补刷小组件（避免空闲帧残留旧进度）；②入库 so 补出生证明（sha256/size/mtime + 构建来源，见 BUILD-MANIFEST）；③goAsync 到点兜底结束广播（防广播超时被系统判 ANR）；④壳端等待引擎回执 1200ms 超时兜底（避免卡在等待态）。</li>
+</ul>
+<p class="muted">已知限制：鸿蒙侧暂无触觉反馈（系统 API 能力差异）；小组件刷新受系统周期约束（一般 ≥30 分钟，实时数据仍由应用内推送）；部分 ROM 对静态卡片/后台直推有限制，桌面数据可能延迟到下次系统刷新。</p>
+</div>
 <div class="release">
 <h3>v1.4.15 <span class="date">2026-12-11</span></h3>
 <ul>
