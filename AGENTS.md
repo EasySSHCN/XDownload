@@ -97,6 +97,8 @@
 8. **`harmony/entry/src/main/resources/rawfile/index.html` 已无引用**（`git grep "rawfile/index.html" -- harmony` 零命中），WebUI 统一由引擎内嵌 dist 提供，故于 v1.4.13/v1.4.14 提交中移除（最后一次改动该文件即 `ee00093`）；如需考古无需再 grep。
 9. **入库二进制必须给出生证明**：`.so`/`.exe`/`.apk`/`.hap` 入库前必须登记 `sha256` + `size`/`mtime` + 构建来源（脚本+命令原文+环境变量+源提交），清单见仓库根 `BUILD-MANIFEST.md`（可直接 `Get-FileHash` 复算）；缺任一项不得入库，已入库缺证明的先补齐再改。口径详文见 `docs/build-provenance-20261211.md`。
 
+11. **已知行为：小组件空闲翻转单拍即生效**（2026-12-12 复审 nit）：`DownloadForegroundService` 仅在 `wasActive` true→false 边沿触发一次 widget 刷新；若引擎 RPC 单次超时（2.5s）会把活动态误判为空闲，桌面可能闪约 6s「暂无活动任务」。**后续改法（v1.4.17 候选）：连续 2 拍失败（`failRounds>=2`）再翻转 `wasActive`**，期间保持上一帧。
+
 ## 会话工作纪律（本项目落地，2026-12-11 LB 下达）
 
 1. **按《手机版 UI 设计方案》/需求池/本 AGENTS.md 推进，不因等 LEAD/通道/审批停摆**：不需真机的活（代码/构建/单测/文档/方案核对）先做；需通道的先申请再继续做别的。
