@@ -35,14 +35,15 @@
 
 | 产物 | sha256 | size (B) | mtime | 构建命令 |
 |---|---|---|---|---|
-| `dist/v1.4.17/XDownload-1.4.17-portable.exe` | `43951fde76621f222cecf5dd3ce0db79eeedfcff477fb9439d8e8ec33b936b3b` | `33,912,320` | `2026-12-12 06:07:11` | `powershell -NoProfile -ExecutionPolicy Bypass -File scripts\build-single-portable.ps1 -Version 1.4.17`（5 步全绿；`internal/...` 单测全 ok） |
-| `dist/v1.4.17/XDownload-1.4.17-portable.exe.sig` | `7dbe073210f1e74dec57c3d81f2efcf38ba3c11974ad130b36987f479ef653a5` | `128` | `2026-12-12 06:07:24` | 同上 5/5（Ed25519，签字按 exe 字节） |
-| `dist/v1.4.17/latest.json` | `1842e7c49982e0fa5733a3c05f26aae4a0888c605ceb4866eb42bfdc5711e474` | `489` | `2026-12-12 06:19:50` | `logs\gen-latest-1417.ps1 -Version 1.4.17`（**逐字复用 release.ps1 `Write-OtaManifest` 模板**，仅写 `dist\`——`website\versions\latest.json` 未动，因本版**不发布**） |
-| `dist/v1.4.17/SHA256SUMS.txt` | `9b1e4ef813fd436ca8010055286171c2c842be23200ccd3508b9b5b280a8c0ec` | `358` | `2026-12-12 06:19:51` | 同上脚本重算（exe/sig/xdownload-api.exe/latest.json 四行） |
+| `dist/v1.4.17/XDownload-1.4.17-portable.exe` | `55ec5fbec932b1269556f92e7428f2764ab31de2e38160b48e4fa4e0087e839e` | `33,912,320` | `2026-12-12 06:57:15` | `powershell -NoProfile -ExecutionPolicy Bypass -File scripts\release.ps1 -Version 1.4.17 -SiteVersion 1.5.17 -PrevAppVersion 1.4.16`（2/9 真实构建，未用 `-SkipBuild`；5 步全绿，`internal/...` 单测全 ok） |
+| `dist/v1.4.17/XDownload-1.4.17-portable.exe.sig` | `3f1a45804e562209f1e5c392be48537a8960128c9139ff39b84e453a05fbc05a` | `128` | `2026-12-12 06:58:08` | 3/9 资产定稿 `xd-tools sign`（Ed25519，按上表新 exe 字节） |
+| `dist/v1.4.17/latest.json` | `db29ec5f2ae543bbe39c787b414c68c6903f33923e21d818311c154d6972c2c4` | `498` | `2026-12-12 06:58:25` | `release.ps1` 3/9+4/9 的 `Write-OtaManifest`（单一生成点：同时写 `website\versions\latest.json`，url=官网直链） |
+| `dist/v1.4.17/SHA256SUMS.txt` | `4d0a93cf139fd46a6f1108d1876281722b508410362d61db9deb8f3ba089b648` | `362` | `2026-12-12 06:58:11` | 3/9 终算（exe / exe.sig / xdownload-api.exe / latest.json 四行；不含自身） |
 | `android-shell/app/build/outputs/apk/debug/app-debug.apk` | `533a676582612f02159223be2b8602765185bcb3dc12fe36d93da8c002dfa1a0` | `15,927,926` | `2026-12-12 06:19:06` | `cd android-shell; .\gradlew.bat :app:clean :app:testDebugUnitTest :app:assembleDebug --console=plain`（首建 BUILD SUCCESSFUL in 2m48s；复算重建 17s） |
 | `harmony/entry/build/default/outputs/default/entry-default-signed.hap` | `659ae0611609192868383e556fdc09cf6ee4d29c86974aab08ed6ec962edbf7e` | `364,077` | `2026-12-12 06:16:04` | `cd harmony; hvigorw assembleHap --mode module -p product=default -p buildMode=debug --no-daemon`（BUILD SUCCESSFUL in 1min37s825ms，ArkTS 编译 1min6s） |
 
-- **四件哈希（本轮实测，报告口径）**：exe `43951fde…b3b3` / so `df665a0b…ce20` / APK `533a6765…a1a0` / HAP `659ae061…bf7e`。
+- **四件哈希（本轮实测，报告口径）**：exe `55ec5fbe…839e` / so `df665a0b…ce20` / APK `533a6765…a1a0` / HAP `659ae061…bf7e`。
+- **作废（发布链 2/9 重建取代）**：上一轮预发布构建 exe `43951fde…b3b3` / `33,912,320` / mtime `06:07:11`；release.ps1 2/9 以同一命令重建后 **size 相同、sha 不同**，以本表新值为唯一正本（与 GitHub 附件 digest、线上 OTA `full.sha256` 三方一致，见 `EVIDENCE=OK`）。同名旧值一并作废：`.sig` `7dbe0732…53a5`、`latest.json` `1842e7c4…1e474`（489B）、`SHA256SUMS.txt` `9b1e4ef8…c0ec`（358B）。
 - APK 元数据：`versionCode=1041700` / `versionName=1.4.17` / `applicationId=cn.xdownload.mobile`（沿用上轮 aapt2 实测，本轮未改 manifest）。
 - APK 内 `lib/arm64-v8a/libxdengine.so` 与入库 so **逐字节一致**（本轮实测：解包后 `sha256=df665a0b…ce20` = 仓库 so，entry size=33816872）。
 - **HAP 内证（本轮新增，审核整改项 1）**：解包 `ets/modules.abc` 字节检索命中 `xd_open_task` / `xd_open_task_pulse` / `handleOpenTaskWant` / `speed_card` → 卡片 `want.parameters.from` 消费链（EntryAbility → AppStorage → Index drain → `window.nxdAndroidBack`）**确实进了包**；`ets/widgets.abc` 亦含 `speed_card`（卡片侧来源标记）。
