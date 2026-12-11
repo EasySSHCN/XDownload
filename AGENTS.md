@@ -83,6 +83,10 @@
    - **（2026-12-11 21:5x 增强）脚本现含四段硬化检查**：`[清单校验]`（`dist\v<v>\SHA256SUMS.txt` 逐文件 sha256，任一 MISMATCH/MISSING 即证据不成立）、`[rebuilt 判定]`（dist 与 软件端 同名 exe 的 size+sha 对比，**size 相同但 sha 不同 → `REBUILT?` 并打印双方 mtime/sha**）、`[BASELINE(GitHub digest)]`（取 `api.github.com/.../releases/tags/v<v>` 附件 digest 为唯一裁决：`GitHub匹配` / `不匹配（勿作重传源）` / `不可达` / `无记录`，四行覆盖 exe/sig/latest.json/SHA256SUMS）、`[OTA 一致性]`（线上 `/versions/latest.json` vs 本地 `version`/`full.sha256`/`full.size`，不一致以线上为准；线上已推进到更高版本时对历史版本只提示不判 FAIL）。
    - **终局行 `EVIDENCE=OK` / `EVIDENCE=FAIL: <原因列表>`，exit 0/1——`EVIDENCE=FAIL` 即视为发布未完成，必须处置后才能收口**；自测分支 `-SelfTest`（临时目录构造 mismatch，验证 FAIL 分支与清理，不留残留）。
    - 网络不可达时优雅降级：GitHub API → `baseline=不可达` 不作裁决，OTA → 跳过并标注，脚本不崩。
+   - **（2026-12-11 22:1x 二轮加强）新增两项显式判定，读输出只看这两行即可，不必自己推**：
+     1. **`rebuilt-after-release` 标记**：对 `dist\v<ver>\` 下 exe / `.sig` / `latest.json` / `SHA256SUMS.txt`，若 mtime **晚于该版本发布时刻** → 逐行打印 `⚠ rebuilt-after-release <file> mtime=<..> release=<..>`，并计数 `rebuilt-after-release=k`。发布时刻优先级：① GitHub Release `published_at`（`api.github.com/repos/EasySSHCN/XDownload/releases/tags/v<ver>`）② 线上 `versions/latest.json` 的 `pub_date`（**须版本相符**）③ 都取不到 → `release-time=unknown`，**照常标注但不判 FAIL**。含义 = 「发布之后该文件被重写/重建」；若字节仍与 GitHub digest 一致则内容无误，**但不得再用 mtime 反推哪份是正本**（v1.4.3 实证：dist mtime 更晚却是中间构建）。
+     2. **`BASELINE-OK` / `NOT-BASELINE` 显式判定**：exe / `.sig` / `latest.json` / `SHA256SUMS.txt` 每件**显式**输出一行 `BASELINE-OK <file> size=… sha256=… local-sums=match|mismatch|未收录 github=match|mismatch|无记录|unreachable` 或 `NOT-BASELINE <file> reason=local-sums-mismatch,github-digest-mismatch`，并计数 `BASELINE-OK=n / NOT-BASELINE=m`。依据仍是**双向匹配**：文件 sha256 须同时匹配 GitHub 附件 digest 与 `dist\v<ver>\SHA256SUMS.txt` 记录 —— 任一侧不符即 `NOT-BASELINE` 并计入 `EVIDENCE=FAIL`（`无记录`/`unreachable` 单侧匹配只标注来源存疑，不判 FAIL）。**禁止自己按「尺寸相同/时间更新」推正本，只认 `BASELINE-OK` 那一行。**
+     3. 终局行格式：`- 计数: BASELINE-OK=n / NOT-BASELINE=m / rebuilt-after-release=k` 紧跟 `EVIDENCE=OK|FAIL: <原因列表>`；`-SelfTest` 已覆盖 rebuilt-after-release 边界（mtime 早/晚、release-time 未知、文件缺失）与发布时刻优先级。
 ## 会话工作纪律（本项目落地，2026-12-11 LB 下达）
 
 1. **按《手机版 UI 设计方案》/需求池/本 AGENTS.md 推进，不因等 LEAD/通道/审批停摆**：不需真机的活（代码/构建/单测/文档/方案核对）先做；需通道的先申请再继续做别的。

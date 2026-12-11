@@ -1,20 +1,31 @@
-﻿# release-evidence.ps1 —— 发布证据一键取证（2026-12-11 定稿；同日 21:5x 证据硬化）
+﻿# release-evidence.ps1 —— 发布证据一键取证（2026-12-11 定稿；同日 21:5x 证据硬化；22:1x 二轮加强）
 # 用法： powershell -NoProfile -File .\scripts\release-evidence.ps1 -Version 1.4.14
 #        powershell -NoProfile -File .\scripts\release-evidence.ps1 -SelfTest   # 自测 FAIL 分支，跑完自动清理临时目录
-# 输出：Markdown 证据块（本地哈希/官网/双仓/池）+ 四段硬化检查：
-#   1) [清单校验]    dist\v<ver>\SHA256SUMS.txt 逐文件 sha256（尺寸相同不可信的补充判据）
-#   2) [rebuilt 判定] dist 与 软件端 同名 exe 的 size+sha 对比（同尺寸不同字节 = 疑似中间构建）
-#   3) [BASELINE]    以 GitHub Release 附件 digest 为唯一裁决（GitHub匹配 / 不匹配 / 不可达 / 无记录）
-#   4) [OTA 一致性]  线上 /versions/latest.json 与本地 dist latest.json 的 version/full.sha256/full.size
-# 终局：EVIDENCE=OK 或 EVIDENCE=FAIL: <原因列表>，并 exit 0/1。
+#        powershell -NoProfile -File .\scripts\release-evidence.ps1 -Version 1.4.14 -Root D:\tmp\xd   # 指定证据根（dry-run/自测专用）
+# 输出：Markdown 证据块（本地哈希/官网/双仓/池）+ 五段硬化检查：
+#   1) [清单校验]              dist\v<ver>\SHA256SUMS.txt 逐文件 sha256（尺寸相同不可信的补充判据）
+#   2) [rebuilt 判定]          dist 与 软件端 同名 exe 的 size+sha 对比（同尺寸不同字节 = 疑似中间构建）
+#   3) [rebuilt-after-release] dist 产物 mtime 晚于"该版本发布时刻" → 逐文件 ⚠ rebuilt-after-release 标记
+#                              发布时刻优先级：① GitHub published_at ② 线上 latest.json 的 pub_date（须版本相符）
+#                              ③ 都取不到 → release-time=unknown（照常标注，**不判 FAIL**）
+#   4) [BASELINE 显式判定]     exe/sig/latest.json/SHA256SUMS 每个产物显式输出
+#                              `BASELINE-OK <file>` 或 `NOT-BASELINE <file> reason=<...>`
+#                              依据 = GitHub 附件 digest 与 dist\v<ver>\SHA256SUMS.txt **双向匹配**
+#   5) [OTA 一致性]            线上 /versions/latest.json 与本地 dist latest.json 的 version/full.sha256/full.size
+# 终局：EVIDENCE=OK 或 EVIDENCE=FAIL: <原因列表>，附带计数
+#       `BASELINE-OK=n / NOT-BASELINE=m / rebuilt-after-release=k`，并 exit 0/1。
 # 裁决原则（2026-12-11 立）：归档位(软件端/)与构建位(dist/)都不能默认可信，唯一裁决 = 文件 size+sha256
 #   与发布侧（SHA256SUMS/latest.json + GitHub 附件 digest）双向匹配；仅一侧匹配 = 来源存疑。
 param(
   [string]$Version,
-  [switch]$SelfTest
+  [switch]$SelfTest,
+  # -Root：可选「证据根目录」（默认 = 本脚本父目录，即仓库根）。
+  # 唯一用途：dry-run/自测把证据根指向临时目录（scripts\test-evidence-gate.ps1）；
+  # 发布流程 release.ps1 3b/9 硬闸显式传 -Root <仓库根>，与缺省行为完全等价。
+  [string]$Root = ''
 )
 $ErrorActionPreference = "Continue"
-$root = Split-Path $PSScriptRoot -Parent
+$root = if ([string]::IsNullOrWhiteSpace($Root)) { Split-Path $PSScriptRoot -Parent } else { [IO.Path]::GetFullPath($Root).TrimEnd([char[]]@('\', '/')) }
 $script:FailReasons = New-Object System.Collections.ArrayList
 $script:WarnReasons = New-Object System.Collections.ArrayList
 function Add-Fail([string]$m) { [void]$script:FailReasons.Add($m) }
@@ -23,6 +34,53 @@ function Get-EvFile($p) { if (Test-Path -LiteralPath $p) { "{0:N0} B  {1}  {2}" 
 function Get-ShaHex([string]$p) { if (Test-Path -LiteralPath $p) { (Get-FileHash -LiteralPath $p -Algorithm SHA256).Hash.ToLower() } else { $null } }
 function Get-FileSize([string]$p) { if (Test-Path -LiteralPath $p) { [int64](Get-Item -LiteralPath $p).Length } else { $null } }
 function Get-MTimeStr([string]$p) { if (Test-Path -LiteralPath $p) { (Get-Item -LiteralPath $p).LastWriteTime.ToString('yyyy-MM-ddTHH:mm:ss') } else { $null } }
+
+# --- 二轮加强用：发布时刻解析 / rebuilt-after-release 判定（可被 -SelfTest 复用）---
+$script:BaselineOk   = 0
+$script:BaselineNot  = 0
+$script:RebuiltCount = 0
+$script:GhPublished  = $null
+$script:OnlineLatest      = $null
+$script:OnlineLatestErr   = $null
+$script:OnlineLatestTried = $false
+
+# 线上 latest.json 只取一次（OTA 段与本段共用，避免重复请求）
+function Get-CachedOnlineLatest {
+  if (-not $script:OnlineLatestTried) {
+    $script:OnlineLatestTried = $true
+    try { $script:OnlineLatest = ((Invoke-WebRequest 'https://xdownload.cn/versions/latest.json' -TimeoutSec 20 -UseBasicParsing).Content | ConvertFrom-Json) }
+    catch { $script:OnlineLatestErr = $_.Exception.Message }
+  }
+  return $script:OnlineLatest
+}
+
+# 发布时刻：① GitHub published_at → ② 线上 latest.json.pub_date（须版本相符）→ ③ unknown
+function Get-ReleaseTime([string]$Ver) {
+  $o = [pscustomobject]@{ Time = $null; Source = 'unknown'; Detail = '' }
+  if ($null -ne $script:GhPublished) { $o.Time = $script:GhPublished; $o.Source = 'github-published_at'; return $o }
+  $ol = Get-CachedOnlineLatest
+  if ($null -eq $ol) {
+    $o.Detail = ('GitHub 不可用且线上 latest.json 不可达: {0}' -f $script:OnlineLatestErr)
+    return $o
+  }
+  if ("$($ol.version)" -ne "$Ver") {
+    $o.Detail = ('线上版本 {0} ≠ 目标 {1}，其 pub_date 不适用' -f $ol.version, $Ver)
+    return $o
+  }
+  $pd = $null
+  if ($ol.PSObject.Properties.Name -contains 'pub_date') { $pd = $ol.pub_date }
+  if ([string]::IsNullOrWhiteSpace("$pd")) { $o.Detail = '线上 latest.json 无 pub_date 字段'; return $o }
+  try { $o.Time = [DateTimeOffset]::Parse([string]$pd).ToLocalTime(); $o.Source = 'online-latest.pub_date' }
+  catch { $o.Detail = ('pub_date 解析失败: {0}' -f $pd) }
+  return $o
+}
+
+# mtime 是否晚于发布时刻（发布时刻未知 → 恒 false，绝不据此判 FAIL）
+function Test-RebuiltAfterRelease([string]$Path, $ReleaseTime) {
+  if ($null -eq $ReleaseTime) { return $false }
+  if (-not (Test-Path -LiteralPath $Path)) { return $false }
+  return ((Get-Item -LiteralPath $Path).LastWriteTime -gt $ReleaseTime.LocalDateTime)
+}
 
 # 逐文件清单校验（可被 -SelfTest 复用）
 function Invoke-ManifestCheck {
@@ -94,6 +152,31 @@ if ($SelfTest) {
     # D) 无清单 → 必须 HasManifest=$false（不误判）
     $none = Invoke-ManifestCheck -Dir $tmp -ManifestPath (Join-Path $tmp 'NOPE.txt')
     if ($none.HasManifest) { $okAll = $false; Write-Output "- ASSERT 失败: 无清单被误判为有清单" } else { Write-Output "- ASSERT OK: 无清单时跳过校验，不误判" }
+
+    # E) rebuilt-after-release 判定：mtime 晚于发布 → True；早于 → False；发布时刻未知/文件缺失 → False（不误判 FAIL）
+    $rel = [DateTimeOffset]::Parse('2026-12-08T12:07:00+08:00')
+    $oldF = Join-Path $tmp 'old.bin'; $newF = Join-Path $tmp 'new.bin'
+    Set-Content -LiteralPath $oldF -Value 'old-payload' -Encoding ASCII
+    Set-Content -LiteralPath $newF -Value 'new-payload' -Encoding ASCII
+    (Get-Item -LiteralPath $oldF).LastWriteTime = $rel.LocalDateTime.AddMinutes(-30)
+    (Get-Item -LiteralPath $newF).LastWriteTime = $rel.LocalDateTime.AddMinutes(90)
+    $rOld = Test-RebuiltAfterRelease $oldF $rel
+    $rNew = Test-RebuiltAfterRelease $newF $rel
+    $rUnk = Test-RebuiltAfterRelease $newF $null
+    $rGone = Test-RebuiltAfterRelease (Join-Path $tmp 'ghost.bin') $rel
+    Write-Output ("- after-release: old={0} new={1} release-unknown={2} missing={3}" -f $rOld, $rNew, $rUnk, $rGone)
+    if ((-not $rOld) -and $rNew -and (-not $rUnk) -and (-not $rGone)) {
+      Write-Output "- ASSERT OK: rebuilt-after-release 判定正确（release-time 未知 → 不判 FAIL）"
+    } else { $okAll = $false; Write-Output "- ASSERT 失败: rebuilt-after-release 判定不符（期望 False/True/False/False）" }
+
+    # F) release-time 优先级：GitHub published_at 在时优先取它
+    $savedPub = $script:GhPublished
+    $script:GhPublished = $rel
+    $rtT = Get-ReleaseTime '1.2.3'
+    $script:GhPublished = $savedPub
+    Write-Output ("- release-time: source={0} time={1}" -f $rtT.Source, $rtT.Time)
+    if ($rtT.Source -eq 'github-published_at') { Write-Output "- ASSERT OK: 发布时刻优先取 GitHub published_at" }
+    else { $okAll = $false; Write-Output "- ASSERT 失败: 发布时刻未优先取 GitHub published_at" }
   }
   catch {
     $okAll = $false
@@ -107,7 +190,7 @@ if ($SelfTest) {
 }
 
 if ([string]::IsNullOrWhiteSpace($Version)) {
-  Write-Output "用法: powershell -NoProfile -File scripts\release-evidence.ps1 -Version <x.y.z> [-SelfTest]"
+  Write-Output "用法: powershell -NoProfile -File scripts\release-evidence.ps1 -Version <x.y.z> [-SelfTest] [-Root <dir>]"
   exit 2
 }
 
@@ -141,6 +224,14 @@ try {
     if ($dg -match '^sha256:([0-9a-fA-F]{64})$') { $script:GhAssets[$a.name] = $Matches[1].ToLower() } else { $script:GhAssets[$a.name] = $null }
   }
   $script:GhOk = $true
+  if ($gh.published_at) {
+    try { $script:GhPublished = [DateTimeOffset]::Parse([string]$gh.published_at).ToLocalTime() } catch { $script:GhPublished = $null }
+  }
+  if ($null -ne $script:GhPublished) {
+    Write-Output ("  - GH published_at: {0}（本地 {1}）" -f $gh.published_at, $script:GhPublished.ToString('yyyy-MM-ddTHH:mm:sszzz'))
+  } else {
+    Write-Output ("  - GH published_at: 缺失/不可解析（release-time 将回退线上 pub_date 或 unknown）")
+  }
 } catch { Write-Output "  - GH API 读取失败: $($_.Exception.Message)" }
 Write-Output ("- tag->commit: " + (git -C $root rev-parse --short "v$Version^{}" 2>$null))
 
@@ -212,30 +303,87 @@ if (-not (Test-Path -LiteralPath $swExe)) {
   }
 }
 
-# ============================================================ 3) BASELINE 判定
-Write-Output "`n### BASELINE 判定（以 GitHub Release 附件 digest 为唯一裁决）"
-if (-not $script:GhOk) { Write-Output "- GitHub API 不可达：本次 BASELINE 全部标注「不可达」，不作裁决" }
-foreach ($n in @("XDownload-$Version-portable.exe","XDownload-$Version-portable.exe.sig","latest.json","SHA256SUMS.txt")) {
-  $p = Join-Path $distDir $n
-  if (-not (Test-Path -LiteralPath $p)) { Write-Output ("- {0} size=缺失 sha=缺失 baseline=无记录" -f $n); continue }
-  $sz = Get-FileSize $p; $sh = Get-ShaHex $p
-  if (-not $script:GhOk) { $bl = '不可达' }
-  elseif (-not $script:GhAssets.ContainsKey($n)) { $bl = '无记录' }
-  elseif ($null -eq $script:GhAssets[$n]) { $bl = '无记录' }
-  elseif ($script:GhAssets[$n] -eq $sh) { $bl = 'GitHub匹配' }
-  else { $bl = '不匹配'; Add-Fail ("BASELINE 不匹配: {0}（dist={1} GitHub={2}，勿作重传源）" -f $n, $sh.Substring(0,12), $script:GhAssets[$n].Substring(0,12)) }
-  Write-Output ("- {0} size={1} sha={2} baseline={3}" -f $n, $sz, $sh, $bl)
+# ============================================================ 3) rebuilt-after-release 标记
+$evidenceNames = @("XDownload-$Version-portable.exe","XDownload-$Version-portable.exe.sig","latest.json","SHA256SUMS.txt")
+Write-Output "`n### rebuilt-after-release 标记（dist\v$Version 产物 mtime vs 该版本发布时刻）"
+$rt = Get-ReleaseTime $Version
+if ($null -ne $rt.Time) {
+  Write-Output ("- release-time = {0}（来源: {1}）" -f $rt.Time.ToString('yyyy-MM-ddTHH:mm:sszzz'), $rt.Source)
+} else {
+  Write-Output ("- release-time=unknown（{0}）→ 仅标注 mtime，不判 FAIL" -f $rt.Detail)
 }
+foreach ($n in $evidenceNames) {
+  $p = Join-Path $distDir $n
+  if (-not (Test-Path -LiteralPath $p)) { Write-Output ("- 跳过（文件缺失）: {0}" -f $n); continue }
+  if ($null -eq $rt.Time) {
+    Write-Output ("- 无法判定（release-time=unknown）: {0} mtime={1}" -f $n, (Get-MTimeStr $p))
+    continue
+  }
+  if (Test-RebuiltAfterRelease $p $rt.Time) {
+    $script:RebuiltCount++
+    Write-Output ("⚠ rebuilt-after-release {0} mtime={1} release={2}  ← 该产物在发布之后被重写/重建；mtime 不得再作为「最终构建」依据" -f $n, (Get-MTimeStr $p), $rt.Time.ToString('yyyy-MM-ddTHH:mm:ss'))
+  } else {
+    Write-Output ("- mtime-ok {0} mtime={1} <= release={2}" -f $n, (Get-MTimeStr $p), $rt.Time.ToString('yyyy-MM-ddTHH:mm:ss'))
+  }
+}
+Write-Output ("- rebuilt-after-release 计数: {0}" -f $script:RebuiltCount)
 
-# ============================================================ 4) OTA 一致性
+# ============================================================ 4) BASELINE 显式判定
+Write-Output "`n### BASELINE 判定（GitHub 附件 digest ↔ dist\v$Version\SHA256SUMS.txt 双向匹配，逐产物显式判定）"
+if (-not $script:GhOk) { Write-Output "- GitHub API 不可达：BASELINE 降级为仅本地清单裁决，不判 FAIL" }
+$sumRecords = @{}
+if (Test-Path -LiteralPath $sumsPath) {
+  foreach ($raw in (Get-Content -LiteralPath $sumsPath -Encoding UTF8)) {
+    $mm = [regex]::Match("$raw".Trim(), '^([0-9a-fA-F]{64})\s+\*?(.+)$')
+    if ($mm.Success) { $sumRecords[$mm.Groups[2].Value.Trim()] = $mm.Groups[1].Value.ToLower() }
+  }
+}
+foreach ($n in $evidenceNames) {
+  $p = Join-Path $distDir $n
+  if (-not (Test-Path -LiteralPath $p)) {
+    $script:BaselineNot++
+    Add-Fail ("BASELINE 不匹配: {0}（reason=file-missing）" -f $n)
+    Write-Output ("NOT-BASELINE {0} size=缺失 sha256=缺失 local-sums=缺失 github=缺失 reason=file-missing" -f $n)
+    continue
+  }
+  $sz = Get-FileSize $p; $sh = Get-ShaHex $p
+  # 本地清单一侧
+  $inSums = $sumRecords.ContainsKey($n)
+  $rec = $null; if ($inSums) { $rec = $sumRecords[$n] }
+  $sumState = '未收录'; $sumBad = $false
+  if ($inSums) { if ($rec -eq $sh) { $sumState = 'match' } else { $sumState = 'mismatch'; $sumBad = $true } }
+  # GitHub 一侧
+  $ghState = 'unreachable'; $ghSha = $null
+  if ($script:GhOk) {
+    if (-not $script:GhAssets.ContainsKey($n) -or $null -eq $script:GhAssets[$n]) { $ghState = '无记录' }
+    else { $ghSha = $script:GhAssets[$n]; if ($ghSha -eq $sh) { $ghState = 'match' } else { $ghState = 'mismatch' } }
+  }
+  $reasons = New-Object System.Collections.ArrayList
+  if ($sumBad) { [void]$reasons.Add('local-sums-mismatch') }
+  if ($ghState -eq 'mismatch') { [void]$reasons.Add('github-digest-mismatch') }
+  if ($reasons.Count -eq 0) {
+    $script:BaselineOk++
+    $extra = ''
+    if ($ghState -eq 'unreachable') { $extra = '（GitHub 不可达：仅本地 SUMS 裁决，降级不判 FAIL）' }
+    elseif ($ghState -eq '无记录') { $extra = '（GitHub 无该资产 digest：单侧匹配，来源存疑）' }
+    elseif ($sumState -eq '未收录') { $extra = '（本地清单未收录：仅 GitHub digest 单侧匹配）' }
+    Write-Output ("BASELINE-OK {0} size={1} sha256={2} local-sums={3} github={4}{5}" -f $n, $sz, $sh, $sumState, $ghState, $extra)
+  } else {
+    $script:BaselineNot++
+    $rs = ($reasons -join ',')
+    Write-Output ("NOT-BASELINE {0} size={1} sha256={2} local-sums={3} github={4} reason={5}" -f $n, $sz, $sh, $sumState, $ghState, $rs)
+    Write-Output ("  - 对照: GitHub digest={0} / 本地清单记录={1}（勿作重传/发布源）" -f $(if ($ghSha) { $ghSha } else { '—' }), $(if ($inSums) { $rec } else { '—' }))
+    Add-Fail ("BASELINE 不匹配: {0}（reason={1}，勿作重传源）" -f $n, $rs)
+  }
+}
+Write-Output ("- 计数: BASELINE-OK={0} / NOT-BASELINE={1}" -f $script:BaselineOk, $script:BaselineNot)
+
+# ============================================================ 5) OTA 一致性
 Write-Output "`n### OTA 一致性（线上 /versions/latest.json vs 本地）"
 $otaUrl = "https://xdownload.cn/versions/latest.json"
 $localLatest = Join-Path $distDir "latest.json"
-$online = $null; $onlineErr = $null
-try {
-  $lr = Invoke-WebRequest $otaUrl -TimeoutSec 20 -UseBasicParsing
-  $online = ($lr.Content | ConvertFrom-Json)
-} catch { $onlineErr = $_.Exception.Message }
+$online = Get-CachedOnlineLatest
+$onlineErr = $script:OnlineLatestErr
 if ($null -eq $online) {
   Write-Output ("- 线上不可达，OTA 一致性跳过（{0}）" -f $onlineErr)
   $onlineOk = $false
@@ -278,11 +426,13 @@ if ($null -eq $online) {
 Write-Output "`n### 中间构建检查（固定步骤）"
 Write-Output "- 若以上任何哈希与发布记录不一致：以**最终落盘文件**为准，历史值标注「中间构建作废」；"
 Write-Output "- 判据：mtime 必须是最后一次构建时间；APK 版本号须等于 exe 版本号。"
-Write-Output "- 已自动化：清单逐文件哈希 / rebuilt 判定 / BASELINE(GitHub digest) / OTA 一致性——**EVIDENCE=FAIL 视为发布未完成**。"
+Write-Output "- 已自动化：清单逐文件哈希 / rebuilt 判定 / **rebuilt-after-release 标记** / **BASELINE-OK·NOT-BASELINE 显式判定** / OTA 一致性——**EVIDENCE=FAIL 视为发布未完成**。"
+Write-Output "- 注：「rebuilt-after-release」 只说明「发布之后该文件被重写」，若字节仍与 GitHub digest 一致则内容无误；**不得再用 mtime 反推哪份是正本**（同尺寸不同字节的正本判定只认 BASELINE）。"
 
-# ============================================================ 5) 结论行
+# ============================================================ 6) 结论行
 Write-Output "`n### 结论"
 foreach ($w in $script:WarnReasons) { Write-Output ("- WARN: " + $w) }
+Write-Output ("- 计数: BASELINE-OK={0} / NOT-BASELINE={1} / rebuilt-after-release={2}" -f $script:BaselineOk, $script:BaselineNot, $script:RebuiltCount)
 if ($script:FailReasons.Count -eq 0) {
   Write-Output "EVIDENCE=OK"
   exit 0

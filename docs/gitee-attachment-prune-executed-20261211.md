@@ -92,7 +92,16 @@
 
 > **⚠ 可信度原则（2026-12-11 立，本节及本节全部结论的最高判据）**
 > **归档位（`软件端/`）与构建位（`dist/`）都不能默认可信——两者都可能是重建/中间产物（实证：v1.4.3 exe 同尺寸不同字节，`dist` 为中间构建；v1.2.8 zip `软件端` 被覆盖而 `dist` 才是正本）。唯一裁决 = 与发布侧双向匹配：文件 size+sha256 必须同时匹配 (a) 已发布清单 `SHA256SUMS.txt`/`latest.json` 与 (b) 远端 Release 附件 digest（GitHub 用 API digest，Gitee 用下载复算）。两侧仅一侧匹配 → 判"来源存疑"，不得作为重传/发布源。**
-> 落地实现：`scripts/release-evidence.ps1` 已内置 `[清单校验]`/`[rebuilt 判定]`/`[BASELINE(GitHub digest)]`/`[OTA 一致性]` 四段与 `EVIDENCE=OK|FAIL` 终局，`EVIDENCE=FAIL` 视为发布未完成。
+> 落地实现：`scripts/release-evidence.ps1` 已内置 `[清单校验]`/`[rebuilt 判定]`/`[rebuilt-after-release 标记]`/`[BASELINE-OK·NOT-BASELINE 显式判定]`/`[OTA 一致性]` 与 `EVIDENCE=OK|FAIL` 终局，`EVIDENCE=FAIL` 视为发布未完成。
+
+### 两个反例（同一条原则的两个方向，缺一即判错）
+
+| 反例 | 被推翻的错误假设 | 实证 | 正确取法 |
+|---|---|---|---|
+| `v1.2.8` `*-portable.zip` | 「**归档位一定对**」 | `软件端\v1.2.8\产物\` 与由它克隆的 `O:\` 副本为 8,364,117 B / `41209c9a36de…`，**与 Gitee 申报 8,382,415 B 及 GitHub digest `c1849267edfb…` 双不符**；且该目录自身 `SHA256SUMS.txt` 写的是 `c1849267…`（自相矛盾，说明被后续重建覆盖过） | 取 `dist\v1.2.8\` 的 **8,382,415 B / `c1849267…d1719`**（Gitee 申报字节 + GitHub digest 双匹配） |
+| `v1.4.3` `-portable.exe` / `.exe.sig` | 「**构建位一定新、一定对**」 | `dist\v1.4.3\` 与 `软件端\` **同尺寸不同字节**：`dist` = `c95dce04…` / `54335797…`，mtime **2026-12-08 14:58** 晚于发布 **12:07** —— 纯 size 判据分不出、纯 mtime 判据还会误选 | 取 `软件端\v1.4.3\产物\` 的 **`abc9e684…` / `6674725b…`**（= GitHub digest，正式发布版） |
+
+> **结论一句话：归档位与构建位都不能默认可信，唯一裁决者是「与发布侧 digest/申报字节双向匹配」。**
 
 > 复核时间 2026-12-11 21:15–21:45。只读复核（未删任何文件、未 commit、未碰 Gitee）。触发原因：LEAD 复算 `O:\XDownload-archive\gitee-pruned-20261211\` 合计 **376,653,472 B** ≠ 远端申报 **384,825,818 B**，差 **-8,172,346 B**。
 
@@ -128,29 +137,31 @@
 
 远端 sha 依据列中 `GH` = GitHub 同名资产 digest；`—` = 该位置无此文件。sha 前缀缩写 12 位，完整值见本节末「完整 sha256 清单」。
 
-| # | tag | 附件 | 远端申报 B | 远端 sha 依据 | B: `dist\` 字节 | B: `dist\` sha256 | B: `软件端\` 字节 | B: `软件端\` sha256 | O: 副本 字节 | O: sha256 | 字节级判定 |
-|---:|---|---|---:|---|---:|---|---:|---|---:|---|---|
-| 1 | v1.2.6 | `XDownload-1.2.6-win32-x64-portable.zip` | 8,313,449 | 无（Gitee 未留 digest） | 8,361,167 | `e9e9733a6206…` | 8,361,167 | `e9e9733a6206…` | 8,361,167 | `e9e9733a6206…` | ❌ 不一致（Δ+47,718） |
-| 2 | v1.2.6 | `XDownload-src-1.2.6.tar.gz` | 8,536,184 | 无（Gitee 未留 digest） | 312,936 | `12e160a42a29…` | 312,936 | `12e160a42a29…` | 312,936 | `12e160a42a29…` | ❌ 不一致（Δ-8,223,248） |
-| 3 | v1.2.8 | `XDownload-1.2.8-win32-x64-portable.zip` | 8,382,415 | GH `c1849267edfb…` | **8,382,415** | **`c1849267edfb…`** | 8,364,117 | `41209c9a36de…` | 8,364,117 | `41209c9a36de…` | ✅ 一致（dist） |
-| 4 | v1.2.9 | `XDownload-1.2.9-win32-x64-portable.zip` | 8,382,778 | GH `ebd935a00a0f…` | 8,382,778 | `ebd935a00a0f…` | — | — | 8,382,778 | `ebd935a00a0f…` | ✅ 一致（dist） |
-| 5 | v1.2.10 | `XDownload-1.2.10-win32-x64-portable.zip` | 8,385,336 | GH `97cf621e87d2…` | 8,385,336 | `97cf621e87d2…` | — | — | 8,385,336 | `97cf621e87d2…` | ✅ 一致（dist） |
-| 6 | v1.3.0 | `XDownload-1.3.0-win32-x64-portable.zip` | 8,401,266 | GH `7b083684368c…` | 8,422,748 | `1634e190622e…` | 8,422,748 | `1634e190622e…` | 8,422,748 | `1634e190622e…` | ❌ 不一致（Δ+21,482） |
-| 7 | v1.3.1 | `XDownload-1.3.1-win32-x64-portable.zip` | 8,422,848 | GH `a59ed9611af3…` | 8,422,848 | `a59ed9611af3…` | — | — | 8,422,848 | `a59ed9611af3…` | ✅ 一致（dist） |
-| 8 | v1.3.2 | `XDownload-1.3.2-win32-x64-portable.zip` | 8,439,719 | GH `6481f0698c31…` | 8,439,719 | `6481f0698c31…` | — | — | 8,439,719 | `6481f0698c31…` | ✅ 一致（dist） |
-| 9 | v1.3.3 | `XDownload-1.3.3-win32-x64-portable.zip` | 8,440,686 | GH `595ccbfb5c3f…` | 8,440,686 | `595ccbfb5c3f…` | — | — | 8,440,686 | `595ccbfb5c3f…` | ✅ 一致（dist） |
-| 10 | v1.3.4 | `XDownload-1.3.4-win32-x64-portable.zip` | 8,440,993 | GH `4426ac876817…` | 8,440,993 | `4426ac876817…` | — | — | 8,440,993 | `4426ac876817…` | ✅ 一致（dist） |
-| 11 | v1.3.8 | `XDownload-1.3.8-win32-x64-portable.zip` | 8,444,530 | GH `28c973cb4648…` | 8,444,530 | `28c973cb4648…` | — | — | 8,444,530 | `28c973cb4648…` | ✅ 一致（dist） |
-| 12 | v1.3.9 | `XDownload-1.3.9-win32-x64-portable.zip` | 8,449,179 | GH `4e5589466ce7…` | 8,449,179 | `4e5589466ce7…` | — | — | 8,449,179 | `4e5589466ce7…` | ✅ 一致（dist） |
-| 13 | v1.3.10 | `XDownload-1.3.10-win32-x64-portable.zip` | 8,449,384 | GH `7732dbe66fa7…` | 8,449,384 | `7732dbe66fa7…` | — | — | 8,449,384 | `7732dbe66fa7…` | ✅ 一致（dist） |
-| 14 | v1.4.0 | `XDownload-1.4.0-win32-x64-portable.zip` | 9,321,115 | GH `09cfba6af350…` | 9,321,115 | `09cfba6af350…` | — | — | 9,321,115 | `09cfba6af350…` | ✅ 一致（dist） |
-| 15 | v1.4.1 | `XDownload-src-1.4.1.tar.gz` | 81,286,585 | GH `a5f2f12773ac…` | 81,286,585 | `a5f2f12773ac…` | — | — | 81,286,585 | `a5f2f12773ac…` | ✅ 一致（dist） |
-| 16 | v1.4.3 | `XDownload-1.4.3-portable.exe` | 31,545,856 | GH `abc9e684168e…` | 31,545,856 | `c95dce0440a6…` | **31,545,856** | **`abc9e684168e…`** | 31,545,856 | `abc9e684168e…` | ✅ 一致（软件端） |
-| 17 | v1.4.3 | `XDownload-1.4.3-portable.exe.sig` | 128 | GH `6674725bab17…` | 128 | `543357971657…` | **128** | **`6674725bab17…`** | 128 | `6674725bab17…` | ✅ 一致（软件端） |
-| 18 | v1.4.3 | `XDownload-src-1.4.3.tar.gz` | 81,448,912 | GH `ce1a7c7f6b93…` | 81,448,912 | `ce1a7c7f6b93…` | — | — | 81,448,912 | `ce1a7c7f6b93…` | ✅ 一致（dist） |
-| 19 | v1.4.6 | `XDownload-1.4.6-win32-x64-portable.zip` | 11,409,356 | GH `efb1d45853c3…` | 11,409,356 | `efb1d45853c3…` | — | — | 11,409,356 | `efb1d45853c3…` | ✅ 一致（dist） |
-| 20 | v1.4.6 | `XDownload-src-1.4.6.tar.gz` | 48,915,860 | GH `00d29167f26d…` | 48,915,860 | `00d29167f26d…` | — | — | 48,915,860 | `00d29167f26d…` | ✅ 一致（dist） |
-| 21 | v1.4.7 | `XDownload-1.4.7-win32-x64-portable.zip` | 11,409,239 | GH `be083eb0e918…` | 11,409,239 | `be083eb0e918…` | — | — | 11,409,239 | `be083eb0e918…` | ✅ 一致（dist） |
+**新增两列说明**：`来源` = 重传时应取的唯一正确位置（取值域 `dist` / `软件端` / `O:` / `GitHub 恢复`，带括号者为该件的特殊性质）；`匹配依据` = 支撑该判定的证据项（`Gitee 申报字节` / `GH digest` / `本地 SUMS` / `tar-gzip 校验`，**至少两项**，缺失写 `—`）。`SUMS(dist)` = `dist\v<tag>\SHA256SUMS.txt`、`SUMS(软件端)` = `软件端\v<tag>\产物\SHA256SUMS.txt` 中该文件名对应记录。
+
+| # | tag | 附件 | 远端申报 B | 远端 sha 依据 | B: `dist\` 字节 | B: `dist\` sha256 | B: `软件端\` 字节 | B: `软件端\` sha256 | O: 副本 字节 | O: sha256 | 字节级判定 | 来源 | 匹配依据（≥2 项） |
+|---:|---|---|---:|---|---:|---|---:|---|---:|---|---|---|---|
+| 1 | v1.2.6 | `XDownload-1.2.6-win32-x64-portable.zip` | 8,313,449 | 无（Gitee 未留 digest） | 8,361,167 | `e9e9733a6206…` | 8,361,167 | `e9e9733a6206…` | 8,361,167 | `e9e9733a6206…` | ❌ 不一致（Δ+47,718） | `dist`（发布后重建版） | Gitee 申报字节 ✗（8,313,449≠8,361,167）；GH digest —；SUMS(dist) 命中 |
+| 2 | v1.2.6 | `XDownload-src-1.2.6.tar.gz` | 8,536,184 | 无（Gitee 未留 digest） | 312,936 | `12e160a42a29…` | 312,936 | `12e160a42a29…` | 312,936 | `12e160a42a29…` | ❌ 不一致（Δ-8,223,248） | `dist`（slim 重打包） | Gitee 申报字节 ✗（Δ-8,223,248）；GH digest —；SUMS(dist) 命中；tar -tzf exit 0 / 136 条目 |
+| 3 | v1.2.8 | `XDownload-1.2.8-win32-x64-portable.zip` | 8,382,415 | GH `c1849267edfb…` | **8,382,415** | **`c1849267edfb…`** | 8,364,117 | `41209c9a36de…` | 8,364,117 | `41209c9a36de…` | ✅ 一致（dist） | `dist`（软件端被覆盖） | Gitee 申报字节 ✓；GH digest ✓；SUMS(dist) 命中；软件端 SUMS 自相矛盾（记 `c1849267…`／文件 `41209c9a…`） |
+| 4 | v1.2.9 | `XDownload-1.2.9-win32-x64-portable.zip` | 8,382,778 | GH `ebd935a00a0f…` | 8,382,778 | `ebd935a00a0f…` | — | — | 8,382,778 | `ebd935a00a0f…` | ✅ 一致（dist） | `dist` | Gitee 申报字节 ✓；GH digest ✓；SUMS(dist) 命中 |
+| 5 | v1.2.10 | `XDownload-1.2.10-win32-x64-portable.zip` | 8,385,336 | GH `97cf621e87d2…` | 8,385,336 | `97cf621e87d2…` | — | — | 8,385,336 | `97cf621e87d2…` | ✅ 一致（dist） | `dist` | Gitee 申报字节 ✓；GH digest ✓；SUMS(dist) 命中 |
+| 6 | v1.3.0 | `XDownload-1.3.0-win32-x64-portable.zip` | 8,401,266 | GH `7b083684368c…` | 8,422,748 | `1634e190622e…` | 8,422,748 | `1634e190622e…` | 8,422,748 | `1634e190622e…` | ❌ 本地不一致（Δ+21,482）；恢复件一致 | `GitHub 恢复` | Gitee 申报字节 ✓（恢复件 8,401,266）；GH digest ✓ `7b083684368c…`；SUMS(dist) ✗（记 `1634e190…`） |
+| 7 | v1.3.1 | `XDownload-1.3.1-win32-x64-portable.zip` | 8,422,848 | GH `a59ed9611af3…` | 8,422,848 | `a59ed9611af3…` | — | — | 8,422,848 | `a59ed9611af3…` | ✅ 一致（dist） | `dist` | Gitee 申报字节 ✓；GH digest ✓；SUMS(dist) 命中 |
+| 8 | v1.3.2 | `XDownload-1.3.2-win32-x64-portable.zip` | 8,439,719 | GH `6481f0698c31…` | 8,439,719 | `6481f0698c31…` | — | — | 8,439,719 | `6481f0698c31…` | ✅ 一致（dist） | `dist` | Gitee 申报字节 ✓；GH digest ✓；SUMS(dist) 命中 |
+| 9 | v1.3.3 | `XDownload-1.3.3-win32-x64-portable.zip` | 8,440,686 | GH `595ccbfb5c3f…` | 8,440,686 | `595ccbfb5c3f…` | — | — | 8,440,686 | `595ccbfb5c3f…` | ✅ 一致（dist） | `dist` | Gitee 申报字节 ✓；GH digest ✓；SUMS(dist) 命中 |
+| 10 | v1.3.4 | `XDownload-1.3.4-win32-x64-portable.zip` | 8,440,993 | GH `4426ac876817…` | 8,440,993 | `4426ac876817…` | — | — | 8,440,993 | `4426ac876817…` | ✅ 一致（dist） | `dist` | Gitee 申报字节 ✓；GH digest ✓；SUMS(dist) 命中 |
+| 11 | v1.3.8 | `XDownload-1.3.8-win32-x64-portable.zip` | 8,444,530 | GH `28c973cb4648…` | 8,444,530 | `28c973cb4648…` | — | — | 8,444,530 | `28c973cb4648…` | ✅ 一致（dist） | `dist` | Gitee 申报字节 ✓；GH digest ✓；SUMS(dist) 命中 |
+| 12 | v1.3.9 | `XDownload-1.3.9-win32-x64-portable.zip` | 8,449,179 | GH `4e5589466ce7…` | 8,449,179 | `4e5589466ce7…` | — | — | 8,449,179 | `4e5589466ce7…` | ✅ 一致（dist） | `dist` | Gitee 申报字节 ✓；GH digest ✓；SUMS(dist) 命中 |
+| 13 | v1.3.10 | `XDownload-1.3.10-win32-x64-portable.zip` | 8,449,384 | GH `7732dbe66fa7…` | 8,449,384 | `7732dbe66fa7…` | — | — | 8,449,384 | `7732dbe66fa7…` | ✅ 一致（dist） | `dist` | Gitee 申报字节 ✓；GH digest ✓；SUMS(dist) 命中 |
+| 14 | v1.4.0 | `XDownload-1.4.0-win32-x64-portable.zip` | 9,321,115 | GH `09cfba6af350…` | 9,321,115 | `09cfba6af350…` | — | — | 9,321,115 | `09cfba6af350…` | ✅ 一致（dist） | `dist` | Gitee 申报字节 ✓；GH digest ✓；SUMS(dist) 未收录该 zip（清单只列 exe/sig/api/apk） |
+| 15 | v1.4.1 | `XDownload-src-1.4.1.tar.gz` | 81,286,585 | GH `a5f2f12773ac…` | 81,286,585 | `a5f2f12773ac…` | — | — | 81,286,585 | `a5f2f12773ac…` | ✅ 一致（dist） | `dist` | Gitee 申报字节 ✓；GH digest ✓；SUMS(dist) 命中；tar -tzf exit 0 / 2048 条目 |
+| 16 | v1.4.3 | `XDownload-1.4.3-portable.exe` | 31,545,856 | GH `abc9e684168e…` | 31,545,856 | `c95dce0440a6…` | **31,545,856** | **`abc9e684168e…`** | 31,545,856 | `abc9e684168e…` | ✅ 一致（软件端） | `软件端`（`dist` 为同尺寸中间构建） | Gitee 申报字节 ✓；GH digest ✓ `abc9e684168e…`；SUMS(软件端) 命中；dist SUMS 记 `c95dce04…`（≠GH） |
+| 17 | v1.4.3 | `XDownload-1.4.3-portable.exe.sig` | 128 | GH `6674725bab17…` | 128 | `543357971657…` | **128** | **`6674725bab17…`** | 128 | `6674725bab17…` | ✅ 一致（软件端） | `软件端`（`dist` 为同尺寸中间构建） | Gitee 申报字节 ✓（128）；GH digest ✓ `6674725bab17…`；SUMS(软件端) 命中；dist SUMS 记 `54335797…`（≠GH） |
+| 18 | v1.4.3 | `XDownload-src-1.4.3.tar.gz` | 81,448,912 | GH `ce1a7c7f6b93…` | 81,448,912 | `ce1a7c7f6b93…` | — | — | 81,448,912 | `ce1a7c7f6b93…` | ✅ 一致（dist） | `dist` | Gitee 申报字节 ✓；GH digest ✓；SUMS(dist) 命中；tar -tzf exit 0 / 2095 条目 |
+| 19 | v1.4.6 | `XDownload-1.4.6-win32-x64-portable.zip` | 11,409,356 | GH `efb1d45853c3…` | 11,409,356 | `efb1d45853c3…` | — | — | 11,409,356 | `efb1d45853c3…` | ✅ 一致（dist） | `dist` | Gitee 申报字节 ✓；GH digest ✓；SUMS(dist) 未收录该 zip |
+| 20 | v1.4.6 | `XDownload-src-1.4.6.tar.gz` | 48,915,860 | GH `00d29167f26d…` | 48,915,860 | `00d29167f26d…` | — | — | 48,915,860 | `00d29167f26d…` | ✅ 一致（dist） | `dist` | Gitee 申报字节 ✓；GH digest ✓；SUMS(dist) 未收录；tar -tzf exit 0 / 1677 条目 |
+| 21 | v1.4.7 | `XDownload-1.4.7-win32-x64-portable.zip` | 11,409,239 | GH `be083eb0e918…` | 11,409,239 | `be083eb0e918…` | — | — | 11,409,239 | `be083eb0e918…` | ✅ 一致（dist） | `dist` | Gitee 申报字节 ✓；GH digest ✓；SUMS(dist) 未收录该 zip |
 
 补充陷阱（第 16/17 行）：`XDownload-1.4.3-portable.exe` 与 `.sig` 在 `dist\` 与 `软件端\` **尺寸完全相同但字节不同**。`软件端\` 那份（`abc9e684…` / `6674725b…`）经 GitHub digest 证明是**正式发布版**；`dist\` 那份（`c95dce04…` / `54335797…`，mtime 2026-12-08 14:58，晚于发布的 12:07）是**同尺寸中间构建**。若按「按 dist 重传」操作，会把尺寸合规但内容错误的 exe 静默传回 Release —— 这是纯 size 判据无法发现的一类保真缺陷。
 
@@ -177,6 +188,8 @@
 ### 回退边界（分层结论：重传/恢复时的强制约束）
 
 > 分层依据 = 本节开头的**可信度原则**。不再按"目录位置"默认来源可信，只认**与发布侧双向匹配（本地 `SHA256SUMS.txt`/`latest.json` + 远端 digest）成立的字节**。21 件拆三层：**18 件可原样重传 / 1 件凭 GitHub 恢复件原样重传 / 2 件只能标"重建·slim 重打包"**。
+
+> **⚠ 1.4.3 exe/sig 同尺寸两份，择优只认 GitHub digest，不要按 mtime 挑**：`软件端\v1.4.3\产物\` = `abc9e684…` / `6674725b…`（= GitHub digest）→ **正本**；`dist\v1.4.3\` = `c95dce04…`（完整 `c95dce0440a6…`，任务口径短写 `c95ce4…`）/ `54335797…`，同尺寸不同字节、mtime `2026-12-08 14:58` 晚于发布 `12:07` → **中间构建，禁用**。mtime 更晚 ≠ 更正确（详见本节「两个反例」）。
 
 #### 层 A｜18 件：可原样重传（字节级保真，直接复用本地归档）
 
@@ -212,6 +225,44 @@
 **层间合计**：18（层 A）+ 1（层 B）+ 2（层 C）= **21 件**，与「实际删除（21/21 HTTP 204）」逐件对齐。
 
 **硬约束**：① 重传 v1.3.0 / v1.2.8 时，必须同步替换该 Release 的 `SHA256SUMS.txt`（现本地 SUMS 里的 `1634e190…`、`c1849267…` 与恢复件的对应关系不同 — v1.2.8 原本就写 `c1849267…` 可直接复用，v1.3.0 必须改用 `7b083684…`）；② 层 C 两件若重传，必须在 Release 正文标注「重建版 / slim 重打包，非 2026-11-29 09:45 上传原件」；③ 不得以 `dist\v1.4.3\` 覆盖已发布 exe；④ **任何重传/恢复动作前先跑 `scripts/release-evidence.ps1 -Version <v>`：出现 `EVIDENCE=FAIL`（清单不符 / `BASELINE=不匹配` / OTA 不一致）即禁止重传，先定位来源**。
+
+### GitHub release 资产下载绕法（下次照用）
+
+> 背景：本次 v1.3.0 zip 需从 GitHub 原样取回，`github.com/.../releases/download/...` 直连不通，改走 API asset 端点成功。下次恢复/取证直接照此流程。
+
+**症状**：直连 `https://github.com/EasySSHCN/XDownload/releases/download/v<ver>/<asset>` → `curl: (52) Empty reply from server`（`github.com:443` TCP 可连、`time_connect` 约 0.10 s，但响应体为空）；`objects.githubusercontent.com` / `release-assets.githubusercontent.com` 可解析但同样不可用；重试 3 次（间隔 5 s）均失败。`api.github.com` 正常。
+
+**绕法（三步）**：
+
+1. **先取 asset_id**（不要拼 download 直链）：
+   ```powershell
+   Invoke-RestMethod 'https://api.github.com/repos/EasySSHCN/XDownload/releases/tags/v1.3.0' -Headers @{'User-Agent'='xd-audit'} |
+     Select-Object -ExpandProperty assets | Select-Object name,size,digest,id
+   ```
+2. **走 API asset 端点 + `Accept: application/octet-stream`**（同一请求头同时拿到重定向与二进制）：
+   ```powershell
+   curl.exe -sS -L -C - --connect-timeout 20 --max-time 240 `
+     -H "Accept: application/octet-stream" -H "User-Agent: xd-audit" `
+     -o 'O:\XDownload-archive\gitee-pruned-20261211\github_restore_<asset>' `
+     'https://api.github.com/repos/EasySSHCN/XDownload/releases/assets/<asset_id>'
+   ```
+3. **`-C -` 断点续传补齐 + digest 复核**：反复执行第 2 步直到 size 不再增长，再与 API `digest` 比对：
+   ```powershell
+   (Get-Item 'O:\...\github_restore_<asset>').Length
+   (Get-FileHash 'O:\...\github_restore_<asset>' -Algorithm SHA256).Hash.ToLower()   # 必须等于 API digest
+   ```
+
+**本次 v1.3.0 实测记录（2026-12-11）**：
+
+| 项 | 实测值 |
+|---|---|
+| asset_id | `821920466`（`XDownload-1.3.0-win32-x64-portable.zip`，8,401,266 B） |
+| 速率 | 约 **48 KB/s**（限速明显，非本地带宽问题） |
+| 首轮 | `--max-time 120` 仅收到 **5,780,864 B** 后超时，文件已落盘可续 |
+| 续传 | `curl -C -` 共 **2 轮**补齐至 **8,401,266 B** |
+| 校验 | sha256 = `7b083684368cbafdcfe8c1313fc784e3f1f9baf4398ba6f9ce0653b82303392b` **与 GitHub digest 完全一致**；zip 结构有效（3 条目，内层 exe = 22,971,392 B 与 GitHub 发布 exe 尺寸一致） |
+
+**注意**：未认证调用有速率限制且可能被截断，务必用 `-C -` 续传而不是重下；落盘后必须做 digest 复核，`size` 相同不代表字节相同（本次 1.4.3 已实证）。
 
 ### 复核命令（可复现）
 
@@ -272,3 +323,10 @@ be083eb0e9183beb1f951fb4a0bd02467e6a5cc164cae39cf0bc8fb17494d1b0  XDownload-1.4.
 - 新增（O: 目录内，未删任何原文件）：`github_restore_XDownload-1.2.8-win32-x64-portable.zip`（8,382,415 / `c1849267…`，复核通过）、`github_restore_XDownload-1.3.0-win32-x64-portable.zip`（8,401,266 / `7b083684…`，本次下载并复核通过）。
 - 未改动：`dist\`、`软件端\` 下任何文件；未删 `O:\` 内任何原始副本；未 commit；未访问 Gitee 写接口。
 - `O:\` 目录现状：21 件原始副本 + 2 件 `github_restore_*` = 23 个文件；**原始副本口径合计仍为 376,653,472 B**（含 restore 后目录合计变大，勿混算）。
+
+---
+
+## 结论：备份保真 = 18/21 可原样重传；2/21 只能近似（重建/slim 重打包）；0 件丢失。
+
+> 口径补充（避免误读 21 件合计）：**18 件**取自本地归档原样重传（`dist` 16 件 + `软件端` 2 件，其中 1.2.8 取 `dist`、1.4.3 exe/sig 取 `软件端`）；**另 1 件**（v1.3.0 zip）凭 GitHub 恢复件原样重传，故"原样可重传"实际合计 **19/21**；**2 件**（`XDownload-1.2.6-win32-x64-portable.zip`、`XDownload-src-1.2.6.tar.gz`）只能标"重建 / slim 重打包"近似重传；**0 件丢失**（21 件均有可用副本或恢复来源）。
+
