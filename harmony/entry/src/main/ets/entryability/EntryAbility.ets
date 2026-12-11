@@ -4,6 +4,8 @@ import { window } from '@kit.ArkUI';
 import { migrateFromPrefs, auditPrefsKeys } from '../common/securestore';
 // MOBUI-20261210 F2：系统分享接收（want 解析 + AppStorage 中转键）
 import { KEY_PENDING_SHARE, KEY_SHARE_PULSE, extractShareUrls } from '../common/sharebridge';
+// F8-CARD-20261212：桌面卡片路由（postCardAction params.from）消费 —— 审核 FAIL 项整改
+import { KEY_OPEN_TASK, KEY_OPEN_TASK_PULSE, extractOpenTaskFrom } from '../common/sharebridge';
 
 const DOMAIN: number = 0x0000;
 const TAG: string = 'xdownload';
@@ -22,6 +24,26 @@ export default class EntryAbility extends UIAbility {
       }
     } catch (e) {
       hilog.warn(DOMAIN, TAG, 'parse share want failed: %{public}s', (e as Error).message);
+    }
+  }
+
+  /** F8-CARD-20261212：消费桌面卡片的路由 want（SpeedCard.ets 的 postCardAction 带
+   *  params.from='speed_card'）。写 AppStorage 标记 + 脉冲，由 pages/Index.ets 的
+   *  GatewayWebView（@StorageProp @Watch + 页面加载后 drain）调 WebUI 已有的返回栈入口
+   *  回到任务页——冷启动时页面本来就是任务页（返回 'false' 即止），热启动停在设置/详情
+   *  页时由这一次调用把它关掉，实现卡片「点击直达任务页」的语义。
+   *  非卡片启动（普通点图标 / 分享 / 开机通知）参数的 from 为空 → 不写任何键，零副作用。 */
+  private handleOpenTaskWant(want: Want): void {
+    try {
+      const from: string = extractOpenTaskFrom(want);
+      if (from.length === 0) {
+        return;
+      }
+      AppStorage.setOrCreate(KEY_OPEN_TASK, from);
+      AppStorage.setOrCreate(KEY_OPEN_TASK_PULSE, Date.now());
+      hilog.info(DOMAIN, TAG, 'card want from=%{public}s → task page', from);
+    } catch (e) {
+      hilog.warn(DOMAIN, TAG, 'parse card want failed: %{public}s', (e as Error).message);
     }
   }
 
@@ -64,12 +86,16 @@ export default class EntryAbility extends UIAbility {
     }
     // MOBUI-20261210 F2：冷启动分享接收（viewData URI / 分享面板文本）
     this.handleShareWant(want);
+    // F8-CARD-20261212：冷启动卡片点按（params.from='speed_card'）
+    this.handleOpenTaskWant(want);
   }
 
   /** MOBUI-20261210 F2：热启动分享接收（应用已在运行时系统分享面板再次投递） */
   onNewWant(want: Want, launchParam: AbilityConstant.LaunchParam): void {
     hilog.info(DOMAIN, TAG, '%{public}s', 'XDownload EntryAbility onNewWant');
     this.handleShareWant(want);
+    // F8-CARD-20261212：热启动卡片点按（应用停在设置/详情页时也要回到任务页）
+    this.handleOpenTaskWant(want);
   }
 
   /** MOBUI-20261210（F9 深色跟随）：系统深浅色变化 → AppStorage，

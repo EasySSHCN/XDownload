@@ -17,6 +17,8 @@ import { t, tf } from '../common/i18n';
 // MOBUI-20261210 F2：系统分享接收（want 解析 + WebUI 桥 JS 常量；
 // KEY_SHARE_PULSE 由 EntryAbility 写入，页面侧以 @StorageProp('xd_share_pulse') 字面量监听）
 import { KEY_PENDING_SHARE, JS_PLATFORM_INJECT, jsCheckNxdOpen, jsCallNxdOpen } from '../common/sharebridge';
+// F8-CARD-20261212：桌面卡片点按（want.parameters.from）→ 定位回任务页
+import { KEY_OPEN_TASK, jsReturnToTasks } from '../common/sharebridge';
 // MOBUI-F1-20261211（§7 F1）：默认网络计费判定 → window.nxdOnNetworkMetered(<bool>)
 import { MeteredKind, currentMeteredKind, jsMeteredCall, startNetWatch, stopNetWatch } from '../common/netmeter';
 // MOBUI-F3-20261211（§7 F3 / §8 回传桥）：通知中心（常驻进度/完成/点击拉起 UIAbility）
@@ -98,6 +100,8 @@ struct GatewayWebView {
   @StorageProp('xd_sys_theme') @Watch('onSysThemeChange') sysTheme: string = '';
   // MOBUI-20261210 F2：分享到达脉冲（EntryAbility onNewWant 经 AppStorage 通知页面重新 drain）
   @StorageProp('xd_share_pulse') @Watch('onSharePulse') sharePulse: number = 0;
+  // F8-CARD-20261212：桌面卡片点按脉冲（EntryAbility.handleOpenTaskWant 写入 → 回到任务页）
+  @StorageProp('xd_open_task_pulse') @Watch('onOpenTaskPulse') openTaskPulse: number = 0;
   // MOBUI-BACK-20261211（§5）：系统返回请求脉冲（Index.onBackPress 递增 → 本组件执行返回栈）
   @StorageProp('xd_back_req') @Watch('onBackRequest') backReq: number = 0;
   // 已写入 WebUI 并刷新生效的主题值（防 onPageEnd→refresh→onPageEnd 死循环）
@@ -236,7 +240,7 @@ struct GatewayWebView {
    *  弹层 → 详情页 → 设置二级页 → 批量态 → 左滑，逐级关闭；
    *  返回 false（内部无层可关）→ 退出 Ability（等同系统根页返回行为）。 */
   private onBackRequest(): void {
-    const js: string = "(function(){try{return (window.nxdAndroidBack&&window.nxdAndroidBack())?'true':'false'}catch(e){return 'false'}})()";
+    const js: string = jsReturnToTasks();
     try {
       this.controller.runJavaScript(js).then((r: string) => {
         if (String(r || '').trim() !== 'true') {
@@ -273,6 +277,8 @@ struct GatewayWebView {
     }
     this.syncTheme(this.sysTheme);
     this.drainPendingShare(0);
+    // F8-CARD-20261212：冷启动卡片点按（脉冲在页面创建前已写入 → 不会触发 @Watch，这里补一次）
+    this.drainOpenTask(0);
     // MOBUI-F1-20261211（§7 F1）：页面加载完成补一次网络计费初始态——
     // WebUI 需初始值才能决定计费提示条是否显示（监听回调只覆盖"变化"）
     const kind: MeteredKind = currentMeteredKind();
@@ -308,6 +314,11 @@ struct GatewayWebView {
     this.drainPendingShare(0);
   }
 
+  /** F8-CARD-20261212：卡片点按脉冲（热启动）→ 定位回任务页 */
+  onOpenTaskPulse(): void {
+    this.drainOpenTask(0);
+  }
+
   /** MOBUI-20261210 F2：pending 分享 → window.nxdOpenNewTask。
    *  契约：函数未就绪时短轮询 10 次 × 200ms 再调（与 Android 壳一致），消费后清空 pending。 */
   private drainPendingShare(attempt: number): void {
@@ -336,6 +347,33 @@ struct GatewayWebView {
       });
     } catch (e) {
       // controller 未附着 → 由下一次 onPageEnd / share pulse 再试
+    }
+  }
+
+  /** F8-CARD-20261212：卡片点按 → 定位回任务页（消费 EntryAbility 写入的 KEY_OPEN_TASK）。
+   *  与分享 drain 同款短轮询（控制器未附着 / 页面 JS 未就绪时 10 次 × 200ms 重试）；
+   *  调用 WebUI 已有返回栈入口 window.nxdAndroidBack：'true' = 关掉了一层（设置/详情/弹层）
+   *  并已回到任务页，'false' = 本来就在任务页。**无论如何都清空标记**，避免下次刷新重复触发；
+   *  与系统返回键不同，这里不 exitAbility（卡片只要求"定位到任务页"，不该退出应用）。 */
+  private drainOpenTask(attempt: number): void {
+    const from: string = AppStorage.get<string>(KEY_OPEN_TASK) ?? '';
+    if (from.length === 0) {
+      return;
+    }
+    try {
+      this.controller.runJavaScript(jsReturnToTasks()).then((r: string) => {
+        AppStorage.setOrCreate(KEY_OPEN_TASK, '');
+        hilog.info(0, TAG, 'card open from=%{public}s → task page (closed=%{public}s)',
+          from, String(r || 'false'));
+      }).catch(() => {
+        if (attempt < 10) {
+          setTimeout(() => this.drainOpenTask(attempt + 1), 200);
+        }
+      });
+    } catch (e) {
+      if (attempt < 10) {
+        setTimeout(() => this.drainOpenTask(attempt + 1), 200);
+      }
     }
   }
 

@@ -21,6 +21,12 @@ import { Want } from '@kit.AbilityKit';
 export const KEY_PENDING_SHARE: string = 'xd_pending_share';
 /** AppStorage 键：分享到达脉冲（onNewWant 时取当前时间戳，页面 watch 后重新 drain） */
 export const KEY_SHARE_PULSE: string = 'xd_share_pulse';
+/** F8-CARD-20261212：桌面卡片点按来源标记（want.parameters.from，如 'speed_card'；消费后置空）。
+ *  为什么要有：SpeedCard.ets 的 postCardAction 带了 params.from，若壳侧不消费即为死参数
+ *  （v1.4.17 第三方审核 FAIL 项）；此处承接后由 GatewayWebView 把界面定位回任务页。 */
+export const KEY_OPEN_TASK: string = 'xd_open_task';
+/** F8-CARD-20261212：卡片点按脉冲（onNewWant/onCreate 取时间戳，页面 @Watch 后重新 drain） */
+export const KEY_OPEN_TASK_PULSE: string = 'xd_open_task_pulse';
 
 /** 平台注入语句（javaScriptProxy 之外的平台标识，WebUI 分支判断用） */
 export const JS_PLATFORM_INJECT: string = "window.nxdPlatform='harmony-gw';";
@@ -126,4 +132,30 @@ export function jsCheckNxdOpen(): string {
 /** 调用 WebUI 全局 nxdOpenNewTask(urls)（urls 多行换行分隔，JSON.stringify 防注入） */
 export function jsCallNxdOpen(urls: string): string {
   return `window.nxdOpenNewTask(${JSON.stringify(urls)})`;
+}
+
+/** F8-CARD-20261212：解析卡片路由 want 的来源标记（params.from）。
+ *  speed_card 卡片 postCardAction router → EntryAbility(want.parameters.from='speed_card')；
+ *  返回去空白后的标记串，非卡片路由（普通启动/分享/开机）返回空串 → 壳侧不做任何跳转。
+ *  解析全程 try 包裹：畸形 want（parameters 缺失/非字符串）静默返回空，不打断壳启动。 */
+export function extractOpenTaskFrom(want: Want): string {
+  try {
+    const p = want.parameters ?? {};
+    const v = p['from'];
+    if (v === undefined || v === null) {
+      return '';
+    }
+    return String(v).trim();
+  } catch (e) {
+    return '';
+  }
+}
+
+/** F8-CARD-20261212：让 WebUI 回到任务页（关掉 sheet/详情页/设置二级页/批量态）。
+ *  复用 Index.ets 返回栈同一个 WebUI 入口 window.nxdAndroidBack（三端契约，签名不得偏离）：
+ *  返回 'true' = 关掉了一层、'false' = 已在任务页。
+ *  **与系统返回键的区别**：系统返回在 'false' 时退出 Ability（Index.onBackPress→exitAbility），
+ *  卡片点按只要求"定位到任务页"，因此壳侧对返回值**只记日志、不退出**。 */
+export function jsReturnToTasks(): string {
+  return "(function(){try{return (window.nxdAndroidBack&&window.nxdAndroidBack())?'true':'false'}catch(e){return 'false'}})()";
 }

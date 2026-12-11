@@ -6,6 +6,9 @@
  *
  * 交互（ArkTS 卡片只能通过 postCardAction 与提供方/应用通信）：
  *   ① 整卡点按 → action:"router" → bundleName cn.xdownload.mobile / EntryAbility（直达任务页）；
+ *      携带 params.from="speed_card" 作为来源标记，由 EntryAbility.handleOpenTaskWant 消费
+ *      （onCreate/onNewWant → AppStorage xd_open_task(+脉冲) → Index.GatewayWebView 调 WebUI
+ *      返回栈回任务页），见 common/sharebridge.ets 与 pages/Index.ets；
  *   ② 右上状态角标点按 → action:"message" params{method:"refresh"} → SpeedCardAbility.onFormEvent
  *      立即刷新（系统周期刷新最短 30min，这是手动兜底）。
  *
@@ -16,7 +19,7 @@
 
 let storage: LocalStorage = new LocalStorage();
 
-/** 卡片路由参数（点按卡片 → EntryAbility，携带来源标记便于壳侧埋点/分流） */
+/** 卡片路由参数（点按卡片 → EntryAbility，携带来源标记；由 EntryAbility.handleOpenTaskWant 消费） */
 interface CardRouterParams {
   from: string;
 }
