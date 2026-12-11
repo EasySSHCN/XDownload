@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>更新日志 — XDownload</title>
-  <meta name="description" content="XDownload 更新日志：v1.3.1 反馈自动携带「计算机与网络信息」（官网后台折叠展示）。">
+  <meta name="description" content="XDownload 更新日志：v1.4.12 新增 BT 文件选择、桌面任务编辑与直播加密/fMP4 支持。">
 <link rel="icon" href="assets/img/icon.png" type="image/png">
   <script>(function(){try{var t=localStorage.getItem("xd.site-theme");if(t!=="light"&&t!=="dark"){t=(window.matchMedia&&window.matchMedia("(prefers-color-scheme: light)").matches)?"light":"dark";}document.documentElement.setAttribute("data-theme",t);}catch(e){document.documentElement.setAttribute("data-theme","dark");}})();</script>
   <link rel="stylesheet" href="assets/css/style.css?v=43">
@@ -16,13 +16,13 @@
   <meta property="og:site_name" content="XDownload">
   <meta property="og:locale" content="zh_CN">
   <meta property="og:title" content="更新日志 — XDownload">
-  <meta property="og:description" content="XDownload 更新日志：v1.3.1 反馈自动携带「计算机与网络信息」（官网后台折叠展示）。">
+  <meta property="og:description" content="XDownload 更新日志：v1.4.12 新增 BT 文件选择、桌面任务编辑与直播加密/fMP4 支持。">
   <meta property="og:url" content="https://xdownload.cn/changelog.html">
   <meta property="og:image" content="https://xdownload.cn/assets/img/og-cover.png">
   <meta property="og:image:alt" content="XDownload">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="更新日志 — XDownload">
-  <meta name="twitter:description" content="XDownload 更新日志：v1.3.1 反馈自动携带「计算机与网络信息」（官网后台折叠展示）。">
+  <meta name="twitter:description" content="XDownload 更新日志：v1.4.12 新增 BT 文件选择、桌面任务编辑与直播加密/fMP4 支持。">
   <meta name="twitter:image" content="https://xdownload.cn/assets/img/og-cover.png">
 <body>
 
@@ -31,7 +31,7 @@
     <div class="nav-inner">
       <a class="logo" href="index.html" aria-label="XDownload 首页">
         <img src="assets/img/icon.png" width="30" height="30" alt="" style="display:block;border-radius:7px;">
-        XDownload <span class="ver-badge" data-version>v1.4.10</span>
+        XDownload <span class="ver-badge" data-version>v1.4.14</span>
       </a>
       <button class="nav-toggle" aria-label="打开菜单" aria-expanded="false">
         <span></span><span></span><span></span>
@@ -61,12 +61,49 @@
   <section class="page-header">
     <div class="container">
       <h1>更新日志</h1>
-      <p class="section-desc">当前版本 <strong data-version>v1.4.10</strong>：Windows x64 绿色单文件（约 30.1 MB），其他平台规划中，发布节奏以本页与更新日志为准。构建方法见 <a href="contributing.html">参与贡献</a>。</p>
+      <p class="section-desc">当前版本 <strong data-version>v1.4.14</strong>：Windows x64 绿色单文件（约 30.1 MB），其他平台规划中，发布节奏以本页与更新日志为准。构建方法见 <a href="contributing.html">参与贡献</a>。</p>
     </div>
   </section>
 
 <section class="section">
     <div class="container">
+<div class="release">
+<h3>v1.4.14 <span class="date">2026-12-11</span></h3>
+<ul>
+<li><b>真机反馈修复</b>：设置「手机」分组补全可见性——「选择目录」（SAF）与「开机自启」不再因壳桥注入时序被隐藏；分享/通知投递到应用时先收起设置子页再打开新建 sheet。</li>
+<li><b>构建链</b>：`android-shell/build-engine.ps1` 默认仓库路径修正（此前需手传 -GoRepo），并在文档标注「打 APK 前必须先重建引擎 so」。</li>
+</ul>
+</div>
+<div class="release">
+<h3>v1.4.13 <span class="date">2026-12-11</span></h3>
+<ul>
+<li><b>M3/M4 手机专属能力补齐</b>：仅 WiFi 自动下载（计费网络自动暂停/回 WiFi 续传）、系统分享接收（文本/.torrent）、常驻进度通知、SAF 目录选择（含所有文件访问权限兜底）、剪贴板链接提示、开机自启下载服务、低电量/存储守护、鸿蒙计费网络与进度通知。</li>
+<li><b>体验</b>：新建 sheet 检测到剪贴板链接时一键填入；设置新增「手机」分组（仅 WiFi / 开机自启 / 选择目录）。</li>
+<li><b>稳定性</b>：修复设置页在无引擎环境下 i18n 链路抛错导致半残的问题。</li>
+</ul>
+</div>
+<div class="release">
+<h3>v1.4.12 <span class="date">2026-12-11</span></h3>
+<ul>
+<li><b>BT 文件选择</b>：手机版任务详情页可逐文件勾选下载/取消（引擎优先级 + 取消分片重排），进度与大小按"已选文件"统计；未选文件不再下载、做种只覆盖已选部分。</li>
+<li><b>桌面编辑任务</b>：任务行右键新增「编辑任务」——改链接、补请求头、设/清任务级代理，进度不重下。</li>
+<li><b>全局代理修复</b>：设置页 net.proxy 此前只写入配置未进传输层（填了等于直连），现真正生效（http/https/socks5，任务级代理仍可覆盖）。</li>
+<li><b>直播录制增强</b>：支持 AES-128 加密直播（含中途换钥）与 fMP4（EXT-X-MAP，输出 .mp4）；分片与清单同注册域时允许跨主机 CDN；DRM/SAMPLE-AES 仍明确报错。</li>
+<li><b>稳定性</b>：修复复审发现的若干边界（错误任务编辑不重试、直播续录状态损坏截断、探测清单二次请求等）。</li>
+</ul>
+</div>
+<div class="release">
+<h3>v1.4.11 <span class="date">2026-12-11</span></h3>
+<ul>
+<li><b>视频站解析</b>：接入外部 yt-dlp（Unlicense，零 GPL、不引 FFmpeg）——命中 YouTube/B站等视频站链接时解析直链或播放列表，再交给分段引擎；设置页可一键下载 yt-dlp.exe（走自家引擎），支持格式表达式与列表条数上限。</li>
+<li><b>HLS 直播录制</b>：m3u8 直播流自动录制（滚动窗口去重、断点续录 .rec.json、时长上限 30 分钟可配），输出标准 TS；点播路径零变化，加密/fMP4 直播明确报错。</li>
+<li><b>QUIC / HTTP3</b>：按 Alt-Svc 自动协商 h3，失败自动回退 h1/h2 并记忆 10 分钟；默认关闭（设置 → 网络 → HTTP/3），UDP 受限环境无感。</li>
+<li><b>任务中途编辑</b>：下载途中可换源、补请求头、改任务级代理，位图进度保留不重下（任务卡片「⋮ → 编辑任务」；磁力/已完成任务拒绝编辑）。</li>
+<li><b>手机版收尾</b>：任务卡片 ⋮ 菜单（详情/复制链接/暂停/打开目录/删除/编辑）、列表上滑加载、新建任务冲突策略新增「取消本次添加」、扩展设计 token。</li>
+<li><b>手机版审计修复</b>：鸿蒙返回手势按「弹层→详情→设置→批量」逐级返回、不再直接退出；鸿蒙主题三态尊重用户选择；Android 补 zh-Hant 资源集与 app_name 键；清理样式表字节污染。</li>
+<li><b>设备信息</b>：反馈上报的「系统语言代码」改为原生 API 兜底，PowerShell 受限时不再为空。</li>
+</ul>
+</div>
 <div class="release">
 <h3>v1.4.10 <span class="date">2026-12-10</span></h3>
 <ul>

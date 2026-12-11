@@ -8,7 +8,12 @@ param(
   # R-20261208-001 换钥双验过渡：手动追加包签名验签公钥（分号分隔 hex，可多个）。
   # 缺省时自动检测 secrets\keys\public.key（新钥，gitignored）与 scripts\keys\public.key
   # （旧钥）双键齐备则自动注入 PubKeysHex="旧;新"。
-  [string]$ExtraPubKeysHex = ""
+  [string]$ExtraPubKeysHex = "",
+  # R-20261205-016 瘦身评估（默认关）：UPX --best --lzma 压缩主 exe。
+  # 实测 30.26MB → 7.92MB（26%），但 UPX 壳易触发杀软启发式误报，
+  # 是否随正式发布启用属产品决策；打包发生在 Ed25519 签名之前（签字按压缩后字节）。
+  [switch]$Pack,
+  [string]$UpxPath = ""
 )
 $ErrorActionPreference = "Stop"
 $root = Split-Path $PSScriptRoot -Parent   # 甲迁移 2026-12-08: 单仓上提后 scripts 父=仓库根（原两级上=外层根口径作废）        # XDownload/
@@ -83,6 +88,28 @@ Step "4/5 构建单进程便携 exe" {
   go build -trimpath -ldflags $ld -o $out ./cmd/XDownload
   go build -trimpath -ldflags "-s -w" -o (Join-Path $distDir "xdownload-api.exe") ./cmd/XDownload-api
   go build -trimpath -ldflags "-s -w" -o (Join-Path $goDir "xd-tools.exe") ./cmd/xd-tools
+}
+
+# R-20261205-016 瘦身评估（-Pack 显式开启）：先压缩后签名，签名覆盖压缩后字节。
+if ($Pack) {
+  Step "4b/5 UPX 压缩主 exe（--best --lzma）" {
+    Set-Location $goDir
+    $exe0 = Join-Path $distDir ("XDownload-$Version-portable.exe")
+    $upx = $UpxPath
+    if (-not $upx -or -not (Test-Path $upx)) {
+      $cand = Join-Path $goDir "tools\upx.exe"
+      if (Test-Path $cand) { $upx = $cand } else {
+        $cmd = Get-Command upx -ErrorAction SilentlyContinue
+        if ($cmd) { $upx = $cmd.Source }
+      }
+    }
+    if (-not $upx -or -not (Test-Path $upx)) { throw "UPX 未找到：放 tools\upx.exe、装 PATH，或用 -UpxPath 指定" }
+    $before = (Get-Item $exe0).Length
+    & $upx --best --lzma $exe0 | Out-Null
+    if ($LASTEXITCODE -ne 0) { throw "UPX 压缩失败" }
+    $after = (Get-Item $exe0).Length
+    Write-Host ("UPX: {0:N2} MB → {1:N2} MB（{2:N1}%）" -f ($before/1MB), ($after/1MB), ($after*100.0/$before))
+  }
 }
 
 Step "5/5 签名 + SHA256SUMS" {

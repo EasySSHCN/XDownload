@@ -183,7 +183,7 @@ try {
         $stamp = Get-Date -Format 'yyyyMMddHHmmss'
         $opsPath = Join-Path $env:TEMP "xd-fb-apply-$stamp.json"
         $phpLocal = Join-Path $env:TEMP "xd-fb-apply-$stamp.php"
-        Write-JsonAtomic @{ u = @($ops) } $opsPath 6
+        Write-JsonAtomic @($ops) $opsPath 6
         # PHP 脚本:读 ops 文件 → 逐条改反馈库 → tmp+rename 原子写,保留原 uid/gid/mode
         # (root 经 SSH 落盘会变 root 属主,必须还原 www:www 664,否则 submit.php 以 www 身份写入会被拒)
         $php = @'
@@ -192,6 +192,7 @@ $opsFile = isset($argv[1]) ? $argv[1] : '';
 if ($opsFile === '' || !is_readable($opsFile)) { fwrite(STDERR, "ops file missing\n"); exit(1); }
 $ops = json_decode((string)file_get_contents($opsFile), true);
 if (!is_array($ops)) { fwrite(STDERR, "ops invalid\n"); exit(1); }
+if (isset($ops['u']) && is_array($ops['u'])) { $ops = $ops['u']; }  // 兼容旧的 {u:[...]} 包装
 $f = '/www/wwwroot/xdownload-data/feedback-db.json';
 $db = json_decode((string)file_get_contents($f), true);
 if (!is_array($db) || !isset($db['items']) || !is_array($db['items']) || count($db['items']) === 0) {

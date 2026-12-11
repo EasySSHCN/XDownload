@@ -240,7 +240,23 @@ Step '8/9 GitHub + Gitee Release（幂等）' {
                          "XDownload-src-$Version.tar.gz", "XDownload-$Version-win32-x64-portable.zip")) {
             $lf = Join-Path $dist $f
             if (-not (Test-Path $lf)) { Write-Host "    - 跳过(未产出): $f"; continue }
-            & curl.exe -s -X POST -F "access_token=$ge" -F "file=@$lf" "https://gitee.com/api/v5/repos/easyssh/XDownload/releases/$($gr.id)/attach_files" | Out-Null
+            # 2026-12-11（P0）：Gitee 上传此前 `| Out-Null` 吞掉失败（「附件配额 1GB 已满」导致 exe 从未上传）。
+            # 现同时捕获 HTTP 状态与响应体：非 2xx 或响应含 message → 打印原因并 fail（禁止假绿）。
+            $gresp = & curl.exe -sS -X POST -w "`n%{http_code}" -F "access_token=$ge" -F "file=@$lf" "https://gitee.com/api/v5/repos/easyssh/XDownload/releases/$($gr.id)/attach_files" 2>&1
+            $gcode = ""
+            $gbody = ""
+            if ($gresp.Count -gt 0) {
+                $gcode = ([string]$gresp[-1]).Trim()
+                if ($gresp.Count -gt 1) { $gbody = (($gresp[0..($gresp.Count-2)]) -join "`n").Trim() }
+            }
+            $gok = ($gcode -match '^2[0-9][0-9]$') -and ($gbody -notmatch '"message"')
+            if (-not $gok) {
+                $why = if ($gbody) { $gbody } else { "HTTP $gcode" }
+                Write-Host ("    ✗ Gitee 上传失败 {0}: {1}" -f $f, $why) -ForegroundColor Red
+                RLog ("Gitee 上传失败 $f : HTTP $gcode $why")
+                throw "Gitee 附件上传失败（$f）：HTTP $gcode $why"
+            }
+            Write-Host "    ✓ Gitee 附件 $f（HTTP $gcode）"
         }
         RLog ("Gitee Release 发布完成（id=$($gr.id)）")
     } else { RLog 'Gitee Release 跳过（token 失效）' }
