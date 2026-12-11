@@ -86,6 +86,9 @@ import kotlin.concurrent.thread
  *                     文件系统路径（`primary:Download/x` → /storage/emulated/0/Download/x；
  *                     `1A2B-3C4D:foo` → /storage/1A2B-3C4D/foo）→ `window.nxdOnDirPicked(path)`；
  *                     映射失败/用户取消 → `window.nxdOnDirPickFailed(msg)`（F4）。不申请存储权限。
+ *                     P2：相对段含 `..` 直接拒绝（不拼路径），normalize 后还要在卷根内
+ *                     （`SafPathMapper`，JVM 单测覆盖）；映射成功后登记 tree 根，任何交回 WebUI
+ *                     的路径都先校验仍在该根内（`saf_tree_root` / `saf_allowed_root`）。
  *  · 开机自启开关   ：`XdShell.setBootAutostart(boolean)` / `getBootAutostart()` → SharedPreferences
  *                     键 `boot_autostart`（默认 false），由 BootReceiver 在 BOOT_COMPLETED 时读取（F5）。
  *  · 电量/存储守护   ：30s 上报 `{battery,charging,freeBytes}` → `window.nxdOnDeviceState(obj)`（F7）；
@@ -123,6 +126,13 @@ class MainActivity : AppCompatActivity() {
     @Volatile private var lastDeviceJson: String? = null
     // F4：映射成功但写探测失败、等「所有文件访问权限」授权的目录（授权回来后自动重试）
     @Volatile private var pendingTreePath: String? = null
+    /**
+     * P2-20261211（授权前缀校验）：最近一次 SAF 映射成功得到的 tree 根（内存 + SharedPreferences
+     * `saf_tree_root`）。**每次**把路径交回 WebUI 之前都用 `SafPathMapper.isWithin` 校验仍在根内，
+     * 防止映射结果被改成任意公共路径；`saf_allowed_root` 另存最后一次「探测通过、已交付」的目录，
+     * 重启后可复核（WebUI 侧无路径写入入口，壳侧是唯一产生路径的地方）。
+     */
+    @Volatile private var treeRoot: String? = null
 
     /**
      * F4 SAF 目录选择器：ActivityResult 契约必须在 Activity 进入 STARTED 之前注册，
@@ -973,10 +983,15 @@ class MainActivity : AppCompatActivity() {
             treeToPath(uri)
         } catch (e: Exception) {
             pendingTreePath = null
+            treeRoot = null
+            forgetSafPath(KEY_SAF_TREE_ROOT)   // 映射失败：清掉旧登记的根，避免与新选择混淆
             Log.w(TAG, "map tree $uri failed: $e")
             deliverDirPickFailed(e.message ?: getString(R.string.saf_map_failed_fmt, uri.toString()))
             return
         }
+        // P2：先登记本次 tree 根（映射结果本身），finishTreePath/授权重试返回前都以此为前缀基准
+        treeRoot = path
+        rememberSafPath(KEY_SAF_TREE_ROOT, path)
         // 写探测：SAF 给的是 Uri 级授权，引擎按裸路径写公共目录可能被 scoped storage 拦（EACCES），
         // 故「能映射」≠「能写」。失败回传固定代码串 need_all_files，由 WebUI 引导授权后自动重试。
         finishTreePath(path)
@@ -988,12 +1003,23 @@ class MainActivity : AppCompatActivity() {
      * （固定 ASCII 代码串；WebUI 可再用 hasAllFilesAccess() 区分「没授权」与「目录本身写不了」）。
      */
     private fun finishTreePath(path: String) {
+        // P2（授权前缀校验）：交付前复核映射结果仍在本次 tree 根内。
+        // treeToPath 已做 normalize，这里复用同一纯函数做前缀判定（根缺失时以本次结果自身为根）。
+        val root = treeRoot ?: loadSafPath(KEY_SAF_TREE_ROOT) ?: path
+        if (!SafPathMapper.isWithin(root, path)) {
+            pendingTreePath = null
+            Log.w(TAG, "SAF path rejected (outside tree root=$root): $path")
+            deliverDirPickFailed(getString(R.string.saf_path_rejected))
+            return
+        }
         thread(name = "xd-saf-probe", isDaemon = true) {
             val ok = probeWritable(path)
             runOnUiThread {
                 if (destroyed || isFinishing) return@runOnUiThread
                 if (ok) {
                     pendingTreePath = null
+                    // P2：探测通过即登记「授权根」——此后交付给 WebUI 的路径都必须落在它之内
+                    rememberSafPath(KEY_SAF_ALLOWED_ROOT, path)
                     Log.i(TAG, "SAF dir writable: $path")
                     runJs("window.nxdOnDirPicked(${JSONObject.quote(path)});")
                 } else {
@@ -1061,12 +1087,21 @@ class MainActivity : AppCompatActivity() {
     private fun retryPendingDir() {
         val path = pendingTreePath ?: return
         if (!uiReady || destroyed || isFinishing) return   // 页面没就绪时保留 pending，下次 onResume 再来
+        // P2（授权前缀校验）：重试路径同样必须仍在已登记的 tree 根内（pendingTreePath 是内存态，防御被改）。
+        // 根记录缺失（理论上不存在：pendingTreePath 只在登记根之后才会被置上）退回以自身为根，避免误拒重试。
+        if (!SafPathMapper.isWithin(treeRoot ?: loadSafPath(KEY_SAF_TREE_ROOT) ?: path, path)) {
+            pendingTreePath = null
+            Log.w(TAG, "retry path rejected (outside tree root): $path")
+            deliverDirPickFailed(getString(R.string.saf_path_rejected))
+            return
+        }
         pendingTreePath = null
         thread(name = "xd-saf-reprobe", isDaemon = true) {
             val ok = probeWritable(path)
             runOnUiThread {
                 if (destroyed || isFinishing) return@runOnUiThread
                 if (ok) {
+                    rememberSafPath(KEY_SAF_ALLOWED_ROOT, path)
                     Log.i(TAG, "SAF dir writable after all-files access: $path")
                     runJs("window.nxdOnDirPicked(${JSONObject.quote(path)});")
                 } else {
@@ -1090,12 +1125,16 @@ class MainActivity : AppCompatActivity() {
      *  · `1A2B-3C4D:foo`      → /storage/1A2B-3C4D/foo（可移除卷 / SD 卡，UUID 由挂载表反查）；
      *  · `home:`              → 公共 Documents 目录。
      * 卷无法解析时抛异常（宁可不返回路径，也不猜一个可能写错分区的目录）。
+     *
+     * P2-20261211：相对段判 `..`、`Path.normalize`、卷根前缀校验全部收敛到纯函数
+     * [SafPathMapper.join]（`app/src/test/.../SafPathMapperTest.kt` 覆盖）——`primary:Download/../..`
+     * 这类穿越写法在归一前就被拒绝，绝不拼出卷根之外的路径。
      */
     private fun treeToPath(uri: Uri): String {
         val docId = DocumentsContract.getTreeDocumentId(uri)
             ?: throw IllegalStateException(getString(R.string.saf_map_failed_fmt, uri.toString()))
         val vol = docId.substringBefore(':', "").trim()
-        val rel = docId.substringAfter(':', "").trim('/')
+        val rel = docId.substringAfter(':', "")
         if (vol.isEmpty()) throw IllegalStateException(getString(R.string.saf_map_failed_fmt, docId))
         val root = when {
             vol.equals("primary", ignoreCase = true) ->
@@ -1105,7 +1144,37 @@ class MainActivity : AppCompatActivity() {
             else -> volumeRoot(vol)
                 ?: throw IllegalStateException(getString(R.string.saf_map_failed_fmt, docId))
         }
-        return if (rel.isEmpty()) root else "$root/$rel"
+        return when (val mapped = SafPathMapper.join(root, rel)) {
+            is SafPathMapper.Result.Ok -> mapped.path
+            is SafPathMapper.Result.Fail -> {
+                Log.w(TAG, "map tree $docId rejected: ${mapped.reason} (rel=${mapped.detail})")
+                // 穿越单独提示（用户要换目录而不是去授权存储权限）
+                throw IllegalStateException(
+                    if (mapped.reason == SafPathMapper.FailReason.TRAVERSAL) {
+                        getString(R.string.saf_path_rejected)
+                    } else {
+                        getString(R.string.saf_map_failed_fmt, docId)
+                    },
+                )
+            }
+        }
+    }
+
+    /** P2：SAF 路径登记的读写（`saf_tree_root` / `saf_allowed_root`，与 boot_autostart 同一 prefs 文件）。 */
+    private fun rememberSafPath(key: String, path: String) {
+        runCatching {
+            getSharedPreferences(PREFS, MODE_PRIVATE).edit().putString(key, path).apply()
+        }.onFailure { Log.w(TAG, "remember $key failed: $it") }
+    }
+
+    private fun loadSafPath(key: String): String? = runCatching {
+        getSharedPreferences(PREFS, MODE_PRIVATE).getString(key, null)?.takeIf { it.isNotBlank() }
+    }.getOrNull()
+
+    private fun forgetSafPath(key: String) {
+        runCatching {
+            getSharedPreferences(PREFS, MODE_PRIVATE).edit().remove(key).apply()
+        }.onFailure { Log.w(TAG, "forget $key failed: $it") }
     }
 
     /**
@@ -1254,6 +1323,10 @@ button{margin-top:20px;background:#4f8cff;color:#fff;border:0;border-radius:8px;
         private const val CODE_NEED_ALL_FILES = "need_all_files"
         private const val PREFS = "xd-shell"                  // 与 BootReceiver.PREFS 同一文件（boot_autostart 落这里）
         private const val KEY_NOTIF_ASKED = "notif_asked"
+        /** P2：最近一次 SAF 映射成功的 tree 根（交回 WebUI 前的前缀基准） */
+        private const val KEY_SAF_TREE_ROOT = "saf_tree_root"
+        /** P2：最后一次「写探测通过、已交付 WebUI」的授权根目录 */
+        private const val KEY_SAF_ALLOWED_ROOT = "saf_allowed_root"
         private const val REQ_POST_NOTIFICATIONS = 1001
         /** 分享文本中的可下载链接：http(s):// 或 magnet:?xt=，遇空白/引号/尖括号结束。 */
         private val SHARE_LINK_REGEX = Regex("""(?i)(?:https?://|magnet:\?xt=)[^\s<>"'\\\u3000]+""")

@@ -10,7 +10,8 @@
  * completed/error 终态。
  *
  * 节流与生命周期：5s 一轮（与 WebUI pollStat 同频），上一轮未回则跳过（running 闸），
- * stop() 后不再复发；回调交 GatewayWebView 决定发/撤通知（本模块不碰通知 API）。
+ * stop() 后不再复发；**stop() 之后在途的 jsonrpc 迟到返回也不会再投递**（stopped 闸，
+ * 回调首行判断，见 class 字段注释）；回调交 GatewayWebView 决定发/撤通知（本模块不碰通知 API）。
  * 零三方依赖；解析全部 try/catch，畸形响应静默跳过（不打扰下载）。
  */
 
@@ -130,6 +131,16 @@ export class EngineWatch {
   private timer: number = -1;
   private running: boolean = false;
   private busy: boolean = false;
+  /**
+   * P2-20261211：`stop()` 后置 true、`start()` 复位。
+   *
+   * 为什么需要它：`stop()` 只能 `clearTimeout` 干掉**下一轮**，杀不掉**已在途**的 jsonrpc——
+   * 请求返回后 `.then`/`.catch` 照样排队执行并把快照交给 onTick，于是「页面已销毁/已退出 Web 态」
+   * 之后仍然发通知、刷状态（GO 回调里撤通知的 GatewayWebView 可能已不在前台）。
+   * 故 tellActive / tellStopped / 两个 catch / emit 的回调**首行**统一判 `stopped`，命中即丢结果，
+   * 既不再触发 onTick，也不再排下一轮。
+   */
+  private stopped: boolean = false;
   /** 上轮活动任务 gid → 显示名（用于离开活动列表时判定终态） */
   private seen: Map<string, string> = new Map<string, string>();
   private onTick: (snap: EngineSnapshot) => void = (snap: EngineSnapshot): void => {
@@ -141,6 +152,8 @@ export class EngineWatch {
     if (base.length === 0) {
       return;
     }
+    // 复位停止标志（stop() 已置 true）：本轮起新回调恢复投递
+    this.stopped = false;
     this.base = base;
     this.token = token;
     this.onTick = onTick;
@@ -149,8 +162,9 @@ export class EngineWatch {
     this.tick();
   }
 
-  /** 停止轮询（页面销毁/退出 Web 态） */
+  /** 停止轮询（页面销毁/退出 Web 态）：清定时器 + 置 stopped 丢弃在途响应（见 stopped 注释） */
   stop(): void {
+    this.stopped = true;
     this.running = false;
     this.busy = false;
     if (this.timer >= 0) {
@@ -183,6 +197,10 @@ export class EngineWatch {
     }
     this.busy = true;
     this.rpcList('aria2.tellActive').then((tasks: Array<AriaTask>) => {
+      // 首行判 stopped：stop() 后在途响应到达 → 直接丢弃（不组快照、不排下一轮）
+      if (this.stopped) {
+        return;
+      }
       const live: Set<string> = new Set<string>();
       const gone: Array<string> = [];
       const goneNames: Map<string, string> = new Map<string, string>();
@@ -219,12 +237,16 @@ export class EngineWatch {
         this.emit({ active: tasks.length, speed: speed, name: name, pct: pct, finished: [] });
         return;
       }
-      this.rpcList('aria2.tellStopped').then((stopped: Array<AriaTask>) => {
+      this.rpcList('aria2.tellStopped').then((stoppedTasks: Array<AriaTask>) => {
+        // 首行判 stopped：停止后迟到的终态响应不得再触发完成通知
+        if (this.stopped) {
+          return;
+        }
         const status: Map<string, string> = new Map<string, string>();
-        for (let i = 0; i < stopped.length; i++) {
-          const gid: string = stopped[i].gid ?? '';
+        for (let i = 0; i < stoppedTasks.length; i++) {
+          const gid: string = stoppedTasks[i].gid ?? '';
           if (gid.length > 0) {
-            status.set(gid, stopped[i].status ?? '');
+            status.set(gid, stoppedTasks[i].status ?? '');
           }
         }
         const finished: Array<EngineFinished> = [];
@@ -237,6 +259,10 @@ export class EngineWatch {
         }
         this.emit({ active: tasks.length, speed: speed, name: name, pct: pct, finished: finished });
       }).catch(() => {
+        // 首行判 stopped：tellStopped 失败后也不得用兜底快照发通知
+        if (this.stopped) {
+          return;
+        }
         const finished: Array<EngineFinished> = [];
         for (let i = 0; i < gone.length; i++) {
           finished.push({ name: goneNames.get(gone[i]) ?? name, ok: true });
@@ -244,13 +270,22 @@ export class EngineWatch {
         this.emit({ active: tasks.length, speed: speed, name: name, pct: pct, finished: finished });
       });
     }).catch((e: Error) => {
+      // 首行判 stopped：停止后 tellActive 失败（含超时/网关已销毁）不再打日志、不排下一轮
+      if (this.stopped) {
+        return;
+      }
       hilog.warn(0, TAG, 'tellActive failed: %{public}s', e.message);
       this.busy = false;
       this.schedule();
     });
   }
 
+  /** 交快照给回调；stopped 后一律丢弃（onTick 不再触发通知/状态更新），也不排下一轮 */
   private emit(snap: EngineSnapshot): void {
+    if (this.stopped) {
+      this.busy = false;
+      return;
+    }
     this.busy = false;
     try {
       this.onTick(snap);

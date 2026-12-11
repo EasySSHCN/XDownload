@@ -35,5 +35,6 @@
     <string name="saf_cancelled">已取消目錄選擇</string>
     <string name="saf_map_failed_fmt">無法把該目錄映射為可寫路徑（%1$s）</string>
     <string name="saf_not_writable">該目錄仍不可寫，請換一個目錄</string>
+    <string name="saf_path_rejected">該目錄路徑不合法（含上一層目錄引用），請換一個目錄</string>
     <string name="share_torrent_bad">種子檔案解析失敗</string>
 </resources>

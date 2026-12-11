@@ -71,4 +71,7 @@ dependencies {
     implementation("androidx.appcompat:appcompat:1.7.1")
     implementation("androidx.activity:activity-ktx:1.10.1")
     implementation("androidx.webkit:webkit:1.14.0")
+    // P2-20261211：壳侧纯函数（SafPathMapper）JVM 单测。junit 4.13.2 已在本机 gradle 缓存内，
+    // 离线可解析；仅 testImplementation，不进 APK。
+    testImplementation("junit:junit:4.13.2")
 }

@@ -39,5 +39,6 @@
     <string name="saf_cancelled">Directory selection cancelled</string>
     <string name="saf_map_failed_fmt">Cannot resolve this folder to a writable path (%1$s)</string>
     <string name="saf_not_writable">This folder is still not writable — please pick another folder</string>
+    <string name="saf_path_rejected">This folder path is not allowed (it refers to a parent directory) — please pick another folder</string>
     <string name="share_torrent_bad">Torrent file could not be parsed</string>
 </resources>
