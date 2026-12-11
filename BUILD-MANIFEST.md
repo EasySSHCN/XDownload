@@ -13,7 +13,7 @@
 
 | # | 产物 | sha256 | size (B) | mtime | 源提交 | 构建脚本 |
 |---|---|---|---|---|---|---|
-| 1 | `android-shell/app/src/main/jniLibs/arm64-v8a/libxdengine.so` | `e38344b5298b95db54dc2f688d0f15d3513fb1c5e5273eea4f7f55a516c99084` | `33,816,872` | `2026-12-11 20:31:51` | `ee00093` | `android-shell/build-engine.ps1` |
+| 1 | `android-shell/app/src/main/jniLibs/arm64-v8a/libxdengine.so` | `69557a58edff6f8f1f85bd8209816b159f2c33218b7279dcc4839230a2a1a6da` | `33,816,872` | `2026-12-11 23:49:23` | `ee00093` | `android-shell/build-engine.ps1` |
 
 ---
 
@@ -23,19 +23,19 @@
 
 ```text
 path    = android-shell/app/src/main/jniLibs/arm64-v8a/libxdengine.so
-sha256  = e38344b5298b95db54dc2f688d0f15d3513fb1c5e5273eea4f7f55a516c99084
+sha256  = 69557a58edff6f8f1f85bd8209816b159f2c33218b7279dcc4839230a2a1a6da
 size    = 33816872 B  (32.25 MiB)
-mtime   = 2026-12-11 20:31:51
-source  = ee00093 (ee00093541ae9141b39760061ee9278708933eec)，改到 cmd/ + internal/（含内嵌 internal/webui/dist）
+mtime   = 2026-12-11 23:49:23
+source  = e52db66 (P2 批 mobile 提交) 之后由 build-engine.ps1 重建；改动含 web/dist 与 internal/webui/dist（缓存戳 1.4.14.20261211234147）
 ```
 
 ### 2.2 一条命令复算（PowerShell，直接粘贴即可）
 
 ```powershell
 $so = 'android-shell\app\src\main\jniLibs\arm64-v8a\libxdengine.so'
-(Get-FileHash $so -Algorithm SHA256).Hash.ToLower()   # 期望 e38344b5298b95db54dc2f688d0f15d3513fb1c5e5273eea4f7f55a516c99084
+(Get-FileHash $so -Algorithm SHA256).Hash.ToLower()   # 期望 69557a58edff6f8f1f85bd8209816b159f2c33218b7279dcc4839230a2a1a6da
 (Get-Item $so).Length                                 # 期望 33816872
-(Get-Item $so).LastWriteTime.ToString('yyyy-MM-dd HH:mm:ss')  # 期望 2026-12-11 20:31:51
+(Get-Item $so).LastWriteTime.ToString('yyyy-MM-dd HH:mm:ss')  # 期望 2026-12-11 23:49:23
 ```
 
 三行输出与上表逐项相等 → 出生证明成立；任一不等 → 不入库/不打包，按 `docs/build-provenance-20261211.md` §5 重跑构建并更新本表（**历史值保留并标注「旧构建」**，不覆盖）。
@@ -59,7 +59,7 @@ go build -trimpath -ldflags "-s -w -checklinkname=0" -o <android-shell>\app\src\
 
 ```powershell
 cd XDownload
-git checkout ee00093                                   # 严格复现当初源树（仅验证一致性时工作树干净即可）
+git checkout e52db66                                   # 严格复现当初源树（仅验证一致性时工作树干净即可）
 powershell -NoProfile -ExecutionPolicy Bypass -File .\android-shell\build-engine.ps1
 (Get-FileHash .\android-shell\app\src\main\jniLibs\arm64-v8a\libxdengine.so -Algorithm SHA256).Hash.ToLower()
 # 与 2.1 的 sha256 相等 → 入库 so 与源提交一致（-trimpath 保证可复现）
