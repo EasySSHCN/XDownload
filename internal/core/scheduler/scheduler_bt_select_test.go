@@ -58,11 +58,13 @@ func TestSelectBTFiles_PersistAndRestore(t *testing.T) {
 	found := false
 	for _, r := range s.store.All() {
 		if r.ID == tk.ID {
-			rowSel, found = r.SelectedFiles, true
+			var ok bool
+			rowSel, ok = r.SelectedFilesOf()
+			found = ok
 		}
 	}
 	if !found {
-		t.Fatal("任务行未落盘")
+		t.Fatal("任务行未落盘 selected_files")
 	}
 	if len(rowSel) != 2 || rowSel[0] != 0 || rowSel[1] != 2 {
 		t.Fatalf("TaskRow.SelectedFiles = %v, want [0 2]", rowSel)
@@ -166,10 +168,9 @@ func TestSelectBTFiles_NilMeansAllAndCopies(t *testing.T) {
 	}
 }
 
-// ⑤ 状态门：非运行态（paused/done/error）只落盘、不触碰引擎。
-// 这条分支的意义：BT 完成后"完成即停"已 Drop 过 torrent，此时若还对它调
-// CancelPieces/SetPriority 会动到已关闭的存储；因此完成态只记选择集合，
-// 下一次 Start 时在元数据就绪处应用。
+// ⑤ 状态门：paused 只落盘（有效，下一次 Start 会应用）、不触碰引擎；
+// done/error 一律 ErrSelectFinished（REVIEW-P2-20261211：终态落盘永不生效，
+// 静默成功会给用户"改了但进度不变"的错觉）。
 func TestSelectBTFiles_NonRunningOnlyPersists(t *testing.T) {
 	dir := t.TempDir()
 	s, err := New(dir, 2)
@@ -177,14 +178,13 @@ func TestSelectBTFiles_NonRunningOnlyPersists(t *testing.T) {
 		t.Fatal(err)
 	}
 	tk := newMagnetTask(t, s)
-	// 直接置完成态（等价于 runBTTask 的 done 分支；BT 管理器为 nil 故无会话）
-	tk.State = StateDone
-	tk.finishAt()
+	// 暂停态（无会话）：只落盘，返回 nil
+	tk.State = StatePaused
 	if err := s.SelectBTFiles(tk.ID, []int{1}); err != nil {
-		t.Fatalf("完成态 selectFiles 应只落盘不报错, got %v", err)
+		t.Fatalf("暂停态 selectFiles 应只落盘不报错, got %v", err)
 	}
 	if got := s.SelectedFilesOf(tk.ID); len(got) != 1 || got[0] != 1 {
-		t.Fatalf("完成态选中集合 = %v, want [1]", got)
+		t.Fatalf("暂停态选中集合 = %v, want [1]", got)
 	}
 	s.Shutdown()
 	// 落盘后重启仍可读回（用户"改完再点继续"的链路）
@@ -194,7 +194,85 @@ func TestSelectBTFiles_NonRunningOnlyPersists(t *testing.T) {
 	}
 	defer s2.Shutdown()
 	if got := s2.SelectedFilesOf(tk.ID); len(got) != 1 || got[0] != 1 {
-		t.Fatalf("重启后完成态选中集合 = %v, want [1]", got)
+		t.Fatalf("重启后暂停态选中集合 = %v, want [1]", got)
+	}
+}
+
+// ⑤b 终态拒绝（REVIEW-P2-20261211）：done / error 任务返回 ErrSelectFinished，
+// 且任务零改动（不落盘、不回显新集合）。
+func TestSelectBTFiles_FinishedRejected(t *testing.T) {
+	dir := t.TempDir()
+	s, err := New(dir, 2)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer s.Shutdown()
+
+	for _, tc := range []struct {
+		state TaskState
+		name  string
+	}{
+		{StateDone, "done"},
+		{StateError, "error"},
+	} {
+		tk := newMagnetTask(t, s)
+		tk.State = tc.state
+		tk.finishAt()
+		// 先给一个基线集合（模拟"完成后想改勾选"）
+		if err := s.SelectBTFiles(tk.ID, []int{0}); !errors.Is(err, ErrSelectFinished) {
+			t.Fatalf("%s 任务 selectFiles err = %v, want ErrSelectFinished", tc.name, err)
+		}
+		if got := s.SelectedFilesOf(tk.ID); got != nil {
+			t.Fatalf("%s 任务被拒绝后选中集合应保持 nil（零改动），实际 %v", tc.name, got)
+		}
+		// 错误文案要能指导用户（哨兵 + 当前状态）
+		err := s.SelectBTFiles(tk.ID, []int{1})
+		if err == nil || !strings.Contains(err.Error(), string(tc.state)) {
+			t.Fatalf("%s 任务错误文案应带状态，得到 %v", tc.name, err)
+		}
+	}
+}
+
+// ⑤c 显式空集合的三态恢复（REVIEW-P2-20261211）：存档里写 `"selected_files":[]`
+// 的旧行必须恢复成"非 nil 空切片"（取消全部），不能被 omitempty 形态退化成
+// nil（全选）；同时缺字段的老档仍恢复 nil。
+func TestRestoreSelectedFilesTriState(t *testing.T) {
+	dir := t.TempDir()
+	if err := os.MkdirAll(filepath.Join(dir, "db"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	rows := `[{"id":"empty-sel","uris":"[\"magnet:?xt=urn:btih:aa\"]","state":"paused",` +
+		`"dir":"` + filepath.ToSlash(dir) + `","out":"a","total":0,"done":0,` +
+		`"etag":"","last_modified":"","created_at":1700000000,"updated_at":1700000000,` +
+		`"selected_files":[]},` +
+		`{"id":"no-sel","uris":"[\"magnet:?xt=urn:btih:bb\"]","state":"paused",` +
+		`"dir":"` + filepath.ToSlash(dir) + `","out":"b","total":0,"done":0,` +
+		`"etag":"","last_modified":"","created_at":1700000000,"updated_at":1700000000}]`
+	if err := os.WriteFile(filepath.Join(dir, "db", "tasks.json"), []byte(rows), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	s, err := New(dir, 2)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer s.Shutdown()
+
+	if got := s.SelectedFilesOf("empty-sel"); got == nil || len(got) != 0 {
+		t.Fatalf("显式空集恢复 = %v（nil=%v），want 非 nil 空切片", got, got == nil)
+	}
+	if got := s.SelectedFilesOf("no-sel"); got != nil {
+		t.Fatalf("缺字段恢复 = %v, want nil（全选）", got)
+	}
+	// 真正落一次盘（restore 回来的 store 不 dirty，直接 Flush 是空操作），
+	// 断言空集合的键被重新写出——omitempty 缺陷正是"重写即丢键"。
+	s.persist(s.Get("empty-sel"))
+	s.store.Flush()
+	b, err := os.ReadFile(filepath.Join(dir, "db", "tasks.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(string(b), `"selected_files":[`) && !strings.Contains(string(b), `"selected_files": [`) {
+		t.Fatalf("空集重新落盘后丢了键（omitempty 回归）:\n%s", b)
 	}
 }
 

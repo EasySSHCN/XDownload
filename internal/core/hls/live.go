@@ -34,6 +34,9 @@ package hls
 //     （registrable domain = publicsuffix.EffectiveTLDPlusOne）即允许——同域
 //     不同子域可行；IP 字面量要求 host:port 全等。否则拒绝并说明原因
 //     （防清单被投毒成跨站抓取），见 sameRegistrableDomain。
+//     REVIEW-P2-20261211 加固：同域放行不适用于"指向私网/环回"的目标——
+//     任一侧解析到私网/环回时退回 host:port 全等，防同域兄弟子域当 SSRF 跳板
+//     （见 checkMediaURL 的私网分支与 hostIsPrivateOrLoopback）。
 //
 // 仍明确不支持（宁可报错也不产出坏文件）：
 //   - SAMPLE-AES / DRM：分片需按 NAL/AU 边界解包，直拼产物不可解 →
@@ -75,6 +78,11 @@ const (
 	liveMaxSegFailStreak = 5
 	// liveMaxPlaylistFailStreak 连续清单请求失败达此数即中止录制。
 	liveMaxPlaylistFailStreak = 10
+	// liveMaxMissing 续录状态里 missing 列表的保留上限（REVIEW-P2-20261211）。
+	// 真实缺失总数另记 missing_total——长时间断流的直播每轮就是 5 个分片，
+	// 数小时下来 missing 能到几十万条，而状态文件每个分片都原子重写一次，
+	// 无界增长会直接变成写放大。超出上限的部分只计数不追加。
+	liveMaxMissing = 1000
 )
 
 // 测试可调（生产值即上面声明口径；live_test.go 缩短以控时）。
@@ -139,6 +147,11 @@ type liveState struct {
 	KeyURI string `json:"key_uri,omitempty"`
 	// Enc 本录制全程是否出现过加密分片（诊断量；false 且 KeyURI 空 = 明文流）。
 	Enc bool `json:"enc,omitempty"`
+	// MissingTotal 重试耗尽/窗口滑过被跳过的分片"真实总数"（REVIEW-P2-20261211）。
+	// Missing 只保留前 liveMaxMissing 条（防 .rec.json 无界膨胀），本字段恒累加，
+	// 供收尾汇总与前端如实报告缺失规模。旧状态无此字段 → 0，读取时以
+	// Missing 的长度兜底（见 missingTotal）。
+	MissingTotal int `json:"missing_total,omitempty"`
 }
 
 // liveRecorder 是一次 DownloadLive 的运行态。
@@ -396,6 +409,9 @@ func (r *liveRecorder) open() error {
 	} else {
 		return err
 	}
+	// REVIEW-P2-20261211：读入的旧状态可能带着无界增长的 missing 列表，
+	// 立即收敛到上限（真实数量搬进 missing_total），避免本次录制继续背着它重写。
+	r.trimMissing()
 	f, err := os.OpenFile(r.dst, os.O_CREATE|os.O_WRONLY, 0o644)
 	if err != nil {
 		return err
@@ -500,6 +516,8 @@ func (r *liveRecorder) loadMedia(rawURL string) (*Media, error) {
 //   - fMP4（EXT-X-MAP）：允许（init 段由 consume 先写一次）；
 //   - 主机：分片/init/key 必须与清单同属一个可注册域（sameRegistrableDomain），
 //     否则拒绝并说明原因——同域不同子域允许，IP 字面量要求 host:port 全等。
+//     REVIEW-P2-20261211：任一侧解析到私网/环回时收紧为 host:port 全等
+//     （私网目标不接受同域兄弟主机）。
 func (r *liveRecorder) validate(media *Media, playlistURL string) error {
 	pu, err := url.Parse(playlistURL)
 	if err != nil {
@@ -538,7 +556,8 @@ func (r *liveRecorder) validate(media *Media, playlistURL string) error {
 }
 
 // checkMediaURL 校验清单内某个媒体资源 URL（分片 / init 段 / 解密密钥）：
-// 协议限 http(s)，host 必须与清单同属一个可注册域。
+// 协议限 http(s)，host 必须与清单同属一个可注册域；若任一侧解析到私网/环回，
+// 则收紧为 host:port 全等（REVIEW-P2-20261211，见下方私网分支）。
 func checkMediaURL(base *url.URL, raw, what string) error {
 	u, err := url.Parse(raw)
 	if err != nil {
@@ -553,7 +572,124 @@ func checkMediaURL(base *url.URL, raw, what string) error {
 		return fmt.Errorf("%s主机与清单不一致且不属于同一可注册域（清单 %s / %s %s），"+
 			"拒绝跨站抓取（同域不同子域允许）", what, base.Host, what, u.Host)
 	}
+	// REVIEW-P2-20261211（同注册域 SSRF 加固）：可注册域放行只对"公网镜像"成立。
+	// 清单或目标一旦解析到私网/环回，兄弟子域就是一条通内网的 SSRF 通路
+	// （清单可被投毒成 cdn.example.com → 10.0.0.5，任务级 Referer/UA 会随请求
+	// 外带）。此时退回 host:port 全等：只允许清单主机自己，兄弟主机一律拒绝。
+	if !sameHostPort(base.Host, u.Host) &&
+		(hostIsPrivateOrLoopback(base.Host) || hostIsPrivateOrLoopback(u.Host)) {
+		return fmt.Errorf("%s解析到私网/环回地址（清单 %s / %s %s），拒绝同注册域兄弟主机跨私网抓取"+
+			"（私网目标要求 host 全等）", what, base.Host, what, u.Host)
+	}
 	return nil
+}
+
+// sameHostPort 判断两个 URL host（可含端口）是否"全等"：host 归一化后相等
+// （大小写、FQDN 结尾点、IPv6 方括号）+ 端口字面相等（都省略也算相等）。
+// 私网/环回目标的唯一放行口径（REVIEW-P2-20261211）。
+func sameHostPort(a, b string) bool {
+	ha, pa := splitHostPortLoose(a)
+	hb, pb := splitHostPortLoose(b)
+	if ha == "" || hb == "" {
+		return false
+	}
+	return ha == hb && strings.EqualFold(pa, pb)
+}
+
+// ipIsPrivateOrLoopback 判定单个 IP 是否属于"私网/环回/本机/不可路由"口径：
+// RFC1918 私网、回环、链路本地（169.254/16、fe80::/10）、ULA（fc00::/7）、
+// 未指定地址（0.0.0.0、::）、组播、0.0.0.0/8，以及 CGNAT 100.64.0.0/10。
+// 这些正是 SSRF 想去的地方，而合法公网 CDN 的分片不会落在这里。
+func ipIsPrivateOrLoopback(ip net.IP) bool {
+	if ip == nil {
+		return false
+	}
+	if ip.IsLoopback() || ip.IsPrivate() || ip.IsUnspecified() ||
+		ip.IsLinkLocalUnicast() || ip.IsLinkLocalMulticast() || ip.IsMulticast() {
+		return true
+	}
+	if v4 := ip.To4(); v4 != nil {
+		if v4[0] == 0 {
+			return true // 0.0.0.0/8 "this network"
+		}
+		if v4[0] == 100 && v4[1] >= 64 && v4[1] <= 127 {
+			return true // 100.64.0.0/10 CGNAT（运营商级 NAT，同样不是公网目标）
+		}
+	}
+	return false
+}
+
+// liveResolveHostIPs 把域名解析为 IP 列表（私网判定用）。
+// 变量而非直接调 net.LookupIP：单测可离线替换，不把 DNS 变成测试依赖。
+var liveResolveHostIPs = func(host string) []net.IP {
+	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
+	defer cancel()
+	addrs, err := net.DefaultResolver.LookupIPAddr(ctx, host)
+	if err != nil {
+		return nil
+	}
+	out := make([]net.IP, 0, len(addrs))
+	for _, a := range addrs {
+		out = append(out, a.IP)
+	}
+	return out
+}
+
+// liveHostPrivEntry / 缓存：校验路径每轮每分片都会判定 host 是否私网，
+// 逐次 DNS 会把校验变成瓶颈；CDN 的 A 记录变化远慢于 10 分钟 TTL。
+type liveHostPrivEntry struct {
+	priv bool
+	at   time.Time
+}
+
+var (
+	liveHostPrivMu  sync.Mutex
+	liveHostPriv    = map[string]liveHostPrivEntry{}
+	liveHostPrivTTL = 10 * time.Minute
+)
+
+// resetLiveHostPrivCache 清空私网判定缓存（单测替换解析器后必须调用）。
+func resetLiveHostPrivCache() {
+	liveHostPrivMu.Lock()
+	liveHostPriv = map[string]liveHostPrivEntry{}
+	liveHostPrivMu.Unlock()
+}
+
+// hostIsPrivateOrLoopback 判定 URL host（可含端口/IPv6 方括号）是否指向
+// 私网/环回目标（REVIEW-P2-20261211）：
+//   - IP 字面量：直接判（无 DNS、无歧义）；
+//   - localhost / *.localhost：RFC 6761 保留名，恒视为本机；
+//   - 其它域名：解析后任一 A/AAAA 落在私网/环回即视为私网。解析失败/无记录
+//     视为"未知"→ 按非私网处理（公网 CDN 常态放行；真请求同样会失败）。
+func hostIsPrivateOrLoopback(hostport string) bool {
+	host, _ := splitHostPortLoose(hostport)
+	if host == "" {
+		return false
+	}
+	if ip := net.ParseIP(host); ip != nil {
+		return ipIsPrivateOrLoopback(ip)
+	}
+	if host == "localhost" || strings.HasSuffix(host, ".localhost") {
+		return true
+	}
+	now := time.Now()
+	liveHostPrivMu.Lock()
+	if e, ok := liveHostPriv[host]; ok && now.Sub(e.at) < liveHostPrivTTL {
+		liveHostPrivMu.Unlock()
+		return e.priv
+	}
+	liveHostPrivMu.Unlock()
+	priv := false
+	for _, ip := range liveResolveHostIPs(host) {
+		if ipIsPrivateOrLoopback(ip) {
+			priv = true
+			break
+		}
+	}
+	liveHostPrivMu.Lock()
+	liveHostPriv[host] = liveHostPrivEntry{priv: priv, at: now}
+	liveHostPrivMu.Unlock()
+	return priv
 }
 
 // sameRegistrableDomain 判断两个 URL host（可含端口，取自 url.URL.Host）是否
@@ -614,6 +750,36 @@ func normalizeHostName(h string) string {
 	return strings.TrimSuffix(strings.ToLower(strings.TrimSpace(h)), ".")
 }
 
+// addMissing 记账一个被跳过的分片 seq（REVIEW-P2-20261211）。
+// MissingTotal 恒累加（真实缺失规模），Missing 只保留前 liveMaxMissing 条：
+// 状态文件每个分片都原子重写一次，无界列表会让 .rec.json 越写越大。
+func (r *liveRecorder) addMissing(seq int64) {
+	r.st.MissingTotal++
+	if len(r.st.Missing) < liveMaxMissing {
+		r.st.Missing = append(r.st.Missing, seq)
+	}
+}
+
+// missingTotal 缺失分片的真实总数。兼容旧状态文件（只有 missing 列表、
+// 没有 missing_total）→ 取两者较大值，老录制文件报数不会变少。
+func (r *liveRecorder) missingTotal() int {
+	if r.st.MissingTotal > len(r.st.Missing) {
+		return r.st.MissingTotal
+	}
+	return len(r.st.Missing)
+}
+
+// trimMissing 把读入的 missing 列表收敛到上限（旧状态可能是无界增长的历史
+// 文件）：真实数量搬进 MissingTotal，列表截断到 liveMaxMissing。
+func (r *liveRecorder) trimMissing() {
+	if r.st.MissingTotal < len(r.st.Missing) {
+		r.st.MissingTotal = len(r.st.Missing)
+	}
+	if len(r.st.Missing) > liveMaxMissing {
+		r.st.Missing = r.st.Missing[:liveMaxMissing]
+	}
+}
+
 // consume 按 media sequence 递增消费"未处理过"的分片。
 // 去重水位 r.st.LastSeq 覆盖三种清单形态：滑动窗口（旧段消失）、原地重复
 // （同一批分片重复出现）、序列回退（seq 变小一律视为已处理）。
@@ -635,9 +801,10 @@ func (r *liveRecorder) consume(media *Media) error {
 	first := media.Segments[0].SeqNo
 	if r.st.Segs > 0 && first > r.st.LastSeq+1 {
 		// 轮询间隔内窗口滑过：中间分片已不在清单内，无从补取（尽力保录，
-		// 记账告知缺失区间）。
+		// 记账告知缺失区间）。REVIEW-P2-20261211：走 addMissing —— 窗口滑过
+		// 一次可能跨几千个 seq（网络断了很久），不可能全量追加。
 		for s := r.st.LastSeq + 1; s < first; s++ {
-			r.st.Missing = append(r.st.Missing, s)
+			r.addMissing(s)
 		}
 	}
 	fails := 0
@@ -657,7 +824,7 @@ func (r *liveRecorder) consume(media *Media) error {
 			}
 			fails++
 			r.st.LastSeq = seg.SeqNo
-			r.st.Missing = append(r.st.Missing, seg.SeqNo)
+			r.addMissing(seg.SeqNo)
 			if werr := r.writeState(); werr != nil {
 				return werr
 			}
@@ -674,7 +841,7 @@ func (r *liveRecorder) consume(media *Media) error {
 			// 重试耗尽：跳过（记入缺失），不中断录制——除非连续失败达阈值。
 			fails++
 			r.st.LastSeq = seg.SeqNo
-			r.st.Missing = append(r.st.Missing, seg.SeqNo)
+			r.addMissing(seg.SeqNo)
 			if werr := r.writeState(); werr != nil {
 				return werr
 			}
@@ -992,8 +1159,11 @@ func (r *liveRecorder) report() {
 }
 
 // summaryErr 收尾汇总：有被跳过的分片则以错误报告缺失（录制文件保留）。
+// REVIEW-P2-20261211：报数用 missingTotal（真实总数），并说明列表已截断——
+// Missing 只保留前 liveMaxMissing 条，报数不能跟着缩水。
 func (r *liveRecorder) summaryErr() error {
-	if len(r.st.Missing) == 0 {
+	total := r.missingTotal()
+	if total == 0 {
 		return nil
 	}
 	seqs := make([]string, 0, len(r.st.Missing))
@@ -1004,8 +1174,12 @@ func (r *liveRecorder) summaryErr() error {
 		}
 		seqs = append(seqs, fmt.Sprint(s))
 	}
-	return fmt.Errorf("直播录制完成，但有 %d 个分片重试耗尽被跳过（seq %s），文件已保留",
-		len(r.st.Missing), strings.Join(seqs, ","))
+	note := ""
+	if total > len(r.st.Missing) {
+		note = fmt.Sprintf("；缺失清单仅保留前 %d 条（共 %d）", len(r.st.Missing), total)
+	}
+	return fmt.Errorf("直播录制完成，但有 %d 个分片重试耗尽被跳过（seq %s%s），文件已保留",
+		total, strings.Join(seqs, ","), note)
 }
 
 // sleepCtx 可被 ctx 取消的等待（d<=0 表示不等待，但仍尊重已取消的 ctx）。

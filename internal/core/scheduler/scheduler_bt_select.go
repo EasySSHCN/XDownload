@@ -32,6 +32,14 @@ var ErrSelectNotBT = errors.New("仅 BT/磁力任务支持文件选择（HTTP/HL
 // 调度层拒绝写入（详情面板至少要留一个勾选项，否则用户看到的是永不完成的任务）。
 var ErrSelectEmpty = errors.New("文件选择不能为空：至少要保留一个文件（全部取消会让任务永远无法完成）")
 
+// ErrSelectFinished 终态任务（done/error）的文件选择请求（REVIEW-P2-20261211）。
+//
+// 为什么必须报错而不是静默落盘：终态任务的 runBTTask 已经退出，"元数据就绪
+// 处应用选择"这个唯一应用点不会再执行，落盘只会在磁盘上留下一个永不生效的
+// 集合——用户看到勾选变了、进度却不变，是典型的"假装成功"。
+// 需要改选择时先 Start（点「继续」）让任务重新进入运行态，再勾选。
+var ErrSelectFinished = errors.New("任务已结束（done/error），不能再修改文件选择：请先点「继续」重新开始任务")
+
 // SelectBTFiles 设置 BT/磁力任务的文件选择集合（BTFRAGSEL-20261211）。
 //
 // indices 语义：文件索引集合（0 起，对应 bt.FileInfo.Index / 详情面板
@@ -43,8 +51,9 @@ var ErrSelectEmpty = errors.New("文件选择不能为空：至少要保留一�
 // 校验顺序（任一失败 → 任务零改动，不落盘不动引擎）：
 //  1. 任务存在；
 //  2. 是 BT/磁力任务（isBTTask，与 runBTTask/Start/Remove 同一判定口径）；
-//  3. 集合非空；
-//  4. 索引非负（上界只有在任务运行中、会话已就绪、文件表可枚举时才能校验——
+//  3. 非终态（done/error → ErrSelectFinished，见该哨兵的注释）；
+//  4. 集合非空；
+//  5. 索引非负（上界只有在任务运行中、会话已就绪、文件表可枚举时才能校验——
 //     元数据未就绪时无从得知文件数，越界留给"应用期"兜底：运行中由
 //     bt.Torrent.SelectFiles 直接返回带有效范围的错误；未运行时下一次 Start
 //     在 runBTTask 里应用到引擎，失败则记日志并保持全选）。
@@ -57,6 +66,12 @@ func (s *Scheduler) SelectBTFiles(gid string, indices []int) error {
 	}
 	if !isBTTask(t) {
 		return ErrSelectNotBT
+	}
+	// REVIEW-P2-20261211：终态任务明确报错，不再静默落盘（落盘永不生效）。
+	// paused 不在此列——暂停任务的 runDone 已关闭，下一次 Start 会重新走到
+	// runBTTask 的"元数据就绪"应用点，落盘是有效的。
+	if t.State == StateDone || t.State == StateError {
+		return fmt.Errorf("%w（gid=%s, status=%s）", ErrSelectFinished, gid, t.State)
 	}
 	if len(indices) == 0 {
 		return ErrSelectEmpty
@@ -84,8 +99,9 @@ func (s *Scheduler) SelectBTFiles(gid string, indices []int) error {
 	// 为什么用状态门而不是"会话存在"门：BT 完成后 runBTTask 只是 return，
 	// t.cancel 不会被清（既有行为，Start 的 "already running" 判定即依赖它），
 	// 而"完成即停"分支已经 Drop 过该 torrent——对它再调
-	// CancelPieces/SetPriority 会触碰已关闭的存储。paused/done/error 一律
-	// 只落盘，等下一次 Start 在 runBTTask 的"元数据就绪"处统一应用。
+	// CancelPieces/SetPriority 会触碰已关闭的存储。done/error 已在上面以
+	// ErrSelectFinished 拒绝；paused 只落盘，等下一次 Start 在 runBTTask 的
+	// "元数据就绪"处统一应用。
 	//
 	// 读 t.bt 与运行 goroutine 的写入是既有约定（RPC 侧一路只读，与
 	// taskDetail 读 BTSession() 同款）；nil = 本回合还没有会话。

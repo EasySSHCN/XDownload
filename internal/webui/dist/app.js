@@ -2403,7 +2403,27 @@ try { M = (function () {
   //  · wifiPaused：只记录「被本策略暂停」的 gid —— 与用户手动暂停严格区分，恢复时只 unpause 集合内成员
   //  · clipHint：F6 检测到的剪贴板链接全文（空 = 不显示提示条；显示时按 80 字截断省略）
   const WIFI_KEY = "xd-wifi-only";
+  // REVIEW-P2-20261211：wifiPaused 必须落 sessionStorage（键 xd-wifi-paused）并支持重载恢复。
+  // 只放内存的后果：WebUI 一刷新（壳重建/切后台回收/手动刷新）集合就空，"恢复"链路永久
+  // 失效——之前被本策略暂停的任务停在暂停态没人管。用 sessionStorage 而非 localStorage：
+  // 它描述的是「本次页面会话下发的暂停」，不是用户设置；跨会话残留的 gid 早失效，只会污染集合。
+  const WIFI_PAUSED_KEY = "xd-wifi-paused";
   let wifiPaused = new Set();
+
+  // 三态读写：任何一次增删都立即回写，保证「暂停成功 → 重载后仍认账」。
+  function loadWifiPaused() {
+    try {
+      const raw = sessionStorage.getItem(WIFI_PAUSED_KEY);
+      const arr = raw ? JSON.parse(raw) : [];
+      if (Array.isArray(arr)) arr.forEach(g => { if (g) wifiPaused.add(String(g)); });
+    } catch (e) { wifiPaused = new Set(); }   // 坏数据（手改/跨版本）→ 视为空集，不阻断启动
+  }
+  function saveWifiPaused() {
+    try { sessionStorage.setItem(WIFI_PAUSED_KEY, JSON.stringify(Array.from(wifiPaused))); } catch (e) {}
+  }
+  function wifiPausedAdd(g) { if (!wifiPaused.has(g)) { wifiPaused.add(g); saveWifiPaused(); } }
+  function wifiPausedDel(g) { if (wifiPaused.delete(g)) saveWifiPaused(); }
+  loadWifiPaused();
   let clipHint = "";
   let newSheetX = null;             // 新建 sheet 的移动端增补节点（把手/剪贴板条/冲突策略）
   const setCache = {};              // 设置分组 → 克隆节点缓存
@@ -2436,7 +2456,7 @@ try { M = (function () {
       if (!gids.length) return 0;
       let n = 0;
       return gids.reduce((p, g) => p.then(() => Promise.resolve(rpc("aria2.pause", [g])).then(
-        () => { wifiPaused.add(g); n++; },        // 暂停成功 → 记为「我们暂停的」
+        () => { wifiPausedAdd(g); n++; },          // 暂停成功 → 记为「我们暂停的」并落 sessionStorage
         () => { }                                  // 单个失败不影响其余，且不入集合（后续事件可重试）
       )), Promise.resolve()).then(() => {
         if (n) { mToast(t("m.wifi.paused").replace("%s", n)); lastNet = 0; refresh(); }
@@ -2444,17 +2464,38 @@ try { M = (function () {
       });
     }).catch(() => 0);
   }
-  // 恢复时序：只 unpause wifiPaused 内成员；成功即移出集合（失败保留 → 下次网络事件/开关关闭再试），最后汇总 toast
-  function resumeWifiPaused() {
+  // 残留清理（REVIEW-P2-20261211）：切回 WiFi 时先按引擎真值校验集合里的 gid——
+  // 集合可能来自上一次页面会话（sessionStorage 恢复），任务也许已被删除或早已完成。
+  // status=removed/complete/error，或 tellStatus 直接报错（任务不存在）→ 视为残留移出集合。
+  // 只做一次串行校验（每个 gid 一条 tellStatus），失败不阻断后续 unpause。
+  const WIFI_RESIDUAL_ST = { removed: 1, complete: 1, error: 1 };
+  function pruneWifiPaused() {
     if (!wifiPaused.size) return Promise.resolve(0);
     const gids = Array.from(wifiPaused);
-    let n = 0;
-    return gids.reduce((p, g) => p.then(() => Promise.resolve(rpc("aria2.unpause", [g])).then(
-      () => { wifiPaused.delete(g); n++; },
-      () => { }
-    )), Promise.resolve()).then(() => {
-      if (n) { mToast(t("m.wifi.resumed").replace("%s", n)); lastNet = 0; refresh(); }
-      return n;
+    let dropped = 0;
+    return gids.reduce((p, g) => p.then(() => Promise.resolve(rpc("aria2.tellStatus", [g])).then(
+      st => {
+        const s = st && st.status ? String(st.status) : "";
+        if (WIFI_RESIDUAL_ST[s]) { wifiPausedDel(g); dropped++; }  // 终态：再 unpause 无意义
+      },
+      () => { wifiPausedDel(g); dropped++; }                       // 任务不存在 → 同样是残留
+    )), Promise.resolve()).then(() => dropped).catch(() => dropped);
+  }
+  // 恢复时序：先清残留 → 只 unpause wifiPaused 内成员 → 成功即移出集合（失败保留 →
+  // 下次网络事件/开关关闭再试）→ 最后汇总 toast。
+  function resumeWifiPaused() {
+    if (!wifiPaused.size) return Promise.resolve(0);
+    return pruneWifiPaused().then(() => {
+      if (!wifiPaused.size) return 0;
+      const gids = Array.from(wifiPaused);
+      let n = 0;
+      return gids.reduce((p, g) => p.then(() => Promise.resolve(rpc("aria2.unpause", [g])).then(
+        () => { wifiPausedDel(g); n++; },
+        () => { }
+      )), Promise.resolve()).then(() => {
+        if (n) { mToast(t("m.wifi.resumed").replace("%s", n)); lastNet = 0; refresh(); }
+        return n;
+      });
     }).catch(() => 0);
   }
 

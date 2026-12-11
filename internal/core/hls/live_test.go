@@ -887,6 +887,7 @@ func TestLiveCrossHostDifferentNameRejected(t *testing.T) {
 // 直接驱动 validate——"同注册域不同子域/端口放行、跨注册域拒绝并说明原因"。
 // 这补上了"httptest 无法离线提供多级子域"的空档（判定只看 URL 文本）。
 func TestLiveValidateRegistrableDomainSubdomains(t *testing.T) {
+	stubLiveResolver(t, nil) // 离线：所有域名解析为空（= 非私网，不发 DNS）
 	const plURL = "http://media.example.com/live.m3u8"
 	mk := func(segHost string) *Media {
 		pl := "#EXTM3U\n#EXT-X-TARGETDURATION:1\n#EXT-X-MEDIA-SEQUENCE:0\n" +
@@ -958,5 +959,203 @@ func TestLiveWrongKeyNeverWritesGarbage(t *testing.T) {
 	}
 	if string(got) != string(initSeg) {
 		t.Fatal("产物含非 init 字节（疑似脏明文）")
+	}
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// REVIEW-P2-20261211：同注册域 SSRF 加固 + Missing 列表上限
+// 全部离线：DNS 解析打桩，无公网依赖。
+// ═══════════════════════════════════════════════════════════════════════════
+
+// stubLiveResolver 替换私网判定的 DNS 解析器：byName 里没有的 host 解析为空
+// （= 非私网，等价于"解析失败"），保证用例不发真实 DNS。
+func stubLiveResolver(t *testing.T, byName map[string][]net.IP) {
+	t.Helper()
+	old := liveResolveHostIPs
+	liveResolveHostIPs = func(host string) []net.IP { return byName[host] }
+	resetLiveHostPrivCache()
+	t.Cleanup(func() {
+		liveResolveHostIPs = old
+		resetLiveHostPrivCache()
+	})
+}
+
+// ⑱ hostIsPrivateOrLoopback 表驱动：localhost / 127.0.0.1 / 10.x / 192.168.x /
+// ::1 各自带端口形态，外加 CGNAT、链路本地、ULA、0.0.0.0 与公网对照。
+func TestHostIsPrivateOrLoopbackTable(t *testing.T) {
+	stubLiveResolver(t, map[string][]net.IP{
+		"lan.example.com":  {net.ParseIP("10.1.2.3")},
+		"edge.example.com": {net.ParseIP("192.168.1.10")},
+		"cdn.example.com":  {net.ParseIP("203.0.113.9")}, // TEST-NET-3，公网语义
+	})
+	cases := []struct {
+		host string
+		want bool
+		why  string
+	}{
+		{"localhost", true, "RFC 6761 保留名"},
+		{"localhost:16800", true, "localhost + 端口"},
+		{"app.localhost", true, "*.localhost 子域"},
+		{"LOCALHOST", true, "大小写不敏感"},
+		{"127.0.0.1", true, "IPv4 回环"},
+		{"127.0.0.1:8080", true, "回环 + 端口"},
+		{"127.1.2.3", true, "127/8 全段回环"},
+		{"10.0.0.5", true, "RFC1918 10/8"},
+		{"10.255.255.254:9000", true, "10/8 + 端口"},
+		{"172.16.3.4", true, "RFC1918 172.16/12"},
+		{"192.168.1.10", true, "RFC1918 192.168/16"},
+		{"192.168.1.10:8443", true, "192.168/16 + 端口"},
+		{"[::1]", true, "IPv6 回环（方括号）"},
+		{"[::1]:8080", true, "IPv6 回环 + 端口"},
+		{"::1", true, "IPv6 回环（裸写法）"},
+		{"[fd00::1]", true, "IPv6 ULA fc00::/7"},
+		{"169.254.1.1", true, "链路本地 IPv4"},
+		{"100.64.0.9", true, "CGNAT 100.64/10"},
+		{"0.0.0.0", true, "未指定地址"},
+		{"8.8.8.8", false, "公网 IPv4"},
+		{"203.0.113.9:443", false, "公网 IPv4 + 端口"},
+		{"cdn.example.com", false, "域名解析到公网"},
+		{"lan.example.com", true, "域名解析到 10/8"},
+		{"edge.example.com", true, "域名解析到 192.168/16"},
+		{"unknown.example.net", false, "解析失败按未知→非私网"},
+		{"", false, "空 host"},
+	}
+	for _, c := range cases {
+		if got := hostIsPrivateOrLoopback(c.host); got != c.want {
+			t.Errorf("hostIsPrivateOrLoopback(%q) = %v，期望 %v（%s）", c.host, got, c.want, c.why)
+		}
+	}
+}
+
+// ⑲ checkMediaURL：目标解析到私网/环回时同域兄弟子域不再放行（host:port 全等）。
+func TestCheckMediaURLPrivateTargetRequiresExactHost(t *testing.T) {
+	stubLiveResolver(t, map[string][]net.IP{
+		"lan.example.com":   {net.ParseIP("10.1.2.3")},
+		"edge.example.com":  {net.ParseIP("192.168.1.10")},
+		"cdn.example.com":   {net.ParseIP("203.0.113.9")},
+		"other.example.com": {net.ParseIP("203.0.113.10")},
+	})
+	parse := func(raw string) *url.URL {
+		u, err := url.Parse(raw)
+		if err != nil {
+			t.Fatalf("parse %q: %v", raw, err)
+		}
+		return u
+	}
+	cases := []struct {
+		name     string
+		playlist string
+		media    string
+		wantErr  bool
+		wantMsg  string
+	}{
+		{"公网清单+公网同域兄弟子域 → 放行", "http://cdn.example.com/live.m3u8",
+			"http://other.example.com/s0.ts", false, ""},
+		{"私网清单+私网同域兄弟子域 → 拒绝", "http://lan.example.com/live.m3u8",
+			"http://edge.example.com/s0.ts", true, "私网"},
+		{"公网清单+私网同域兄弟子域 → 拒绝", "http://cdn.example.com/live.m3u8",
+			"http://lan.example.com/s0.ts", true, "私网"},
+		{"私网清单+同 host 同端口 → 放行", "http://lan.example.com:8080/live.m3u8",
+			"http://lan.example.com:8080/s0.ts", false, ""},
+		{"私网清单+同 host 不同端口 → 拒绝", "http://lan.example.com:8080/live.m3u8",
+			"http://lan.example.com:9090/s0.ts", true, "host 全等"},
+		{"127.0.0.1 同 host:port → 放行", "http://127.0.0.1:8000/live.m3u8",
+			"http://127.0.0.1:8000/s0.ts", false, ""},
+		{"127.0.0.1 同 host 不同端口 → 拒绝", "http://127.0.0.1:8000/live.m3u8",
+			"http://127.0.0.1:9000/s0.ts", true, "可注册域"},
+		{"localhost 同 host:port → 放行", "http://localhost:8000/live.m3u8",
+			"http://localhost:8000/s0.ts", false, ""},
+		{"localhost 清单+127.0.0.1 同端口 → 拒绝", "http://localhost:8000/live.m3u8",
+			"http://127.0.0.1:8000/s0.ts", true, "可注册域"},
+		{"10.x 清单+10.x 兄弟 → 拒绝", "http://10.0.0.5/live.m3u8",
+			"http://10.0.0.6/s0.ts", true, "可注册域"},
+		{"192.168.x 清单+192.168.x 兄弟 → 拒绝", "http://192.168.1.10:9000/live.m3u8",
+			"http://192.168.1.11:9000/s0.ts", true, "可注册域"},
+		{"[::1] 同 host:port → 放行", "http://[::1]:8000/live.m3u8",
+			"http://[::1]:8000/s0.ts", false, ""},
+		{"[::1] 同 host 不同端口 → 拒绝（IP 规则先命中）", "http://[::1]:8000/live.m3u8",
+			"http://[::1]:9000/s0.ts", true, "可注册域"},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			err := checkMediaURL(parse(c.playlist), c.media, "分片")
+			if !c.wantErr {
+				if err != nil {
+					t.Fatalf("应放行，得到 %v", err)
+				}
+				return
+			}
+			if err == nil {
+				t.Fatal("应拒绝（同域兄弟子域指向私网/不同端口）")
+			}
+			if c.wantMsg != "" && !strings.Contains(err.Error(), c.wantMsg) {
+				t.Fatalf("错误信息应含 %q，得到 %v", c.wantMsg, err)
+			}
+		})
+	}
+}
+
+// ⑳ REVIEW-P2-20261211：Missing 列表设上限——超出只计数不追加，.rec.json 不膨胀。
+func TestLiveMissingListCapped(t *testing.T) {
+	const extra = 500
+	r := &liveRecorder{ctx: context.Background()}
+	r.statePath = filepath.Join(t.TempDir(), "cap.ts.rec.json")
+	for i := 0; i < liveMaxMissing+extra; i++ {
+		r.addMissing(int64(i))
+	}
+	if len(r.st.Missing) != liveMaxMissing {
+		t.Fatalf("Missing 长度 = %d, 期望上限 %d", len(r.st.Missing), liveMaxMissing)
+	}
+	if got := r.missingTotal(); got != liveMaxMissing+extra {
+		t.Fatalf("missingTotal = %d, 期望真实总数 %d", got, liveMaxMissing+extra)
+	}
+	if r.st.Missing[0] != 0 || r.st.Missing[liveMaxMissing-1] != int64(liveMaxMissing-1) {
+		t.Fatalf("前缀保留顺序错乱: head=%d tail=%d", r.st.Missing[0], r.st.Missing[liveMaxMissing-1])
+	}
+
+	// 落盘：数组截断到上限、真实总数在 missing_total 里
+	if err := r.writeState(); err != nil {
+		t.Fatal(err)
+	}
+	b, err := os.ReadFile(r.statePath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var back liveState
+	if err := json.Unmarshal(b, &back); err != nil {
+		t.Fatal(err)
+	}
+	if len(back.Missing) != liveMaxMissing || back.MissingTotal != liveMaxMissing+extra {
+		t.Fatalf("落盘回读 = len(missing)=%d missing_total=%d, want %d/%d",
+			len(back.Missing), back.MissingTotal, liveMaxMissing, liveMaxMissing+extra)
+	}
+	// 体积有界：1000 条 seq（最长 1500 → 4~5 字节）远小于 1MB
+	if len(b) > 32*1024 {
+		t.Fatalf(".rec.json 体积 %d 字节，超出预期（状态文件每个分片都会重写）", len(b))
+	}
+
+	// 旧状态兼容：只有 missing 列表、没有 missing_total → 以列表长度兜底
+	legacy := &liveRecorder{st: liveState{Missing: []int64{7, 8, 9}}}
+	if legacy.missingTotal() != 3 {
+		t.Fatalf("旧状态 missingTotal = %d, want 3", legacy.missingTotal())
+	}
+	// 读入超限的历史列表 → trimMissing 截断并把真实数量搬进 missing_total
+	big := &liveRecorder{st: liveState{Missing: make([]int64, liveMaxMissing*3)}}
+	big.trimMissing()
+	if len(big.st.Missing) != liveMaxMissing || big.st.MissingTotal != liveMaxMissing*3 {
+		t.Fatalf("trimMissing = len %d / total %d, want %d / %d",
+			len(big.st.Missing), big.st.MissingTotal, liveMaxMissing, liveMaxMissing*3)
+	}
+
+	// 收尾汇总报真实总数，并说明列表已截断
+	se := r.summaryErr()
+	if se == nil {
+		t.Fatal("有缺失时应返回汇总错误")
+	}
+	if !strings.Contains(se.Error(), fmt.Sprint(liveMaxMissing+extra)) {
+		t.Fatalf("汇总应报真实总数 %d: %v", liveMaxMissing+extra, se)
+	}
+	if !strings.Contains(se.Error(), "仅保留前") {
+		t.Fatalf("汇总应说明列表已截断: %v", se)
 	}
 }

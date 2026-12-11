@@ -444,7 +444,9 @@ func (s *Scheduler) restore() {
 			Proxy: row.Proxy,
 			// BTFRAGSEL-20261211：恢复文件选择集合（旧存档无 selected_files →
 			// nil = 全选，与历史版本零差异）。恢复期无并发，直接落字段。
-			SelectedFiles: row.SelectedFiles,
+			// REVIEW-P2-20261211：走 SelectedFilesOf 的三态读回——显式空集合
+			// （存档里是 `[]`）恢复成非 nil 空切片，不会被当成"全选"。
+			SelectedFiles: rowSelectedFiles(row),
 		}
 		if row.FinishedAt > 0 {
 			t.finished = time.Unix(row.FinishedAt, 0)
@@ -629,6 +631,9 @@ func (s *Scheduler) runBTTask(t *Task, magnet string) {
 			// 旧代码直接把它当每秒速度导致速率虚高（累计量/秒口径错误）。
 			// 改为每秒差分，与 HTTP 分支 t.Speed = cur - prev 同口径。
 			total, done, read := btT.Stats()
+			// REVIEW-P2-20261211：全种子长度单独留存——做种分享率的分母必须
+			// 恒用它（见 seedRatioBase），选中的部分只决定进度/大小显示口径。
+			fullTotal := total
 			// BTFRAGSEL-20261211：部分选择时改用"选中文件口径"。Stats() 的
 			// total 是全种子 Length()，未选中的文件永远不会下完 → done 永远
 			// 追不上 total，任务会一直停在下载中、做种与终态回调永不触发。
@@ -661,7 +666,7 @@ func (s *Scheduler) runBTTask(t *Task, magnet string) {
 						defer endSeed()
 						start := time.Now()
 						for {
-							if seedStop(total, btT.Uploaded(), cfg.SeedRatio, time.Since(start), cfg.SeedTimeMin) {
+							if shouldStopSeeding(fullTotal, total, btT.Uploaded(), cfg.SeedRatio, time.Since(start), cfg.SeedTimeMin) {
 								break
 							}
 							time.Sleep(30 * time.Second)
@@ -680,10 +685,32 @@ func (s *Scheduler) runBTTask(t *Task, magnet string) {
 	}
 }
 
+// seedRatioBase 做种分享率的分母（REVIEW-P2-20261211）。
+//
+// 恒用全种子长度（bt.Torrent.Length()，即 Stats() 的第一个返回值），绝不用
+// "选中文件口径"：后者只服务进度/大小显示（t.Total/t.Done）。旧实现把循环里
+// 已被改写过的 total 传进 seedStop，部分选择的任务（如 10GB 种子只勾 100MB）
+// 会在上行 100MB 时算出分享率 1.0 → 分享率虚高、提前停种。
+// 全种子长度未知（0）时退回选中总量：与"总量未知只按时间兜底"的既有分支等价。
+func seedRatioBase(fullTotal, selectedTotal int64) int64 {
+	if fullTotal > 0 {
+		return fullTotal
+	}
+	return selectedTotal
+}
+
+// shouldStopSeeding 做种停止判定的唯一入口：runBTTask 与单测同口径，
+// 分母由 seedRatioBase 统一决定（REVIEW-P2-20261211）。
+func shouldStopSeeding(fullTotal, selectedTotal, uploaded int64, seedRatio float64,
+	seedElapsed time.Duration, seedTimeMin int) bool {
+	return seedStop(seedRatioBase(fullTotal, selectedTotal), uploaded, seedRatio, seedElapsed, seedTimeMin)
+}
+
 // seedStop 判定做种会话是否应停止（SEEDCTL-20261205 纯函数，便于单测）。
 // 规则：做种满 seedTimeMin 分钟（<=0 = 完成即停）→ 停；
 // seedRatio<=0 → 完成即停；总量已知时真实分享率（本会话上行字节/总量）
 // 达到 seedRatio → 停；总量未知时只按时间兜底。
+// 注意：total 必须传"全种子长度"（经 seedRatioBase 取值），不要传选中口径。
 func seedStop(total, uploaded int64, seedRatio float64, seedElapsed time.Duration, seedTimeMin int) bool {
 	if seedTimeMin <= 0 || seedElapsed >= time.Duration(seedTimeMin)*time.Minute {
 		return true
@@ -725,7 +752,7 @@ func guessName(uri string) string {
 
 func (s *Scheduler) persist(t *Task) {
 	uris, _ := json.Marshal(t.URIs)
-	s.store.Upsert(&persist.TaskRow{
+	row := &persist.TaskRow{
 		ID: t.ID, URIs: string(uris), State: string(t.State),
 		Dir: t.Dir, Out: t.Out, Total: t.Total, Done: t.Done,
 		ETag: t.ETag, LastMod: t.LastMod, CreatedAt: t.created.Unix(),
@@ -736,10 +763,23 @@ func (s *Scheduler) persist(t *Task) {
 		Type:         t.Kind,        // R-20261205-007：任务类型（hls / ""）
 		Headers:      t.Header,      // R-20261207-009：任务级自定义头落盘（续传恢复）
 		Proxy:        t.Proxy,       // R-20261205-017：任务级代理落盘（重启后仍生效）
-		// BTFRAGSEL-20261211：文件选择集合落盘（nil = 全选，omitempty 不写键，
-		// 旧版本读到也不会多出字段）；暂停/重启后仍按用户勾选继续。
-		SelectedFiles: t.SelectedFilesSnapshot(),
-	})
+	}
+	// BTFRAGSEL-20261211：文件选择集合落盘（nil = 全选，不写键；暂停/重启后
+	// 仍按用户勾选继续）。REVIEW-P2-20261211：走 SetSelectedFiles 的指针三态
+	// ——非 nil 的空集合（用户取消全部）也必须落键，否则重启后退化成"全选"。
+	row.SetSelectedFiles(t.SelectedFilesSnapshot())
+	s.store.Upsert(row)
+}
+
+// rowSelectedFiles 把落盘行里的文件选择集合还原成 Task 的三态
+// （REVIEW-P2-20261211）：字段缺失/为 null → nil（全选）；显式 `[]` → 非 nil
+// 空切片（取消全部）。返回独立副本，不与 store 的内存行共享底层数组。
+func rowSelectedFiles(row *persist.TaskRow) []int {
+	sel, ok := row.SelectedFilesOf()
+	if !ok {
+		return nil
+	}
+	return sel // 显式空集时 SelectedFilesOf 返回非 nil 空切片（语义 = 取消全部）
 }
 
 func finishedUnix(fin time.Time) int64 {

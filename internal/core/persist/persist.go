@@ -79,8 +79,42 @@ type TaskRow struct {
 	//   nil（字段缺失/old 存档/非 BT） = 全选，行为与引入前零差异；
 	//   [0,2]                          = 只下这两个文件；
 	//   空数组 []                      = 全部取消（引擎允许，调度层已拒绝写入）。
+	//
+	// REVIEW-P2-20261211 修复：字段必须是 *[]int 而不是 []int + omitempty。
+	// 切片形态下 `omitempty` 把"空集合"和"字段缺失"压成同一形态（都不写键），
+	// 于是空集落盘即丢键、重启反序列化成 nil —— 语义从"用户取消全部"翻成
+	// "全选"，是该模块最不可查的一类状态漂移。指针形态下两者可分：
+	//   nil       → 不写键（旧档兼容，全选）；
+	//   &[]int{}  → 写 "selected_files":[]（显式空集，取消全部）；
+	//   &[]int{0,2} → 写集合。
 	// 旧存档无此字段 → nil = 全选，重启后与历史版本一致。
-	SelectedFiles []int `json:"selected_files,omitempty"`
+	SelectedFiles *[]int `json:"selected_files,omitempty"`
+}
+
+// SelectedFilesOf 读回文件选择集合的三态（REVIEW-P2-20261211）。
+// 第二个返回值为 false 表示"字段缺失/为 null"= 全选（nil）；true 表示存档里
+// 显式写了集合（此时集合可以为空 = 用户取消全部）。返回值恒为独立副本。
+func (r *TaskRow) SelectedFilesOf() ([]int, bool) {
+	if r == nil || r.SelectedFiles == nil {
+		return nil, false
+	}
+	src := *r.SelectedFiles
+	out := make([]int, len(src))
+	copy(out, src)
+	return out, true
+}
+
+// SetSelectedFiles 按三态写入文件选择集合（REVIEW-P2-20261211）：
+// sel == nil → 全选，字段置 nil（序列化丢弃键，旧档形态）；
+// sel 非 nil（含空切片）→ 取独立副本并写字段，空集合因此能原样落盘。
+func (r *TaskRow) SetSelectedFiles(sel []int) {
+	if sel == nil {
+		r.SelectedFiles = nil
+		return
+	}
+	cp := make([]int, len(sel))
+	copy(cp, sel)
+	r.SelectedFiles = &cp
 }
 
 // Store persists tasks as an atomic JSON file in the data dir.

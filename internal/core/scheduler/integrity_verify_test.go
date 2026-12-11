@@ -155,7 +155,7 @@ func TestStrongETagVerifyWithoutRead(t *testing.T) {
 	s.SetVerifyConfig(true, false)
 	tk := &Task{
 		ID: "t-etag", Dir: dir, Out: filepath.Base(dst), Total: int64(size),
-		ETag: `"deadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeef"`,
+		ETag:  `"deadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeefdeadbeef"`,
 		State: StateDone, pool: multiuri.NewPool([]string{srv.URL}),
 	}
 	s.tasks[tk.ID] = tk

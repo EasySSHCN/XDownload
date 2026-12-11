@@ -37,3 +37,37 @@ func TestSeedStop(t *testing.T) {
 		})
 	}
 }
+
+// REVIEW-P2-20261211：分享率分母必须是"全种子长度"，不能是"选中文件总量"。
+// 旧实现把循环里已被选中口径覆盖的 total 直接传进 seedStop —— 10GB 种子只勾
+// 100MB 时，上行到 100MB 就算出分享率 1.0，做种提前结束。
+func TestSeedRatioBaseUsesFullSeedLength(t *testing.T) {
+	const (
+		fullSeed   int64 = 10 << 30  // 10GiB 全种子
+		selected   int64 = 100 << 20 // 只勾了 100MiB
+		uploadedOK int64 = 100 << 20 // 恰好等于选中总量：旧口径会停、新口径不该停
+	)
+	if got := seedRatioBase(fullSeed, selected); got != fullSeed {
+		t.Fatalf("seedRatioBase(全种子=%d, 选中=%d) = %d, want 全种子", fullSeed, selected, got)
+	}
+	// 分母未知（全种子长度为 0）→ 退回选中总量（与"总量未知按时间兜底"等价）
+	if got := seedRatioBase(0, selected); got != selected {
+		t.Fatalf("seedRatioBase(0, %d) = %d, want 选中总量", selected, got)
+	}
+	if got := seedRatioBase(0, 0); got != 0 {
+		t.Fatalf("seedRatioBase(0, 0) = %d, want 0", got)
+	}
+
+	// 回归断言：上行恰好等于"选中总量"、远小于全种子 → 不得停种（ratio=1.0）
+	if shouldStopSeeding(fullSeed, selected, uploadedOK, 1.0, time.Minute, 60) {
+		t.Fatalf("分享率虚高回归：上行 %d 只占全种子 %d 的 1%%，ratio=1.0 时不应停种", uploadedOK, fullSeed)
+	}
+	// 上行达到全种子长度 → 才停
+	if !shouldStopSeeding(fullSeed, selected, fullSeed, 1.0, time.Minute, 60) {
+		t.Fatal("上行达全种子长度、ratio=1.0 应停种")
+	}
+	// 对照：若沿用选中口径（错误实现）同一输入会停种——证明这条断言真的有牙
+	if !seedStop(selected, uploadedOK, 1.0, time.Minute, 60) {
+		t.Fatal("对照口径异常：选中总量做分母时上行=选中总量应判停（说明断言点失效）")
+	}
+}
