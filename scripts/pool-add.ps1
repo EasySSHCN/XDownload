@@ -5,7 +5,7 @@
 # 校验(全部通过才写入,防止脏数据破坏 release-check.ps1 的触发计数口径):
 #   - 条目 JSON 可解析;必填字段齐全(id/type/title/source/detail/createdAt/status)
 #   - id 格式 R-<yyyymmdd>-<流水> 且池内唯一;文件名与 id 一致
-#   - status 仅允许 记录/待开发/已开发(完成发布/暂缓/拒绝等流转由发布会话经 pool-close.py 改)
+#   - status 仅允许 记录/待开发/已开发/待验证(完成发布/暂缓/拒绝等流转由发布会话经 pool-close.py 改)
 #   - 非完成发布 禁止携带 releaseVersion(防过期护栏)
 #   - statusHistory 非空且首条 status 与条目 status 一致、首条 at=createdAt(留痕)
 # 写入成功后:条目源文件移入 pending-items\done\,日志记 reqpool\pool-add.log,写后读回复核。
@@ -29,7 +29,8 @@ try {
     if ($item.id -notmatch '^R-\d{8}-\d{3,4}$') { throw "id 格式不符(应为 R-<yyyymmdd>-<流水>): $($item.id)" }
     $fileNameId = [IO.Path]::GetFileNameWithoutExtension($ItemFile)
     if ($fileNameId -ne $item.id) { throw "文件名($fileNameId)与条目 id($($item.id))不一致" }
-    if ($item.status -notin @('记录','待开发','已开发')) { throw "status 仅允许 记录/待开发/已开发,当前: $($item.status)" }
+    # 待验证: 已编译/产物内证但真机取证未完成,不入「完成发布」也不计入 release-check 待开发口径(2026-12-12 立)
+    if ($item.status -notin @('记录','待开发','已开发','待验证')) { throw "status 仅允许 记录/待开发/已开发/待验证,当前: $($item.status)" }
     if ($item.status -ne '完成发布' -and $item.PSObject.Properties['releaseVersion']) { throw "非完成发布条目不得携带 releaseVersion(防过期护栏)" }
     if (-not $item.statusHistory -or $item.statusHistory.Count -lt 1) { throw "statusHistory 不能为空(必须留痕)" }
     if ($item.statusHistory[0].status -ne $item.status) { throw "statusHistory 首条($($item.statusHistory[0].status))与条目 status($($item.status))不一致" }
