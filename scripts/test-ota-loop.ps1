@@ -127,11 +127,11 @@ function New-Sandbox([string]$h) {
     Write-TextBom  (Join-Path $hScr 'release-evidence.ps1') $stubEvidence
     # 桩：构建/冒烟/版本同步/官网门禁（本地+线上）/归档/官网部署 恒过（本测试只关心证据闸与复验时序）
     Write-TextNoBom (Join-Path $hScr 'build-single-portable.ps1') @('param([string]$Version)', 'exit 0')
-    # SMOKE-NOSKIP-20261212：冒烟桩必须打印「冒烟门禁 PASS」（release.ps1 2/9 现在要求真实 PASS，
-    #   且不再接受 -SkipSmoke）；含中文 → 必须 Write-TextBom。
+    # SMOKE-NOSKIP-20261212 / SMOKE-CAPTURE-20261212：冒烟桩必须输出**机器判据** SMOKE-RESULT=PASS
+    #   （走 stdout；release.ps1 2/9 用 *>&1 捕获后逐字匹配），且不再接受 -SkipSmoke；含中文 → BOM。
     Write-TextBom (Join-Path $hScr 'smoke-gate.ps1') @('param([string]$Version, [switch]$SkipSmoke)',
         'if ($SkipSmoke) { throw "冒烟门禁未通过，发布中止（-SkipSmoke 已废弃）" }',
-        'Write-Output "冒烟门禁 PASS ✓ (v$Version)"',
+        'Write-Output "SMOKE-RESULT=PASS"',
         'exit 0')
     Write-TextNoBom (Join-Path $hScr 'check-version-sync.ps1') @('param([string]$Version)', 'exit 0')
     Write-TextNoBom (Join-Path $hScr 'verify-site-release.ps1') @('param([string]$Version, [string]$SiteVersion, [string]$Phase, [string]$PrevAppVersion)', 'exit 0')

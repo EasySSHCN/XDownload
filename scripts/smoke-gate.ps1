@@ -27,6 +27,7 @@ function Fail([string]$why) {
     # SMOKE-NOSKIP-20261212：失败口径统一 —— 红字 + 留痕「冒烟门禁未通过，发布中止」+ throw
     Write-GateLog '冒烟门禁' 'FAIL' $why
     Write-GateLog '冒烟门禁' 'ABORT' '冒烟门禁未通过，发布中止'
+    Write-Output 'SMOKE-RESULT=FAIL'
     Write-Host ('  ✗ 冒烟门禁未通过：' + $why) -ForegroundColor red
     Write-Host '冒烟门禁未通过，发布中止' -ForegroundColor red
     throw "冒烟门禁未通过，发布中止: $why"
@@ -37,6 +38,7 @@ function Fail([string]$why) {
 if ($SkipSmoke) {
     Write-Host '  ✗ 禁止跳过冒烟门禁（-SkipSmoke 已废弃）；必须真实执行 smoke-gate 并 PASS，SKIPPED 即中止发布' -ForegroundColor red
     Write-GateLog '冒烟门禁' 'FAIL' '禁止跳过冒烟门禁（-SkipSmoke 已废弃）'
+    Write-Output 'SMOKE-RESULT=FAIL'
     Write-Host '冒烟门禁未通过，发布中止' -ForegroundColor red
     throw '冒烟门禁未通过，发布中止（-SkipSmoke 已废弃：必须真实执行 smoke-gate 并 PASS，SKIPPED 即中止发布）'
 }
@@ -75,5 +77,8 @@ if (-not $portOk)   { Fail '冒烟: 16800 未监听' }
 if (-not $uiOk)     { Fail '冒烟: WebUI 非 200' }
 Write-Host '  ✓ 启动冒烟通过（单进程 + 16800 监听 + WebUI 200，已清理）'
 
+# SMOKE-RESULT=PASS 是**机器判据**（走 stdout，父进程 release.ps1 用 *>&1 捕获后逐字匹配）；
+# 下面那句 Write-Host 只是人看的界面文字 —— 切勿把判据写成 Write-Host（PS 5.1 信息流不经管道）。
+Write-Output 'SMOKE-RESULT=PASS'
 Write-GateLog '冒烟门禁' 'PASS'
 Write-Host "冒烟门禁 PASS ✓ (v$Version)" -ForegroundColor Green

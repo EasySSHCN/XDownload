@@ -167,11 +167,11 @@ try {
     Copy-Item -LiteralPath $gateScript -Destination (Join-Path $hScr 'release-evidence.ps1') -Force
     # 桩：构建/冒烟/版本同步/官网本地门禁 恒过；归档在 3/9 末尾篡改产物（模拟「定稿后产物被改」这一真实风险）
     Write-TextNoBom (Join-Path $hScr 'build-single-portable.ps1') @('param([string]$Version)', 'exit 0')
-    # SMOKE-NOSKIP-20261212：冒烟桩必须打印「冒烟门禁 PASS」（release.ps1 2/9 要求真实 PASS，
-    #   且已不再传递 -SkipSmoke）；含中文 → Write-TextBom。
+    # SMOKE-NOSKIP-20261212 / SMOKE-CAPTURE-20261212：冒烟桩输出**机器判据** SMOKE-RESULT=PASS
+    #   （stdout；release.ps1 2/9 用 *>&1 捕获），且不再接受 -SkipSmoke；含中文 → Write-TextBom。
     Write-TextBom (Join-Path $hScr 'smoke-gate.ps1') @('param([string]$Version, [switch]$SkipSmoke)',
         'if ($SkipSmoke) { throw "冒烟门禁未通过，发布中止（-SkipSmoke 已废弃）" }',
-        'Write-Output "冒烟门禁 PASS ✓ (v$Version)"',
+        'Write-Output "SMOKE-RESULT=PASS"',
         'exit 0')
     Write-TextNoBom (Join-Path $hScr 'check-version-sync.ps1') @('param([string]$Version)', 'exit 0')
     Write-TextNoBom (Join-Path $hScr 'verify-site-release.ps1') @('param([string]$Version, [string]$SiteVersion, [string]$Phase, [string]$PrevAppVersion)', 'exit 0')

@@ -106,7 +106,10 @@ function New-Sandbox([string]$h) {
     return [pscustomobject]@{ Root = $h; Scripts = $hScr; Dist = $hDist; KeygenCode = $kg.Code }
 }
 
-# 冒烟桩（可切换行为）：ok = 真实 PASS；skipped = 旧 SKIPPED 行为（exit 0 但输出「已跳过」）
+# 冒烟桩（可切换行为）：
+#   ok      = 真实 PASS（Write-Output 机器标记）
+#   hostpass= 仅用 Write-Host 打印机器标记（SMOKE-CAPTURE-20261212 回归：父进程必须用 *>&1 才看得到）
+#   skipped = 旧 SKIPPED 行为（exit 0 但无 PASS 标记）
 function Set-SmokeStub([string]$h, [string]$mode) {
     $marker = Join-Path $h '.smoke-called.txt'
     Remove-Item -LiteralPath $marker -Force -ErrorAction SilentlyContinue
@@ -116,8 +119,9 @@ function Set-SmokeStub([string]$h, [string]$mode) {
         ('$marker = ''' + $marker + ''''),
         '$n = 0; if (Test-Path -LiteralPath $marker) { try { $n = [int](((Get-Content -LiteralPath $marker -Raw) -replace ''\s'','''')) } catch { $n = 0 } }',
         'Set-Content -LiteralPath $marker -Value ($n + 1) -Encoding ASCII',
-        'if ($mode -eq ''skipped'') { Write-Output ''⚠ 冒烟门禁已跳过（已留痕）''; exit 0 }',
-        'Write-Output "冒烟门禁 PASS ✓ (v$Version)"',
+        'if ($mode -eq ''skipped'') { Write-Host ''冒烟门禁已跳过（旧 SKIPPED 行为）''; exit 0 }',
+        'if ($mode -eq ''hostpass'') { Write-Host ''SMOKE-RESULT=PASS''; exit 0 }',
+        'Write-Output ''SMOKE-RESULT=PASS''',
         'exit 0'
     )
     Write-TextBom (Join-Path $h 'scripts\smoke-gate.ps1') $lines
@@ -174,7 +178,7 @@ try {
     Check ((Get-SmokeCalls $hB) -ge 1) 'B2 冒烟门禁确实被真实调用（沙盘桩被调用 ≥1 次）'
     Check (@($rB.Lines | Where-Object { "$_" -match '==> 1/9' }).Count -ge 1) 'B3 进入 1/9 凭据预检（正常路径未被误杀）'
     Check (@($rB.Lines | Where-Object { "$_" -match '==> 2/9' }).Count -ge 1) 'B4 进入 2/9 构建+冒烟节点'
-    Check ($logB -match '2/9 冒烟门禁 PASS（真实执行，非跳过）') 'B5 release-log 记「2/9 冒烟门禁 PASS（真实执行，非跳过）」'
+    Check ($logB -match '2/9 冒烟门禁 PASS（真实执行，非跳过') 'B5 release-log 记「2/9 冒烟门禁 PASS（真实执行，非跳过…）」'
     Check ($logB -match '3b/9|证据门禁通过') 'B6 冒烟通过后进入证据闸（3b/9 未被冒烟守卫误杀）'
     Check ($logB -match '发布流程完成') 'B7 流程走到 9/9（release-log 出现「发布流程完成」）'
     Check (-not ($logB -match '冒烟门禁未通过')) 'B8 正常路径不出现「冒烟门禁未通过」'
@@ -212,6 +216,23 @@ try {
     Check (@($rD.Lines | Where-Object { "$_" -match '禁止跳过冒烟门禁' }).Count -ge 1) 'D3 输出含「禁止跳过冒烟门禁」（-SkipSmoke 已废弃）'
     Check (-not ($logD -match 'SKIPPED')) 'D4 release-log 不再出现 SKIPPED（旧应急分支已移除）'
     Check ($logD -match '冒烟门禁未通过，发布中止') 'D5 release-log 记「冒烟门禁未通过，发布中止」'
+    Write-Output ''
+
+    # ================================================================ [F] Write-Host 输出的 PASS 也必须被捕获
+    Write-Output '[F] 冒烟桩仅用 Write-Host 输出 SMOKE-RESULT=PASS（SMOKE-CAPTURE-20261212 回归）→ 期望仍判 PASS'
+    $hF = Join-Path $tmp 'F'
+    $sbF = New-Sandbox $hF
+    Set-SmokeStub $hF 'hostpass'
+    $rF = Invoke-Cli $psExe @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', (Join-Path $sbF.Scripts 'release.ps1'),
+                             '-Version', $TestVersion, '-SiteVersion', '9.9.9',
+                             '-SkipBuild', '-SkipSite', '-SkipPlatform', '-PrevAppVersion', $TestVersion,
+                             '-Note', 'guard case F')
+    $logF = Read-LogText (Join-Path $sbF.Scripts 'release-log.md')
+    Write-Output ('   exit=' + $rF.Code + '  末行=' + $rF.Last)
+    Check ($rF.Code -eq 0) ("F1 Write-Host 来源的 PASS 未被误判（exit=0，实际 {0}）" -f $rF.Code)
+    Check ($logF -match '2/9 冒烟门禁 PASS') 'F2 release-log 记为 PASS（*>&1 已合并信息流，不再漏判）'
+    Check (-not ($logF -match '冒烟门禁未通过')) 'F3 不再出现「冒烟门禁未通过」误拦'
+    Check ($logF -match '发布流程完成') 'F4 流程走到 9/9（正常发布不会被门禁永久拦死）'
     Write-Output ''
 }
 catch {

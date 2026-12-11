@@ -240,9 +240,12 @@ Write-Host ("  凭据状态: GitHub={0} Gitee={1}" -f $(if ($ghOk) {'OK'} else {
 
 # ---------- 2/9 构建 + 冒烟 ----------
 # SMOKE-NOSKIP-20261212：冒烟门禁**必须真实执行并 PASS**，不接受任何形式的跳过。
-#   判定（三条同时成立才算 PASS）：① 子进程退出码 0；② 输出含「冒烟门禁 PASS」；③ 输出不含
-#   SKIPPED/跳过/「未通过」字样。任一不成立 → 红字 + RLog「冒烟门禁未通过，发布中止」+ throw，
-#   3/9~9/9 全部未执行（资产定稿/签名/归档/证据闸/OTA/官网部署/双仓上传/tag 均未发生）。
+#   捕获口径（SMOKE-CAPTURE-20261212 修正）：用 `*>&1` 合并**全部输出流**。PS 5.1 里
+#     Write-Host 走信息流(6)，`2>&1` 只并错误流 → 旧写法把 smoke-gate 的 PASS 行漏掉，
+#     导致「实际 PASS 却判未通过」把正常发布永久拦死（本次实测踩中）。
+#   判定（三条同时成立才算 PASS）：① 退出码 0；② 输出含显式机器标记 `SMOKE-RESULT=PASS`；
+#     ③ 输出不含 `SMOKE-RESULT=FAIL`。任一不成立 → 红字 + RLog「冒烟门禁未通过，发布中止」+
+#     throw，3/9~9/9 全部未执行（资产定稿/签名/归档/证据闸/OTA/官网部署/双仓上传/tag 均未发生）。
 Step '2/9 构建（build-single-portable.ps1）+ 冒烟门禁' {
     if (-not $SkipBuild) {
         & (Join-Path $PSScriptRoot 'build-single-portable.ps1') -Version $Version
@@ -252,7 +255,7 @@ Step '2/9 构建（build-single-portable.ps1）+ 冒烟门禁' {
     # 注意：这里**不再传递 -SkipSmoke**（该参数已废弃，传入即 0/9 throw；2/9 恒为真实冒烟）。
     $smokeOut = @(); $smokeCode = -1
     try {
-        $smokeOut  = @(& (Join-Path $PSScriptRoot 'smoke-gate.ps1') -Version $Version 2>&1 | ForEach-Object { "$_" })
+        $smokeOut  = @(& (Join-Path $PSScriptRoot 'smoke-gate.ps1') -Version $Version *>&1 | ForEach-Object { "$_" })
         $smokeCode = $LASTEXITCODE
         if ($null -eq $smokeCode) { $smokeCode = -1 }
     } catch {
@@ -261,18 +264,17 @@ Step '2/9 构建（build-single-portable.ps1）+ 冒烟门禁' {
     }
     $LASTEXITCODE = 0   # 冒烟退出码已落入 $smokeCode，立即清零（坑位 10）
     $smokeText = ($smokeOut -join "`n")
-    $smokePass = ($smokeCode -eq 0) -and ($smokeText -match '冒烟门禁 PASS') -and ($smokeText -notmatch 'SKIPPED|跳过|未通过|FAIL')
+    $smokePass = ($smokeCode -eq 0) -and ($smokeText -match 'SMOKE-RESULT=PASS') -and ($smokeText -notmatch 'SMOKE-RESULT=FAIL')
     if (-not $smokePass) {
         Write-Host '  ---------- smoke-gate 输出（末 40 行） ----------' -ForegroundColor DarkGray
         foreach ($sm in @($smokeOut | Select-Object -Last 40)) { Write-Host ('  | ' + $sm) -ForegroundColor DarkGray }
         Write-Host ('  ✗ 冒烟门禁未通过（smoke-gate exit=' + $smokeCode + '）：发布中止') -ForegroundColor red
         Write-Host '    冒烟是「产物真能起来」的唯一证据；不得跳过、不得以 -SkipSmoke 绕过。' -ForegroundColor red
-        RLog ('冒烟门禁未通过，发布中止（exit=' + $smokeCode + '；PASS 标记缺失或出现跳过/失败标记）')
+        RLog ('冒烟门禁未通过，发布中止（exit=' + $smokeCode + '；未取得 SMOKE-RESULT=PASS 或出现 SMOKE-RESULT=FAIL）')
         throw ('冒烟门禁未通过（smoke-gate exit=' + $smokeCode + '），发布中止；3/9~9/9 均未执行')
     }
-    $smokePassLine = @($smokeOut | Where-Object { "$_" -match '冒烟门禁 PASS' } | Select-Object -Last 1)
-    Write-Host ('  ✓ 2/9 冒烟门禁 PASS（真实执行，非跳过）: ' + ([string]$smokePassLine[0]).Trim()) -ForegroundColor Green
-    RLog ('2/9 冒烟门禁 PASS（真实执行，非跳过）: ' + ([string]$smokePassLine[0]).Trim())
+    Write-Host '  ✓ 2/9 冒烟门禁 PASS（真实执行，非跳过；判据 SMOKE-RESULT=PASS）' -ForegroundColor Green
+    RLog '2/9 冒烟门禁 PASS（真实执行，非跳过；判据 SMOKE-RESULT=PASS）'
 }
 
 # ---------- 3/9 资产定稿 ----------
