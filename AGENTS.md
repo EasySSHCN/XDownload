@@ -66,3 +66,27 @@
 2. **每 2 分钟至少截一次屏**做"活性检查"：画面与上次完全相同（哈希一致）且进程在 → 立即判定疑似卡死，写入台账并决定放弃/继续。
 3. **不要凭"进程活着/无 crash 日志"判断正常**——黑屏卡死时进程照样活着、日志干净（EasyRDP 2026-12-10 18:27 实证：App 进程活、画面停启动图、3389 从未建立、无 native crash）。
 4. **发现卡死的处置**：立即在台账写现象（截图路径+进程状态+连接状态）→ coord_release 让位 → 缺陷转项目侧修复；不要占用窗口等修复。
+
+## 构建链坑位（2026-12-11 真机复盘，下个会话必读）
+
+> **⚠ 可信度原则（2026-12-11 立，本节最高判据，先于以下全部条目）**
+> **归档位（`软件端/`）与构建位（`dist/`）都不能默认可信——两者都可能是重建/中间产物（实证：v1.4.3 exe 同尺寸不同字节，`dist` 为中间构建；v1.2.8 zip `软件端` 被覆盖而 `dist` 才是正本）。唯一裁决 = 与发布侧双向匹配：文件 size+sha256 必须同时匹配 (a) 已发布清单 `SHA256SUMS.txt`/`latest.json` 与 (b) 远端 Release 附件 digest（GitHub 用 API digest，Gitee 用下载复算）。两侧仅一侧匹配 → 判"来源存疑"，不得作为重传/发布源。**
+> 落地：`scripts/release-evidence.ps1` 已内置该裁决（见本节第 7 条）。
+
+1. **打 APK 前必须先重建引擎 so**：`android-shell/build-engine.ps1`（默认 `GoRepo` 曾拼成 `XDownload\XDownload` 导致 Push-Location 失败、需手传 `-GoRepo`；已修为仓库根）。引擎 so 会内嵌 `internal/webui/dist`，**只改 web/dist 不重建 so，APK 里仍是旧 WebUI**（真机曾出现版本显示 v1.4.10 的事故）。判据：装包后「我的」页版本号 = 目标版本。
+2. **SAF「选择目录」按钮不要塞进路径行 flex 容器**：会溢出到可视区外（真机不可见）；应作为独立 `.srow` 插在该行之后。
+3. **平台判定不要只信 `nxdPlatform`**：壳在 `onPageFinished` 注入，存在时序窗口；`isAndroid()` 需加 `window.XdShell` 能力兜底，否则依赖平台的设置项会被 `m-hide` 永久隐藏。
+4. **`ACTION_SEND` 投递到已运行实例**（singleTask → onNewIntent）时，若正停在设置二级页，新建 sheet 会被压住；`nxdOpenNewTask` 需先 `closeSet()` 再 `openSheet`。
+5. **`.torrent` 分享不能投裸路径**：引擎 BT 分支只认 `magnet:`，壳侧需按 bencode 的 `info` 字典算 SHA-1 生成 `magnet:?xt=urn:btih:<hex>`。
+6. 真机验证收尾**只 `pm clear`、不得 uninstall**（LB 硬规定）。
+7. **发布后必须跑 scripts/release-evidence.ps1 -Version <v>**：一次输出 exe/APK/so 三哈希（带 mtime）+ 官网 version.txt/main.js/latest.json + 双仓 Release + 池统计；**哈希与 mtime 一并记录，凡与历史值不一致的旧值一律标注「中间构建作废」**（今天两次哈希错位均源于此）。
+   - **（2026-12-11 21:5x 增强）脚本现含四段硬化检查**：`[清单校验]`（`dist\v<v>\SHA256SUMS.txt` 逐文件 sha256，任一 MISMATCH/MISSING 即证据不成立）、`[rebuilt 判定]`（dist 与 软件端 同名 exe 的 size+sha 对比，**size 相同但 sha 不同 → `REBUILT?` 并打印双方 mtime/sha**）、`[BASELINE(GitHub digest)]`（取 `api.github.com/.../releases/tags/v<v>` 附件 digest 为唯一裁决：`GitHub匹配` / `不匹配（勿作重传源）` / `不可达` / `无记录`，四行覆盖 exe/sig/latest.json/SHA256SUMS）、`[OTA 一致性]`（线上 `/versions/latest.json` vs 本地 `version`/`full.sha256`/`full.size`，不一致以线上为准；线上已推进到更高版本时对历史版本只提示不判 FAIL）。
+   - **终局行 `EVIDENCE=OK` / `EVIDENCE=FAIL: <原因列表>`，exit 0/1——`EVIDENCE=FAIL` 即视为发布未完成，必须处置后才能收口**；自测分支 `-SelfTest`（临时目录构造 mismatch，验证 FAIL 分支与清理，不留残留）。
+   - 网络不可达时优雅降级：GitHub API → `baseline=不可达` 不作裁决，OTA → 跳过并标注，脚本不崩。
+## 会话工作纪律（本项目落地，2026-12-11 LB 下达）
+
+1. **按《手机版 UI 设计方案》/需求池/本 AGENTS.md 推进，不因等 LEAD/通道/审批停摆**：不需真机的活（代码/构建/单测/文档/方案核对）先做；需通道的先申请再继续做别的。
+2. **优先派子代理并行**：实现/测试/审计/构建/文档/调研默认分派；brief 写清目标、约束、验收判据、产物路径，要求子代理先读本项目 AGENTS.md。
+3. **主会话只做调度**：拆任务、派活、收结果、决策、汇报；不开长构建占主线（LEAD 消息 1–2 分钟内可回）。
+4. **与 LEAD 沟通点对点**：审批/阻塞/需决策 → `broadcast_sessions` 直投 `session-60ba8979-3a80-4db5-931e-87fc498d728f`；进度/回执 → `coord/inbox/XDownload.md`；不用定时任务代发。
+5. 状态类结论当场实测（不沿用几分钟前判断）；发布后固定跑 `scripts/release-evidence.ps1`，`EVIDENCE=FAIL` 视为未完成。

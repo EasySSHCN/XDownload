@@ -16,9 +16,19 @@ RPC:   `http://127.0.0.1:16800/jsonrpc`（aria2 兼容子集，Bearer token）
 
 ## 构建
 ```
-pwsh scripts/build.ps1            # i18n 校验 → 单测 → 发布构建 → SHA-256
+pwsh scripts/build-single-portable.ps1 -Version 1.4.11   # 单进程便携版构建（含 i18n 校验与单测；-SkipTests 可跳过）
 ```
 依赖：Go 1.25（路径可在脚本内改）。
 
 ## 许可
 MIT — 见 LICENSE。
+
+## 当前版本 v1.4.12（2026-12-11）
+- BT 文件选择（手机端详情页勾选，进度按已选文件统计）
+- 桌面任务编辑（链接/请求头/任务级代理，可清除代理）
+- 全局 net.proxy 真正生效（http/https/socks5）
+- 直播录制：AES-128 加密、fMP4（EXT-X-MAP）、同注册域跨主机 CDN
+
+## 当前版本 v1.4.13（2026-12-11）
+- 手机 M3/M4：仅 WiFi、分享接收、常驻通知、SAF 目录、剪贴板提示、开机自启、电量/存储守护
+- 鸿蒙：计费网络监听 + 进度/完成通知 + 四语言扩键
