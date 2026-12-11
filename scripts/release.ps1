@@ -40,17 +40,25 @@
 #       「证据门禁被跳过；理由：<reason>」供事后审计（grep 口径）。本脚本**不读任何环境变量**做放行默认值，
 #       不存在隐式绕过：跳过只能由命令行显式 switch + 显式理由触发。
 #
+#   2/9 冒烟门禁不可跳过（SMOKE-NOSKIP-20261212，LEAD 指令）：-SkipSmoke 参数仅为兼容旧调用而保留，
+#       传入即在 0/9（任何节点执行之前）立即 throw，报错文案固定：
+#       「禁止跳过冒烟门禁（-SkipSmoke 已废弃）；必须真实执行 smoke-gate 并 PASS，SKIPPED 即中止发布」。
+#       2/9 只在 smoke-gate 输出「冒烟门禁 PASS」且退出码 0 时继续；任何非 PASS（含 SKIPPED/跳过/异常/
+#       非零退出）一律打印红字 + RLog「冒烟门禁未通过，发布中止」+ throw，不再有「应急发布」分支。
+#       冒烟是「产物真能起来」的唯一证据，跳过 = 发布中止（与证据硬闸同等级，不可豁免、不可环境变量绕过）。
+#
 # v1.2.8 实战教训对照表详见 docs/release/发布流程-v2-避坑清单.md（每一坑 → 修正措施 → 预防节点）。
 # 
 # 用法:
-#   .\release.ps1 -Version 1.2.9 -SiteVersion 1.2.2 -Note "说明" [-SkipBuild] [-SkipSmoke]
+#   .\release.ps1 -Version 1.2.9 -SiteVersion 1.2.2 -Note "说明" [-SkipBuild]
 #   .\release.ps1 ... -SkipEvidenceGate -SkipEvidenceReason "<跳过证据门禁的具体理由>"   # 理由必填
+#   注意：-SkipSmoke 已废弃（传入即 0/9 throw）；冒烟门禁必须真实执行并 PASS。
 param(
     [Parameter(Mandatory=$true)][string]$Version,       # app 版本（不带 v）
     [Parameter(Mandatory=$true)][string]$SiteVersion,   # 官网语义化版本（不带 v，按 X/Y/Z 规则递增）
     [string]$Note = '',
     [switch]$SkipBuild,
-    [switch]$SkipSmoke,
+    [switch]$SkipSmoke,          # 【已废弃 SMOKE-NOSKIP-20261212】仅为兼容旧调用保留；传入即 0/9 throw，禁止跳过冒烟门禁
     [switch]$SkipEvidenceGate,   # 应急：跳过 3b/9「发布证据硬闸」（默认 false；启用时写 release-log 警告）
     [string]$SkipEvidenceReason = '',  # SKIP-REASON-20261211：-SkipEvidenceGate 的**必填**非空理由（缺则 0/9 throw，无隐式绕过）
     [switch]$StrictEvidenceGate, # 证据硬闸严格模式：连「线上 OTA 尚未推进」也判失败（默认把该条视为预发布预期并放行）
@@ -125,13 +133,27 @@ function Write-OtaManifest([string]$Version, [string]$dist, [string]$web, [strin
 # 与《XDownload软件开发手册》§12（钥身份表长期有效）。
 # 若未来再次轮换密钥：发布包签名钥变化时参考 ROLLOUT §3 方法论做存量兼容过渡。
 
+# ---------- 0/9 冒烟门禁不可跳过（SMOKE-NOSKIP-20261212） ----------
+# 规则（LEAD 2026-12-12 指令）：-SkipSmoke 已废弃。保留该参数只为让旧脚本/旧习惯**显式失败**，
+#   而不是被静默接受；传入即在 0/9（任何节点执行之前）立即 throw —— 凭据预检/构建/冒烟/签名/
+#   归档/证据闸/OTA/官网部署/双仓上传/tag 一次性全未执行，不存在"跳过冒烟先发出去"的半截发布。
+# 反绕过：与 SKIP-REASON 同口径——本脚本**不读任何环境变量**决定是否冒烟；唯一放行路径是
+#   smoke-gate 真实执行并输出「冒烟门禁 PASS」（见 2/9）。
+$SmokeSkipMsg = '禁止跳过冒烟门禁（-SkipSmoke 已废弃）；必须真实执行 smoke-gate 并 PASS，SKIPPED 即中止发布'
+if ($SkipSmoke) {
+    Write-Host ('  ✗ ' + $SmokeSkipMsg) -ForegroundColor red
+    Write-Host '  用法: .\scripts\release.ps1 -Version <v> -SiteVersion <sv> [-SkipBuild]   # 冒烟必须真实执行且 PASS' -ForegroundColor yellow
+    RLog ('✗ ' + $SmokeSkipMsg + '（0/9 参数校验拒绝，1/9~9/9 全部未执行）')
+    throw $SmokeSkipMsg
+}
+
 # ---------- 0/9 证据跳过理由必填（SKIP-REASON-20261211） ----------
 # 规则：-SkipEvidenceGate 是应急口子，**必须**同时给 -SkipEvidenceReason <非空理由>；缺理由立即 throw
 #   （位于 1/9 之前 → 凭据预检/构建/上传/官网部署一次性全未执行，不存在半截跳过）。
 # 反隐式绕过：本脚本**不读任何环境变量**当放行默认值；跳过只能由命令行显式 switch + 显式理由触发，
 #   理由写入 release-log（「证据门禁被跳过；理由：<reason>」）供事后 grep 审计。
 if ($SkipEvidenceGate -and [string]::IsNullOrWhiteSpace($SkipEvidenceReason)) {
-    $skipUsage = '用法: .\scripts\release.ps1 -Version <v> -SiteVersion <sv> [-SkipBuild] [-SkipSmoke] -SkipEvidenceGate -SkipEvidenceReason "<跳过证据门禁的具体理由>"'
+    $skipUsage = '用法: .\scripts\release.ps1 -Version <v> -SiteVersion <sv> [-SkipBuild] -SkipEvidenceGate -SkipEvidenceReason "<跳过证据门禁的具体理由>"'
     Write-Host '  ✗ -SkipEvidenceGate 必须同时提供非空 -SkipEvidenceReason（不允许无理由跳过证据门禁）' -ForegroundColor red
     Write-Host ('  ' + $skipUsage) -ForegroundColor yellow
     RLog '✗ -SkipEvidenceGate 缺少 -SkipEvidenceReason（无理由跳过被拒绝，发布中止；1/9~9/9 全部未执行）'
@@ -217,13 +239,40 @@ if (-not (Test-Path 'P:\Program Files (x86)\EasySSH\keys\id_ed25519_easyssh')) {
 Write-Host ("  凭据状态: GitHub={0} Gitee={1}" -f $(if ($ghOk) {'OK'} else {'BLOCKED'}), $(if ($geOk) {'OK'} else {'BLOCKED'}))
 
 # ---------- 2/9 构建 + 冒烟 ----------
+# SMOKE-NOSKIP-20261212：冒烟门禁**必须真实执行并 PASS**，不接受任何形式的跳过。
+#   判定（三条同时成立才算 PASS）：① 子进程退出码 0；② 输出含「冒烟门禁 PASS」；③ 输出不含
+#   SKIPPED/跳过/「未通过」字样。任一不成立 → 红字 + RLog「冒烟门禁未通过，发布中止」+ throw，
+#   3/9~9/9 全部未执行（资产定稿/签名/归档/证据闸/OTA/官网部署/双仓上传/tag 均未发生）。
 Step '2/9 构建（build-single-portable.ps1）+ 冒烟门禁' {
     if (-not $SkipBuild) {
         & (Join-Path $PSScriptRoot 'build-single-portable.ps1') -Version $Version
         if ($LASTEXITCODE -ne 0) { throw '构建失败' }
+        $LASTEXITCODE = 0   # 坑位 10：构建退出码已判定，立即清零防污染后续判定
     }
-    & (Join-Path $PSScriptRoot 'smoke-gate.ps1') -Version $Version -SkipSmoke:$SkipSmoke
-    if ($LASTEXITCODE -ne 0) { throw '冒烟门禁失败' }
+    # 注意：这里**不再传递 -SkipSmoke**（该参数已废弃，传入即 0/9 throw；2/9 恒为真实冒烟）。
+    $smokeOut = @(); $smokeCode = -1
+    try {
+        $smokeOut  = @(& (Join-Path $PSScriptRoot 'smoke-gate.ps1') -Version $Version 2>&1 | ForEach-Object { "$_" })
+        $smokeCode = $LASTEXITCODE
+        if ($null -eq $smokeCode) { $smokeCode = -1 }
+    } catch {
+        $smokeOut  = @($_.Exception.Message)
+        $smokeCode = -1
+    }
+    $LASTEXITCODE = 0   # 冒烟退出码已落入 $smokeCode，立即清零（坑位 10）
+    $smokeText = ($smokeOut -join "`n")
+    $smokePass = ($smokeCode -eq 0) -and ($smokeText -match '冒烟门禁 PASS') -and ($smokeText -notmatch 'SKIPPED|跳过|未通过|FAIL')
+    if (-not $smokePass) {
+        Write-Host '  ---------- smoke-gate 输出（末 40 行） ----------' -ForegroundColor DarkGray
+        foreach ($sm in @($smokeOut | Select-Object -Last 40)) { Write-Host ('  | ' + $sm) -ForegroundColor DarkGray }
+        Write-Host ('  ✗ 冒烟门禁未通过（smoke-gate exit=' + $smokeCode + '）：发布中止') -ForegroundColor red
+        Write-Host '    冒烟是「产物真能起来」的唯一证据；不得跳过、不得以 -SkipSmoke 绕过。' -ForegroundColor red
+        RLog ('冒烟门禁未通过，发布中止（exit=' + $smokeCode + '；PASS 标记缺失或出现跳过/失败标记）')
+        throw ('冒烟门禁未通过（smoke-gate exit=' + $smokeCode + '），发布中止；3/9~9/9 均未执行')
+    }
+    $smokePassLine = @($smokeOut | Where-Object { "$_" -match '冒烟门禁 PASS' } | Select-Object -Last 1)
+    Write-Host ('  ✓ 2/9 冒烟门禁 PASS（真实执行，非跳过）: ' + ([string]$smokePassLine[0]).Trim()) -ForegroundColor Green
+    RLog ('2/9 冒烟门禁 PASS（真实执行，非跳过）: ' + ([string]$smokePassLine[0]).Trim())
 }
 
 # ---------- 3/9 资产定稿 ----------

@@ -4,11 +4,13 @@
 #   2) 嵌入标记校验（xdownload.addUri / view-settings / titlebar / set-dl-dir）
 #   3) 启动冒烟（隔离目录，单进程口径：进程数=1 + 16800 监听 + WebUI 200 → 强制结束）
 # 任一失败 → 中止发布并写入 release-log.md。
-# 应急绕过：-SkipSmoke（仅限应急发布，自动留痕）。
+# SMOKE-NOSKIP-20261212：**不再有「应急发布 SKIPPED」分支**。任何原因导致未 PASS（含传入已废弃的
+#   -SkipSmoke、产物缺失、标记缺失、启动冒烟失败）一律打印红字 + 留痕「冒烟门禁未通过，发布中止」+ throw。
+#   -SkipSmoke 参数仅为兼容旧调用而保留，传入即失败（门禁不可跳过）。
 param(
     [Parameter(Mandatory=$true)][string]$Version,
     [string]$Exe,
-    [switch]$SkipSmoke
+    [switch]$SkipSmoke   # 【已废弃】传入即视为「冒烟门禁未通过」并 throw，不再写 SKIPPED 放行
 )
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent   # 甲迁移 2026-12-08: 单仓上提后 scripts 父=仓库根（原两级上=外层根口径作废）
@@ -22,14 +24,21 @@ function Write-GateLog([string]$Stage, [string]$Result, [string]$Reason = '') {
     Add-Content (Join-Path $PSScriptRoot 'release-log.md') $line -Encoding UTF8
 }
 function Fail([string]$why) {
+    # SMOKE-NOSKIP-20261212：失败口径统一 —— 红字 + 留痕「冒烟门禁未通过，发布中止」+ throw
     Write-GateLog '冒烟门禁' 'FAIL' $why
-    throw "冒烟门禁失败: $why"
+    Write-GateLog '冒烟门禁' 'ABORT' '冒烟门禁未通过，发布中止'
+    Write-Host ('  ✗ 冒烟门禁未通过：' + $why) -ForegroundColor red
+    Write-Host '冒烟门禁未通过，发布中止' -ForegroundColor red
+    throw "冒烟门禁未通过，发布中止: $why"
 }
 
+# SMOKE-NOSKIP-20261212：-SkipSmoke 已废弃 —— 传入即判定「冒烟门禁未通过」（不再写 SKIPPED 放行）。
+# 判据与其它失败一致：红字 + 留痕 + throw；调用方（release.ps1 0/9）另有同名参数级拒绝。
 if ($SkipSmoke) {
-    Write-GateLog '冒烟门禁' 'SKIPPED' '应急发布，人工负责'
-    Write-Host '⚠ 冒烟门禁已跳过（已留痕）' -ForegroundColor Yellow
-    exit 0
+    Write-Host '  ✗ 禁止跳过冒烟门禁（-SkipSmoke 已废弃）；必须真实执行 smoke-gate 并 PASS，SKIPPED 即中止发布' -ForegroundColor red
+    Write-GateLog '冒烟门禁' 'FAIL' '禁止跳过冒烟门禁（-SkipSmoke 已废弃）'
+    Write-Host '冒烟门禁未通过，发布中止' -ForegroundColor red
+    throw '冒烟门禁未通过，发布中止（-SkipSmoke 已废弃：必须真实执行 smoke-gate 并 PASS，SKIPPED 即中止发布）'
 }
 
 # 1) 产物存在

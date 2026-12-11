@@ -13,7 +13,7 @@
 #   （exe / exe.sig / latest.json / SHA256SUMS.txt），完全不碰仓库 dist\v1.4.14 与 软件端\。
 #   [C][D] 建一次性发布沙盘：拷贝真实 release.ps1 + release-evidence.ps1 + 桩脚本（build/smoke/archive/
 #   version-sync/site-gate）+ 临时 Ed25519 钥（xd-tools keygen 现生成，不用生产私钥），以
-#   -SkipBuild -SkipSmoke -SkipSite -SkipPlatform 跑真实流程直到硬闸。
+#   -SkipBuild -SkipSite -SkipPlatform 跑真实流程直到硬闸（-SkipSmoke 已废弃，传入即 0/9 throw）。
 #   关于 -SkipUpload：release.ps1 没有该参数——上传只发生在 8/9（GitHub/Gitee，由 -SkipPlatform 关闭），
 #   7/9 官网部署与 OTA 部署由 -SkipSite 关闭；沙盘的 release.ps1 以 $PSScriptRoot 父目录为根（=临时目录），
 #   即使误入也不可能指向真实仓库，故本测试全程零真实远端写入（仅 release-evidence 自身的只读 GET）。
@@ -75,6 +75,10 @@ function Invoke-Cli {
 
 function Write-TextNoBom([string]$path, [string[]]$lines) {
     [IO.File]::WriteAllLines($path, $lines, [Text.UTF8Encoding]::new($false))
+}
+# 含中文的桩脚本必须带 BOM（Windows PowerShell 5.1 无 BOM 按 GBK 解码，含中文的 .ps1 加载阶段即损坏）
+function Write-TextBom([string]$path, [string[]]$lines) {
+    [IO.File]::WriteAllLines($path, $lines, [Text.UTF8Encoding]::new($true))
 }
 function Read-LogText([string]$path) {
     if (Test-Path -LiteralPath $path) { return [IO.File]::ReadAllText($path, [Text.Encoding]::UTF8) }
@@ -163,7 +167,12 @@ try {
     Copy-Item -LiteralPath $gateScript -Destination (Join-Path $hScr 'release-evidence.ps1') -Force
     # 桩：构建/冒烟/版本同步/官网本地门禁 恒过；归档在 3/9 末尾篡改产物（模拟「定稿后产物被改」这一真实风险）
     Write-TextNoBom (Join-Path $hScr 'build-single-portable.ps1') @('param([string]$Version)', 'exit 0')
-    Write-TextNoBom (Join-Path $hScr 'smoke-gate.ps1') @('param([string]$Version, [switch]$SkipSmoke)', 'exit 0')
+    # SMOKE-NOSKIP-20261212：冒烟桩必须打印「冒烟门禁 PASS」（release.ps1 2/9 要求真实 PASS，
+    #   且已不再传递 -SkipSmoke）；含中文 → Write-TextBom。
+    Write-TextBom (Join-Path $hScr 'smoke-gate.ps1') @('param([string]$Version, [switch]$SkipSmoke)',
+        'if ($SkipSmoke) { throw "冒烟门禁未通过，发布中止（-SkipSmoke 已废弃）" }',
+        'Write-Output "冒烟门禁 PASS ✓ (v$Version)"',
+        'exit 0')
     Write-TextNoBom (Join-Path $hScr 'check-version-sync.ps1') @('param([string]$Version)', 'exit 0')
     Write-TextNoBom (Join-Path $hScr 'verify-site-release.ps1') @('param([string]$Version, [string]$SiteVersion, [string]$Phase, [string]$PrevAppVersion)', 'exit 0')
     Write-TextNoBom (Join-Path $hScr 'archive-release.ps1') @(
@@ -188,7 +197,7 @@ try {
 
     $rC = Invoke-Cli $psExe @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', (Join-Path $hScr 'release.ps1'),
                              '-Version', $TestVersion, '-SiteVersion', '9.9.9',
-                             '-SkipBuild', '-SkipSmoke', '-SkipSite', '-SkipPlatform', '-PrevAppVersion', $TestVersion, '-Note', 'gate dry-run')
+                             '-SkipBuild', '-SkipSite', '-SkipPlatform', '-PrevAppVersion', $TestVersion, '-Note', 'gate dry-run')
     Write-Output ('   exit=' + $rC.Code + '  末行=' + $rC.Last)
     Check ($rC.Code -ne 0) ("C3 release.ps1 退出码≠0（实际 {0}）" -f $rC.Code)
     Check (@($rC.Lines | Where-Object { "$_" -match '3b/9' }).Count -ge 1) 'C4 输出经过 3b/9 硬闸节点'
@@ -214,7 +223,7 @@ try {
     $skipReasonD = '自测：验证 -SkipEvidenceGate 留痕（dry-run 沙盘，无真实发布）'
     $rD = Invoke-Cli $psExe @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', (Join-Path $hScr 'release.ps1'),
                              '-Version', $TestVersion, '-SiteVersion', '9.9.9',
-                             '-SkipBuild', '-SkipSmoke', '-SkipSite', '-SkipPlatform', '-PrevAppVersion', $TestVersion, '-SkipEvidenceGate',
+                             '-SkipBuild', '-SkipSite', '-SkipPlatform', '-PrevAppVersion', $TestVersion, '-SkipEvidenceGate',
                              '-SkipEvidenceReason', $skipReasonD,
                              '-Note', 'gate skip dry-run')
     $logD = Read-LogText $hLog
@@ -234,7 +243,7 @@ try {
     Remove-Item -LiteralPath $hLog -Force -ErrorAction SilentlyContinue
     $rF = Invoke-Cli $psExe @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', (Join-Path $hScr 'release.ps1'),
                              '-Version', $TestVersion, '-SiteVersion', '9.9.9',
-                             '-SkipBuild', '-SkipSmoke', '-SkipSite', '-SkipPlatform', '-PrevAppVersion', $TestVersion, '-SkipEvidenceGate',
+                             '-SkipBuild', '-SkipSite', '-SkipPlatform', '-PrevAppVersion', $TestVersion, '-SkipEvidenceGate',
                              '-Note', 'gate skip no-reason dry-run')
     $logF = Read-LogText $hLog
     Write-Output ('   exit=' + $rF.Code + '  末行=' + $rF.Last)

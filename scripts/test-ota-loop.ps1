@@ -127,7 +127,12 @@ function New-Sandbox([string]$h) {
     Write-TextBom  (Join-Path $hScr 'release-evidence.ps1') $stubEvidence
     # 桩：构建/冒烟/版本同步/官网门禁（本地+线上）/归档/官网部署 恒过（本测试只关心证据闸与复验时序）
     Write-TextNoBom (Join-Path $hScr 'build-single-portable.ps1') @('param([string]$Version)', 'exit 0')
-    Write-TextNoBom (Join-Path $hScr 'smoke-gate.ps1') @('param([string]$Version, [switch]$SkipSmoke)', 'exit 0')
+    # SMOKE-NOSKIP-20261212：冒烟桩必须打印「冒烟门禁 PASS」（release.ps1 2/9 现在要求真实 PASS，
+    #   且不再接受 -SkipSmoke）；含中文 → 必须 Write-TextBom。
+    Write-TextBom (Join-Path $hScr 'smoke-gate.ps1') @('param([string]$Version, [switch]$SkipSmoke)',
+        'if ($SkipSmoke) { throw "冒烟门禁未通过，发布中止（-SkipSmoke 已废弃）" }',
+        'Write-Output "冒烟门禁 PASS ✓ (v$Version)"',
+        'exit 0')
     Write-TextNoBom (Join-Path $hScr 'check-version-sync.ps1') @('param([string]$Version)', 'exit 0')
     Write-TextNoBom (Join-Path $hScr 'verify-site-release.ps1') @('param([string]$Version, [string]$SiteVersion, [string]$Phase, [string]$PrevAppVersion)', 'exit 0')
     Write-TextNoBom (Join-Path $hScr 'archive-release.ps1') @('param([string]$Version)', 'exit 0')
@@ -168,7 +173,7 @@ try {
     Set-EvidencePlan $hA @('ota-pending', 'ok')
     $rA = Invoke-Cli $psExe @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', (Join-Path $sbA.Scripts 'release.ps1'),
                              '-Version', $TestVersion, '-SiteVersion', '9.9.9',
-                             '-SkipBuild', '-SkipSmoke', '-SkipPlatform', '-PrevAppVersion', $TestVersion,
+                             '-SkipBuild', '-SkipPlatform', '-PrevAppVersion', $TestVersion,
                              '-Note', 'ota-loop case A')
     $logA = Read-LogText (Join-Path $sbA.Scripts 'release-log.md')
     Write-Output ('   exit=' + $rA.Code + '  evidence调用=' + (Get-EvidenceCalls $hA) + '  末行=' + $rA.Last)
@@ -192,7 +197,7 @@ try {
     Set-EvidencePlan $hB @('ota-pending', 'fail-other')
     $rB = Invoke-Cli $psExe @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', (Join-Path $sbB.Scripts 'release.ps1'),
                              '-Version', $TestVersion, '-SiteVersion', '9.9.9',
-                             '-SkipBuild', '-SkipSmoke', '-SkipPlatform', '-PrevAppVersion', $TestVersion,
+                             '-SkipBuild', '-SkipPlatform', '-PrevAppVersion', $TestVersion,
                              '-Note', 'ota-loop case B')
     $logB = Read-LogText (Join-Path $sbB.Scripts 'release-log.md')
     Write-Output ('   exit=' + $rB.Code + '  evidence调用=' + (Get-EvidenceCalls $hB) + '  末行=' + $rB.Last)
@@ -216,7 +221,7 @@ try {
     Set-EvidencePlan $hC @('ok', 'ok')
     $rC = Invoke-Cli $psExe @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', (Join-Path $sbC.Scripts 'release.ps1'),
                              '-Version', $TestVersion, '-SiteVersion', '9.9.9',
-                             '-SkipBuild', '-SkipSmoke', '-SkipPlatform', '-PrevAppVersion', $TestVersion,
+                             '-SkipBuild', '-SkipPlatform', '-PrevAppVersion', $TestVersion,
                              '-Note', 'ota-loop case C')
     $logC = Read-LogText (Join-Path $sbC.Scripts 'release-log.md')
     Write-Output ('   exit=' + $rC.Code + '  evidence调用=' + (Get-EvidenceCalls $hC) + '  末行=' + $rC.Last)
@@ -235,7 +240,7 @@ try {
     $skipReasonD = '自测：OTA-LOOP -SkipEvidenceGate 理由留痕（沙盘，无真实发布）'
     $rD = Invoke-Cli $psExe @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', (Join-Path $sbD.Scripts 'release.ps1'),
                              '-Version', $TestVersion, '-SiteVersion', '9.9.9',
-                             '-SkipBuild', '-SkipSmoke', '-SkipPlatform', '-PrevAppVersion', $TestVersion, '-SkipEvidenceGate',
+                             '-SkipBuild', '-SkipPlatform', '-PrevAppVersion', $TestVersion, '-SkipEvidenceGate',
                              '-SkipEvidenceReason', $skipReasonD,
                              '-Note', 'ota-loop case D')
     $logD = Read-LogText (Join-Path $sbD.Scripts 'release-log.md')
@@ -257,7 +262,7 @@ try {
     Set-EvidencePlan $hF @('ok', 'ok')
     $rF = Invoke-Cli $psExe @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', (Join-Path $sbF.Scripts 'release.ps1'),
                              '-Version', $TestVersion, '-SiteVersion', '9.9.9',
-                             '-SkipBuild', '-SkipSmoke', '-SkipPlatform', '-PrevAppVersion', $TestVersion, '-SkipEvidenceGate',
+                             '-SkipBuild', '-SkipPlatform', '-PrevAppVersion', $TestVersion, '-SkipEvidenceGate',
                              '-Note', 'ota-loop case F')
     $logF = Read-LogText (Join-Path $sbF.Scripts 'release-log.md')
     Write-Output ('   exit=' + $rF.Code + '  evidence调用=' + (Get-EvidenceCalls $hF) + '  末行=' + $rF.Last)
