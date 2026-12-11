@@ -1,0 +1,163 @@
+# 二进制来源证明：`libxdengine.so`（2026-12-11 入库）
+
+> 目的：给「已入库的二进制」留下可复算的来源档案——**谁构建的、用什么命令、对应哪次提交、怎么复现、怎么判定它与源码是否一致**。
+> 依据：`XDownload/AGENTS.md` §构建链坑位「可信度原则」（归档位/构建位都不能默认可信，只认可复算证据）+ 第 1 条（改 web 资源不重建 so，APK 里仍是旧 WebUI）。
+> 本文件只描述**已入库**产物与判定方法，不含私钥、不含可执行内容。
+
+---
+
+## 1. 产物身份（实测，2026-12-11 22:2x 复算）
+
+| 项 | 值 |
+|---|---|
+| 路径 | `android-shell/app/src/main/jniLibs/arm64-v8a/libxdengine.so` |
+| SHA-256 | `e38344b5298b95db54dc2f688d0f15d3513fb1c5e5273eea4f7f55a516c99084` |
+| 大小 | `33,816,872` B（32.25 MiB） |
+| mtime | `2026-12-11 20:31:51` |
+| 目标平台 | Android / arm64-v8a（`GOOS=android` `GOARCH=arm64` `CGO_ENABLED=0`，纯静态、无 libc 依赖） |
+| 入库状态 | 已入库（`git log -1 --format=%h -- android-shell/app/src/main/jniLibs` → `ee00093`） |
+
+复算命令：
+
+```powershell
+$so = 'XDownload\android-shell\app\src\main\jniLibs\arm64-v8a\libxdengine.so'
+Get-FileHash $so -Algorithm SHA256            # 期望 e38344b5…c99084
+(Get-Item $so).Length                          # 期望 33816872
+(Get-Item $so).LastWriteTime                   # 期望 2026-12-11 20:31:51
+```
+
+---
+
+## 2. 构建来源
+
+- **构建脚本**：`android-shell/build-engine.ps1`（脚本头注释：Go → `app\src\main\jniLibs\arm64-v8a\libxdengine.so`）
+- **构建环境**（脚本第 18-20 行，`Push-Location $GoRepo` 后设置，构建完即清理）：
+
+  ```powershell
+  $env:GOOS        = "android"
+  $env:GOARCH      = "arm64"
+  $env:CGO_ENABLED = "0"
+  ```
+
+- **构建命令**（脚本第 24 行，逐字）：
+
+  ```powershell
+  go build -trimpath -ldflags "-s -w -checklinkname=0" -o $out .\cmd\XDownload
+  ```
+
+  - `-trimpath`：去掉本机绝对路径，保证不同机器构建可复现；
+  - `-ldflags "-s -w"`：去符号表/DWARF（体积从 ~40MB 降到 33.8MB 量级）；
+  - `-checklinkname=0`：`anacrolix/torrent` 依赖链上的 `github.com/wlynxg/anet` 在 `GOOS=android` 下会触发 `//go:linkname` 检查，必须关闭（脚本第 21-23 行有同样说明）。
+- **源树提交**：
+
+  ```powershell
+  git -C XDownload log -1 --format='%h %H %ad' --date=iso -- cmd internal
+  # ee00093 ee00093541ae9141b39760061ee9278708933eec 2026-12-11 22:03:49 +0800  feat(mobile): M3/M4 手机能力与引擎能力补齐
+  ```
+
+  即引擎源码（`cmd/`、`internal/`）最后落在 **`ee00093`**（完整 `ee00093541ae9141b39760061ee9278708933eec`）。
+  注：仓库 HEAD 更靠后（`c6cbe78`，2026-12-11 22:07，只动发布脚本与站点），**未触及 `cmd/`、`internal/`**，so 的源码基线与 `ee00093` 等价。
+  再注：`internal/webui/dist` 最后提交同样是 `ee00093`；该目录**被 embed 进 so**（Go `embed`），所以它是 so 身份的一部分（见 §5）。
+
+---
+
+## 3. 复现方式（从源码重建同一份 so）
+
+```powershell
+cd XDownload
+git checkout ee00093            # 严格复现「当初的源树」；若只为验证一致性，工作树干净即可省此步
+powershell -NoProfile -ExecutionPolicy Bypass -File .\android-shell\build-engine.ps1
+# 脚本内部：Push-Location <仓库根> → 设 GOOS/GOARCH/CGO_ENABLED → go build … -o android-shell\app\src\main\jniLibs\arm64-v8a\libxdengine.so
+Get-FileHash .\android-shell\app\src\main\jniLibs\arm64-v8a\libxdengine.so -Algorithm SHA256
+```
+
+`build-engine.ps1` 的 `-GoRepo` 默认值已是**仓库根**（2026-12-11 修正；此前会拼成 `XDownload\XDownload` 导致 `Push-Location` 失败、需手传 `-GoRepo`），因此不需要额外参数。
+
+---
+
+## 4. 用途与约束
+
+1. **用途**：Android 壳（`android-shell`）内嵌的引擎可执行体。APK 打包时随 `jniLibs/arm64-v8a/` 进包，壳以子进程方式运行它（与 Windows/鸿蒙侧同一份 `cmd/XDownload` 实现），并**内嵌 `internal/webui/dist`**——即 APK 里的 WebUI 来自这份 so，不来自 APK 内的独立 web 资源。
+2. **不入发布物清单**：`scripts/release.ps1` 的 3/9 白名单（8 件套）不含任何 `.so`；`dist\v<ver>\SHA256SUMS.txt` 与 `latest.json` 也不含它。`scripts/release-evidence.ps1` 只是**打印**它的哈希（供人读），**不参与** `EVIDENCE=OK/FAIL` 判定。
+   → 结论：**so 只随 APK 走**；改 so 不需要、也不允许动 exe/OTA 清单。
+3. **禁止情形**：
+   - 只改 `internal/webui/dist` 而不重跑 `build-engine.ps1` → APK 里仍是旧 WebUI（真机曾出现「我的」页版本号显示 v1.4.10 的事故）；
+   - 拿 `dist\` 里的 so（若存在）替代入库 so 打 APK —— 构建位/归档位都不能默认可信，判定见 §5。
+
+---
+
+## 5. 与源码是否一致：判定方法与当前实测结论
+
+### 5.1 判定方法（唯一可靠做法：重跑 + 比哈希）
+
+so 的输入 = `cmd/` + `internal/`（其中 `internal/webui/dist` 以字节形式 embed）。因此：
+
+```powershell
+# ① 记录当前入库 so 的哈希
+$so = 'android-shell\app\src\main\jniLibs\arm64-v8a\libxdengine.so'
+$before = (Get-FileHash $so -Algorithm SHA256).Hash
+# ② 从当前源树重建（覆盖同一个输出路径）
+powershell -NoProfile -ExecutionPolicy Bypass -File .\android-shell\build-engine.ps1
+$after = (Get-FileHash $so -Algorithm SHA256).Hash
+# ③ 一致 → 两个哈希相等（-trimpath 保证可复现）；不等 → 入库 so 不是当前源树构建的
+"before=$before"; "after =$after"; "same=" + ($before -eq $after)
+```
+
+**辅助判据（不判等，只提示）**：
+
+- so 的 mtime **必须晚于** `cmd/`、`internal/`（含 `internal/webui/dist`）里最新被改文件的 mtime，否则一定是旧产物；
+- `git log -1 --format=%h -- cmd internal internal/webui` 给出的提交，应 ≥ so 构建时刻对应的提交；
+- 反例教训（`AGENTS.md` 可信度原则）：**同尺寸不同字节**、mtime 更新都不代表正本，只能靠哈希。
+
+### 5.2 当前实测（2026-12-11 22:2x）：**入库 so 的 embed WebUI 落后于工作树**
+
+从 so 中直接抽出被 embed 的 `index.html`（`<!DOCTYPE html` … `</html>`，off=`12,438,176`）与工作树版本逐字节比对：
+
+| 项 | 被 embed（so 内） | 工作树 / 仓库 HEAD |
+|---|---|---|
+| 字节数 | 34,309 B | 34,312 B |
+| SHA-256 | `b2b60bd5…0d48a2c4` | `625af121…1c07487d` |
+| 首个差异（offset 2745） | `app.css?v=1.4.10.20261210182236` | `app.css?v=1.4.14.20261211203408` |
+
+- `app.js` 一致（尾部指纹在 so 中命中，off=`12,857,861`）；差异只在 `index.html` 的缓存戳（so 建于 `20:31:51`，`index.html` 于 `20:34:08` 被改写成 v1.4.14 戳）。
+- **判定**：入库 so 与当前源树**不完全一致**（差 3 字节 / 1 处缓存戳）。若直接用这份 so 打 APK，WebUI 的 `app.css?v=` 仍是 v1.4.10 世代的戳（CSS 可能被旧缓存命中）。
+- **处置（下次打 APK 前必做）**：重跑 `android-shell/build-engine.ps1` 覆盖 so，重算 sha 并更新本文件 §1 的指纹；本文件不改动历史值——历史值保留并标注「旧构建」。
+- 复算命令（30 秒内可复现）：
+
+  ```powershell
+  $so='android-shell\app\src\main\jniLibs\arm64-v8a\libxdengine.so'
+  $L1=[Text.Encoding]::GetEncoding(28591); $t=$L1.GetString([IO.File]::ReadAllBytes($so))
+  $i=$t.IndexOf('<!DOCTYPE html'); $j=$t.IndexOf('</html>',$i); $e=$L1.GetBytes($t.Substring($i,($j+7)-$i))
+  $c=[IO.File]::ReadAllBytes('internal\webui\dist\index.html')
+  "embedded={0}B worktree={1}B" -f $e.Length,$c.Length
+  # 打印首个差异处上下文即可看到 app.css?v= 戳
+  ```
+
+---
+
+## 6. 与发布流程的关系（本次新增的硬闸）
+
+- `scripts/release.ps1` 3b/9「发布证据硬闸」在任何远端写入之前调用 `scripts/release-evidence.ps1`；`EVIDENCE=FAIL` 即中止。
+- so **不在**该硬闸的清单校验范围内（它不是发布物），但 `release-evidence.ps1` 会**打印它的 size/mtime/sha**——凡与本文档 §1 记录不一致，按「中间构建作废」处理并更新本文档。
+- 打 APK 属于移动端发布链，判据（`AGENTS.md` 第 1 条）：装包后「我的」页版本号 = 目标版本号；否则先执行 §5.2 的处置。
+
+---
+
+## 附录：本次核实的命令与原始输出（节选）
+
+```text
+> Get-FileHash …\libxdengine.so -Algorithm SHA256
+e38344b5298b95db54dc2f688d0f15d3513fb1c5e5273eea4f7f55a516c99084   length=33816872   mtime=2026-12-11 20:31:51
+
+> git -C XDownload log -1 --format='%h %H %ad %s' --date=iso -- cmd internal
+ee00093 ee00093541ae9141b39760061ee9278708933eec 2026-12-11 22:03:49 +0800 feat(mobile): M3/M4 手机能力与引擎能力补齐
+
+> git -C XDownload log -1 --format='%h %ad' --date=iso -- android-shell/app/src/main/jniLibs
+ee00093 2026-12-11 22:03:49 +0800
+
+> build-engine.ps1:18-24
+$env:GOOS = "android"; $env:GOARCH = "arm64"; $env:CGO_ENABLED = "0"
+go build -trimpath -ldflags "-s -w -checklinkname=0" -o $out .\cmd\XDownload
+```
+
+_撰写：release-gate 子代理，2026-12-11 22:2x；不含任何远端写操作。_

@@ -19,8 +19,13 @@
 #   8/9 双平台 Release（GitHub/Gitee，幂等；凭据预检失败自动跳过并留痕）+ 仓库同步提示
 #   9/9 回写：release-log + 需求池（存在 release-request.json 时）+ 归档校验
 #
-# v1.2.8 实战教训对照表详见 docs/release/发布流程-v2-避坑清单.md（每一坑 → 修正措施 → 预防节点）。
+#   3b/9 发布证据硬闸（EVIDENCE-GATE-20261211）：子进程跑 scripts/release-evidence.ps1，末行非
+#       EVIDENCE=OK 或 exit≠0 → 红字 + RLog + throw，且此时 4/9 OTA 清单、7/9 官网部署/OTA 部署、
+#       8/9 双仓上传、tag 全部尚未执行。应急可用 -SkipEvidenceGate（默认 false，留痕警告）；
+#       -StrictEvidenceGate 关闭「线上 OTA 未推进」这一预发布期预期豁免。
 #
+# v1.2.8 实战教训对照表详见 docs/release/发布流程-v2-避坑清单.md（每一坑 → 修正措施 → 预防节点）。
+# 
 # 用法:
 #   .\release.ps1 -Version 1.2.9 -SiteVersion 1.2.2 -Note "说明" [-SkipBuild] [-SkipSmoke]
 param(
@@ -29,6 +34,8 @@ param(
     [string]$Note = '',
     [switch]$SkipBuild,
     [switch]$SkipSmoke,
+    [switch]$SkipEvidenceGate,   # 应急：跳过 3b/9「发布证据硬闸」（默认 false；启用时写 release-log 警告）
+    [switch]$StrictEvidenceGate, # 证据硬闸严格模式：连「线上 OTA 尚未推进」也判失败（默认把该条视为预发布预期并放行）
     [switch]$SkipSite,      # 应急：跳过官网节点（仅引擎产物发布；必须留痕）
     [switch]$SkipPlatform,  # 应急：跳过 GitHub/Gitee（token 失效等；自动留痕）
     # TRANSITION-KEY-20261204 密钥轮换过渡：v1.3.2 发布时传留档旧私钥
@@ -132,6 +139,66 @@ Step '3/9 资产定稿（白名单 8 件套 + SUMS + 签名 + 归档）' {
     if ($LASTEXITCODE -ne 0) { throw '归档失败' }
 }
 
+# ---------- 3b/9 发布证据硬闸（EVIDENCE-GATE-20261211） ----------
+# 位置：紧随 3/9 资产定稿（白名单 + SUMS + 签名 + 归档）之后，4/9 OTA 清单 / 7/9 官网部署 /
+#   8/9 双仓上传之前——本仓「证据已可取证」的最靠前位置。失败即 throw：4/9~9/9 全部未进入，
+#   官网部署、OTA 部署、GitHub/Gitee 上传、tag 一律尚未执行（不存在半截发布）。
+# 判定：子进程调用 scripts/release-evidence.ps1，捕获退出码与末行；末行非 EVIDENCE=OK 或 exit≠0
+#   → 红字 ✗ 证据门禁失败 + RLog + throw。
+# 唯一例外（-StrictEvidenceGate 可关）：新版本首次发布时线上 OTA 必然仍停在上一版（只有 7/9 才会
+#   推进），release-evidence 的 [OTA 一致性] 因此报「线上 OTA 未推进」——该条在部署前结构上不可证，
+#   降级为 WARN 并留痕；其余任何 FAIL 理由（清单不符 / dist exe 缺失 / BASELINE 不匹配 / 本地
+#   latest.json 缺失 / 执行异常）一律中止发布。
+$evScript = Join-Path $PSScriptRoot 'release-evidence.ps1'
+$evPsExe  = Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe'
+if (-not (Test-Path -LiteralPath $evPsExe)) { $evPsExe = 'powershell.exe' }
+if ($SkipEvidenceGate) {
+    Write-Host '  ⚠⚠ 3b/9 证据硬闸被 -SkipEvidenceGate 跳过（应急模式：本次发布物未经证据取证）' -ForegroundColor red
+    RLog '⚠⚠ 证据硬闸被 -SkipEvidenceGate 跳过（应急模式；发布物未经 release-evidence 取证，须事后补跑并归档）'
+} elseif (-not (Test-Path -LiteralPath $evScript)) {
+    Write-Host ('  ✗ 证据门禁脚本缺失，发布中止（未上传任何远端）: ' + $evScript) -ForegroundColor red
+    RLog ('✗ 证据门禁脚本缺失，发布中止（未上传任何远端）: ' + $evScript)
+    throw '证据门禁脚本缺失，发布中止'
+} else {
+    Write-Host '==> 3b/9 发布证据硬闸（release-evidence.ps1）'
+    $evOut = @(); $evCode = -1
+    try {
+        $evOut  = @(& $evPsExe -NoProfile -ExecutionPolicy Bypass -File $evScript -Version $Version -Root $root 2>&1 | ForEach-Object { "$_" })
+        $evCode = $LASTEXITCODE
+    } catch {
+        $evOut  = @($_.Exception.Message)
+        $evCode = -1
+    }
+    $evLastRaw = @($evOut | Where-Object { $_ -and "$_".Trim() } | Select-Object -Last 1)
+    $evLast = if ($evLastRaw.Count -gt 0) { [string]$evLastRaw[0] } else { '' }
+    $evLast = $evLast.Trim()
+    # 预发布预期判定：末行 FAIL 且「唯一」不成立项 = 线上 OTA 未推进（7/9 才推进）
+    $evOtaOnly = $false
+    if ($evLast -match '^EVIDENCE=FAIL:\s*(.+)$') {
+        $evReasons = @(($Matches[1] -split '；') | Where-Object { $_ -and "$_".Trim() })
+        if ($evReasons.Count -gt 0) {
+            $evOtaOnly = $true
+            foreach ($evR in $evReasons) { if ($evR.Trim() -notmatch '^线上 OTA 未推进到 v') { $evOtaOnly = $false } }
+        }
+    }
+    $evFailed = ($evCode -ne 0) -or ($evLast -notmatch '^EVIDENCE=OK$')
+    if ($evFailed -and $evOtaOnly -and (-not $StrictEvidenceGate)) {
+        $evFailed = $false
+        Write-Host '  ⚠ 证据门禁：仅「线上 OTA 尚未推进」不成立（预发布预期，OTA 只能由 7/9 部署推进）→ 放行；其余证据项全部通过' -ForegroundColor Yellow
+        RLog ('⚠ 证据门禁放行（唯一不成立项=线上 OTA 未推进，属预发布预期）: ' + $evLast)
+    }
+    if ($evFailed) {
+        Write-Host '  ---------- release-evidence 输出（末 40 行） ----------' -ForegroundColor DarkGray
+        foreach ($evLine in @($evOut | Select-Object -Last 40)) { Write-Host ('  | ' + $evLine) -ForegroundColor DarkGray }
+        Write-Host '  ✗ 证据门禁失败，发布中止（未上传任何远端）' -ForegroundColor red
+        RLog ('✗ 证据门禁失败，发布中止（未上传任何远端）: ' + $evLast + ' exit=' + $evCode)
+        throw ("证据门禁失败（exit={0}；{1}）：发布中止，官网部署/OTA 部署/GitHub 与 Gitee 上传/tag 均未执行" -f $evCode, $evLast)
+    }
+    Write-Host ('  ✓ 证据门禁通过: ' + $evLast) -ForegroundColor Green
+    RLog ('证据门禁通过: ' + $evLast)
+}
+Write-Host ''
+
 # ---------- 4/9 OTA 清单 ----------
 Step '4/9 OTA 清单（url=官网直链）' {
     $exe = Join-Path $dist "XDownload-$Version-portable.exe"
@@ -178,8 +245,27 @@ Step '5b/9 version-sync gate (check-version-sync)' {
 }
 
 # ---------- 6/9 官网门禁-本地 ----------
+# BUGFIX-20261211: 原先此处写成 -PrevAppVersion $(if (..) {..} else { (try { .. } catch { .. }) })。
+#   try/catch 是「语句」而非「表达式」，`(try { .. } catch { .. })` 不是合法 PowerShell 表达式：
+#   当「未传 -PrevAppVersion 且 reqpool\release-request.json 不存在」时会抛
+#   "The term 'try' is not recognized as the name of a cmdlet..."，在 6/9 直接中断发布。
+#   修正：先解析出有效上一版本再引用（等价语义：显式参数 > reqpool\release-request.json 的
+#   currentVersion > 兜底 '1.4.8'），并且对空值也回落到兜底，避免把空串传给门禁脚本。
+$prevAppVerEff = $PrevAppVersion
+if (-not $prevAppVerEff) {
+    try {
+        $reqFile = Join-Path (Split-Path $PSScriptRoot -Parent) 'reqpool\release-request.json'
+        if (Test-Path -LiteralPath $reqFile) {
+            $prevAppVerEff = [string]((Get-Content $reqFile -Raw -Encoding UTF8 | ConvertFrom-Json).currentVersion)
+        }
+    } catch {
+        $prevAppVerEff = ''
+    }
+}
+if (-not $prevAppVerEff) { $prevAppVerEff = '1.4.8' }
+
 Step '6/9 官网发布门禁-本地' {
-  & (Join-Path $PSScriptRoot 'verify-site-release.ps1') -Version $Version -SiteVersion $SiteVersion -Phase Local -PrevAppVersion $(if ($PrevAppVersion) { $PrevAppVersion } else { (try { (Get-Content (Join-Path (Split-Path $PSScriptRoot -Parent) 'reqpool\release-request.json') -Raw -Encoding UTF8 | ConvertFrom-Json).currentVersion } catch { '1.4.8' }) })   # R-20261208-001: 显式参数（splatting 错位规避）
+  & (Join-Path $PSScriptRoot 'verify-site-release.ps1') -Version $Version -SiteVersion $SiteVersion -Phase Local -PrevAppVersion $prevAppVerEff   # R-20261208-001: 显式参数（splatting 错位规避）；BUGFIX-20261211 try 表达式已修正
     if ($LASTEXITCODE -ne 0) { throw '官网本地门禁失败（禁止部署）' }
 }
 
