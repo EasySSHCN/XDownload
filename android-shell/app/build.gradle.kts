@@ -20,8 +20,8 @@ android {
         targetSdk = 34
         // MOBUI-20261210（手机版 UI · M3 壳端配套）：versionCode 沿用 MAJOR*1000000+MINOR*10000+PATCH*100 编码
         // （1.3.2 = 1030200 → 1.4.9 = 1040900，版本线与桌面产品统一），保证覆盖安装单调递增
-        versionCode = 1041400
-        versionName = "1.4.14"
+        versionCode = 1041500
+        versionName = "1.4.15"
         // 引擎仅构建 android/arm64（Go 产物 libxdengine.so）
         ndk {
             abiFilters += listOf("arm64-v8a")

@@ -1,9 +1,32 @@
 {
-  "current": "1.5.14",
+  "current": "1.5.15",
   "updatedAt": "2026-12-11",
   "scheme": "语义化版本 vX.Y.Z：X=全站架构/改版级变更；Y=新功能模块上线；Z=缺陷修复与样式文案微调。每次官网更新递增对应位。",
-  "total": 43,
+  "total": 44,
   "versions": [
+    {
+      "ver": "1.5.15",
+      "date": "2026-12-11",
+      "summary": "v1.4.15：SSRF/SAF 路径穿越加固、BT 三态与种子分母、直播缺失上限、仅 WiFi 持久化",
+      "items": [
+        {
+          "title": "SSRF 加固",
+          "detail": "私网目标要求 host:port 全等"
+        },
+        {
+          "title": "SAF 路径穿越",
+          "detail": "拒绝 .. 并校验授权根"
+        },
+        {
+          "title": "BT 语义",
+          "detail": "空集≠全选、终态报错、分享率分母"
+        },
+        {
+          "title": "直播/策略",
+          "detail": "Missing 上限、wifiPaused 持久化"
+        }
+      ]
+    },
     {
       "ver": "1.5.14",
       "date": "2026-12-11",

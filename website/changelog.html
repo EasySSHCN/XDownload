@@ -31,7 +31,7 @@
     <div class="nav-inner">
       <a class="logo" href="index.html" aria-label="XDownload 首页">
         <img src="assets/img/icon.png" width="30" height="30" alt="" style="display:block;border-radius:7px;">
-        XDownload <span class="ver-badge" data-version>v1.4.14</span>
+        XDownload <span class="ver-badge" data-version>v1.4.15</span>
       </a>
       <button class="nav-toggle" aria-label="打开菜单" aria-expanded="false">
         <span></span><span></span><span></span>
@@ -61,12 +61,25 @@
   <section class="page-header">
     <div class="container">
       <h1>更新日志</h1>
-      <p class="section-desc">当前版本 <strong data-version>v1.4.14</strong>：Windows x64 绿色单文件（约 30.1 MB），其他平台规划中，发布节奏以本页与更新日志为准。构建方法见 <a href="contributing.html">参与贡献</a>。</p>
+      <p class="section-desc">当前版本 <strong data-version>v1.4.15</strong>：Windows x64 绿色单文件（约 30.1 MB），其他平台规划中，发布节奏以本页与更新日志为准。构建方法见 <a href="contributing.html">参与贡献</a>。</p>
     </div>
   </section>
 
 <section class="section">
     <div class="container">
+<div class="release">
+<h3>v1.4.15 <span class="date">2026-12-11</span></h3>
+<ul>
+<li><b>安全加固（SSRF）</b>：HLS 同注册域放宽增加私网/环回目标约束——目标解析到内网时要求 host:port 完全一致，兄弟子域不得指向内网（RFC1918/回环/链路本地/ULA/CGNAT 全判），堵住"毒化清单访问内网"路径。</li>
+<li><b>安全加固（路径穿越）</b>：Android SAF 目录映射拒绝 <code>..</code> 段并做归一化+根前缀校验，记忆授权根，防止映射结果被改成任意公共路径；新增 17 条 JVM 单测。</li>
+<li><b>BT 语义修正</b>：文件选择支持"空集 ≠ 全选"三态持久化（旧存档仍按全选兼容）；对已完成/已出错任务调 selectFiles 明确报错而不再静默；做种分享率分母改用全种子长度，避免"只选一小部分就提前停种"。</li>
+<li><b>直播健壮性</b>：录制缺失分片明细上限 1000 条（超出只计数），<code>.rec.json</code> 不再无界膨胀，收尾错误报真实总数。</li>
+<li><b>仅 WiFi 策略</b>：暂停集合持久化到会话存储，页面重载后仍可恢复；切回 WiFi 时清理已完成/已删除的残留 gid，恢复失败保留待下次重试。</li>
+<li><b>鸿蒙</b>：进度轮询 stop 后抑制在途响应，避免页面销毁后仍刷新通知。</li>
+<li><b>工程</b>：双繁中资源一致性校验脚本（<code>check-android-locale-sync.ps1</code>）；发布证据脚本增加 rebuilt/BASELINE/OTA 与 7b 复验闭环。</li>
+</ul>
+<p class="muted">已知限制：私网判定用 DNS 解析存在 TOCTOU（只能挡静态投毒，挡不住 DNS rebinding）；SAF 重新选目录会重登记新授权根；wifiPaused 为标签页会话级存储。</p>
+</div>
 <div class="release">
 <h3>v1.4.14 <span class="date">2026-12-11</span></h3>
 <ul>

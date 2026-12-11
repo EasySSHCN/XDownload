@@ -23,7 +23,7 @@ pwsh scripts/build-single-portable.ps1 -Version 1.4.11   # 单进程便携版构
 ## 许可
 MIT — 见 LICENSE。
 
-## 当前版本 v1.4.14（2026-12-11）
+## 当前版本 v1.4.15（2026-12-11）
 - BT 文件选择（手机端详情页勾选，进度按已选文件统计）
 - 桌面任务编辑（链接/请求头/任务级代理，可清除代理）
 - 全局 net.proxy 真正生效（http/https/socks5）
