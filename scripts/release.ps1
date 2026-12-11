@@ -17,7 +17,7 @@
 #   7/9 官网部署（deploy-website.ps1：远端备份→上传→chown）+ OTA 清单部署（regen-ota.ps1：纯 Manifest+Ed25519 清单签名，信封重密封已废弃 R-20261203-002）
 #       + 官网发布门禁-线上（verify-site-release.ps1 -Phase Remote：含 OTA check 与下载直链实测）
 #   8/9 双平台 Release（GitHub/Gitee，幂等；凭据预检失败自动跳过并留痕）+ 仓库同步提示
-#   9/9 回写：release-log + 需求池（存在 release-request.json 时）+ 归档校验
+#   9/9 回写：release-log + 需求池（标志缺失时按池中「已完成开发/已开发」自动生成并回写；无可回写条目记跳过）+ 归档校验
 #
 #   3b/9 发布证据硬闸（EVIDENCE-GATE-20261211）：位置在 3/9 资产定稿之后、4/9~9/9 之前，子进程跑
 #       scripts/release-evidence.ps1；末行非 EVIDENCE=OK 或 exit≠0 → 红字 + RLog + throw，此时
@@ -586,10 +586,55 @@ Step '8/9 GitHub + Gitee Release（幂等）' {
 }
 
 # ---------- 9/9 回写 ----------
+# POOL-AUTOWRITE-20261212：此前 9/9 在 release-request.json 缺失时只打一行「需求池回写跳过」，
+#   产物已发布但需求池没被回写，却没有任何失败信号（发布日志里 9 次发布全是静默跳过）。
+#   现改为：标志缺失 → 自动生成（字段名以 scripts\pool-close.py:46 读取 pendingIds 为准），
+#   再走 pool-close.py -v <Version>（不带 -ids，由标志文件驱动）；池中无可回写条目 → 明确记一行跳过，不算失败。
 Step '9/9 发布后回写' {
     $flagPath = Join-Path $root 'reqpool\release-request.json'
-    if (Test-Path $flagPath) { & $py (Join-Path $PSScriptRoot 'pool-close.py') -v $Version }
-    else { RLog '需求池回写跳过（release-request.json 不存在）' }
+    $poolPath = Join-Path $root 'reqpool\requirements-pool.json'
+    $closer   = Join-Path $PSScriptRoot 'pool-close.py'
+
+    if (-not (Test-Path -LiteralPath $flagPath)) {
+        $pendingIds = @()
+        try {
+            $poolObj = Get-Content -LiteralPath $poolPath -Raw -Encoding UTF8 | ConvertFrom-Json
+            $pendingIds = @($poolObj.items | Where-Object { $_.status -in @('已完成开发', '已开发') } |
+                            ForEach-Object { [string]$_.id })
+        } catch {
+            RLog ('✗ 9/9 需求池读取失败，无法自动生成回写标志: ' + $_.Exception.Message)
+            throw ('需求池读取失败：' + $_.Exception.Message)
+        }
+
+        if ($pendingIds.Count -eq 0) {
+            RLog '9/9 需求池回写：无待回写条目（跳过）'
+        } else {
+            $flag = [ordered]@{
+                currentVersion = [string]$prevAppVerEff
+                version        = [string]$Version
+                pendingIds     = $pendingIds
+            }
+            $flag | ConvertTo-Json -Depth 6 | Set-Content -LiteralPath $flagPath -Encoding UTF8
+            RLog ('9/9 需求池回写：自动生成 release-request.json（currentVersion=' + $prevAppVerEff + '，待回写 ' + $pendingIds.Count + ' 条）')
+            & $py $closer -v $Version
+            $closeCode = $LASTEXITCODE
+            $LASTEXITCODE = 0
+            if ($closeCode -ne 0) {
+                RLog ('✗ 9/9 需求池回写失败（pool-close exit=' + $closeCode + '；标志文件保留以便重试）')
+                throw ("需求池回写失败（pool-close exit={0}）" -f $closeCode)
+            }
+            RLog ('9/9 需求池回写：自动生成标志并回写 ' + $pendingIds.Count + ' 条')
+        }
+    } else {
+        & $py $closer -v $Version
+        $closeCode = $LASTEXITCODE
+        $LASTEXITCODE = 0
+        if ($closeCode -ne 0) {
+            RLog ('✗ 9/9 需求池回写失败（pool-close exit=' + $closeCode + '）')
+            throw ("需求池回写失败（pool-close exit={0}）" -f $closeCode)
+        }
+        RLog '9/9 需求池回写：按既有标志回写完成'
+    }
     RLog "发布流程完成 ✓（v$Version / 官网 v$SiteVersion）"
 }
 
