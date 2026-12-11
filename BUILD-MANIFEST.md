@@ -13,7 +13,7 @@
 
 | # | 产物 | sha256 | size (B) | mtime | 源提交 | 构建脚本 |
 |---|---|---|---|---|---|---|
-| 1 | `android-shell/app/src/main/jniLibs/arm64-v8a/libxdengine.so` | `f733bf451e87c68bbd86694b7cb3e92cbe3370c1c9868c982463e01729ed3556` | `33,816,872` | `2026-12-12 04:58:29` | `pending-v1417`（chore(build): 重建 so/APK/HAP 与出生证明（v1.4.17）） | `android-shell/build-engine.ps1` |
+| 1 | `android-shell/app/src/main/jniLibs/arm64-v8a/libxdengine.so` | `f733bf451e87c68bbd86694b7cb3e92cbe3370c1c9868c982463e01729ed3556` | `33,816,872` | `2026-12-12 04:58:29` | `87c86d7`（chore(build): 重建 so/APK/HAP 与出生证明（v1.4.17）） | `android-shell/build-engine.ps1` |
 
 **历史值/中间构建（已作废，仅存档，不用于任何发布）**：
 1. `sha256=bed398a8f50cb156f53471b8442b406379b5b299c0eca0a3c269fd07837c930d` / `size=33816872` / `mtime=2026-12-12 02:35:48` / `源提交=6b42f0e` / `缓存戳=1.4.16.20261212023021` —— **作废原因：v1.4.17 重建取代**（该次为 v1.4.16 版本串引擎，不含鸿蒙触觉桥与小组件 2 拍确认的 WebUI/壳端改动，指纹不再代表当前入库 so）。
@@ -56,7 +56,7 @@ path    = android-shell/app/src/main/jniLibs/arm64-v8a/libxdengine.so
 sha256  = f733bf451e87c68bbd86694b7cb3e92cbe3370c1c9868c982463e01729ed3556
 size    = 33816872 B  (32.25 MiB)
 mtime   = 2026-12-12 04:58:29
-source  = pending-v1417 (chore(build): 重建 so/APK/HAP 与出生证明（v1.4.17）；构建自 452f4b7 工作树 = v1.4.17 版本串 + 鸿蒙触觉桥/小组件 2 拍确认改动)；由 build-engine.ps1 重建（内嵌 internal/webui/dist 缓存戳 1.4.17.20261212045354）；构建自检 SO-STAMP=OK ver=1.4.17
+source  = 87c86d7 (chore(build): 重建 so/APK/HAP 与出生证明（v1.4.17）；构建自 452f4b7 工作树 = v1.4.17 版本串 + 鸿蒙触觉桥/小组件 2 拍确认改动)；由 build-engine.ps1 重建（内嵌 internal/webui/dist 缓存戳 1.4.17.20261212045354）；构建自检 SO-STAMP=OK ver=1.4.17
 ```
 
 > 历史值/中间构建（**全部作废，仅存档**）：
@@ -105,7 +105,7 @@ go build -trimpath -ldflags "-s -w -checklinkname=0" -o <android-shell>\app\src\
 
 ```powershell
 cd XDownload
-git checkout pending-v1417                             # 源提交 = 本轮 v1.4.17 重建提交（chore(build): 重建 so/APK/HAP 与出生证明）
+git checkout 87c86d7                             # 源提交 = 本轮 v1.4.17 重建提交（chore(build): 重建 so/APK/HAP 与出生证明）
 powershell -NoProfile -ExecutionPolicy Bypass -File .\android-shell\build-engine.ps1
 (Get-FileHash .\android-shell\app\src\main\jniLibs\arm64-v8a\libxdengine.so -Algorithm SHA256).Hash.ToLower()
 # 期望 f733bf451e87c68bbd86694b7cb3e92cbe3370c1c9868c982463e01729ed3556（= 2.1 的 sha256）→ 入库 so 与源一致（-trimpath 保证可复现）
