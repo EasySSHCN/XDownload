@@ -2,8 +2,8 @@
   "app": {
     "bundleName": "cn.xdownload.mobile",
     "vendor": "xdownload",
-    "versionCode": 1041600,
-    "versionName": "1.4.16",
+    "versionCode": 1041700,
+    "versionName": "1.4.17",
     "icon": "$media:app_icon",
     "label": "$string:app_name"
   }
