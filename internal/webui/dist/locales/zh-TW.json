@@ -202,6 +202,8 @@
  "m.saf.fail": "選擇目錄失敗",
  "m.boot.title": "開機自啟下載服務",
  "m.boot.desc": "開機後啟動下載服務並顯示通知（系統限制下不會自動開始下載，點通知開啟應用）",
+ "m.haptic.title": "觸覺回饋",
+ "m.haptic.desc": "關鍵操作輕震",
  "m.upd.apk_only": "本端隨安裝包（APK）更新，新版本發布後更新安裝包即可。",
  "m.empty.hint": "暫無任務，點 ＋ 新建",
  "m.refresh": "下拉重新整理",

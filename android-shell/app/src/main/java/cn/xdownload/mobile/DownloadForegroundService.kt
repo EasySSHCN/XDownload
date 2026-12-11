@@ -14,6 +14,7 @@ import android.os.Build
 import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
+import android.os.SystemClock
 import android.util.Log
 import kotlin.concurrent.thread
 
@@ -52,10 +53,13 @@ class DownloadForegroundService : Service() {
     @Volatile private var bootMode = false   // F5：开机自启拉起的实例（无引擎参数）
     private var pollStarted = false
     private var hadActive = false       // 本轮服务生命周期内见过活动任务（用于判定「由活动转为无活动」）
+    private var wasActive = false       // 上一拍是否有活动任务：true→false 边沿补刷一次小组件（避免每 2s 重复触发）
     private var stopping = false        // 完成核对已派发，等待收尾（忽略后续轮询）
     private var lastGids: List<String> = emptyList()
     private var idleRounds = 0
     private var failRounds = 0
+    /** F8 时效：上次把快照直推给桌面小组件的时刻（elapsedRealtime，节流用）。 */
+    private var lastWidgetPushAt = 0L
 
     override fun onBind(intent: Intent?): IBinder? = null
 
@@ -116,16 +120,26 @@ class DownloadForegroundService : Service() {
     private fun onPoll(snap: EngineRpc.Snapshot?) {
         if (!running || stopping) return
         if (snap == null) {                                   // 引擎不可达
+            if (wasActive) {                                  // 活动→不可达边沿：小组件补刷一次（否则停在最后一帧）
+                wasActive = false
+                refreshWidgetOnIdle()
+            }
             if (++failRounds >= failStopRounds()) stopQuietly()
             return
         }
         failRounds = 0
         if (snap.count > 0) {                                 // 有活动任务 → 刷新常驻进度通知
+            wasActive = true
             hadActive = true
             idleRounds = 0
             lastGids = snap.gids
             refreshProgress(progressText(snap), if (snap.count > 1) pluralsActive(snap.count) else snap.firstName)
+            maybePushWidget(snap)                             // F8：同一份快照节流直推桌面小组件
             return
+        }
+        if (wasActive) {                                      // 活动→空闲边沿（全部完成/全部暂停/任务被删）：小组件补刷一次
+            wasActive = false
+            refreshWidgetOnIdle()
         }
         if (hadActive) {                                      // 由活动转为无活动：等待任务列表稳定后核对是否完成
             if (++idleRounds < IDLE_STOP_ROUNDS) return
@@ -157,6 +171,57 @@ class DownloadForegroundService : Service() {
 
     private fun pluralsActive(n: Int): String =
         resources.getQuantityString(R.plurals.notif_active_n, n, n)
+
+    /**
+     * F8 时效修正：把本拍 tellActive 快照按 [SpeedWidgetProvider.PUSH_MIN_INTERVAL_MS]（5s）
+     * 节流直推桌面小组件（RemoteViews 直接 updateAppWidget，不靠系统 30 分钟周期）。
+     *
+     * 只由「有活动任务」分支调用 —— 引擎空闲/不可达不推：小组件保留上一帧，避免把「无任务」
+     * 反复写进桌面（下一拍 onUpdate 自会按真实状态纠正）。
+     * 节流依据是时间戳而非轮数（[POLL_MS] 2s ≠ 5s 的整数倍），首拍立即推、之后每 5s 至多一次。
+     * 推送挪到后台线程：updateAppWidget 是跨进程调用，不占主线程（本回调由 main.post 调度）。
+     * 任何异常都在 [SpeedWidgetProvider.pushUpdate] 内被吞掉，这里再兜一层 runCatching。
+     */
+    private fun maybePushWidget(s: EngineRpc.Snapshot) {
+        val now = SystemClock.elapsedRealtime()
+        if (now - lastWidgetPushAt < SpeedWidgetProvider.PUSH_MIN_INTERVAL_MS) return
+        lastWidgetPushAt = now
+        val speedText = getString(R.string.widget_speed_fmt, EngineRpc.fmtSize(s.speed))
+        val name = s.firstName.ifBlank { getString(R.string.widget_no_task) }
+        val pct = WidgetProgress.percent(s.done, s.total)
+        val taskText = if (s.total > 0) getString(R.string.widget_task_fmt, name, pct) else name
+        // pct<0 = 总长度未知（BT/流式）→ 小组件隐藏进度条，与 SpeedWidgetProvider.buildViews 同口径
+        val pushPct = if (s.total > 0) pct else -1
+        val appCtx = applicationContext
+        thread(name = "xd-widget-push", isDaemon = true) {
+            runCatching { SpeedWidgetProvider.pushUpdate(appCtx, speedText, taskText, pushPct) }
+                .onFailure { Log.w(TAG, "widget push failed: $it") }
+        }
+    }
+
+    /**
+     * 「离开活动态」时把小组件从最后一帧进度纠正过来（F8 时效修正补丁）。
+     *
+     * 起因：[maybePushWidget] 只由「有活动任务」分支调用，而进入空闲后
+     * ①快照 count==0 走完成核对分支、②RPC 失败走 stopQuietly、③服务停止后无人再触达小组件，
+     * 桌面就会停在最后一帧（如 99% / 3.2MB/s）直到系统 30 分钟周期 —— 用户可见错值。
+     *
+     * 触发点（均由 [onPoll] 的 `wasActive` true→false 边沿调用，一拍至多一次）：
+     *  · 全部完成 / 全部暂停 / 任务被删（count 由 >0 变 0）；
+     *  · 引擎不可达（快照由非空变 null，随后 stopQuietly 收尾）。
+     *
+     * 走 [SpeedWidgetProvider.requestUpdate] 而非 [SpeedWidgetProvider.pushUpdate]：后者要求调用方
+     * 自己算好文案，而此处已无活动任务，交给 Provider 的 `buildViews` 按真实状态渲染
+     * （引擎在跑→「无任务」，引擎已退出→「引擎未启动」）才不会写错。无小组件实例时该函数自身即空转。
+     * 广播与 RPC 都放后台线程，不占主线程（本回调由 main.post 调度）。
+     */
+    private fun refreshWidgetOnIdle() {
+        val appCtx = applicationContext
+        thread(name = "xd-widget-idle", isDaemon = true) {
+            runCatching { SpeedWidgetProvider.requestUpdate(appCtx) }
+                .onFailure { Log.w(TAG, "widget idle refresh failed: $it") }
+        }
+    }
 
     // ------------------------------------------------------------------ notifications
 

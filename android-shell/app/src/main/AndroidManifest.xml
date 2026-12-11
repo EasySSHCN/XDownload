@@ -16,6 +16,9 @@
     <!-- MOBUI-20261210（F5 开机自启）：收 BOOT_COMPLETED（+ LOCKED_BOOT_COMPLETED）广播，
          据 SharedPreferences 开关 boot_autostart 拉起下载前台服务 -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <!-- MOBUI-20261211（F8 触觉反馈）：普通权限（安装即授予），`XdShell.vibrate()` 关键操作轻震用。
+         未声明时 Vibrator.vibrate() 静默失败（部分 ROM 会抛 SecurityException） -->
+    <uses-permission android:name="android.permission.VIBRATE" />
     <!-- 注意：F4 SAF 目录选择不需要 READ/WRITE_EXTERNAL_STORAGE（授权由 takePersistableUriPermission 持久化），
          故意不声明存储权限 -->
     <!-- MOBUI-20261211（F4 兜底）：SAF 给的是 Uri 级授权，引擎按裸路径写公共目录会被 scoped storage 拦（EACCES）。
@@ -101,6 +104,23 @@
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
                 <action android:name="android.intent.action.LOCKED_BOOT_COMPLETED" />
             </intent-filter>
+        </receiver>
+
+        <!-- MOBUI-20261211（F8 桌面小组件 · 方案 §7 F8「显示整体速度 + 当前任务进度，点击直达任务页」）：
+             · exported=false：APPWIDGET_UPDATE 由系统 AppWidgetService 按显式组件下发（同包内广播），
+               无需导出；Android 12+ 对导出的静态 receiver 也要求声明 android:exported；
+             · meta-data 指向 speed_widget_info.xml（30 分钟刷新周期 + 4x2 初始尺寸 + RemoteViews 布局）；
+             · 不额外声明 android:enabled（默认 true）：桌面重启/开机/系统补发都走同一 action。 -->
+        <receiver
+            android:name=".SpeedWidgetProvider"
+            android:exported="false"
+            android:label="@string/widget_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/speed_widget_info" />
         </receiver>
     </application>
 

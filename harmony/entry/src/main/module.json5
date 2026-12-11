@@ -75,6 +75,22 @@
           }
         ]
       }
+    ],
+    "extensionAbilities": [
+      {
+        // MOBUI-F8-20261212：桌面服务卡片（2x2）——整体速度 + 当前任务进度，点按打开应用。
+        // form_config：resources/base/profile/form_config.json（name=speed_card，updateDuration=2 → 1h）
+        "name": "SpeedCardAbility",
+        "srcEntry": "./ets/form/SpeedCardAbility.ets",
+        "description": "$string:form_desc",
+        "type": "form",
+        "metadata": [
+          {
+            "name": "ohos.extension.form",
+            "resource": "$profile:form_config"
+          }
+        ]
+      }
     ]
   }
 }

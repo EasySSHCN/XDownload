@@ -3,6 +3,34 @@
     {
       "name": "start_window_background",
       "value": "#0A0A0F"
+    },
+    {
+      "name": "card_bg",
+      "value": "#FFFFFF"
+    },
+    {
+      "name": "card_fg",
+      "value": "#1A1A1E"
+    },
+    {
+      "name": "card_fg_dim",
+      "value": "#6B6B76"
+    },
+    {
+      "name": "card_bar",
+      "value": "#2F6BFF"
+    },
+    {
+      "name": "card_bar_bg",
+      "value": "#E6E8F0"
+    },
+    {
+      "name": "card_ok",
+      "value": "#17A34A"
+    },
+    {
+      "name": "card_off",
+      "value": "#D14343"
     }
   ]
 }

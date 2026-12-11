@@ -13,20 +13,29 @@
 
 | # | 产物 | sha256 | size (B) | mtime | 源提交 | 构建脚本 |
 |---|---|---|---|---|---|---|
-| 1 | `android-shell/app/src/main/jniLibs/arm64-v8a/libxdengine.so` | `74ae001399375354934e8186e778c40115295086767346803b497dc94f22978a` | `33,816,872` | `2026-12-11 23:55:52` | `ea1707e` | `android-shell/build-engine.ps1` |
+| 1 | `android-shell/app/src/main/jniLibs/arm64-v8a/libxdengine.so` | `b466a247333567b34f729f1b49f6169594bcb41a544598901d65ee67c650b0ff` | `33,816,872` | `2026-12-12 02:16:36` | `c0603a6`（HEAD，**+M4 未提交工作树**；工作树未提交，提交后替换） | `android-shell/build-engine.ps1` |
 
-**历史值（旧构建，已被上表 v1.4.15 重建取代，仅存档不用于任何发布）**：
-`sha256=69557a58edff6f8f1f85bd8209816b159f2c33218b7279dcc4839230a2a1a6da` / `size=33816872` / `mtime=2026-12-11 23:49:23` / `源提交=ee00093` / `缓存戳=1.4.14.20261211234147`（旧版 v1.4.14 引擎，**尺寸与新版相同但字节不同** → 正是"同尺寸可不同字节"的实例，禁止凭 size/mtime 反推正本）。
+**历史值/中间构建（已作废，仅存档，不用于任何发布）**：
+1. `sha256=74ae001399375354934e8186e778c40115295086767346803b497dc94f22978a` / `size=33816872` / `mtime=2026-12-11 23:55:52` / `源提交=ea1707e` / `缓存戳=1.4.15.20261211235532` —— **作废原因：v1.4.15 发布构建**（该次构建的引擎随 v1.4.15 APK 发布；本轮 M4 重建后字节已变，指纹不再代表当前入库 so）。
+2. `sha256=b9dd7d340a5aedd90b55a3d71859a1505e0b2516bbfb49947f80b5201f64d39d` / `size=33816872` / `mtime=2026-12-12 01:33:44` / `源提交=c0603a6 工作树（未提交）` —— **作废原因：M4 主体实施时的中间构建**（仅用于当时 release-evidence 预检，未发布、未入库，已被本轮 02:16:36 重建取代）。
+3. `sha256=69557a58edff6f8f1f85bd8209816b159f2c33218b7279dcc4839230a2a1a6da` / `size=33816872` / `mtime=2026-12-11 23:49:23` / `源提交=ee00093` / `缓存戳=1.4.14.20261211234147` —— 旧版 v1.4.14 引擎，作废。
+
+> 上列四条（现行 + 3 条历史）**size 全为 33816872**、sha256 各不相同 → 正是「同尺寸可不同字节」的实例，**禁止凭 size/mtime 反推正本**，只认 sha256 + 构建来源。
 
 ### 1.1 本轮（v1.4.15）构建产物指纹——**未入库**，仅随发布/归档使用
 
 | 产物 | sha256 | size (B) | mtime | 构建命令 |
 |---|---|---|---|---|
-| `android-shell/app/build/outputs/apk/debug/app-debug.apk` | `b2fca1986223a0a79467d24c1d42bd2df83372844c63e14deccee7348e090372` | `15,906,286` | `2026-12-11 23:56:39` | `.\gradlew.bat :app:assembleDebug --console=plain` |
+| `android-shell/app/build/outputs/apk/debug/app-debug.apk` | `8192c3a786564bef021de29bd5bc0536273a2d96c125543787b6fff45e2098f7` | `16,191,812` | `2026-12-12 02:26:00` | `cd android-shell; .\gradlew.bat :app:testDebugUnitTest :app:assembleDebug --console=plain` |
 | `harmony/entry/build/default/outputs/default/entry-default-signed.hap` | `6dce2e64d47a85709451cc5141e102ee6fb8435971e0a3fd842ca4f04c564e77` | `270,745` | `2026-12-11 23:57:26` | `hvigorw assembleHap --mode module -p product=default -p buildMode=debug --no-daemon` |
 
-- APK 内 `lib/arm64-v8a/libxdengine.so` 与入库 so **逐字节一致**（P04 校验：`sha256=74ae0013…978a` 双侧相等，entry size=33816872 / compressed=12452745）。
+- APK 元数据（本轮实测）：`versionCode=1041500` / `versionName=1.4.15` / `applicationId=cn.xdownload.mobile`（`aapt2 dump badging` 与 `build/outputs/apk/debug/output-metadata.json` 双向一致）。
+- APK 内 `lib/arm64-v8a/libxdengine.so` 与入库 so **逐字节一致**（P04 校验：`sha256=b466a247…b0ff` 双侧相等，entry size=33816872 / compressed=12454070）。
+- **WebUI 已进 so 的双证据（本轮实测）**：① APK 内 `classes3.dex` 含 `nxdOpenTasks`（3 处，file offset `0x154B1`/`0x1C85C`/`0x1C871`）；② **so 内含 `nxdOpenTasks` 字符串 2 处**（`0xC2B192`/`0xC2B3E2`，上下文为内嵌 JS `window.nxdOpenTasks = function () { ... isMobileUI() ... }`）→ 引擎内嵌 WebUI dist，非旧 dist。
+- 单测：`:app:testDebugUnitTest` **21/0**（`SafPathMapperTest` 17 + `WidgetProgressTest` 4，failures=0 errors=0 skipped=0，取自 `app/build/test-results/testDebugUnitTest/*.xml`）。
+- HAP 本轮**未重建**（本轮只重建 Android 引擎 so + APK），其指纹沿用上一轮值，仍只作留档。
 - APK/HAP 位于 `build/` 输出位（`.gitignore` 忽略），**不入库**，无需 §1 出生证明；指纹在此留档以便与发布侧双向核对。
+- APK 历史值（**已作废，仅存档**）：`sha256=bfefe9308114d313a5b90b8de84dacfd0c26e73eab2c399f47f37515ec9bdb78` / `size=16,191,812` / `mtime=2026-12-12 02:16:59` —— 作废原因：**M4 小组件空闲回落最小修复**（仅改 `DownloadForegroundService.kt` 一个文件，补「活动→空闲」边沿小组件补刷）后重建；size 相同但字节不同（再次印证「同尺寸可不同字节」），so 未重建（`sha256=b466a247…b0ff` 前后一致，APK 内 entry 亦一致）。
 
 ---
 
@@ -36,28 +45,39 @@
 
 ```text
 path    = android-shell/app/src/main/jniLibs/arm64-v8a/libxdengine.so
-sha256  = 74ae001399375354934e8186e778c40115295086767346803b497dc94f22978a
+sha256  = b466a247333567b34f729f1b49f6169594bcb41a544598901d65ee67c650b0ff
 size    = 33816872 B  (32.25 MiB)
-mtime   = 2026-12-11 23:55:52
-source  = ea1707e (v1.4.15 版本串 bump 提交) 之后由 build-engine.ps1 重建；改动含 web/dist 与 internal/webui/dist（缓存戳 1.4.15.20261211235532）；构建自检 SO-STAMP=OK ver=1.4.15
+mtime   = 2026-12-12 02:16:36
+source  = c0603a6 (HEAD：chore(release): v1.4.15 发布产物位回写) **+M4 未提交工作树** —— 工作树未提交，提交后替换；由 build-engine.ps1 重建（改动含 web/dist 与 internal/webui/dist，缓存戳 1.4.15.20261212011919）；构建自检 SO-STAMP=OK ver=1.4.15
 ```
 
-> 旧构建（v1.4.14）：`sha256=69557a58…a6da` / `mtime=2026-12-11 23:49:23` / `源提交=ee00093` / `缓存戳=1.4.14.20261211234147` —— 已被本轮重建取代，**仅存档**。
+> 历史值/中间构建（**全部作废，仅存档**）：
+> ① `sha256=74ae001399375354934e8186e778c40115295086767346803b497dc94f22978a` / `mtime=2026-12-11 23:55:52` / `源提交=ea1707e` / `缓存戳=1.4.15.20261211235532`（v1.4.15 发布构建）；
+> ② `sha256=b9dd7d340a5aedd90b55a3d71859a1505e0b2516bbfb49947f80b5201f64d39d` / `mtime=2026-12-12 01:33:44`（M4 主体实施时的中间构建，未发布）；
+> ③ `sha256=69557a58…a6da` / `mtime=2026-12-11 23:49:23` / `源提交=ee00093` / `缓存戳=1.4.14.20261211234147`（旧版 v1.4.14）。
 
 ### 2.2 一条命令复算（PowerShell，直接粘贴即可）
 
 ```powershell
 $so = 'android-shell\app\src\main\jniLibs\arm64-v8a\libxdengine.so'
-(Get-FileHash $so -Algorithm SHA256).Hash.ToLower()   # 期望 74ae001399375354934e8186e778c40115295086767346803b497dc94f22978a
+(Get-FileHash $so -Algorithm SHA256).Hash.ToLower()   # 期望 b466a247333567b34f729f1b49f6169594bcb41a544598901d65ee67c650b0ff
 (Get-Item $so).Length                                 # 期望 33816872
-(Get-Item $so).LastWriteTime.ToString('yyyy-MM-dd HH:mm:ss')  # 期望 2026-12-11 23:55:52
+(Get-Item $so).LastWriteTime.ToString('yyyy-MM-dd HH:mm:ss')  # 期望 2026-12-12 02:16:36
 ```
 
 三行输出与上表逐项相等 → 出生证明成立；任一不等 → 不入库/不打包，按 `docs/build-provenance-20261211.md` §5 重跑构建并更新本表（**历史值保留并标注「旧构建」**，不覆盖）。
 
 ### 2.3 构建来源（命令原文）
 
-构建脚本 `android-shell/build-engine.ps1`（默认 `$GoRepo = 仓库根`，无需额外参数）：
+本轮实际调用（仓库根执行，耗时 115s，退出码 0）：
+
+```powershell
+powershell -File android-shell\build-engine.ps1
+# 期望输出末行：SO-STAMP=OK ver=1.4.15
+# 实测：size=33816872 / sha256=b466a247333567b34f729f1b49f6169594bcb41a544598901d65ee67c650b0ff / mtime=2026-12-12 02:16:36
+```
+
+构建脚本 `android-shell/build-engine.ps1`（默认 `$GoRepo = 仓库根`，无需额外参数）内部的 go 构建原文：
 
 ```powershell
 $env:GOOS = "android"; $env:GOARCH = "arm64"; $env:CGO_ENABLED = "0"
@@ -74,10 +94,10 @@ go build -trimpath -ldflags "-s -w -checklinkname=0" -o <android-shell>\app\src\
 
 ```powershell
 cd XDownload
-git checkout ea1707e                                   # 严格复现当初源树（仅验证一致性时工作树干净即可）
+git checkout c0603a6                                   # 源提交 = HEAD（**M4 改动尚未提交**：严格复现需叠加当前未提交工作树，或提交后用该 commit 替换此处）
 powershell -NoProfile -ExecutionPolicy Bypass -File .\android-shell\build-engine.ps1
 (Get-FileHash .\android-shell\app\src\main\jniLibs\arm64-v8a\libxdengine.so -Algorithm SHA256).Hash.ToLower()
-# 与 2.1 的 sha256 相等 → 入库 so 与源提交一致（-trimpath 保证可复现）
+# 期望 b466a247333567b34f729f1b49f6169594bcb41a544598901d65ee67c650b0ff（= 2.1 的 sha256）→ 入库 so 与源一致（-trimpath 保证可复现）
 ```
 
 - 复现/校验/embed 一致性判定全文：**[docs/build-provenance-20261211.md](docs/build-provenance-20261211.md)**

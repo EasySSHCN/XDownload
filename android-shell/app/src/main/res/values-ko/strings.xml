@@ -37,4 +37,14 @@
     <string name="saf_not_writable">이 폴더에는 여전히 쓸 수 없습니다. 다른 폴더를 선택하세요</string>
     <string name="saf_path_rejected">이 폴더 경로는 사용할 수 없습니다(상위 디렉터리 참조 포함). 다른 폴더를 선택하세요</string>
     <string name="share_torrent_bad">토렌트 파일을 해석할 수 없습니다</string>
+    <!-- F8 홈 화면 위젯: 전체 속도 + 현재 작업 진행률, 탭하여 열기 -->
+    <string name="widget_title">XDownload</string>
+    <string name="widget_label">XDownload 속도</string>
+    <string name="widget_desc">전체 속도 및 현재 작업 진행률</string>
+    <string name="widget_speed_fmt">%1$s/s</string>
+    <string name="widget_speed_off">—</string>
+    <string name="widget_engine_off">엔진이 시작되지 않음</string>
+    <string name="widget_no_task">진행 중인 작업 없음</string>
+    <string name="widget_task_fmt">%1$s · %2$d%%</string>
+    <string name="widget_footer">눌러서 열기</string>
 </resources>

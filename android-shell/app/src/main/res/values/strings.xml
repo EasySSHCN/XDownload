@@ -41,4 +41,14 @@
     <string name="saf_not_writable">This folder is still not writable — please pick another folder</string>
     <string name="saf_path_rejected">This folder path is not allowed (it refers to a parent directory) — please pick another folder</string>
     <string name="share_torrent_bad">Torrent file could not be parsed</string>
+    <!-- F8 home-screen widget: overall speed + current task progress, tap to open -->
+    <string name="widget_title">XDownload</string>
+    <string name="widget_label">XDownload speed</string>
+    <string name="widget_desc">Overall speed and current task progress</string>
+    <string name="widget_speed_fmt">%1$s/s</string>
+    <string name="widget_speed_off">—</string>
+    <string name="widget_engine_off">Engine not started</string>
+    <string name="widget_no_task">No active task</string>
+    <string name="widget_task_fmt">%1$s · %2$d%%</string>
+    <string name="widget_footer">Tap to open</string>
 </resources>

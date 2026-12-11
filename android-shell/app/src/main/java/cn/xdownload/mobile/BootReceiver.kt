@@ -62,8 +62,8 @@ class BootReceiver : BroadcastReceiver() {
     companion object {
         private const val TAG = "XdShell"
 
-        /** 壳的唯一 SharedPreferences 文件（与 MainActivity.PREFS 同值）。 */
-        const val PREFS = "xd-shell"
+        /** 壳的唯一 SharedPreferences 文件（nit 去重：直接引用 [MainActivity.PREFS]，不再复制字面量）。 */
+        const val PREFS = MainActivity.PREFS
 
         /** F5 开关键：true = 开机自启下载前台服务（默认 false）。 */
         const val KEY_BOOT_AUTOSTART = "boot_autostart"

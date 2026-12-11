@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  F8 小组件细进度条：自绘 layer-list（background + clip）而不是依赖 OEM 主题的
+  Widget.ProgressBar.Horizontal 默认样式——API 26–30 上厂商主题差异大，自绘才能保证
+  深色底上一眼看清（品牌色 #4F8CFF，轨道 20% 白）。
+-->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:id="@android:id/background">
+        <shape android:shape="rectangle">
+            <corners android:radius="3dp" />
+            <solid android:color="#33FFFFFF" />
+        </shape>
+    </item>
+    <item android:id="@android:id/progress">
+        <clip>
+            <shape android:shape="rectangle">
+                <corners android:radius="3dp" />
+                <solid android:color="@color/xd_accent" />
+            </shape>
+        </clip>
+    </item>
+</layer-list>

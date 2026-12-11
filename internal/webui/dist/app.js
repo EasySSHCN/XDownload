@@ -2519,6 +2519,22 @@ try { M = (function () {
     try { if (swipeGid) { swipeClose(); return true; } } catch (e) { }
     return false;
   };
+  // 壳 → WebUI：桌面小组件点按「直达任务页」（MainActivity 读到 EXTRA_OPEN_TASKS 后注入）。
+  // 复用返回栈 back() 逐层收起（对话框 → 详情 → 设置二级页 → 批量 → 左滑，至多 5 层），
+  // 再把底部导航切到「任务」、分段切到「进行中」——小组件展示的正是进行中任务的速度/进度。
+  // 只做「定位」，不新建/不改任何任务；桌面断点直接返回 false（桌面无小组件入口，不干扰布局）。
+  window.nxdOpenTasks = function () {
+    try {
+      if (!isMobileUI()) return false;
+      // 壳层还没构建（启动遮罩窗口）→ 返回 false 交壳侧重试；否则 showTab 会碰到空节点引用
+      if (!mounted) return false;
+      for (let i = 0; i < 6 && back(); i++) { }   // 每轮收一层，上限 6 防死循环
+      if (typeof showTab === "function" && curTab !== "tasks") showTab("tasks");
+      if (typeof switchTab === "function" && activeTab !== "active") switchTab("active");
+      try { refresh(); } catch (e) { }
+      return true;
+    } catch (e) { console.warn("nxdOpenTasks", e); return false; }
+  };
   // Android ConnectivityManager 网络类型变化 → 计费网络提示条（F1：横幅恒保留；开关开启时另加「暂停/恢复」策略）
   window.nxdOnNetworkMetered = function (metered) {
     try {
@@ -2845,6 +2861,26 @@ try { M = (function () {
     if (swipeGid) { const w = wrapOf(swipeGid); if (w) setSwipe(w, true, true); else swipeGid = ""; }
   }
 
+  // ---------- F8 完成轻震：活动集合里消失的 gid 经 tellStopped 核对为 complete 才震 ----------
+  // 暂停/删除同样会让 gid 从 active 消失，直接按「消失」震会误报；故只在引擎侧确认为
+  // status=complete 时给一次 done（与 F3 前台服务的 completedNames 判据一致）。
+  let hapticPrevActive = null, hapticDoneBusy = false;
+  function hapticDoneCheck(list) {
+    const now = new Set();
+    (list || []).forEach(tk => { if (tk && tk.status === "active") now.add(tk.gid); });
+    const prev = hapticPrevActive;
+    hapticPrevActive = now;
+    if (!prev || hapticDoneBusy || !hapticOn() || !shellFn("vibrate")) return;
+    const gone = [];
+    prev.forEach(g => { if (!now.has(g)) gone.push(g); });
+    if (!gone.length) return;
+    hapticDoneBusy = true;                // 同一窗口只挂一次核对（tellStopped 只读）
+    try {
+      Promise.resolve(rpc("aria2.tellStopped")).then(arr => {
+        if ((arr || []).some(tk => tk && tk.status === "complete" && gone.indexOf(tk.gid) >= 0)) haptic("done");
+      }).catch(() => { }).then(() => { hapticDoneBusy = false; });
+    } catch (e) { hapticDoneBusy = false; }
+  }
   // ---------- 渲染节流（§6.0：可见 ≥1s / 后台 ≥5s；手势进行中延迟到 touchend）----------
   function renderTasks(tasks) {
     tasks = tasks || [];
@@ -2886,6 +2922,7 @@ try { M = (function () {
     if (curTab !== "tasks") return;
     renderChrome();
     const list = applySort(tasks || []);
+    if (fromData && activeTab === "active") hapticDoneCheck(list);   // F8：完成轻震（仅活动页比对）
     const pending = !fromData && !firstPaint[activeTab];     // 该分段尚无数据到达 → 骨架屏
     if (fromData) firstPaint[activeTab] = true;
     R.skel.classList.toggle("m-hide", !pending);
@@ -2987,6 +3024,7 @@ try { M = (function () {
   // ---------- 任务操作（RPC 与桌面完全一致）----------
   function toggleTask(tk) {
     const m = tk.status === "active" ? "aria2.pause" : "aria2.unpause";   // unpause 对 error 任务 = 重试
+    haptic(tk.status === "active" ? "pause" : "resume");                 // F8：关键操作触觉反馈
     lastNet = 0;
     Promise.resolve(rpc(m, [tk.gid])).then(() => refresh(), () => refresh());
   }
@@ -3024,6 +3062,7 @@ try { M = (function () {
   }
   function batchRun(method, tipKey) {
     if (!selectedGids.size) return;
+    haptic(method === "aria2.pause" ? "pause" : "resume");   // F8：批量暂停/继续同样给一次轻震
     batchPending = true;
     Promise.resolve(runBatch(method, tipKey)).then(() => { if (mounted && batchOn && !selectedGids.size) exitBatch(); }, () => {});
   }
@@ -3729,6 +3768,20 @@ try { M = (function () {
   function shellFn(name) {                 // 壳端 JS 桥存在性探测（不缓存：壳可能在页面加载后才注入）
     try { return !!(window.XdShell && typeof window.XdShell[name] === "function"); } catch (e) { return false; }
   }
+  // ---------- F8 触觉反馈：壳端 `XdShell.getHaptic/vibrate`（开关落 xd-shell/haptic，默认开）----------
+  // 桌面浏览器没有 XdShell → haptic() 直接 no-op；开关值只缓存一次（设置页改完即写缓存，不必回读）。
+  let hapticCache = null;
+  function hapticOn() {
+    if (hapticCache === null) {
+      hapticCache = true;                  // 与壳侧 SharedPreferences 默认值一致：开
+      if (shellFn("getHaptic")) { try { if (window.XdShell.getHaptic() === false) hapticCache = false; } catch (e) { } }
+    }
+    return hapticCache;
+  }
+  function haptic(kind) {                  // kind = pause / resume / delete / done（未知值壳侧按 10ms）
+    if (!hapticOn() || !shellFn("vibrate")) return;
+    try { window.XdShell.vibrate(String(kind || "")); } catch (e) { }
+  }
   // F1/F4/F5 新词条的中文原文：applySettingsI18n 会按 .fl/.fh 的中文原文复位文案（其词典只含既有中文键），
   // 原文为空时会被复位成空串。这里预置原文 + data-i18n 双轨，任何执行顺序下都不会出现空白标签。
   const PHONE_SRC = {
@@ -3737,6 +3790,8 @@ try { M = (function () {
     "m.wifi.only_desc": "计费网络下自动暂停进行中的任务，回到 WiFi 后自动恢复；开关仅保存在本机（不写入引擎配置）",
     "m.boot.title": "开机自启下载服务",
     "m.boot.desc": "开机后自动拉起下载服务（由系统管理）",
+    "m.haptic.title": "触觉反馈",
+    "m.haptic.desc": "关键操作轻震",
     "m.saf.pick": "选择目录"
   };
   function buildPhoneRows(S) {
@@ -3798,8 +3853,26 @@ try { M = (function () {
         else mToast(t("m.set.saved"));
       } catch (e) { mToast(t("m.set.save_fail") + String(e || "")); }
     });
-    bx.append(r1, r2); grp.append(h2, bx); clone.appendChild(grp);
-    S.phoneBox = bx; S.wifiSw = sw; S.bootSw = sw2; S.bootRow = r2;
+    // F8：触觉反馈（只对 Android 壳显示，默认开；开关落 xd-shell/haptic）
+    const r3 = mk("m.haptic.title", "m.haptic.desc"), sw3 = h("button", "switch");
+    r3.classList.add("m-hide");
+    sw3.type = "button"; sw3.setAttribute("role", "switch"); sw3.setAttribute("aria-checked", hapticOn() ? "true" : "false");
+    r3.appendChild(sw3);
+    sw3.addEventListener("click", () => {
+      const on = sw3.getAttribute("aria-checked") !== "true";
+      if (!shellFn("setHaptic")) { mToast(t("m.saf.fail")); return; }   // 壳未提供写接口：如实报错，不留假开关态
+      sw3.setAttribute("aria-checked", on ? "true" : "false");
+      try {
+        const r = window.XdShell.setHaptic(on);
+        const applyVal = v => { hapticCache = v !== false; sw3.setAttribute("aria-checked", hapticCache ? "true" : "false"); };
+        if (r && typeof r.then === "function") r.then(applyVal, () => mToast(t("m.set.save_fail")));
+        else applyVal(r);
+        mToast(t("m.set.saved"));
+      } catch (e) { mToast(t("m.set.save_fail") + String(e || "")); }
+      if (on) haptic("resume");           // 打开时立刻轻震一次，作为手感确认（缓存已在上面置 true）
+    });
+    bx.append(r1, r2, r3); grp.append(h2, bx); clone.appendChild(grp);
+    S.phoneBox = bx; S.wifiSw = sw; S.bootSw = sw2; S.bootRow = r2; S.hapticSw = sw3; S.hapticRow = r3;
     decoratePhoneRows(S);   // 构建即按平台落一次可见性（syncCloneTexts 时序不可依赖）
     // F5 初始值：读一次壳端状态（同步值或 Promise 皆可）
     if (shellFn("getBootAutostart")) {
@@ -3821,6 +3894,8 @@ try { M = (function () {
       S.safBtn.classList.toggle("m-hide", !isAndroid());
     }
     if (S.bootRow) S.bootRow.classList.toggle("m-hide", !isAndroid());
+    if (S.hapticRow) S.hapticRow.classList.toggle("m-hide", !(isAndroid() && shellFn("setHaptic")));
+    if (S.hapticSw) S.hapticSw.setAttribute("aria-checked", hapticOn() ? "true" : "false");
     if (S.wifiSw) S.wifiSw.setAttribute("aria-checked", wifiOnlyOn() ? "true" : "false");
   }
   function syncCloneTexts(S) {
@@ -4125,7 +4200,7 @@ try { M = (function () {
     if (ti.dataset.mOrig == null) ti.dataset.mOrig = ti.textContent;
     ti.textContent = txt;
   }
-  function askDel(tk) { setDelTitle(t("task.remove")); askDelete(tk); }
+  function askDel(tk) { haptic("delete"); setDelTitle(t("task.remove")); askDelete(tk); }
 
   // ---------- 挂载 / 卸载（断点变化动态切换；卸载时被迁入的桌面节点按原位置精确归位）----------
   function relocate(on) {

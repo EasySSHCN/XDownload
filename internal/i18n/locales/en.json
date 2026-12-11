@@ -202,6 +202,8 @@
  "m.saf.fail": "Failed to choose folder",
  "m.boot.title": "Start download service on boot",
  "m.boot.desc": "Starts the download service after boot and shows a notification (the system prevents auto-starting downloads; tap the notification to open the app)",
+ "m.haptic.title": "Haptics",
+ "m.haptic.desc": "Vibrate on key actions",
  "m.upd.apk_only": "Updates ship with the APK; install the new build once released.",
  "m.empty.hint": "No tasks — tap + to add",
  "m.refresh": "Pull to refresh",

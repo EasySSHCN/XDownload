@@ -15,6 +15,9 @@ import android.os.Environment
 import android.os.Handler
 import android.os.Looper
 import android.os.StatFs
+import android.os.VibrationEffect
+import android.os.Vibrator
+import android.os.VibratorManager
 import android.provider.DocumentsContract
 import android.provider.Settings
 import android.util.Log
@@ -93,6 +96,13 @@ import kotlin.concurrent.thread
  *                     键 `boot_autostart`（默认 false），由 BootReceiver 在 BOOT_COMPLETED 时读取（F5）。
  *  · 电量/存储守护   ：30s 上报 `{battery,charging,freeBytes}` → `window.nxdOnDeviceState(obj)`（F7）；
  *                     阈值判定（低电量/存储不足）全部在 WebUI，壳只报事实。
+ *  · 触觉反馈       ：`XdShell.vibrate(kind)`（kind=pause/resume/delete/done）关键操作 10–25ms 短震；
+ *                     开关存 `xd-shell/haptic`（默认开），`getHaptic()`/`setHaptic()` 供设置页读写。
+ *                     振动器优先 `VibratorManager.defaultVibrator`（API 31+），否则 `Vibrator` 服务。
+ *  · 桌面小组件     ：引擎就绪时把真实 RPC 端点（port/token）写入 `xd-shell/engine_port|engine_token`
+ *                     供 `SpeedWidgetProvider` 读取；引擎退出时清掉端口并主动刷新一次小组件（F8）。
+ *  · 小组件跳转     ：小组件 PendingIntent 带 `EXTRA_OPEN_TASKS` → onCreate/onNewIntent 读后即清
+ *                     → 页面就绪后注入 `window.nxdOpenTasks()`（WebUI 收起弹层并切「任务」页）。
  */
 class MainActivity : AppCompatActivity() {
 
@@ -112,6 +122,8 @@ class MainActivity : AppCompatActivity() {
     private var engineReady = false        // 引擎就绪轮询已通过
     private var pendingShare: String? = null   // 冷启动分享：待页面就绪后投递的链接
     private var shareTries = 0
+    private var pendingOpenTasks = false       // F8 小组件点按：待页面就绪后注入 nxdOpenTasks()
+    private var openTasksTries = 0
     private var backPending = false        // 返回键桥在途（防连按重入）
     private var networkMonitor: NetworkMonitor? = null
     @Volatile private var meteredNow: Boolean? = null
@@ -156,7 +168,7 @@ class MainActivity : AppCompatActivity() {
             meteredNow = metered
             if (uiReady) runJs("window.nxdOnNetworkMetered($metered);")
         }
-        handleShareIntent(intent)
+        handleShellIntent(intent)
 
         if (!startEngine()) {
             webView.loadDataWithBaseURL(
@@ -177,7 +189,9 @@ class MainActivity : AppCompatActivity() {
                 if (ok) {
                     Log.i(TAG, "engine ready on port ${enginePort.get()}, loading UI")
                     engineReady = true
+                    rememberEngineEndpoint()          // F8：小组件按同一 port/token 只读 RPC
                     webView.loadUrl(engineUiUrl())
+                    SpeedWidgetProvider.requestUpdate(this)   // F8：不必等 30 分钟系统周期
                     startActiveWatch()
                 } else {
                     val p = engine.get()
@@ -194,9 +208,9 @@ class MainActivity : AppCompatActivity() {
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
-        // launchMode=singleTask：应用已在运行时系统分享走这里（Activity 不重建，引擎不受影响）
+        // launchMode=singleTask：应用已在运行时系统分享 / 小组件点按走这里（Activity 不重建，引擎不受影响）
         setIntent(intent)
-        handleShareIntent(intent)
+        handleShellIntent(intent)
     }
 
     override fun onStart() {
@@ -253,6 +267,9 @@ class MainActivity : AppCompatActivity() {
         val p = engine.getAndSet(null)
         // 网络 + 等待不能阻塞主线程；线程内完成 优雅 shutdown → destroy（既有链路原样保留）
         thread(name = "engine-stop", isDaemon = true) { stopEngine(p) }
+        // F8：引擎随本 Activity 退出 → 清掉小组件用的 RPC 端点，并主动刷一次「引擎未启动」
+        forgetEngineEndpoint()
+        SpeedWidgetProvider.requestUpdate(this)
         webView.destroy()
         super.onDestroy()
     }
@@ -390,6 +407,29 @@ class MainActivity : AppCompatActivity() {
 
     private fun engineUiUrl(): String = "http://$ENGINE_HOST:${enginePort.get()}/ui/?token=$token"
 
+    /**
+     * F8：把本次引擎的真实 RPC 端点写进 `xd-shell`，供 [SpeedWidgetProvider] 在
+     * 小组件刷新时复用同一 port/token（引擎可能因 16800 被占后移到 16801…，故不能写死端口）。
+     * 只写端口与令牌，不写任何任务数据——小组件每次刷新都现取 tellActive。
+     */
+    private fun rememberEngineEndpoint() {
+        val port = enginePort.get()
+        if (port <= 0) return
+        runCatching {
+            getSharedPreferences(PREFS, MODE_PRIVATE).edit()
+                .putInt(KEY_ENGINE_PORT, port)
+                .putString(KEY_ENGINE_TOKEN, token)
+                .apply()
+        }.onFailure { Log.w(TAG, "remember engine endpoint failed: $it") }
+    }
+
+    /** F8：引擎退出即清端口（令牌留着无害，但端口失效会让小组件白发一次请求）。 */
+    private fun forgetEngineEndpoint() {
+        runCatching {
+            getSharedPreferences(PREFS, MODE_PRIVATE).edit().remove(KEY_ENGINE_PORT).apply()
+        }.onFailure { Log.w(TAG, "forget engine endpoint failed: $it") }
+    }
+
     private fun stopEngine(p: Process?) {
         if (p == null) return
         // 1) 优雅：aria2.shutdown → 引擎 scheduler.Shutdown()（任务位图/状态落盘）
@@ -519,6 +559,23 @@ class MainActivity : AppCompatActivity() {
                 getSharedPreferences(BootReceiver.PREFS, MODE_PRIVATE)
                     .getBoolean(BootReceiver.KEY_BOOT_AUTOSTART, false)
             }.getOrDefault(false)
+
+            /**
+             * F8 触觉反馈：关键操作短震。kind = pause / resume / delete / done（未知值按 10ms 处理）。
+             * 开关关闭时直接返回；桥线程调用，Vibrator 本身线程安全。
+             */
+            @JavascriptInterface
+            fun vibrate(kind: String) {
+                this@MainActivity.vibrateFor(kind)
+            }
+
+            /** F8：触觉开关当前值（设置页回显；默认开）。 */
+            @JavascriptInterface
+            fun getHaptic(): Boolean = hapticEnabled()
+
+            /** F8：写触觉开关，返回落盘后的当前值（与 setBootAutostart 同范式：同步返回）。 */
+            @JavascriptInterface
+            fun setHaptic(enabled: Boolean): Boolean = setHapticPref(enabled)
         }, "XdShell")
 
         webView.webViewClient = object : WebViewClient() {
@@ -539,6 +596,7 @@ class MainActivity : AppCompatActivity() {
                 runJs(THEME_PROBE_JS)
                 meteredNow?.let { m -> runJs("window.nxdOnNetworkMetered($m);") }
                 startDeviceWatch()   // F7：页面就绪立即上报一次电量/存储事实（之后 30s 一拍）
+                deliverPendingOpenTasks()
                 deliverPendingShare()
             }
 
@@ -725,6 +783,60 @@ class MainActivity : AppCompatActivity() {
             break
         }
         return s
+    }
+
+    /**
+     * 壳层 Intent 入口（onCreate 冷启动 / onNewIntent 复用实例共用）：
+     *  ① F8 桌面小组件点按 → 直达任务页（extra [SpeedWidgetProvider.EXTRA_OPEN_TASKS]）；
+     *  ② F2 系统分享 / 打开 → 新建任务预填（原 [handleShareIntent] 链路，行为不变）。
+     *
+     * extra **读后即清**：singleTask 下 `setIntent()` 保存的 Intent 会在重建（如旋转）时再次走
+     * onCreate，不清掉就会重复跳页。分享类 Intent（ACTION_SEND/ACTION_VIEW）优先——它本身要打开
+     * 新建 sheet，此时再切任务页没有意义，故直接跳过 ①。
+     */
+    private fun handleShellIntent(i: Intent?) {
+        if (i == null) return
+        val shareLike = i.action == Intent.ACTION_SEND || i.action == Intent.ACTION_VIEW
+        if (i.getBooleanExtra(SpeedWidgetProvider.EXTRA_OPEN_TASKS, false)) {
+            i.removeExtra(SpeedWidgetProvider.EXTRA_OPEN_TASKS)
+            if (!shareLike) {
+                pendingOpenTasks = true
+                openTasksTries = 0
+                deliverPendingOpenTasks()
+            }
+        }
+        handleShareIntent(i)
+    }
+
+    /**
+     * F8「点击直达任务页」：页面就绪后注入 `window.nxdOpenTasks()`（WebUI 侧收起所有弹层并切到
+     * 底部导航「任务」+「进行中」分段）。与 [deliverPendingShare] 同范式：桥函数就绪前
+     * 10 × 200ms 短轮询，超时即放弃。
+     *
+     * 该动作只做「定位」，不新建/不改任何任务，故失败不需要给用户提示（下次点按重来即可）。
+     */
+    private fun deliverPendingOpenTasks() {
+        if (!pendingOpenTasks) return
+        if (!uiReady || destroyed || isFinishing) return
+        if (openTasksTries >= OPEN_TASKS_MAX_TRIES) {
+            pendingOpenTasks = false
+            return
+        }
+        openTasksTries++
+        runJs(
+            "(function(){try{return typeof window.nxdOpenTasks==='function'" +
+                "&&!document.body.classList.contains('xd-boot')}catch(e){return false}})()",
+        ) { raw ->
+            if (!pendingOpenTasks || !uiReady || destroyed) return@runJs
+            if (raw == "true") {
+                pendingOpenTasks = false
+                runJs("window.nxdOpenTasks&&window.nxdOpenTasks();")
+            } else if (openTasksTries >= OPEN_TASKS_MAX_TRIES) {
+                pendingOpenTasks = false
+            } else {
+                uiHandler.postDelayed({ deliverPendingOpenTasks() }, SHARE_RETRY_MS)
+            }
+        }
     }
 
     private fun handleShareIntent(i: Intent?) {
@@ -1267,6 +1379,49 @@ class MainActivity : AppCompatActivity() {
             plugged != 0
     }
 
+    // ------------------------------------------------------------------ MOBUI：触觉反馈（F8）
+
+    /** F8：触觉开关（`xd-shell/haptic`，默认 on —— 与设置页开关默认态一致）。 */
+    private fun hapticEnabled(): Boolean = runCatching {
+        getSharedPreferences(PREFS, MODE_PRIVATE).getBoolean(KEY_HAPTIC, true)
+    }.getOrDefault(true)
+
+    /** F8：写开关并回读（写失败时回读仍返回真实落盘值，WebUI 不会留下假开关态）。 */
+    private fun setHapticPref(enabled: Boolean): Boolean {
+        runCatching {
+            getSharedPreferences(PREFS, MODE_PRIVATE).edit().putBoolean(KEY_HAPTIC, enabled).apply()
+        }.onFailure { Log.w(TAG, "setHaptic($enabled) failed: $it") }
+        return hapticEnabled()
+    }
+
+    /**
+     * F8：关键操作轻震（10–25ms，方案 §6.0「触觉」行）。
+     * kind → 时长：pause/resume 12ms（轻确认）、delete 20ms（略重）、done 25ms（最长，完成感）。
+     * 振子：API 31+ 走 `VibratorManager.defaultVibrator`（多振子设备取系统默认），
+     * 更低版本用 `Vibrator` 服务（API 26 起 `VibrationEffect` 恒可用，无需旧的 vibrate(long) 分支）。
+     * 无振子（模拟器/部分平板）或勿扰/省电模式拒绝时静默返回——触觉只是锦上添花，不影响操作。
+     */
+    private fun vibrateFor(kind: String) {
+        if (!hapticEnabled()) return
+        val ms = when (kind) {
+            "pause", "resume" -> HAPTIC_MS_CONFIRM
+            "delete" -> HAPTIC_MS_DELETE
+            "done" -> HAPTIC_MS_DONE
+            else -> HAPTIC_MS_FALLBACK
+        }
+        try {
+            val vib: Vibrator? = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                getSystemService(VibratorManager::class.java)?.defaultVibrator
+            } else {
+                getSystemService(Vibrator::class.java)
+            }
+            if (vib == null || !vib.hasVibrator()) return
+            vib.vibrate(VibrationEffect.createOneShot(ms, VibrationEffect.DEFAULT_AMPLITUDE))
+        } catch (e: Exception) {
+            Log.w(TAG, "vibrate($kind) failed: $e")
+        }
+    }
+
     // ------------------------------------------------------------------ pages
 
     /** 壳自身页面通用样式：深色底 + 安全区内边距（edge-to-edge 下不被状态栏/导航栏压住）。 */
@@ -1311,7 +1466,13 @@ button{margin-top:20px;background:#4f8cff;color:#fff;border:0;border-radius:8px;
 
         // MOBUI-20261210：桥时序参数
         private const val BACK_BRIDGE_TIMEOUT_MS = 2_000L     // 返回键桥：nxdAndroidBack 无应答按 false
+        // F8 触觉时长（nit：抽常量，避免散落魔数；方案 §6.0「10–25ms 短震」）
+        private const val HAPTIC_MS_CONFIRM = 12L             // pause / resume：轻确认
+        private const val HAPTIC_MS_DELETE = 20L              // delete：略重
+        private const val HAPTIC_MS_DONE = 25L                // done：最长，完成感
+        private const val HAPTIC_MS_FALLBACK = 10L            // 未知 kind（含旧版 WebUI 传值）
         private const val SHARE_MAX_TRIES = 10                // 分享投递：桥函数就绪前短轮询次数
+        private const val OPEN_TASKS_MAX_TRIES = 10           // 小组件点按直达任务页：桥函数就绪前短轮询次数
         private const val SHARE_RETRY_MS = 200L
         private const val WATCH_POLL_MS = 1_000L              // 活动任务巡检间隔
         private const val FGS_START_COOLDOWN_MS = 3_000L      // 前台服务拉起冷却（startForegroundService 异步生效）
@@ -1321,8 +1482,17 @@ button{margin-top:20px;background:#4f8cff;color:#fff;border:0;border-radius:8px;
         private const val PROBE_NAME = ".xd-write-probe"      // F4 写探测文件名（create → delete）
         /** F4 固定 ASCII 代码串：目录映射成功但裸路径不可写 → 提示授予「所有文件访问权限」 */
         private const val CODE_NEED_ALL_FILES = "need_all_files"
-        private const val PREFS = "xd-shell"                  // 与 BootReceiver.PREFS 同一文件（boot_autostart 落这里）
+        /**
+         * 壳层唯一的 SharedPreferences 文件（nit 去重：SpeedWidgetProvider / BootReceiver 均引用本常量，
+         * 不再各自声明 `"xd-shell"` 字面量）。
+         */
+        internal const val PREFS = "xd-shell"                  // boot_autostart / engine_port / haptic / saf_tree_root 都落这里
         private const val KEY_NOTIF_ASKED = "notif_asked"
+        /** F8：小组件复用的引擎 RPC 端点（引擎就绪写入，退出清端口；token 每次启动随机） */
+        const val KEY_ENGINE_PORT = "engine_port"
+        const val KEY_ENGINE_TOKEN = "engine_token"
+        /** F8：触觉反馈开关（默认 true，`XdShell.getHaptic/setHaptic` 读写） */
+        private const val KEY_HAPTIC = "haptic"
         /** P2：最近一次 SAF 映射成功的 tree 根（交回 WebUI 前的前缀基准） */
         private const val KEY_SAF_TREE_ROOT = "saf_tree_root"
         /** P2：最后一次「写探测通过、已交付 WebUI」的授权根目录 */

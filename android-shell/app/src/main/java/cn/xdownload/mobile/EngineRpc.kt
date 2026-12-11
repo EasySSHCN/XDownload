@@ -18,8 +18,20 @@ internal object EngineRpc {
     private const val HOST = "127.0.0.1"
     private const val TIMEOUT_MS = 2500
 
-    /** 一次 aria2.tellActive 快照：活动条数 / 总速度 / gid 列表 / 首个任务的文件名。 */
-    class Snapshot(val count: Int, val speed: Long, val gids: List<String>, val firstName: String)
+    /**
+     * 一次 aria2.tellActive 快照：活动条数 / 总速度 / gid 列表 / 首个任务的文件名。
+     *
+     * F8（桌面小组件）：额外带首个任务的已完成字节与总字节（[done] / [total]），供小组件算百分比；
+     * 其余调用方（F3 前台服务等）不读这两个字段，默认 0 不改变既有行为。
+     */
+    class Snapshot(
+        val count: Int,
+        val speed: Long,
+        val gids: List<String>,
+        val firstName: String,
+        val done: Long = 0,
+        val total: Long = 0,
+    )
 
     private class Reply(val ok: Boolean, val result: JSONArray?) {
         companion object {
@@ -27,15 +39,20 @@ internal object EngineRpc {
         }
     }
 
-    /** 调用返回数组型 result 的只读方法；网络/协议失败或 JSON-RPC error 返回 [Reply.FAIL]。 */
-    private fun callArray(port: Int, token: String, method: String): Reply {
+    /**
+     * 调用返回数组型 result 的只读方法；网络/协议失败或 JSON-RPC error 返回 [Reply.FAIL]。
+     *
+     * [timeoutMs] 为连接/读取超时（缺省 [TIMEOUT_MS]＝2500ms）。F3 前台服务与 F8 小组件对
+     * 「慢请求」的容忍度不同：小组件是旁路展示，经 [active] 传 1200ms，快速失败好过拖住刷新。
+     */
+    private fun callArray(port: Int, token: String, method: String, timeoutMs: Int = TIMEOUT_MS): Reply {
         if (port <= 0) return Reply.FAIL
         var c: HttpURLConnection? = null
         return try {
             c = URL("http://$HOST:$port/jsonrpc").openConnection() as HttpURLConnection
             c.requestMethod = "POST"
-            c.connectTimeout = TIMEOUT_MS
-            c.readTimeout = TIMEOUT_MS
+            c.connectTimeout = timeoutMs
+            c.readTimeout = timeoutMs
             c.setRequestProperty("Authorization", "Bearer $token")
             c.setRequestProperty("Content-Type", "application/json")
             c.doOutput = true
@@ -58,21 +75,33 @@ internal object EngineRpc {
         }
     }
 
-    /** 活动任务快照；引擎不可达 / RPC 失败返回 null。 */
-    fun active(port: Int, token: String): Snapshot? {
-        val arr = callArray(port, token, "aria2.tellActive").takeIf { it.ok }?.result ?: return null
+    /**
+     * 活动任务快照；引擎不可达 / RPC 失败返回 null。
+     *
+     * [timeoutMs] 缺省 2500ms（F3 前台服务、MainActivity 巡检等既有调用方行为不变）；
+     * F8 小组件（SpeedWidgetProvider）传 1200ms，见 [callArray] 说明。
+     */
+    fun active(port: Int, token: String, timeoutMs: Int = TIMEOUT_MS): Snapshot? {
+        val arr = callArray(port, token, "aria2.tellActive", timeoutMs).takeIf { it.ok }?.result ?: return null
         val gids = ArrayList<String>(arr.length())
         var speed = 0L
         var first = ""
+        var firstDone = 0L
+        var firstTotal = 0L
+        var firstPicked = false
         for (i in 0 until arr.length()) {
             val o = arr.optJSONObject(i) ?: continue
             gids.add(o.optString("gid", ""))
             speed += o.optString("downloadSpeed").toLongOrNull() ?: 0L
-            if (first.isEmpty()) {
+            if (!firstPicked) {
+                // 首个非空任务即「当前任务」：小组件显示它的名字 + 进度（aria2 的数值字段均为字符串）
+                firstPicked = true
                 first = fileName(o.optJSONArray("files")?.optJSONObject(0)?.optString("path").orEmpty())
+                firstDone = o.optString("completedLength").toLongOrNull() ?: 0L
+                firstTotal = o.optString("totalLength").toLongOrNull() ?: 0L
             }
         }
-        return Snapshot(gids.size, speed, gids, first)
+        return Snapshot(gids.size, speed, gids, first, firstDone, firstTotal)
     }
 
     /**

@@ -1,0 +1,22 @@
+{
+  "forms": [
+    {
+      "name": "speed_card",
+      "description": "$string:form_desc",
+      "src": "./ets/form/pages/SpeedCard.ets",
+      "uiSyntax": "arkts",
+      "isDefault": true,
+      "window": {
+        "designWidth": 720
+      },
+      "colorMode": "auto",
+      "defaultDimension": "2*2",
+      "supportDimensions": [
+        "2*2"
+      ],
+      "updateEnabled": true,
+      "updateDuration": 2,
+      "scheduledUpdateTime": "00:30"
+    }
+  ]
+}

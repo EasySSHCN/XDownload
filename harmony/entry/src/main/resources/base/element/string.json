@@ -11,6 +11,34 @@
     {
       "name": "EntryAbility_label",
       "value": "XDownload"
+    },
+    {
+      "name": "form_desc",
+      "value": "XDownload download speed card"
+    },
+    {
+      "name": "form_title",
+      "value": "XDownload"
+    },
+    {
+      "name": "form_status_ok",
+      "value": "Downloading"
+    },
+    {
+      "name": "form_status_idle",
+      "value": "Idle"
+    },
+    {
+      "name": "form_status_off",
+      "value": "Engine offline"
+    },
+    {
+      "name": "form_idle_hint",
+      "value": "No active task"
+    },
+    {
+      "name": "form_off_hint",
+      "value": "Cannot reach engine"
     }
   ]
 }

@@ -1,0 +1,32 @@
+{
+  "string": [
+    {
+      "name": "form_desc",
+      "value": "XDownload 下载速度卡片"
+    },
+    {
+      "name": "form_title",
+      "value": "XDownload"
+    },
+    {
+      "name": "form_status_ok",
+      "value": "下载中"
+    },
+    {
+      "name": "form_status_idle",
+      "value": "空闲"
+    },
+    {
+      "name": "form_status_off",
+      "value": "引擎未连接"
+    },
+    {
+      "name": "form_idle_hint",
+      "value": "暂无活动任务"
+    },
+    {
+      "name": "form_off_hint",
+      "value": "无法连接引擎"
+    }
+  ]
+}
