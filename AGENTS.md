@@ -79,6 +79,8 @@
 4. **`ACTION_SEND` 投递到已运行实例**（singleTask → onNewIntent）时，若正停在设置二级页，新建 sheet 会被压住；`nxdOpenNewTask` 需先 `closeSet()` 再 `openSheet`。
 5. **`.torrent` 分享不能投裸路径**：引擎 BT 分支只认 `magnet:`，壳侧需按 bencode 的 `info` 字典算 SHA-1 生成 `magnet:?xt=urn:btih:<hex>`。
 6. 真机验证收尾**只 `pm clear`、不得 uninstall**（LB 硬规定）。
+10. **跨步骤判断退出码前必须清零**：调用子进程/脚本后若捕获其退出码，判定完立即把 $LASTEXITCODE 置 0，否则上一步的失败会污染下一步的 if ($LASTEXITCODE) / Step 判定（2026-12-11 实证：3b/9 豁免放行后残留 exit=1 使 4/9 误判中止）。
+
 7. **发布后必须跑 scripts/release-evidence.ps1 -Version <v>**：一次输出 exe/APK/so 三哈希（带 mtime）+ 官网 version.txt/main.js/latest.json + 双仓 Release + 池统计；**哈希与 mtime 一并记录，凡与历史值不一致的旧值一律标注「中间构建作废」**（今天两次哈希错位均源于此）。
    - **（2026-12-11 21:5x 增强）脚本现含四段硬化检查**：`[清单校验]`（`dist\v<v>\SHA256SUMS.txt` 逐文件 sha256，任一 MISMATCH/MISSING 即证据不成立）、`[rebuilt 判定]`（dist 与 软件端 同名 exe 的 size+sha 对比，**size 相同但 sha 不同 → `REBUILT?` 并打印双方 mtime/sha**）、`[BASELINE(GitHub digest)]`（取 `api.github.com/.../releases/tags/v<v>` 附件 digest 为唯一裁决：`GitHub匹配` / `不匹配（勿作重传源）` / `不可达` / `无记录`，四行覆盖 exe/sig/latest.json/SHA256SUMS）、`[OTA 一致性]`（线上 `/versions/latest.json` vs 本地 `version`/`full.sha256`/`full.size`，不一致以线上为准；线上已推进到更高版本时对历史版本只提示不判 FAIL）。
    - **终局行 `EVIDENCE=OK` / `EVIDENCE=FAIL: <原因列表>`，exit 0/1——`EVIDENCE=FAIL` 即视为发布未完成，必须处置后才能收口**；自测分支 `-SelfTest`（临时目录构造 mismatch，验证 FAIL 分支与清理，不留残留）。
