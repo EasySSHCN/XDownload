@@ -31,7 +31,7 @@
     <div class="nav-inner">
       <a class="logo" href="index.html" aria-label="XDownload 首页">
         <img src="assets/img/icon.png" width="30" height="30" alt="" style="display:block;border-radius:7px;">
-        XDownload <span class="ver-badge" data-version>v1.4.17</span>
+        XDownload <span class="ver-badge" data-version>v1.4.18</span>
       </a>
       <button class="nav-toggle" aria-label="打开菜单" aria-expanded="false">
         <span></span><span></span><span></span>
@@ -61,12 +61,22 @@
   <section class="page-header">
     <div class="container">
       <h1>更新日志</h1>
-      <p class="section-desc">当前版本 <strong data-version>v1.4.17</strong>：Windows x64 绿色单文件（约 30.1 MB），其他平台规划中，发布节奏以本页与更新日志为准。构建方法见 <a href="contributing.html">参与贡献</a>。</p>
+      <p class="section-desc">当前版本 <strong data-version>v1.4.18</strong>：Windows x64 绿色单文件（约 30.1 MB），其他平台规划中，发布节奏以本页与更新日志为准。构建方法见 <a href="contributing.html">参与贡献</a>。</p>
     </div>
   </section>
 
 <section class="section">
     <div class="container">
+<div class="release">
+<h3>v1.4.18 <span class="date">2026-12-12</span></h3>
+<ul>
+<li><b>鸿蒙卡片改动态卡</b>：<code>form_config.json</code> 置 <code>isDynamic: true</code>（支持 <code>router</code> 点按直达拉起 App）、<code>updateDuration: 1</code>（1×30min 系统周期刷新；动态卡同走 <code>onUpdateForm</code> 回调）。</li>
+<li><b>App 侧实时推送</b>：引擎轮询 tick 内以 ≥5s 节流（<code>CARD_PUSH_MIN_MS=5000</code>）调 <code>SpeedCardAbility.pushToForms()</code> 逐卡 <code>updateForm</code>——速度变化 / 任务完成 / 进入空闲三类事件即时上卡，不再只等 30min 系统刷新。</li>
+<li><b>卡片点击直达任务页</b>：点按卡面 → <code>EntryAbility</code> 读到 <code>from=speed_card</code> → 直接打开任务页（CH-B 真机 hilog 取证：<code>card want from=speed_card → task page</code>，证据 <code>docs/f8-evidence/harmony/k2-hilog.txt</code>）。</li>
+<li><b>B 项（卡面连接态数据 / 角标刷新）未验证</b>：本次取证窗内网关 WebUI <code>https://api.xdownload.cn/ui/</code> 返回 <b>404</b>、引擎反代 <code>/gw/ui/</code> 返回 <b>502</b>（远端引擎进程未运行），卡面三项停在 <code>—</code> / <code>无法连接引擎</code> / <code>0.000000</code>，连接态数据与角标刷新未取证 → 挂 <code>R-20261212-003</code>（状态=待验证），本条不作通过结论。</li>
+</ul>
+<p class="muted">已知限制：卡面数据依赖「App→网关引擎」链路，网关引擎未运行时卡片只能停在「无法连接引擎」；系统周期刷新下限仍是 1×30min，实时性靠 App 侧 ≥5s 节流推送，App 不在前台时退回系统周期。</p>
+</div>
 <div class="release">
 <h3>v1.4.17 <span class="date">2026-12-12</span></h3>
 <ul>

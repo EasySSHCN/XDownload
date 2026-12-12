@@ -4071,7 +4071,7 @@ try { M = (function () {
     loadFolder();
   }
   function openSet(group) {
-    // v1.4.17 nit 5：进设置页即作废触觉缓存 → hapticOn() 重读壳端 getHaptic()
+    // 2026-12-11 nit 5：进设置页即作废触觉缓存 → hapticOn() 重读壳端 getHaptic()
     // （回读结果由 decoratePhoneRows 统一落到开关 aria-checked 上，这里不重复写，桌面浏览器无 XdShell 时保持默认开）
     hapticCache = null;
     hapticOn();
