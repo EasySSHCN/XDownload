@@ -1,5 +1,5 @@
 $ErrorActionPreference = 'Stop'
-$T = 'token:a1b2c3d4e5f60718293a4b5c6d7e8f90'
+$T = 'token:<REDACTED-ENGINE-TOKEN>'
 function Rpc($m, $p) {
     $o = @{ jsonrpc = '2.0'; id = 'x'; method = $m; params = $p } | ConvertTo-Json -Compress -Depth 8
     try { (Invoke-WebRequest -Uri 'http://127.0.0.1:16800/jsonrpc' -Method POST -Body $o -ContentType 'application/json' -TimeoutSec 8 -UseBasicParsing).Content }
