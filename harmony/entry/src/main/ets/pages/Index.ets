@@ -28,6 +28,8 @@ import {
 } from '../common/dlnotify';
 // MOBUI-F3-20261211：引擎进度数据源（整体速度 + 当前任务）
 import { EngineFinished, EngineSnapshot, EngineWatch, fmtSpeed } from '../common/enginewatch';
+// F8-CARD-PUSH-20261212：桌面卡片实时推送（App 侧主动 updateForm，见 pushCardOnTick）
+import SpeedCardAbility, { CardPayload } from '../form/SpeedCardAbility';
 const PREFS_NAME: string = 'xdownload_gateway';
 const KEY_URL: string = 'gateway_url';
 const KEY_TOKEN: string = 'rpc_token';
@@ -42,6 +44,12 @@ const HAPTIC_MS_CONFIRM: number = 12;   // pause / resume：轻确认
 const HAPTIC_MS_DELETE: number = 20;    // delete：略重
 const HAPTIC_MS_DONE: number = 25;      // done：最长，完成感
 const HAPTIC_MS_FALLBACK: number = 10;  // 未知 kind（含旧版 WebUI 传值）
+
+// F8-CARD-PUSH-20261212：桌面卡片推送节流门限（毫秒）
+/** 推送节流窗口：同一张卡 5s 内不重复 updateForm（引擎轮询一拍 5s，故每拍至多一帧） */
+const CARD_PUSH_MIN_MS: number = 5000;
+/** 空闲心跳：进入空闲后 30s 推一帧 status:'idle' 即可（无意义刷屏会白耗卡片进程唤醒） */
+const CARD_IDLE_HEARTBEAT_MS: number = 30000;
 
 /** F8-haptic：window.XdShell 注入语句——方法转发到 javaScriptProxy 对象 nxd（幂等，可重复注入）。
  *  独立注入而不注册第二个 javaScriptProxy：本 SDK 对象注册以单对象为准，复用 nxd 最稳。
@@ -84,6 +92,41 @@ interface NxdBridge {
   setHaptic: (enabled: boolean) => boolean;
 }
 
+/**
+ * F8-CARD-PUSH-20261212：EngineSnapshot → 卡片 payload。
+ *
+ * 与 form/SpeedCardAbility.ets `snapshotOf()` **同结构同语义**（speed/task/progress/status/active），
+ * 使"Ability 自己拉取"与"App 主动推送"两条链路写进卡片的字段完全一致，卡片页无需分支：
+ *   · 无活动任务 → status=idle + speed 零值 + task 空 + progress 0；
+ *   · 有活动任务 → status=ok，speed=fmtSpeed(整体速度)，progress=首任务百分比（总长未知时 0），
+ *     task="名称 N%"（名称空则只留 "N%"），多任务追加 "  +其余数"（与 snapshotOf 逐字一致）。
+ */
+function cardPayloadOf(snap: EngineSnapshot): CardPayload {
+  const p: CardPayload = new CardPayload();
+  p.active = snap.active > 0 ? snap.active : 0;
+  if (p.active === 0) {
+    p.status = 'idle';
+    p.speed = fmtSpeed(0);
+    p.task = '';
+    p.progress = 0;
+    return p;
+  }
+  p.status = 'ok';
+  p.speed = fmtSpeed(snap.speed);
+  const pct: number = snap.pct >= 0 ? Math.min(100, snap.pct) : 0;
+  p.progress = pct;
+  const name: string = snap.name ?? '';
+  if (name.length > 0) {
+    p.task = snap.pct >= 0 ? `${name} ${pct}%` : name;
+  } else {
+    p.task = snap.pct >= 0 ? `${pct}%` : '';
+  }
+  if (p.active > 1) {
+    p.task = p.task + '  +' + String(p.active - 1);
+  }
+  return p;
+}
+
 // ─── 全屏网关 Web 容器 ────────────────────────────────────────────
 @Component
 struct GatewayWebView {
@@ -102,6 +145,17 @@ struct GatewayWebView {
   @StorageProp('xd_share_pulse') @Watch('onSharePulse') sharePulse: number = 0;
   // F8-CARD-20261212：桌面卡片点按脉冲（EntryAbility.handleOpenTaskWant 写入 → 回到任务页）
   @StorageProp('xd_open_task_pulse') @Watch('onOpenTaskPulse') openTaskPulse: number = 0;
+  // F8-CARD-PUSH-20261212：卡片推送状态机（节流时间戳 + 上拍活动数 + 内容签名）
+  /** App 侧 updateForm 用的 Context（aboutToAppear 取 host context 缓存） */
+  private cardCtx?: common.UIAbilityContext;
+  /** 上次推送时刻（ms；0 = 从未推过，用于首帧 / 空闲心跳判定） */
+  private cardPushAt: number = 0;
+  /** 上拍活动任务数（用于"下载完成"边沿：N>0 → 0） */
+  private cardActivePrev: number = 0;
+  /** 上拍已推送内容签名（速度+任务+进度+状态+活动数；用于"速度变化"判定，只在实际推送后更新） */
+  private cardSigPrev: string = '';
+  /** 在途闸：上一帧 updateForm 未回则本拍跳过，避免卡片进程被叠加唤醒 */
+  private cardPushing: boolean = false;
   // MOBUI-BACK-20261211（§5）：系统返回请求脉冲（Index.onBackPress 递增 → 本组件执行返回栈）
   @StorageProp('xd_back_req') @Watch('onBackRequest') backReq: number = 0;
   // 已写入 WebUI 并刷新生效的主题值（防 onPageEnd→refresh→onPageEnd 死循环）
@@ -118,6 +172,8 @@ struct GatewayWebView {
   /** MOBUI-F1/F3-20261211：进入 Web 态——通知授权与点击 agent、网络计费监听、引擎进度轮询 */
   aboutToAppear(): void {
     const ctx = this.getUIContext().getHostContext() as common.UIAbilityContext;
+    // F8-CARD-PUSH-20261212：缓存 Context 供卡片推送使用（preferences 读 formId 列表 + formProvider）
+    this.cardCtx = ctx;
     // 通知授权（首次）+ 点击通知拉起 UIAbility 的 WantAgent
     requestNotifyPermission(ctx);
     primeClickAgent(ctx);
@@ -191,6 +247,67 @@ struct GatewayWebView {
     } catch (e) {
       hilog.warn(0, TAG, 'engine notify failed: %{public}s', (e as Error).message);
     }
+    // F8-CARD-PUSH-20261212：同一拍把快照推给桌面卡片（自带节流/边沿判定，失败不影响通知）
+    this.pushCardOnTick(snap);
+  }
+
+  /**
+   * F8-CARD-PUSH-20261212：桌面卡片实时推送 —— 在引擎轮询每一拍（common/enginewatch.ets
+   * POLL_MS=5000 的 tick 回调）里判定"该不该推"，推则调 SpeedCardAbility.pushToForms()。
+   *
+   * 为什么要有这条链路：卡片提供方只有 ①onAddForm ②onUpdateForm(系统 30min) ③onFormEvent(手点)
+   * 三个时机，App 运行中速度变化根本推不到卡面 → 卡面停在初值。故由 App 侧主动 updateForm。
+   *
+   * 三时机（用时间戳 + 上拍计数 + 内容签名实现，全部单拍内判定，无额外定时器）：
+   *   ① 速度变化：存在活动任务 **且** 内容签名(状态|速度|任务|进度|活动数) 与上拍不同 → 推；
+   *      受 CARD_PUSH_MIN_MS=5s 节流（窗口内改变化只记不推，签名不更新 → 下一拍补推，不丢变化）。
+   *   ② 下载完成：活动数 cardActivePrev>0 → 本拍 0 的**边沿** → 必推一帧 idle，**不受节流限制**
+   *      （语义跳变，宁多一帧也不让卡面停在"下载中 N%"）。推完 cardPushAt 随之刷新，
+   *      于是下一次空闲心跳自然顺延 30s。
+   *   ③ 空闲心跳：无活动任务且（从未推过 或 距上次推送 ≥30s）→ 推一帧 idle；
+   *      窗口内重复的空闲拍**一律不推**（避免每 5s 白唤醒卡片进程）。
+   *
+   * 闸：cardPushing（在途未回不叠拍）、cardCtx 未就绪不推（aboutToAppear 之前不会进来，双保险）。
+   * 失败：pushToForms 内部逐卡 warn 不抛；这里的 .catch 只兜"读列表/构造异常"。
+   */
+  private pushCardOnTick(snap: EngineSnapshot): void {
+    const ctx: common.UIAbilityContext | undefined = this.cardCtx;
+    // Context 未就绪（页面还没起来）→ 什么都不推；**不更新上拍计数**，等真正能推的那拍再判边沿。
+    // 在途闸命中同理：保持 cardActivePrev 不变，「完成边沿」留给闸放开后的下一拍，不被吞掉。
+    if (ctx === undefined || this.cardPushing) {
+      return;
+    }
+    const now: number = Date.now();
+    const payload: CardPayload = cardPayloadOf(snap);
+    const sig: string = `${payload.status}|${payload.speed}|${payload.task}|${payload.progress}|${payload.active}`;
+    const wasActive: boolean = this.cardActivePrev > 0;
+    const isActive: boolean = payload.active > 0;
+    const sincePush: number = this.cardPushAt === 0 ? Number.MAX_SAFE_INTEGER : now - this.cardPushAt;
+    let reason: string = '';
+    if (wasActive && !isActive) {
+      reason = 'finish';            // ② 完成边沿（优先判定，独立于节流）
+    } else if (isActive && sig !== this.cardSigPrev) {
+      if (sincePush >= CARD_PUSH_MIN_MS) {
+        reason = 'speed';           // ① 速度/进度变化
+      }
+    } else if (!isActive && sincePush >= CARD_IDLE_HEARTBEAT_MS) {
+      reason = 'idle';              // ③ 空闲心跳（含首帧：cardPushAt=0 时 sincePush 取极大值）
+    }
+    this.cardActivePrev = snap.active;
+    if (reason.length === 0) {
+      return;
+    }
+    this.cardPushAt = now;
+    this.cardSigPrev = sig;         // 只有真正推送才更新签名：被节流挡掉的变化留给下一拍
+    this.cardPushing = true;
+    SpeedCardAbility.pushToForms(ctx, payload).then((ok: number) => {
+      this.cardPushing = false;
+      hilog.info(0, TAG, 'card push %{public}s ok=%{public}d active=%{public}d speed=%{public}s',
+        reason, ok, payload.active, payload.speed);
+    }).catch((e: Error) => {
+      this.cardPushing = false;
+      hilog.warn(0, TAG, 'card push %{public}s failed: %{public}s', reason, e.message);
+    });
   }
 
   /** MOBUI-20261210：系统深浅色变化 → localStorage['xd-theme'] + refresh（WebUI 预解析） */

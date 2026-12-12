@@ -20,10 +20,21 @@
  *   ② onUpdateForm：系统按 form_config.updateDuration 周期（1×30min=30min，动态卡同为系统回调）拉取后 updateForm；
  *   ③ onFormEvent：卡片内「状态角标」发 message 事件 method=refresh → 立即刷新（手动兜底）；
  *   ④ 引擎不可达/解析异常 → status=off（卡片显示"引擎未连接"），且不覆盖上次成功快照。
+ *
+ * F8-CARD-PUSH-20261212（App 侧主动推送，解决"卡面停在初值"）：
+ *   上面 ①②③ 全部由**卡片进程**驱动：①只在添加瞬间、②系统最长 30min 一次、③要用户手点。
+ *   App 常驻 Web 态时速度变化因此推不下去 → 卡面停在初值。故新增第四条链路：
+ *   **App 侧**（pages/Index.ets 的引擎轮询 tick）把 formId 列表读出来，主动 updateForm。
+ *   - formId 列表是本 Ability 在 ①/onRemoveForm 时写入 preferences 'xdownload_card_ids'（JSON 数组）；
+ *   - App 侧只读该列表，走静态方法 pushToForms(context, payload) 逐卡 updateForm；
+ *   - 推送节流/三时机（速度变化 / 完成边沿 / 空闲 30s 心跳）由调用方 pages/Index.ets 判定，
+ *     本文件只负责"把 payload 送到每张卡"，失败仅 hilog.warn（卡片缺失/被移除不打扰下载）。
+ *   跨进程说明：FormExtensionAbility 与 UIAbility 通常不在同一进程，ArkData preferences 各自有内存缓存；
+ *   列表在添加/移除时 flush 落盘，App 侧首次取用即从盘上读到（本改动不写回列表，避免两进程互覆）。
  */
 
 import { FormExtensionAbility, formBindingData, formProvider } from '@kit.FormKit';
-import { Want } from '@kit.AbilityKit';
+import { Want, common } from '@kit.AbilityKit';
 import { preferences } from '@kit.ArkData';
 import { http } from '@kit.NetworkKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
@@ -38,6 +49,10 @@ const KEY_TOKEN: string = 'rpc_token';
 /** 卡片自身快照（成功快照 only，用于 onAddForm 首帧秒显，避免白卡闪烁） */
 const PREFS_CARD: string = 'xdownload_card';
 const KEY_LAST: string = 'last_payload';
+/** F8-CARD-PUSH-20261212：已添加卡片 formId 列表（JSON 数组，App 侧只读遍历推送） */
+const KEY_CARD_IDS: string = 'xdownload_card_ids';
+/** 列表上限：系统异常未回调 onRemoveForm 时丢最旧条目，避免无限增长（桌面 2x2 卡正常 1~3 张） */
+const MAX_FORM_IDS: number = 16;
 /** 引擎默认 RPC 端口（android-shell/README.md:60，enginewatch 亦以网关基址 :16800 为准） */
 const ENGINE_PORT: string = '16800';
 const LOCAL_BASE: string = 'http://127.0.0.1:' + ENGINE_PORT + '/';
@@ -101,8 +116,12 @@ interface CardLast {
 /**
  * 卡片数据。字段名 = 卡片页 `@LocalStorageProp` 键名（见 pages/SpeedCard.ets），
  * 契约来自方案 F8：{ speed, task, progress, status }，另加 active（活动任务数，>1 时任务行带 +N）。
+ *
+ * F8-CARD-PUSH-20261212：**对外导出** —— App 侧 pages/Index.ets 构造同一形状后交
+ * `SpeedCardAbility.pushToForms()` 推给每张卡；字段语义与 snapshotOf() 完全一致，
+ * 保证"Ability 拉取"与"App 推送"两路写进卡片的 payload 同构（不会出现两套渲染分支）。
  */
-class CardPayload {
+export class CardPayload {
   speed: string = '0 B/s';
   task: string = '';
   progress: number = 0;
@@ -239,10 +258,12 @@ function snapshotOf(tasks: Array<AriaTask>): CardPayload {
 
 /** 桌面卡片提供方（module.json5 extensionAbilities: SpeedCardAbility, type=form） */
 export default class SpeedCardAbility extends FormExtensionAbility {
-  /** 卡片创建：先回上次成功快照（秒显），再异步刷新一次 */
+  /** 卡片创建：登记 formId（供 App 侧推送）→ 回上次成功快照（秒显）→ 异步刷新一次 */
   onAddForm(want: Want): formBindingData.FormBindingData {
     const formId: string = this.formIdOf(want);
     const cached: CardPayload = this.loadLast();
+    // F8-CARD-PUSH-20261212：先登记再刷新——App 侧下一次 tick 就能推给这张新卡
+    this.addFormId(formId);
     hilog.info(0, TAG, 'onAddForm %{public}s cached=%{public}s', formId, cached.status);
     if (formId.length > 0) {
       this.refresh(formId).catch((e: Error) => {
@@ -270,9 +291,115 @@ export default class SpeedCardAbility extends FormExtensionAbility {
     }
   }
 
-  /** 卡片移除：无持久资源需释放（快照保留，下次添加仍秒显） */
+  /** 卡片移除：从推送列表摘除（快照保留，下次添加仍秒显） */
   onRemoveForm(formId: string): void {
+    this.removeFormId(formId);
     hilog.info(0, TAG, 'onRemoveForm %{public}s', formId);
+  }
+
+  // ─── F8-CARD-PUSH-20261212：formId 列表持久化 + App 侧主动推送 ─────────────────
+
+  /** 读已添加 formId 列表（preferences 'xdownload_card_ids'，JSON 数组；坏数据一律当空表） */
+  static loadFormIds(context: common.Context): Array<string> {
+    const out: Array<string> = [];
+    try {
+      const prefs: preferences.Preferences = preferences.getPreferencesSync(context, { name: PREFS_CARD });
+      const raw: string = prefs.getSync(KEY_CARD_IDS, '') as string;
+      if (raw.length === 0) {
+        return out;
+      }
+      const arr: Array<string> = JSON.parse(raw) as Array<string>;
+      if (!Array.isArray(arr)) {
+        return out;
+      }
+      for (let i = 0; i < arr.length; i++) {
+        const id: string = String(arr[i] ?? '');
+        if (id.length > 0 && out.indexOf(id) < 0) {
+          out.push(id);
+        }
+      }
+    } catch (e) {
+      hilog.warn(0, TAG, 'load card ids failed: %{public}s', (e as Error).message);
+    }
+    return out;
+  }
+
+  /** 写回 formId 列表（flush 落盘，供 App 进程读取） */
+  static saveFormIds(context: common.Context, ids: Array<string>): void {
+    try {
+      const prefs: preferences.Preferences = preferences.getPreferencesSync(context, { name: PREFS_CARD });
+      prefs.putSync(KEY_CARD_IDS, JSON.stringify(ids));
+      prefs.flush();
+    } catch (e) {
+      hilog.warn(0, TAG, 'save card ids failed: %{public}s', (e as Error).message);
+    }
+  }
+
+  /**
+   * App 侧主动推送：遍历已添加 formId 逐个 updateForm。
+   *
+   * 调用方：pages/Index.ets 的引擎轮询 tick（节流 ≥5s，见那边三时机注释）。
+   * 失败语义：单卡失败（已被移除/系统拒绝/卡片进程未就绪）**只 hilog.warn 不抛**——
+   *   下载不能因为桌面卡片而受影响；返回成功张数供调用方记日志。
+   * 不写 last_payload：该快照由卡片进程自己维护，两进程同时写会互相覆盖（见文件头跨进程说明）。
+   */
+  static async pushToForms(context: common.Context, payload: CardPayload): Promise<number> {
+    const ids: Array<string> = SpeedCardAbility.loadFormIds(context);
+    let ok: number = 0;
+    for (let i = 0; i < ids.length; i++) {
+      const formId: string = ids[i];
+      try {
+        await formProvider.updateForm(formId, formBindingData.createFormBindingData(payload));
+        ok++;
+      } catch (e) {
+        hilog.warn(0, TAG, 'push form %{public}s failed: %{public}s', formId, (e as Error).message);
+      }
+    }
+    if (ids.length > 0) {
+      hilog.info(0, TAG, 'pushToForms %{public}d/%{public}d status=%{public}s active=%{public}d',
+        ok, ids.length, payload.status, payload.active);
+    }
+    return ok;
+  }
+
+  /** 登记 formId（onAddForm；已存在则跳过，超出上限丢最旧） */
+  private addFormId(formId: string): void {
+    if (formId.length === 0) {
+      return;
+    }
+    try {
+      const ids: Array<string> = SpeedCardAbility.loadFormIds(this.context);
+      if (ids.indexOf(formId) >= 0) {
+        return;
+      }
+      ids.push(formId);
+      while (ids.length > MAX_FORM_IDS) {
+        ids.shift();
+      }
+      SpeedCardAbility.saveFormIds(this.context, ids);
+      hilog.info(0, TAG, 'card id added %{public}s total=%{public}d', formId, ids.length);
+    } catch (e) {
+      hilog.warn(0, TAG, 'add card id failed: %{public}s', (e as Error).message);
+    }
+  }
+
+  /** 摘除 formId（onRemoveForm） */
+  private removeFormId(formId: string): void {
+    if (formId.length === 0) {
+      return;
+    }
+    try {
+      const ids: Array<string> = SpeedCardAbility.loadFormIds(this.context);
+      const at: number = ids.indexOf(formId);
+      if (at < 0) {
+        return;
+      }
+      ids.splice(at, 1);
+      SpeedCardAbility.saveFormIds(this.context, ids);
+      hilog.info(0, TAG, 'card id removed %{public}s total=%{public}d', formId, ids.length);
+    } catch (e) {
+      hilog.warn(0, TAG, 'remove card id failed: %{public}s', (e as Error).message);
+    }
   }
 
   /** 拉一次 RPC 并 updateForm；失败 → status=off（不覆盖上次成功快照） */
