@@ -4,6 +4,8 @@ Windows 单 exe 多协议下载器（HTTP/HTTPS/FTP 动态分段 + 断点续传 
 
 设计文档见 `docs/XDownload设计方案v2.md` 与 `docs/XDownload软件开发手册.md`。
 
+- **RPC token 与 portable**：portable 版（`XDownload-<ver>-portable.exe`）的 token 存在 `dist\v<ver>\config\rpc.token`，与 `%APPDATA%\XDownload\rpc.token` **不是同一份**；用脚本/自动化调 `aria2.*` 前请确认读的是哪一份（必要时查启动日志的 `token-source` 行），否则会出现 `getGlobalStat` 能通、`addUri` 报 `-32600 unauthorized` 的现象。
+
 ## 快速开始
 ```
 xdownload.exe                     # GUI 模式（托盘 + WebUI 自动打开）
