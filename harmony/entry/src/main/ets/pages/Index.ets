@@ -330,6 +330,12 @@ struct GatewayWebView {
 
   /** 真正 updateForm 的一步（含在途闸复位与日志；失败只 warn，不影响下载） */
   private sendCardFrame(ctx: common.UIAbilityContext, reason: string, out: CardPayload): void {
+    // R-20261212-005（复审 NIT）：done 帧单独留一条可 grep 的日志——真机复验判据
+    // `hilog | grep "card push finish status=done"`，带上 lastDone 任务名便于与 tellStopped 对账。
+    if (out.status === CARD_STATUS_DONE) {
+      hilog.info(0, TAG, 'card push finish status=done active=%{public}d lastDone=%{public}s',
+        out.active, out.lastDoneName);
+    }
     SpeedCardAbility.pushToForms(ctx, out).then((ok: number) => {
       this.cardPushing = false;
       hilog.info(0, TAG, 'card push %{public}s ok=%{public}d status=%{public}s active=%{public}d speed=%{public}s',

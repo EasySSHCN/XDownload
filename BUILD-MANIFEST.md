@@ -13,24 +13,48 @@
 
 | # | 产物 | sha256 | size (B) | mtime | 源提交 | 构建脚本 |
 |---|---|---|---|---|---|---|
-| 1 | `android-shell/app/src/main/jniLibs/arm64-v8a/libxdengine.so` | `1336fbe2504570c4e6decc2f5da1a4f7189f0e058cde56d5c4ca2d926f849e38` | `33,816,872` | `2026-12-12 09:04:49` | `76f36bb`（v1.4.18 bump；Go 引擎源码未改，差异仅版本串与缓存戳；+ 缓存戳固定 `1.4.18.20261212085721`） | `android-shell/build-engine.ps1` |
+| 1 | `android-shell/app/src/main/jniLibs/arm64-v8a/libxdengine.so` | `1b4a7fdd3f9d590eb00a2e1f890efe933af2a7a803654d0a062a5e0a92d8544b` | `33,816,872` | `2026-12-12 20:41:56` | `2f3ac3e`（v1.4.19 bump；Go 引擎源码未改，差异仅版本串与缓存戳；+ 缓存戳固定 `1.4.19.20261212203517`） | `android-shell/build-engine.ps1` |
 
 **历史值/中间构建（已作废，仅存档，不用于任何发布）**：
-1. `sha256=df665a0bcb3dfe123a95b3c5458ba36547e1c5cbb829b086f9214e07fb35ce20` / `size=33816872` / `mtime=2026-12-12 06:18:32` / `源提交=3ce8d2d` / `缓存戳=1.4.17.20261212060346` —— **作废原因：v1.4.18 重建取代**（版本串 1.4.17→1.4.18、dist 缓存戳换为 `1.4.18.20261212085721`，**size 相同、sha 已变**）。
-2. `sha256=150508499dbee072c96fe21a06812964afc6b59eb2ad7b053efa47cc08956b20` / `size=33816872` / `mtime=2026-12-12 05:33:21` / `源提交=7e52dd2 + 复审 nit 工作树` / `缓存戳=1.4.17.20261212051948` —— **作废原因：v1.4.17 第三方审核整改（卡片 `params.from` 消费）后自最终源码提交 C 重建取代**（同 size、不同 sha：内嵌 dist 的 `?v=` 戳从 `…051948` 换为 `…060346`，字节随之变化）。
-3. `sha256=2f59e16ec5486d316fd3393849c0df474ff907e4ba752de1f9113c01b3c01659` / `size=33816872` / `mtime=2026-12-12 05:21:20` / `源提交=7e52dd2 + nit 工作树（首次）` / `缓存戳=1.4.17.20261212051948` —— **作废原因：同一轮内收敛重复赋值后重建取代**（`openSet()` 里那行 `aria-checked` 与 `decoratePhoneRows` 重复，删掉后 app.js 字节变化；**size 相同、sha 已变**）。
-4. `sha256=f733bf451e87c68bbd86694b7cb3e92cbe3370c1c9868c982463e01729ed3556` / `size=33816872` / `mtime=2026-12-12 04:58:29` / `源提交=87c86d7` / `缓存戳=1.4.17.20261212045354` —— **作废原因：v1.4.17 复审 nit 修订后重建取代**（WebUI 设置页触觉缓存重读 + 鸿蒙注入重试/module 透传改动进入 `internal/webui/dist`，缓存戳升至 `1.4.17.20261212051948`；**size 相同、sha 已变**）。
-5. `sha256=bed398a8f50cb156f53471b8442b406379b5b299c0eca0a3c269fd07837c930d` / `size=33816872` / `mtime=2026-12-12 02:35:48` / `源提交=6b42f0e` / `缓存戳=1.4.16.20261212023021` —— **作废原因：v1.4.17 重建取代**（该次为 v1.4.16 版本串引擎，不含鸿蒙触觉桥与小组件 2 拍确认的 WebUI/壳端改动，指纹不再代表当前入库 so）。
-6. `sha256=b466a247333567b34f729f1b49f6169594bcb41a544598901d65ee67c650b0ff` / `size=33816872` / `mtime=2026-12-12 02:16:36` / `源提交=f31bd5e` / `缓存戳=1.4.15.20261212011919` —— **作废原因：v1.4.16 重建取代**（该次为 v1.4.15 版本串下的 M4 引擎，不含 v1.4.16 的 web/dist 与版本串）。
-7. `sha256=74ae001399375354934e8186e778c40115295086767346803b497dc94f22978a` / `size=33816872` / `mtime=2026-12-11 23:55:52` / `源提交=ea1707e` / `缓存戳=1.4.15.20261211235532` —— **作废原因：v1.4.15 发布构建**（v1.4.16 重建后字节已变）。
-8. `sha256=b9dd7d340a5aedd90b55a3d71859a1505e0b2516bbfb49947f80b5201f64d39d` / `size=33816872` / `mtime=2026-12-12 01:33:44` / `源提交=c0603a6 工作树（未提交）` —— **作废原因：M4 主体实施时的中间构建**（未发布、未入库）。
-9. `sha256=69557a58edff6f8f1f85bd8209816b159f2c33218b7279dcc4839230a2a1a6da` / `size=33816872` / `mtime=2026-12-11 23:49:23` / `源提交=ee00093` / `缓存戳=1.4.14.20261211234147` —— 旧版 v1.4.14 引擎，作废。
+1. `sha256=1336fbe2504570c4e6decc2f5da1a4f7189f0e058cde56d5c4ca2d926f849e38` / `size=33816872` / `mtime=2026-12-12 09:04:49` / `源提交=76f36bb` / `缓存戳=1.4.18.20261212085721` —— **作废原因：v1.4.19 重建取代**（版本串 1.4.18→1.4.19、dist 缓存戳换为 `1.4.19.20261212203517`，**size 相同、sha 已变**）。
+2. `sha256=df665a0bcb3dfe123a95b3c5458ba36547e1c5cbb829b086f9214e07fb35ce20` / `size=33816872` / `mtime=2026-12-12 06:18:32` / `源提交=3ce8d2d` / `缓存戳=1.4.17.20261212060346` —— **作废原因：v1.4.18 重建取代**（版本串 1.4.17→1.4.18、dist 缓存戳换为 `1.4.18.20261212085721`，**size 相同、sha 已变**）。
+3. `sha256=150508499dbee072c96fe21a06812964afc6b59eb2ad7b053efa47cc08956b20` / `size=33816872` / `mtime=2026-12-12 05:33:21` / `源提交=7e52dd2 + 复审 nit 工作树` / `缓存戳=1.4.17.20261212051948` —— **作废原因：v1.4.17 第三方审核整改（卡片 `params.from` 消费）后自最终源码提交 C 重建取代**（同 size、不同 sha：内嵌 dist 的 `?v=` 戳从 `…051948` 换为 `…060346`，字节随之变化）。
+4. `sha256=2f59e16ec5486d316fd3393849c0df474ff907e4ba752de1f9113c01b3c01659` / `size=33816872` / `mtime=2026-12-12 05:21:20` / `源提交=7e52dd2 + nit 工作树（首次）` / `缓存戳=1.4.17.20261212051948` —— **作废原因：同一轮内收敛重复赋值后重建取代**（`openSet()` 里那行 `aria-checked` 与 `decoratePhoneRows` 重复，删掉后 app.js 字节变化；**size 相同、sha 已变**）。
+5. `sha256=f733bf451e87c68bbd86694b7cb3e92cbe3370c1c9868c982463e01729ed3556` / `size=33816872` / `mtime=2026-12-12 04:58:29` / `源提交=87c86d7` / `缓存戳=1.4.17.20261212045354` —— **作废原因：v1.4.17 复审 nit 修订后重建取代**（WebUI 设置页触觉缓存重读 + 鸿蒙注入重试/module 透传改动进入 `internal/webui/dist`，缓存戳升至 `1.4.17.20261212051948`；**size 相同、sha 已变**）。
+6. `sha256=bed398a8f50cb156f53471b8442b406379b5b299c0eca0a3c269fd07837c930d` / `size=33816872` / `mtime=2026-12-12 02:35:48` / `源提交=6b42f0e` / `缓存戳=1.4.16.20261212023021` —— **作废原因：v1.4.17 重建取代**（该次为 v1.4.16 版本串引擎，不含鸿蒙触觉桥与小组件 2 拍确认的 WebUI/壳端改动，指纹不再代表当前入库 so）。
+7. `sha256=b466a247333567b34f729f1b49f6169594bcb41a544598901d65ee67c650b0ff` / `size=33816872` / `mtime=2026-12-12 02:16:36` / `源提交=f31bd5e` / `缓存戳=1.4.15.20261212011919` —— **作废原因：v1.4.16 重建取代**（该次为 v1.4.15 版本串下的 M4 引擎，不含 v1.4.16 的 web/dist 与版本串）。
+8. `sha256=74ae001399375354934e8186e778c40115295086767346803b497dc94f22978a` / `size=33816872` / `mtime=2026-12-11 23:55:52` / `源提交=ea1707e` / `缓存戳=1.4.15.20261211235532` —— **作废原因：v1.4.15 发布构建**（v1.4.16 重建后字节已变）。
+9. `sha256=b9dd7d340a5aedd90b55a3d71859a1505e0b2516bbfb49947f80b5201f64d39d` / `size=33816872` / `mtime=2026-12-12 01:33:44` / `源提交=c0603a6 工作树（未提交）` —— **作废原因：M4 主体实施时的中间构建**（未发布、未入库）。
+10. `sha256=69557a58edff6f8f1f85bd8209816b159f2c33218b7279dcc4839230a2a1a6da` / `size=33816872` / `mtime=2026-12-11 23:49:23` / `源提交=ee00093` / `缓存戳=1.4.14.20261211234147` —— 旧版 v1.4.14 引擎，作废。
 
-> 上列十条（现行 + 9 条历史）**size 全为 33816872**、sha256 各不相同 → 正是「同尺寸可不同字节」的实例，**禁止凭 size/mtime 反推正本**，只认 sha256 + 构建来源。
+> 上列十一条（现行 + 10 条历史）**size 全为 33816872**、sha256 各不相同 → 正是「同尺寸可不同字节」的实例，**禁止凭 size/mtime 反推正本**，只认 sha256 + 构建来源。
 
-### 1.1 本轮（v1.4.18 鸿蒙动态卡 + 实时推送）构建产物指纹——**未入库**，仅随发布/归档使用
+### 1.1 本轮（v1.4.19 卡片完成态收尾 + done 帧日志留痕）构建产物指纹——**APK/HAP 未入库**（`build/` 忽略），so 已入库
 
-> 本轮源码提交 **C = `76f36bb`**（`chore(release): bump v1.4.18`：app/官网/双端版本串 + 双 dist 缓存戳固定。**Go 引擎源码与 ArkTS 业务逻辑在本版未改**——差异全部来自版本串与内嵌 dist 缓存戳）。
+> 本轮源码提交 **C = `2f3ac3e`**（`chore(release): bump v1.4.19`：app/官网/双端版本串 + 双 dist 缓存戳 `1.4.19.20261212203517`）。
+> HAP 另含未进 bump 提交的一处复审 NIT 代码改动（工作树，随本清单的构建提交入库）：`harmony/entry/src/main/ets/pages/Index.ets` 的 `sendCardFrame` 在 done 分支加 `hilog.info(0,TAG,'card push finish status=done active=%{public}d lastDone=%{public}s', …)`，供真机 `grep "card push finish status=done"` 复验。
+> 构建提交 = `chore(build): v1.4.19 重建与出生证明`；`exe`/`.sig`/`latest.json`/`SHA256SUMS.txt` 四行待发布流水线（`release.ps1`）回填，本轮**未发布**。
+
+| 产物 | sha256 | size (B) | mtime | 构建命令 |
+|---|---|---|---|---|
+| `android-shell/app/src/main/jniLibs/arm64-v8a/libxdengine.so` | `1b4a7fdd3f9d590eb00a2e1f890efe933af2a7a803654d0a062a5e0a92d8544b` | `33,816,872` | `2026-12-12 20:41:56` | `cd android-shell; .\build-engine.ps1`（输出 `SO-STAMP=OK ver=1.4.19`；耗时 232 s；tauri 1.4.19 / webui 戳 1.4.19 / so 内嵌戳 1.4.19） |
+| `android-shell/app/build/outputs/apk/debug/app-debug.apk` | `1207784a41da4f26c8df06ac263a3b3a40e5aa7e76e15d1ce00866e0ce252b07` | `15,928,170` | `2026-12-12 20:54:02` | `cd android-shell; .\gradlew.bat :app:clean :app:testDebugUnitTest :app:assembleDebug --console=plain`（BUILD SUCCESSFUL in 10m18s，46 tasks） |
+| `harmony/entry/build/default/outputs/default/entry-default-signed.hap` | `19f74b4c4099b555bb15219d8713c2c43b2cc601352d974f2bd078c764753df4` | `402,817` | `2026-12-12 20:59:19` | `cd harmony; hvigorw assembleHap --mode module -p product=default -p buildMode=debug --no-daemon`（BUILD SUCCESSFUL in 3m42s，exit=0，33 tasks） |
+| `web/dist/index.html` = `internal/webui/dist/index.html`（so 的**输入指纹**，两份逐字节一致） | `fc11964b397e441d5780603315039e13078039d9945bd6c7b2b8e81be0dfd541` | `34,312` | `2026-12-12 20:36:10` | bump 提交 `2f3ac3e`；`?v=1.4.19.20261212203517` 两处（app.css / app.js）逐字一致 |
+
+- **APK 元数据**：`versionCode=1041900` / `versionName=1.4.19` / `applicationId=cn.xdownload.mobile`（`aapt2 dump badging` 实测）。
+- **P04 校验（APK 内 so vs 入库 so）**：解包 `lib/arm64-v8a/libxdengine.so` → `sha256=1b4a7fdd…544b` / `size=33816872`，与仓库入库 so **逐字节一致** → **P04=OK**。
+- **单测**：`:app:testDebugUnitTest` **26/0**（tests=26 failures=0 errors=0 skipped=0，聚合自 3 个 `build/test-results/testDebugUnitTest/*.xml`）。
+- **HAP 内证（2026-12-12 20:59 解包实测）**：`module.json` → `app.versionCode=1041900` / `app.versionName=1.4.19` / `module=entry` / `requestPermissions=3`（INTERNET / GET_NETWORK_INFO / VIBRATE）；`ets/widgets.abc` 含 `statusDone`×1、`card-status-`×1；`ets/modules.abc` 含 `statusDone`×1、`tellStopped`×2、`lastDone`×9、`card push finish status=done`×1（本轮新加日志）；`resources/base/profile/form_config.json` → `isDynamic:true` / `updateDuration:1` / `updateEnabled:true` / `scheduledUpdateTime:"00:30"`。
+- **打包必须带 `:app:clean`**（留档）：so 换新后增量打包曾产出 ~28 MB 脏 APK（zip 孤儿 local header）；本轮带 `:app:clean`，体量 15.93 MB 正常。
+- `hvigorw` 本轮 exit=0（既有 `sign-config.json5` 同名 `default` 告警仍在，`sign-config.json5` 优先，不影响产物）。
+- **同 size 不同字节（本轮实例）**：so `1336fbe2…9e38`（v1.4.18 戳 …085721）→ `1b4a7fdd…544b`（v1.4.19 戳 …203517），**size 同为 33,816,872**；HAP `2e63ceda…3fa1`（403,044）→ `19f74b4c…3df4`（402,817）——版本串 + done 日志改动共同体现。
+- APK 历史值（**已作废，仅存档**）：`sha256=31ca18d34e1b841578cbe005b30d54c71717e279808731c1cc97158907e381e1` / `size=15,928,174` / `mtime=2026-12-12 09:07:20` —— 作废原因：v1.4.19 重建取代（换新 so + 版本串 1.4.19）。
+- HAP 历史值（**已作废，仅存档**）：`sha256=2e63cedaead8939ea45c97a939aa4b5b5de233ffdd05859b62fadc96a4da3fa1` / `size=403,044` / `mtime=2026-12-12 20:31:02` —— 作废原因：bump 后重打（版本串 1.4.19 + done 帧日志）。
+
+### 1.2 上一轮（v1.4.18 鸿蒙动态卡 + 实时推送）构建产物指纹——已发布，存档
+
+> 上一轮源码提交 **C = `76f36bb`**（`chore(release): bump v1.4.18`：app/官网/双端版本串 + 双 dist 缓存戳固定。**Go 引擎源码与 ArkTS 业务逻辑在该版未改**——差异全部来自版本串与内嵌 dist 缓存戳）。
 > 本清单的**构建提交** = `chore(build): v1.4.18 重建与出生证明`（so/APK/HAP 三件本轮填实；exe/`.sig`/`latest.json`/`SHA256SUMS.txt` 四行由紧随其后的发布提交回填）。
 > 约定：`dist\v1.4.18` 由 `scripts\release.ps1` 2/9 **真实构建**（未用 `-SkipBuild`），与 APK/HAP 同一源码提交。
 
@@ -71,20 +95,20 @@
 
 ```text
 path    = android-shell/app/src/main/jniLibs/arm64-v8a/libxdengine.so
-sha256  = 1336fbe2504570c4e6decc2f5da1a4f7189f0e058cde56d5c4ca2d926f849e38
+sha256  = 1b4a7fdd3f9d590eb00a2e1f890efe933af2a7a803654d0a062a5e0a92d8544b
 size    = 33816872 B  (32.25 MiB)
-mtime   = 2026-12-12 09:04:49
-source  = 76f36bb（v1.4.18 bump：版本串 1.4.18 + 双 dist 缓存戳 1.4.18.20261212085721；Go 引擎源码未改），
-          内嵌 WebUI 缓存戳固定 1.4.18.20261212085721（web/dist 与 internal/webui/dist 两处 ?v= 逐字一致）
+mtime   = 2026-12-12 20:41:56
+source  = 2f3ac3e（v1.4.19 bump：版本串 1.4.19 + 双 dist 缓存戳 1.4.19.20261212203517；Go 引擎源码未改），
+          内嵌 WebUI 缓存戳固定 1.4.19.20261212203517（web/dist 与 internal/webui/dist 两处 ?v= 逐字一致）
 ```
 
 ### 2.2 一条命令复算（PowerShell，直接粘贴即可）
 
 ```powershell
 $so = 'android-shell\app\src\main\jniLibs\arm64-v8a\libxdengine.so'
-(Get-FileHash $so -Algorithm SHA256).Hash.ToLower()   # 期望 1336fbe2504570c4e6decc2f5da1a4f7189f0e058cde56d5c4ca2d926f849e38
+(Get-FileHash $so -Algorithm SHA256).Hash.ToLower()   # 期望 1b4a7fdd3f9d590eb00a2e1f890efe933af2a7a803654d0a062a5e0a92d8544b
 (Get-Item $so).Length                                 # 期望 33816872
-(Get-Item $so).LastWriteTime.ToString('yyyy-MM-dd HH:mm:ss')  # 期望 2026-12-12 09:04:49
+(Get-Item $so).LastWriteTime.ToString('yyyy-MM-dd HH:mm:ss')  # 期望 2026-12-12 20:41:56
 ```
 
 三行输出与上表逐项相等 → 出生证明成立；任一不等 → 不入库/不打包，按 `docs/build-provenance-20261211.md` §5 重跑构建并更新本表（**历史值保留并标注「旧构建」**，不覆盖）。
@@ -95,9 +119,9 @@ $so = 'android-shell\app\src\main\jniLibs\arm64-v8a\libxdengine.so'
 
 ```powershell
 powershell -File android-shell\build-engine.ps1
-# 期望输出末行：SO-STAMP=OK ver=1.4.18
-# 实测（v1.4.18，戳 …085721）：size=33816872 / sha256=1336fbe2…9e38 / mtime=2026-12-12 09:04:49 / 耗时 149s
-# 自检：tauri version 1.4.18 / webui dist 戳 1.4.18 / so 内嵌戳 1.4.18 → SO-STAMP=OK ver=1.4.18
+# 期望输出末行：SO-STAMP=OK ver=1.4.19
+# 实测（v1.4.19，戳 …203517）：size=33816872 / sha256=1b4a7fdd…544b / mtime=2026-12-12 20:41:56 / 耗时 232s
+# 自检：tauri version 1.4.19 / webui dist 戳 1.4.19 / so 内嵌戳 1.4.19 → SO-STAMP=OK ver=1.4.19
 ```
 
 构建脚本 `android-shell/build-engine.ps1`（默认 `$GoRepo = 仓库根`，无需额外参数）内部的 go 构建原文：
@@ -118,12 +142,12 @@ go build -trimpath -ldflags "-s -w -checklinkname=0" -o <android-shell>\app\src\
 
 ```powershell
 cd XDownload
-git checkout 76f36bb                                  # C：v1.4.18 bump（版本串 + 缓存戳）
-# 可选：确认两处缓存戳一致（期望两行同值 1.4.18.20261212085721）
+git checkout 2f3ac3e                                  # C：v1.4.19 bump（版本串 + 缓存戳）
+# 可选：确认两处缓存戳一致（期望两行同值 1.4.19.20261212203517）
 Select-String -Path web\dist\index.html,internal\webui\dist\index.html -Pattern '\?v=[^"]+' -AllMatches
 powershell -NoProfile -ExecutionPolicy Bypass -File .\android-shell\build-engine.ps1
 (Get-FileHash .\android-shell\app\src\main\jniLibs\arm64-v8a\libxdengine.so -Algorithm SHA256).Hash.ToLower()
-# 期望 1336fbe2504570c4e6decc2f5da1a4f7189f0e058cde56d5c4ca2d926f849e38（= 2.1 的 sha256）
+# 期望 1b4a7fdd3f9d590eb00a2e1f890efe933af2a7a803654d0a062a5e0a92d8544b（= 2.1 的 sha256）
 ```
 
 - **注意**：`internal/webui/dist/index.html` 的 `?v=` 戳由构建流程写入（`build-single-portable.ps1` 1/5 步按当前时间重新生成）。**要得到与本表逐字节相同的 so，必须先把两处戳固定为 `1.4.18.20261212085721`**；换戳则是另一份合法二进制（size 相同、sha 不同），须在 §1 另行登记。
