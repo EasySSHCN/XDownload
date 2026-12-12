@@ -9,3 +9,13 @@
 - 判据① FAIL (无卡片可观测; 任务在引擎侧 complete)
 - 判据② FAIL/未取证 (无角标可点, hilog 无 onFormEvent)
 - 收尾 aa force-stop ok / HOME ok / bm clean -c -d ok / fport rm tcp:16800 -> [Empty] / 包保留 cn.xdownload.mobile / 无残留进程
+## R-004 代码级依据（2026-12-12 14:50 补）
+
+结论：**非功能缺失、非系统限制**；卡片可添加（同机 07:21、13:10 两次成功），14:40 失败点为自动化未唤起搜索输入框。
+
+证据：
+- `harmony/entry/src/main/module.json5:90-97`：`SpeedCardAbility` / `srcEntry ./ets/form/SpeedCardAbility.ets` / `type: form` / `metadata.resource: $profile:form_config`
+- `harmony/entry/src/main/resources/base/profile/form_config.json`：`name=speed_card`、`isDynamic=true`、`2*2`、`updateDuration=1`
+- `4-form-registration.txt`：`bm dump -n cn.xdownload.mobile` 含 `extensionTypeName=form`、`srcEntrance=./ets/form/SpeedCardAbility.ets`、`process=cn.xdownload.mobile:form`
+- 成功添加证据：`r1-picker.jpeg`、`r2-placed.jpeg`、`e2-card-added.jpeg`、`e2-after-add.json`（`FormItem_cn.xdownload.mobile` ×6）
+- 本次失败：`g3-search.json` 无 TextInput（未唤起 IME），非“搜不到”。
