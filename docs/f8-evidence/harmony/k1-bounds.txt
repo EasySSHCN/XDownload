@@ -1,0 +1,5 @@
+﻿card_container_bounds=[48,263][476,691]  center=(262,477)
+text_node XDownload       = [80,382][282,420]
+text_node 引擎未连接      = [282,375][444,427] (clickable=true)
+text_node 无法连接引擎    = [80,513][259,548]
+source_dump=k1c-home.json / kp1.json  page=desktop page index 1 (cardName:speed_card, column0 row0)

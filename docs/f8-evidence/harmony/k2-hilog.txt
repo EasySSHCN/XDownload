@@ -1,0 +1,7 @@
+﻿12-12 08:39:38.808  3820  3820 I A01C06/com.ohos.sceneboard/ICON: CloseAppManager --> getCardAlign cn.xdownload.mobile speed_card 0
+12-12 08:39:55.533  3820  3820 I A01C06/com.ohos.sceneboard/ICON: CloseAppManager --> getCardAlign cn.xdownload.mobile speed_card 0
+12-12 08:39:55.533  3820  3820 I A01C06/com.ohos.sceneboard/ICON: CloseAppManager --> getCardAlign cn.xdownload.mobile speed_card 0
+12-12 08:39:55.687  3820  3820 I A01C06/com.ohos.sceneboard/ICON: CloseAppManager --> getCardAlign cn.xdownload.mobile speed_card 0
+12-12 08:39:55.700 49726 49726 I A00000/cn.xdownload.mobile/xdownload: card want from=speed_card → task page
+12-12 08:39:55.718  3820  3820 W A01B01/com.ohos.sceneboard/HOME: ExposureManager --> desktop exposure save data: {desktopPageIndex:1,exposureTime:2310,exposureCount:10,desktopAppInfoList:[{bundleName:com.ohos.contacts,coordinate:{column:0,row:0},station:dock},{bundleName:com.ohos.mms,coordinate:{column:1,row:0},station:dock},{bundleName:com.zzy.bossmailQNew,coordinate:{column:2,row:0},station:dock},{bundleName:com.tencent.wechat,coordinate:{column:3,row:0},station:dock},{bundleName:com.tencent.mqq,coordinate:{column:4,row:0},station:dock},],desktopFolderInfoList:[],desktopCardInfoList:[{cardName:speed_card,coordinate:{column:0,row:0}},],desktopStackInfoList:[]}
+speed_card_hits(clean)=6
