@@ -31,7 +31,7 @@
     <div class="nav-inner">
       <a class="logo" href="index.html" aria-label="XDownload 首页">
         <img src="assets/img/icon.png" width="30" height="30" alt="" style="display:block;border-radius:7px;">
-        XDownload <span class="ver-badge" data-version>v1.4.18</span>
+        XDownload <span class="ver-badge" data-version>v1.4.19</span>
       </a>
       <button class="nav-toggle" aria-label="打开菜单" aria-expanded="false">
         <span></span><span></span><span></span>
@@ -61,12 +61,23 @@
   <section class="page-header">
     <div class="container">
       <h1>更新日志</h1>
-      <p class="section-desc">当前版本 <strong data-version>v1.4.18</strong>：Windows x64 绿色单文件（约 30.1 MB），其他平台规划中，发布节奏以本页与更新日志为准。构建方法见 <a href="contributing.html">参与贡献</a>。</p>
+      <p class="section-desc">当前版本 <strong data-version>v1.4.19</strong>：Windows x64 绿色单文件（约 30.1 MB），其他平台规划中，发布节奏以本页与更新日志为准。构建方法见 <a href="contributing.html">参与贡献</a>。</p>
     </div>
   </section>
 
 <section class="section">
     <div class="container">
+<div class="release">
+<h3>v1.4.19 <span class="date">2026-12-12</span></h3>
+<ul>
+<li><b>鸿蒙卡片「已完成」完成态</b>（R-20261212-005）：活动任务清零时不再直接翻「空闲」，改为同拍查 <code>aria2.tellStopped</code>（最近 5 条，取最近一条 <code>status=complete</code>）得到 <code>lastDone</code>（<code>lastDoneName</code> / <code>lastDoneSize</code> / <code>lastDoneAt</code>，三字段随 <code>xdownload_card</code> 落盘，首帧秒显不回退）→ 卡面显示「已完成 / 任务名 / 100% / 速度 —」；查不到 complete 才是真实空闲（idle）。</li>
+<li><b>四语完成态词条</b>：新增 <code>statusDone</code>（Base/zh_CN/zh_TW/en_US/ko 五份 <code>string.json</code> 同步：已完成 / 已完成 / Done / 완료）。</li>
+<li><b>完成边沿推 done 且停留 ≥30s</b>：App 侧 <code>pushCardOnTick</code> 的「活动数 &gt;0 → 0」边沿（reason=finish）与空闲心跳（reason=idle）两路都先问 <code>tellStopped</code>，命中则推 <b>done</b> 帧；与 Ability 自拉共用唯一构造点 <code>donePayload()</code>（<code>donePayloadOf()</code>），两链路帧形状逐字一致；推完刷新 <code>cardPushAt</code> → done 帧至少停留 30s（<code>CARD_IDLE_HEARTBEAT_MS=30000</code>）不被下一拍立刻盖掉。</li>
+<li><b>门禁修复（随本版发布）</b>：冒烟门禁补「既有实例前置检查」——同/异版本实例占用单实例互斥体时直接 FAIL 并打印 <code>SMOKE-PRECHECK=EXISTING-INSTANCE</code>，不再误报「进程数为 0」。</li>
+<li>其余功能与已知限制沿用 <b>v1.4.18</b> 说明（动态卡 + ≥5s 节流实时推送 + 点卡直达任务页）；卡面数据仍依赖「App→网关引擎」链路，网关引擎未运行时卡片只能停在「无法连接引擎」。</li>
+</ul>
+<p class="muted">已知限制：完成态取自 <code>aria2.tellStopped</code> 最近一条 complete，引擎不返回完成时间戳，<code>lastDoneAt</code> 记的是查询时刻；原生 aria2 的 offset 语义与本引擎（按创建序）不同，仅影响卡面任务名文案，不影响 done 态判定。</p>
+</div>
 <div class="release">
 <h3>v1.4.18 <span class="date">2026-12-12</span></h3>
 <ul>

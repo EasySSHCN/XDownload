@@ -23,7 +23,8 @@ pwsh scripts/build-single-portable.ps1 -Version 1.4.11   # 单进程便携版构
 ## 许可
 MIT — 见 LICENSE。
 
-## 当前版本 v1.4.18（2026-12-12）
+## 当前版本 v1.4.19（2026-12-12）
+- 鸿蒙卡片「已完成」完成态（R-20261212-005）：活动任务清零时再查 `aria2.tellStopped`，取最近一条 `complete` 作为 `lastDone` → 卡面显示「已完成 / 任务名 / 100% / 速度 —」；查不到才回落「空闲」。`tellStopped` 与 App 推送两侧共用唯一构造点 `donePayload()`，完成边沿推 done 帧且至少停留 30s；四语 `statusDone` 词条随包
 - 鸿蒙动态卡片（form_config isDynamic=true + updateDuration=1/30min 周期刷新，router 点按直达拉起 App）
 - 卡片实时推送（App 侧引擎轮询 tick 内 ≥5s 节流 updateForm：速度变化/完成/空闲三类事件即时上卡）+ 点卡直达任务页（hilog 取证 from=speed_card）
 - **B 项进展**：R-20261212-003（卡面数据）已验证：CH-B 13:10-13:18 卡面实测「下载中 / big2 (2).bin 37% / 37.000000」；**速度字段未取证**（采样 0 B/s，泵源中途被杀）；**角标刷新未取证** → 另立 R-20261212-004 待验证
