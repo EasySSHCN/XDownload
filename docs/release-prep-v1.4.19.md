@@ -313,3 +313,12 @@ Invoke-WebRequest -Uri 'https://xdownload.cn/assets/img/app-screenshot.webp' -Ou
 ---
 
 PREP-READY=OK
+
+## SHA256SUMS 发布口径（2026-12-12 定）
+
+**结论：站上不提供 SHA256SUMS.txt（/SHA256SUMS.txt、/versions/…、/releases/v1.4.19/… 实测均 404）；校验清单只随 Release 附件发布。**
+
+- GitHub Release 1.4.19 附件实测：latest.json、SHA256SUMS.txt、XDownload-1.4.19-portable.exe、XDownload-1.4.19-portable.exe.sig
+- 官网只发布：ersion.txt、ersions/latest.json、安装包；**不发布 SUMS**
+- 因此"线上四行回读"中的 SUMS 行应改为：**dist\\v<ver>\\SHA256SUMS.txt（本地归档）+ Release 附件**，不是站点 URL；引用站点 404 不算证据缺口
+- 复算方式：Get-FileHash 本地产物 → 与 dist\\v<ver>\\SHA256SUMS.txt 行比对 → 与 GitHub 附件 digest 比对（双向匹配）
