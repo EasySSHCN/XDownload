@@ -930,3 +930,5 @@
 - 2026-12-12 13:34:25 [dev-machine] v1.4.18 冒烟门禁: FAIL — 原因: 冒烟前置检查: 已存在同版本实例（v1.4.18）—— v1.4.18 pid=19928 path=C:\Users\ZhenAn\AppData\Local\Temp\xd-precheck-demo-22732\XDownload-1.4.18-portable.exe。请先关闭该实例再重跑；若该实例即上一次冒烟的残留，同样需要结束它（互斥体 Local\XDownload.SingleIn…
 - 2026-12-12 13:34:25 [dev-machine] v1.4.18 冒烟门禁: ABORT — 原因: 冒烟门禁未通过，发布中止
 - 2026-12-12 13:35:20 [dev-machine] v1.4.18 冒烟门禁: PASS
+- 2026-12-12 13:38:28 v1.4.18 官网部署节点完成（远端备份后缀 .bak-202612121337）
+- 2026-12-12 13:40:21 v1.4.18 二次触发中止说明：13:34:25 冒烟前置检查 ABORT → 13:35:20 smoke PASS → 13:38:28 走到 7/9 官网部署后终止（未执行 7b/8/9）；线上内容未变化（version.txt/latest.json/exe 与首发布全等，Last-Modified 仍为 09:15 CST），判定为重复触发，不再续跑
