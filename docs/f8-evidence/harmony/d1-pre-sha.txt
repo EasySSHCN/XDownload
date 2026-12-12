@@ -1,0 +1,5 @@
+﻿PRE-INSTALL hap=B:\Users\ZhenAn\Documents\deepseek-harness\default-workspace\XDownload\harmony\entry\build\default\outputs\default\entry-default-signed.hap
+size=403044
+sha256=2E63CEDAEAD8939EA45C97A939AA4B5B5DE233FFDD05859B62FADC96A4DA3FA1
+mtime=2026-12-12T20:31:02
+recorded=2026-12-12T20:35:21

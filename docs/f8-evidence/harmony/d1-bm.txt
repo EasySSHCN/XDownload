@@ -1,0 +1,8 @@
+﻿            "bundleName": "",
+                "versionCode": 0,
+                "versionName": ""
+                "versionCode": 0,
+                "versionName": ""
+            "versionCode": 0,
+            "versionName": ""
+        "bundleName": "cn.xdownload.mobile",

@@ -1,0 +1,29 @@
+﻿# step6 cleanup 2026-12-12T20:39:19
+force stop process successfully.
+you raised the key 1
+error: you must specify a bundle name with '-n' or '--bundle-name'.
+usage: bm clean <options>
+options list:
+  -h, --help                                      list available commands
+  -n, --bundle-name  <bundle-name>                bundle name
+  -c, --cache                                     clean bundle cache files by bundle name
+  -d, --data                                      clean bundle data files by bundle name
+  -u, --user-id <user-id>                         specify a user id,only supports current user or userId is 0
+  -i, --app-index <app-index>                     specify a app index
+error: you must specify a bundle name with '-n' or '--bundle-name'.
+usage: bm clean <options>
+options list:
+  -h, --help                                      list available commands
+  -n, --bundle-name  <bundle-name>                bundle name
+  -c, --cache                                     clean bundle cache files by bundle name
+  -d, --data                                      clean bundle data files by bundle name
+  -u, --user-id <user-id>                         specify a user id,only supports current user or userId is 0
+  -i, --app-index <app-index>                     specify a app index
+Remove forward ruler success, ruler:tcp:16800 tcp:16800
+
+fport ls: [Empty] / 
+clean-c: clean bundle cache files successfully.
+clean-d: clean bundle data files successfully.
+fport-ls: [Empty] 
+installed:     "versionName": "1.4.18"
+at=2026-12-12T20:39:53

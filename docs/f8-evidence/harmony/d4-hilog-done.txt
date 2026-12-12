@@ -1,0 +1,6 @@
+﻿12-12 20:36:57.457 22129 22129 I A00000/cn.xdownload.mobile:form/xdownload-card: onUpdateForm 1478433430
+12-12 20:36:57.968 22129 22129 I A00000/cn.xdownload.mobile:form/xdownload-card: card 1478433430 updated status=done active=0 lastDone=big2 (2).bin
+12-12 20:37:50.119 22389 22389 I A00000/cn.xdownload.mobile:form/xdownload-card: onUpdateForm 1478433430
+12-12 20:37:50.706 22389 22389 I A00000/cn.xdownload.mobile:form/xdownload-card: card 1478433430 updated status=done active=0 lastDone=small.bin
+12-12 20:38:43.881 22812 22812 I A00000/cn.xdownload.mobile:form/xdownload-card: onFormEvent 1478433430: {"method":"refresh","params":{"method":"refresh"},"action":"message"}
+12-12 20:38:44.044 22812 22812 I A00000/cn.xdownload.mobile:form/xdownload-card: card 1478433430 updated status=done active=0 lastDone=small.bin
