@@ -1,0 +1,45 @@
+﻿# XDownload 鸿蒙卡片 FormAbility 静态声明证据（2026-12-12 14:52）
+## source: harmony/entry/src/main/module.json5:88-98
+      {
+        // MOBUI-F8-20261212：桌面服务卡片（2x2）——整体速度 + 当前任务进度，点按打开应用。
+        // form_config：resources/base/profile/form_config.json（name=speed_card，isDynamic=true 支持 router 点按拉起 App，
+        // updateDuration=1 → 30min 周期刷新）
+        "name": "SpeedCardAbility",
+        "srcEntry": "./ets/form/SpeedCardAbility.ets",
+        "description": "$string:form_desc",
+        "type": "form",
+        "metadata": [
+          {
+            "name": "ohos.extension.form",
+            "resource": "$profile:form_config"
+          }
+## source: harmony/entry/src/main/resources/base/profile/form_config.json
+{
+  "forms": [
+    {
+      "name": "speed_card",
+      "description": "$string:form_desc",
+      "src": "./ets/form/pages/SpeedCard.ets",
+      "uiSyntax": "arkts",
+      "isDefault": true,
+      "isDynamic": true,
+      "window": {
+        "designWidth": 720
+      },
+      "colorMode": "auto",
+      "defaultDimension": "2*2",
+      "supportDimensions": [
+        "2*2"
+      ],
+      "updateEnabled": true,
+      "updateDuration": 1,
+      "scheduledUpdateTime": "00:30"
+    }
+  ]
+}
+
+## device: bm dump -n cn.xdownload.mobile (form section)
+== bm dump -n cn.xdownload.mobile (form extension section, lines 391-445) ==                    "appIndex": 0,                     "arkTSMode": "dynamic",                     "bundleName": "cn.xdownload.mobile",                     "compileMode": 1,                     "customProcess": "",                     "dataGroupIds": [],                     "description": "$string:form_desc",                     "descriptionId": 16777224,                     "enabled": true,                     "extensionProcessMode": -1,                     "extensionTypeName": "form",                     "hapPath": "/data/app/el1/bundle/public/cn.xdownload.mobile/entry.hap",                     "icon": "",                     "iconId": 0,                     "isolationProcess": false,                     "label": "",                     "labelId": 0,                     "metadata": [                         {                             "name": "ohos.extension.form",                             "resource": "$profile:form_config",                             "value": "",                             "valueId": 0                         }                     ],                     "moduleName": "entry",                     "name": "SpeedCardAbility",                     "needCreateSandbox": false,                     "permissions": [],                     "priority": 0,                     "process": "cn.xdownload.mobile:form",                     "readPermission": "",                     "resourcePath": "/data/app/el1/bundle/public/cn.xdownload.mobile/entry/resources.index",                     "skills": [],                     "skipAbilityStageLifecycle": false,                     "srcEntrance": "./ets/form/SpeedCardAbility.ets",                     "type": 0,                     "uid": -1,                     "uri": "",                     "validDataGroupIds": [],                     "visible": false,                     "writePermission": ""                 }             ],             "fileContextMenu": "",             "formExtensionModule": "",             "formWidgetModule": "",             "hapPath": "/data/app/el1/bundle/public/cn.xdownload.mobile/entry.hap",             "hasIntent": false,             "hashValue": "",             "hqfInfo": {                 "cpuAbi": "",                 "hapSha256": "",                 "hqfFilePath": "",                 "moduleName": "",
+## sha256 of declarations
+module.json5=54cbd18614ed71592b89d619108faacfbb04ae1b64380921e0abb1ff9fd8b95f
+form_config.json=406d8e9503564a62419cf6c055a4159a4a8c97b9238cd5de04e9c7d3d9ded7d1
