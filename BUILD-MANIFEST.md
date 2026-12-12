@@ -36,15 +36,16 @@
 
 | 产物 | sha256 | size (B) | mtime | 构建命令 |
 |---|---|---|---|---|
-| `dist/v1.4.18/XDownload-1.4.18-portable.exe` | `pending-release`（C 步 2/9 构建后回填） | `pending` | `pending` | `powershell -NoProfile -ExecutionPolicy Bypass -File scripts\release.ps1 -Version 1.4.18 -SiteVersion 1.5.18 -PrevAppVersion 1.4.17 -Note "…"`（2/9 真实构建+冒烟，未用 `-SkipBuild`/`-SkipSmoke`） |
-| `dist/v1.4.18/XDownload-1.4.18-portable.exe.sig` | `pending-release` | `pending` | `pending` | 3/9 资产定稿 `xd-tools sign`（Ed25519，按上表 exe 字节） |
-| `dist/v1.4.18/latest.json` | `pending-release` | `pending` | `pending` | `release.ps1` 3/9+4/9 的 `Write-OtaManifest`（单一生成点：同时写 `website\versions\latest.json`，url=官网直链） |
-| `dist/v1.4.18/SHA256SUMS.txt` | `pending-release` | `pending` | `pending` | 3/9 终算（exe / exe.sig / xdownload-api.exe / latest.json 四行；不含自身） |
+| `dist/v1.4.18/XDownload-1.4.18-portable.exe` | `18718f962215011680e6047fc9d13ab01c0518e9bfabe218aaf26259c6ba6ee8` | `33,912,320` | `2026-12-12 09:13:44` | `powershell -NoProfile -ExecutionPolicy Bypass -File scripts\release.ps1 -Version 1.4.18 -SiteVersion 1.5.18 -PrevAppVersion 1.4.17 -Note "…"`（2/9 真实构建+冒烟，未用 `-SkipBuild`/`-SkipSmoke`） |
+| `dist/v1.4.18/XDownload-1.4.18-portable.exe.sig` | `109e332a9c01ae3b4f3d3b152bedb460d9bcdb231c5e9613e0f74df11be5d042` | `128` | `2026-12-12 09:14:11` | 3/9 资产定稿 `xd-tools sign`（Ed25519，按上表 exe 字节） |
+| `dist/v1.4.18/latest.json` | `aff1d271a9c312f7e73e84a91ef6d53d2e3772a316077f54bc51b64c0b1d90db` | `489` | `2026-12-12 09:14:21` | `release.ps1` 3/9+4/9 的 `Write-OtaManifest`（单一生成点：同时写 `website\versions\latest.json`，url=官网直链） |
+| `dist/v1.4.18/SHA256SUMS.txt` | `6d043c71a7dc769404f84cda2d0ffbba67b2ec167c5ba20a6f8a411fa6790236` | `362` | `2026-12-12 09:14:12` | 3/9 终算（exe / exe.sig / xdownload-api.exe / latest.json 四行；不含自身） |
 | `android-shell/app/build/outputs/apk/debug/app-debug.apk` | `31ca18d34e1b841578cbe005b30d54c71717e279808731c1cc97158907e381e1` | `15,928,174` | `2026-12-12 09:07:20` | `cd android-shell; .\gradlew.bat :app:clean :app:testDebugUnitTest :app:assembleDebug --console=plain`（BUILD SUCCESSFUL in 2m23s，46 tasks） |
 | `harmony/entry/build/default/outputs/default/entry-default-signed.hap` | `d622236108d330816807f46aebf92ab7ba1b6592853774288ff9f0496b2000f5` | `379,537` | `2026-12-12 09:09:29` | `cd harmony; hvigorw assembleHap --mode module -p product=default -p buildMode=debug --no-daemon`（BUILD SUCCESSFUL in 1min39s731ms，ArkTS 编译 36s274ms） |
 
-- **四件哈希（本轮实测，报告口径）**：so `1336fbe2…9e38` / APK `31ca18d3…e1e1` / HAP `d6222361…00f5` / exe `pending-release`（C 步回填后更新本行）。
+- **四件哈希（本轮实测，报告口径）**：exe `18718f96…6ee8` / so `1336fbe2…9e38` / APK `31ca18d3…e1e1` / HAP `d6222361…00f5`（`release-evidence.ps1 -Version 1.4.18` 终局 `EVIDENCE=OK`，计数 BASELINE-OK=4 / NOT-BASELINE=0 / rebuilt-after-release=0）。
 - **P04 校验（APK 内 so vs 入库 so）**：解包 `lib/arm64-v8a/libxdengine.so` → `sha256=1336fbe2504570c4e6decc2f5da1a4f7189f0e058cde56d5c4ca2d926f849e38`，与仓库入库 so **逐字节一致**（entry size=33816872）→ **P04=OK**。
+- **双 dist 缓存戳（构建期漂移留档）**：`release.ps1` 2/9 的 `build-single-portable.ps1` 1/5 步按当前时间重写 `internal/webui/dist/index.html` 的 `?v=` 戳（本轮 → `1.4.18.20261212091128`，即 exe 内嵌值）；发布后已把 `web/dist/index.html` 对齐为同一戳，两文件 sha256 相同 → 两份一致恢复（下次 bump 再随版本滚动）。
 - APK 元数据：`versionCode=1041800` / `versionName=1.4.18` / `applicationId=cn.xdownload.mobile`。
 - HAP 内证：解包 `module.json` → `app.versionCode=1041800` / `app.versionName=1.4.18` / `module=entry` / `requestPermissions=3`（含 VIBRATE）；`ets/widgets.abc` 仍含 `speed_card`（卡片侧来源标记），`ets/modules.abc` 含 `handleOpenTaskWant` / `xd_open_task`（卡片点击消费链）。
 - 单测：`:app:testDebugUnitTest` **26/0**（failures=0 errors=0 skipped=0，聚合自 `build/test-results/testDebugUnitTest/*.xml`）。
