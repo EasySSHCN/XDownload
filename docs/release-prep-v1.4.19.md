@@ -322,3 +322,8 @@ PREP-READY=OK
 - 官网只发布：ersion.txt、ersions/latest.json、安装包；**不发布 SUMS**
 - 因此"线上四行回读"中的 SUMS 行应改为：**dist\\v<ver>\\SHA256SUMS.txt（本地归档）+ Release 附件**，不是站点 URL；引用站点 404 不算证据缺口
 - 复算方式：Get-FileHash 本地产物 → 与 dist\\v<ver>\\SHA256SUMS.txt 行比对 → 与 GitHub 附件 digest 比对（双向匹配）
+
+## 未验证项（v1.4.19 专项）
+
+- **card push finish status=done 日志**：该日志为 **v1.4.19 新增**，**截至发布时尚未真机取证**（21:34/21:48 两窗均未取到：前者引擎 unauthorized、后者未获批）。20:35 窗在**同一份代码、未 bump 版本串的 HAP（403,044B / 2e63ceda…）**上已取证卡面「已完成 / small.bin 100%」与 status=done lastDone=small.bin，可作功能证据，但**不能替代新包日志证据**。
+- 补验窗判据：装 1.4.19 HAP（19f74b4c…/402,817B）→ versionName 1.4.19 → 任务 complete → 卡面完成态 → **hilog 命中 card push finish status=done 整行** → 角标后仍完成态。
