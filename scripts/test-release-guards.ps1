@@ -12,6 +12,10 @@
 #   [D] 真实 smoke-gate.ps1 传 -SkipSmoke → throw（不再写 SKIPPED 放行行）；release-log 出现
 #       FAIL/ABORT 与「冒烟门禁未通过，发布中止」，**不出现 SKIPPED**（旧应急分支已移除）。
 #   [E] 沙盘用完即删，0 残留；仓库 dist\v<TestVersion> 与 软件端 未被创建。
+#   [G] MUTEX-PRECHECK-20261212 回归：伪造一个**占用 Local\XDownload.SingleInstance 的同名 exe 进程**
+#       （把 powershell.exe 复制成 XDownload-<TestVersion>-portable.exe 并持有该互斥体）→ 真实
+#       smoke-gate.ps1 必须输出 SMOKE-PRECHECK=EXISTING-INSTANCE 且 FAIL，**不得**落到「进程数=0」
+#       式误判（该输出是互斥体导致假阴性的指纹）；断言后立即清理伪实例。
 #
 # 用法： powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\test-release-guards.ps1 [-TestVersion 0.0.1] [-KeepTemp]
 # 终局： GUARD-SELFTEST=OK / GUARD-SELFTEST=FAIL（exit 0/1）；可 grep 审计。
@@ -22,6 +26,7 @@ param(
 
 $ErrorActionPreference = 'Stop'
 $script:OkAll = $true
+$script:FakeInstances = @()   # [G] 伪造实例的 pid，finally 兜底清理
 
 $repo       = Split-Path $PSScriptRoot -Parent
 $relScript  = Join-Path $PSScriptRoot 'release.ps1'
@@ -234,6 +239,55 @@ try {
     Check (-not ($logF -match '冒烟门禁未通过')) 'F3 不再出现「冒烟门禁未通过」误拦'
     Check ($logF -match '发布流程完成') 'F4 流程走到 9/9（正常发布不会被门禁永久拦死）'
     Write-Output ''
+
+    # ================================================================ [G] 既有实例（占互斥体）→ 前置检查 FAIL，不得误判「进程数=0」
+    Write-Output '[G] 伪造既有实例（同名 exe 持有 Local\XDownload.SingleInstance）→ 期望 SMOKE-PRECHECK=EXISTING-INSTANCE + FAIL，且不进启动冒烟'
+    $hG = Join-Path $tmp 'G'
+    New-Item -ItemType Directory -Path $hG -Force | Out-Null
+    $smokeRealG = Join-Path $hG 'smoke-gate-real.ps1'
+    Copy-Item -LiteralPath $smokeScript -Destination $smokeRealG -Force
+    # 同名 exe = 复制 powershell.exe 成 XDownload-<ver>-portable.exe（ProcessName 即命中前置检查口径）
+    $fakeExe = Join-Path $hG ("XDownload-" + $TestVersion + "-portable.exe")
+    Copy-Item -LiteralPath $psExe -Destination $fakeExe -Force
+    # 持有真实单实例互斥体（与 cmd\XDownload\singleinstance_windows.go 同名），复现「已有实例在跑」
+    $holdScript = Join-Path $hG 'hold-mutex.ps1'
+    Write-TextBom $holdScript @(
+        '$m = New-Object System.Threading.Mutex($false, ''Local\XDownload.SingleInstance'')',
+        '$null = $m.Handle',
+        'Start-Sleep -Seconds 240'
+    )
+    $fake = Start-Process -FilePath $fakeExe -ArgumentList @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', $holdScript) -PassThru -WindowStyle Hidden
+    if ($fake) { $script:FakeInstances += @($fake.Id) }
+    # 等互斥体真被占用（最多 ~15s）：OpenExisting 成功即证同名内核对象已存在
+    $held = $false
+    for ($i = 0; $i -lt 60 -and -not $held; $i++) {
+        try { $probe = [System.Threading.Mutex]::OpenExisting('Local\XDownload.SingleInstance'); $probe.Dispose(); $held = $true }
+        catch { Start-Sleep -Milliseconds 250 }
+    }
+    Check ($null -ne $fake) 'G1 伪既有实例已启动（同名 exe：XDownload-<ver>-portable）'
+    Check $held 'G2 互斥体 Local\XDownload.SingleInstance 确被占用（复现真实单实例语义）'
+    $rG = Invoke-Cli $psExe @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', $smokeRealG,
+                              '-Version', $TestVersion, '-Exe', $fakeExe)
+    Write-Output ('   exit=' + $rG.Code + '  末行=' + $rG.Last)
+    Check ($rG.Code -ne 0) ("G3 出口非 0（实际 {0}）" -f $rG.Code)
+    Check (@($rG.Lines | Where-Object { "$_" -match 'SMOKE-PRECHECK=EXISTING-INSTANCE' }).Count -ge 1) 'G4 输出 SMOKE-PRECHECK=EXISTING-INSTANCE（前置检查生效）'
+    Check (@($rG.Lines | Where-Object { "$_" -match ('pid=' + $fake.Id) }).Count -ge 1) ('G5 判据行含真实 pid={0}（可直接定位去关）' -f $fake.Id)
+    Check (@($rG.Lines | Where-Object { "$_" -match 'path=' + [regex]::Escape($fakeExe) }).Count -ge 1) 'G6 判据行含实例路径'
+    Check (@($rG.Lines | Where-Object { "$_" -match 'SMOKE-RESULT=FAIL' }).Count -ge 1) 'G7 输出 SMOKE-RESULT=FAIL'
+    Check (@($rG.Lines | Where-Object { "$_" -match '进程数=' }).Count -eq 0) 'G8 不再出现「进程数=0」式误判（前置检查在任何启动动作之前中止）'
+    Check (@($rG.Lines | Where-Object { "$_" -match 'SMOKE-RESULT=PASS' }).Count -eq 0) 'G9 不得假绿（无 SMOKE-RESULT=PASS）'
+    Check (@($rG.Lines | Where-Object { "$_" -match '已存在同版本实例' }).Count -ge 1) 'G10 同版本实例给出「先关闭该实例/上一次冒烟残留」提示'
+    $logG = Read-LogText (Join-Path $hG 'release-log.md')
+    Check ($logG -match '冒烟门禁未通过，发布中止') 'G11 release-log 记「冒烟门禁未通过，发布中止」（留痕可审计）'
+    # 断言后立即清理伪实例（不依赖 finally，便于 G12 当场取证）
+    try { Stop-Process -Id $fake.Id -Force -ErrorAction Stop } catch { }
+    $gone = $false
+    for ($i = 0; $i -lt 20 -and -not $gone; $i++) {
+        Start-Sleep -Milliseconds 250
+        if (-not (Get-Process -Id $fake.Id -ErrorAction SilentlyContinue)) { $gone = $true }
+    }
+    Check $gone ('G12 伪实例已清理（pid={0} 已退出）' -f $fake.Id)
+    Write-Output ''
 }
 catch {
     Write-Host ('  [FAIL] 自测异常: ' + $_.Exception.Message) -ForegroundColor Red
@@ -241,6 +295,10 @@ catch {
     $script:OkAll = $false
 }
 finally {
+    # [G] 兜底清理：任何路径下都不留伪造实例
+    foreach ($fp in @($script:FakeInstances)) {
+        try { Stop-Process -Id $fp -Force -ErrorAction Stop } catch { }
+    }
     Write-Host ''
     if ($KeepTemp) {
         Write-Host ('  [INFO] -KeepTemp：保留 ' + $tmp + '（不做残留断言）')

@@ -1,5 +1,6 @@
 ﻿# smoke-gate.ps1 —— XDownload 发版冒烟门禁（移植 EasySSH F-P-02，push/release 前强制执行）
 # 门禁项:
+#   0) 前置检查：既有实例（MUTEX-PRECHECK-20261212）—— 见下方 §0 注释，同版本/异版本一律 FAIL 且不启动
 #   1) 产物存在性（dist\v<ver>\XDownload-<ver>-portable.exe）
 #   2) 嵌入标记校验（xdownload.addUri / view-settings / titlebar / set-dl-dir）
 #   3) 启动冒烟（隔离目录，单进程口径：进程数=1 + 16800 监听 + WebUI 200 → 强制结束）
@@ -42,6 +43,58 @@ if ($SkipSmoke) {
     Write-Host '冒烟门禁未通过，发布中止' -ForegroundColor red
     throw '冒烟门禁未通过，发布中止（-SkipSmoke 已废弃：必须真实执行 smoke-gate 并 PASS，SKIPPED 即中止发布）'
 }
+
+# 0) 前置检查：既有实例（MUTEX-PRECHECK-20261212）
+# 假阴性根因（2026-12-12 自测暴露）：真单进程语义靠命名互斥体 `Local\XDownload.SingleInstance`
+#   （cmd\XDownload\singleinstance_windows.go）。**已有实例在跑时**，本脚本复制出来的新实例在 main 早期
+#   acquireSingleInstance() 得到 existed=true 就**直接退出**，于是 §3 的「进程数=1」口径数到 0 →
+#   输出 SMOKE-RESULT=FAIL 进程数=0，把「环境里有实例」误报成「冒烟失败」，误导排查方向。
+# 修法：**起进程之前**先枚举同名实例，只要存在任何 XDownload 实例即 FAIL 且不启动：
+#   - 同版本 v<Version> → 提示先关闭该实例（它可能正是上一次冒烟的残留）；
+#   - 其它版本 → 互斥体同样冲突（单实例互斥体不带版本），也需要先关闭。
+# 机器判据（stdout，父进程 *>&1 捕获）：
+#   SMOKE-PRECHECK=EXISTING-INSTANCE pid=<pid> path=<path>   ← 命中既有实例（随后 SMOKE-RESULT=FAIL）
+#   SMOKE-PRECHECK=CLEAN                                     ← 无既有实例，继续常规门禁
+function Get-XdRunningInstances {
+    $found = @()
+    $cands = @()
+    try { $cands = @(Get-Process -ErrorAction SilentlyContinue) } catch { $cands = @() }
+    foreach ($p in $cands) {
+        $nm = ''
+        try { $nm = [string]$p.ProcessName } catch { continue }
+        # 只认 XDownload 本体与绿色版命名 XDownload-<ver>-portable（ProcessName 不含 .exe；-match 本身不区分大小写）
+        if ($nm -notmatch '^XDownload(-[0-9][0-9A-Za-z\.\-]*-portable)?$') { continue }
+        $pp = ''
+        try { $pp = [string]$p.Path } catch { $pp = '' }
+        $pi = 0
+        try { $pi = [int]$p.Id } catch { continue }
+        # 版本判定：优先 exe 名（XDownload-<ver>-portable），其次仓库 dist\v<ver>\ 路径；都取不到记「未知」
+        $ver = ''
+        if ($nm -match '^XDownload-([0-9][0-9A-Za-z\.\-]*)-portable$') { $ver = $Matches[1] }
+        if (-not $ver -and $pp -match '\\dist\\v([0-9][0-9A-Za-z\.\-]*)\\') { $ver = $Matches[1] }
+        $found += [pscustomobject]@{ Pid = $pi; Name = $nm; Path = $pp; Version = $ver.TrimEnd('.') }
+    }
+    return $found
+}
+$targetVer = ([string]$Version).Trim().TrimStart('v', 'V')
+$instances = @(Get-XdRunningInstances)
+if ($instances.Count -gt 0) {
+    foreach ($i in $instances) {
+        # 判据行：pid/path 原样给出，便于人直接去关那个进程
+        Write-Output ("SMOKE-PRECHECK=EXISTING-INSTANCE pid=" + $i.Pid + " path=" + $i.Path)
+    }
+    $sameVer = @($instances | Where-Object { $_.Version -and ($_.Version -eq $targetVer) })
+    $detail = (@($instances | ForEach-Object {
+        $v = if ($_.Version) { 'v' + $_.Version } else { '版本未知' }
+        "$v pid=$($_.Pid) path=$($_.Path)"
+    }) -join '；')
+    if ($sameVer.Count -gt 0) {
+        Fail ("冒烟前置检查: 已存在同版本实例（v$targetVer）—— $detail。请先关闭该实例再重跑；若该实例即上一次冒烟的残留，同样需要结束它（互斥体 Local\XDownload.SingleInstance 未释放时新实例会直接退出，旧口径会把这种环境误判为「进程数为 0」的冒烟失败）")
+    } else {
+        Fail ("冒烟前置检查: 已存在其他版本实例—— $detail。单实例互斥体 Local\XDownload.SingleInstance 不带版本，请先关闭这些实例再跑 v$targetVer 冒烟")
+    }
+}
+Write-Output 'SMOKE-PRECHECK=CLEAN'
 
 # 1) 产物存在
 if (-not (Test-Path $Exe)) { Fail "产物不存在: $Exe" }
