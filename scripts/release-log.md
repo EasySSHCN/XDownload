@@ -959,3 +959,4 @@
 - 2026-12-12 21:36:23 v1.4.19 3b/9 GATE=WARN(ota-pending) 为何不阻断：OTA 清单（releases/versions/latest.json）只能由 7/9 部署推进，发布前结构上不可证——3b/9 位于 7/9 之前，线上必然仍是上一版，属首发豁免；除该项外 3b 其余判据（清单校验 4/4、BASELINE、rebuilt）全通过。闭环由 7b/9 完成：OTA 推进后重跑 release-evidence 得 EVIDENCE=OK（21:34:23），故 WARN 不是放行凭据而是待复验标记。
 - 2026-12-12 21:42:16 v1.4.19 收口留痕：Gitee main 已推 42d88f7 + tag v1.4.19（强制对齐发布提交）；GitHub 仅 api.github.com 可达（Release id=479501587 与四附件已建），github.com:443 自 21:38 起不可达（4 次 push 均 connect timeout；22 端口可达但本机无 GitHub SSH 公钥绑定）→ origin 代码与 tag 指针仍停 5a64eb1，网络恢复后执行 git push -f origin v1.4.19 && git push origin main 即闭环。
 - 2026-12-12 21:42:29 口径澄清：SHA256SUMS.txt 不随站点发布（/SHA256SUMS.txt 等实测 404），只随 GitHub/Gitee Release 附件发布；线上校验以 latest.json 的 sha256+size 与 Release 附件 digest 为准
+- 2026-12-12 22:05:11 token 稳定性实验：重启前后 rpc.token 值不变（sha C6E10D0DD8B8，RPC 200）→ -32600 仅由带不同 -rpc-token flag 启动触发，R-006 降级为可用性改进
