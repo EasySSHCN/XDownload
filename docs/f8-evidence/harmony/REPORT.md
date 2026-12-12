@@ -1,3 +1,5 @@
+# 【已被 e2/e3/e4 系列取代】
+
 ﻿# XDownload 鸿蒙 F8 服务卡片 真机取证报告（CH-B，07:16–07:28）
 产物：entry-default-signed.hap  SHA256=659ae0611609192868383e556fdc09cf6ee4d29c86974aab08ed6ec962edbf7e  364,077B（复算一致）
 连接：`hdc tconn 192.168.200.218:38735` → [Fail]Connect failed（端口失效）；`hdc list targets` → 192.168.200.218:35457（改用此 serial，全程未连 .25）
