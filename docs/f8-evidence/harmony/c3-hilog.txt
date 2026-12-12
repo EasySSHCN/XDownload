@@ -1,0 +1,23 @@
+﻿
+12-12 12:47:18.569  1487 51300 I C01120/foundation/BMS: Refresh conditions not met
+12-12 12:47:26.038 26419 22272 I C02D07/com.huawei.hms.mapservice/Config: refresh free size=169478003409
+12-12 12:47:45.556  1487 61416 I C01301/foundation/FormManagerService: [form_timer_mgr.cpp:973]intervalTask formId:1762
+590449848, period:1800000 currentTime:1797050865556, refreshTime:1797050265556, isEnable:1
+12-12 12:47:48.654  1487  3468 I C01120/foundation/BMS: Refresh conditions not met
+12-12 12:48:08.974  4112  4112 I A06666/com.huawei.hmos.aidataservice/170005394: InnerSubMgr: {"senderName":"ContextAwa
+reness","subscribeId":"HandleFrameworkData","namespace":"DataAccess"} has subscribed same domain, don't need re-subscri
+be, will refresh args
+12-12 12:48:16.062  3820  3820 I A01B09/com.ohos.sceneboard/RECENT: RecentDockRefreshAlarm --> start alarm recent dock:
+ EntryAbility/cn.xdownload.mobile/entry/0(persistentId: 403)(containerId: 140)
+12-12 12:48:16.164  3820  3820 I A01B09/com.ohos.sceneboard/RECENT: RecentDockRefreshAlarm --> refresh recent dock: Ent
+ryAbility/cn.xdownload.mobile/entry/0(persistentId: 403)(containerId: 140)
+12-12 12:48:17.714  3820  3820 I A01B09/com.ohos.sceneboard/RECENT: RecentDockRefreshAlarm --> start alarm recent dock:
+ EntryAbility/cn.xdownload.mobile/entry/0(persistentId: 403)(containerId: 140)
+12-12 12:48:17.817  3820  3820 I A01B09/com.ohos.sceneboard/RECENT: RecentDockRefreshAlarm --> refresh recent dock: Ent
+ryAbility/cn.xdownload.mobile/entry/0(persistentId: 403)(containerId: 140)
+12-12 12:48:18.725  1487 48708 I C01120/foundation/BMS: Refresh conditions not met
+12-12 12:48:29.477  3791 22481 I C02D07/com.huawei.hmos.location/Config: refresh free size=169469400781
+12-12 12:48:30.048  3820 63471 I C02D07/com.ohos.sceneboard/Config: refresh free size=169469371871
+12-12 12:48:48.801  1487 47330 I C01120/foundation/BMS: Refresh conditions not met
+
+
