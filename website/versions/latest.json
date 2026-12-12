@@ -1,10 +1,10 @@
 {
-    "version":  "1.4.18",
+    "version":  "1.4.19",
     "channel":  "stable",
     "full":  {
-                 "url":  "https://api.xdownload.cn/v1/update/download/v1.4.18/XDownload-1.4.18-portable.exe",
-                 "sha256":  "18718f962215011680e6047fc9d13ab01c0518e9bfabe218aaf26259c6ba6ee8",
+                 "url":  "https://api.xdownload.cn/v1/update/download/v1.4.19/XDownload-1.4.19-portable.exe",
+                 "sha256":  "8a2a54c2e6cf1bcfe167333e6777f28c29efb0696aaa0a650e9c35994da8d8e6",
                  "size":  33912320,
-                 "signature":  "d30bed32203f2411d8ecd480f33429c7ff8e7ae5e988f3147c199c31622ada5ec52957066bfeb5ce5f3c055f232516e021fd11e646b82129377aa3748e4a9208"
+                 "signature":  "9e9ec612aef8abddc583b9bc3d446adbcb156cfaf350394761a0b0e1783d14ba7b6c0fb2546d2c01ffa35b12b16b7c7a0b7252f04649636bfac34b7d15851900"
              }
 }
