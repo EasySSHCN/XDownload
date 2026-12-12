@@ -41,13 +41,14 @@
 | `dist/v1.4.18/latest.json` | `aff1d271a9c312f7e73e84a91ef6d53d2e3772a316077f54bc51b64c0b1d90db` | `489` | `2026-12-12 09:14:21` | `release.ps1` 3/9+4/9 的 `Write-OtaManifest`（单一生成点：同时写 `website\versions\latest.json`，url=官网直链） |
 | `dist/v1.4.18/SHA256SUMS.txt` | `6d043c71a7dc769404f84cda2d0ffbba67b2ec167c5ba20a6f8a411fa6790236` | `362` | `2026-12-12 09:14:12` | 3/9 终算（exe / exe.sig / xdownload-api.exe / latest.json 四行；不含自身） |
 | `android-shell/app/build/outputs/apk/debug/app-debug.apk` | `31ca18d34e1b841578cbe005b30d54c71717e279808731c1cc97158907e381e1` | `15,928,174` | `2026-12-12 09:07:20` | `cd android-shell; .\gradlew.bat :app:clean :app:testDebugUnitTest :app:assembleDebug --console=plain`（BUILD SUCCESSFUL in 2m23s，46 tasks） |
-| `harmony/entry/build/default/outputs/default/entry-default-signed.hap` | `d622236108d330816807f46aebf92ab7ba1b6592853774288ff9f0496b2000f5` | `379,537` | `2026-12-12 09:09:29` | `cd harmony; hvigorw assembleHap --mode module -p product=default -p buildMode=debug --no-daemon`（BUILD SUCCESSFUL in 1min39s731ms，ArkTS 编译 36s274ms） |
+| `harmony/entry/build/default/outputs/default/entry-default-signed.hap` | `2e63cedaead8939ea45c97a939aa4b5b5de233ffdd05859b62fadc96a4da3fa1` | `403,044` | `2026-12-12 20:31:02` | `cd harmony; hvigorw assembleHap --mode module -p product=default -p buildMode=debug --no-daemon`（**R-20261212-005 卡片完成态重建**：BUILD SUCCESSFUL in 31 s 3 ms，CompileArkTS 15 s 196 ms，CompileResource 627 ms；版本串仍 1.4.18，**主会话统一 bump**） |
 
-- **四件哈希（本轮实测，报告口径）**：exe `18718f96…6ee8` / so `1336fbe2…9e38` / APK `31ca18d3…e1e1` / HAP `d6222361…00f5`（`release-evidence.ps1 -Version 1.4.18` 终局 `EVIDENCE=OK`，计数 BASELINE-OK=4 / NOT-BASELINE=0 / rebuilt-after-release=0）。
+- **四件哈希（v1.4.18 发布态，报告口径）**：exe `18718f96…6ee8` / so `1336fbe2…9e38` / APK `31ca18d3…e1e1` / HAP（发布态）`d6222361…00f5`（`release-evidence.ps1 -Version 1.4.18` 终局 `EVIDENCE=OK`，计数 BASELINE-OK=4 / NOT-BASELINE=0 / rebuilt-after-release=0）。**注**：HAP 已于 2026-12-12 20:31 因 R-20261212-005 重建为 `2e63ceda…3fa1`（见上表），三件 exe/so/APK 未变。
 - **P04 校验（APK 内 so vs 入库 so）**：解包 `lib/arm64-v8a/libxdengine.so` → `sha256=1336fbe2504570c4e6decc2f5da1a4f7189f0e058cde56d5c4ca2d926f849e38`，与仓库入库 so **逐字节一致**（entry size=33816872）→ **P04=OK**。
 - **双 dist 缓存戳（构建期漂移留档）**：`release.ps1` 2/9 的 `build-single-portable.ps1` 1/5 步按当前时间重写 `internal/webui/dist/index.html` 的 `?v=` 戳（本轮 → `1.4.18.20261212091128`，即 exe 内嵌值）；发布后已把 `web/dist/index.html` 对齐为同一戳，两文件 sha256 相同 → 两份一致恢复（下次 bump 再随版本滚动）。
 - APK 元数据：`versionCode=1041800` / `versionName=1.4.18` / `applicationId=cn.xdownload.mobile`。
 - HAP 内证：解包 `module.json` → `app.versionCode=1041800` / `app.versionName=1.4.18` / `module=entry` / `requestPermissions=3`（含 VIBRATE）；`ets/widgets.abc` 仍含 `speed_card`（卡片侧来源标记），`ets/modules.abc` 含 `handleOpenTaskWant` / `xd_open_task`（卡片点击消费链）。
+- **HAP 内证（R-20261212-005 卡片完成态，2026-12-12 20:31 实测，v1.4.18 串）**：解包后 `ets/widgets.abc` 含 `statusDone`×1、`form_status_ok`×1、`card-status-`×1；`ets/modules.abc` 含 `statusDone`×1、`tellStopped`×2、`lastDone`×8；`resources/base/profile/form_config.json` 仍 `isDynamic:true` / `updateDuration:1` / `updateEnabled:true`；`module.json` 版本串未动（`versionName=1.4.18`，主会话统一 bump）。
 - 单测：`:app:testDebugUnitTest` **26/0**（failures=0 errors=0 skipped=0，聚合自 `build/test-results/testDebugUnitTest/*.xml`）。
 - **打包必须带 `:app:clean`**（留档）：so 换新后直接增量 `:app:assembleDebug` 曾产出 ~28 MB 脏 APK（zip 孤儿 local header）；本轮已带 `:app:clean`，体量 15.93 MB 正常。
 - `hvigorw` 退出码提示：本机 hvigorw 在 `BUILD SUCCESSFUL` 之后仍返回 exit=1（stderr 有 `WARN: A configuration with the same name 'default' exists in sign-config.json5`）；**判定以 BUILD SUCCESSFUL + 产物实测为准**。
@@ -58,8 +59,9 @@
   2. `sha256=efb4cf27015c24e60eff5ff13051e7cb47eb0fe37a3d13c08fadfa2c74ddd6f3` / `size=15,927,898` / `mtime=2026-12-12 05:33:48` —— 作废原因：v1.4.17 审核整改后重建取代。
   3. `sha256=7d6301ab0f8428e5bcebf78250307d054e6d917f06a918e3cd327fcd8903f94f` / `size=15,927,250` / `mtime=2026-12-12 05:01:27` —— 作废原因：v1.4.17 复审 nit 修订后重建取代。
 - HAP 历史值（**已作废，仅存档**）：
-  1. `sha256=3f89df0e8db61ce509deb70649ad5cb121119b446e9c559b33583f0f2717fcb5` / `size=379,504` / `mtime=2026-12-12 06:16:04` —— **作废原因：v1.4.18 重建取代**（版本串 1.4.18，size +33 B）。
-  2. `sha256=51071ef4e60d132031cb9c4e93bbe183bc1cf713fb432261921b57792044d8f4` / `size=356,278` / `mtime=2026-12-12 05:16:05` —— 作废原因：v1.4.17 审核整改后重建取代。
+  1. `sha256=d622236108d330816807f46aebf92ab7ba1b6592853774288ff9f0496b2000f5` / `size=379,537` / `mtime=2026-12-12 09:09:29` —— **作废原因：R-20261212-005 卡片完成态（tellStopped→done）重建取代**（size +23,507 B，增量全部落在 `modules.abc` +8,096 / `sourceMaps.map` +6,513 / `widgets.abc` +1,168 / `resources.index` +215，无新增条目）。
+  2. `sha256=3f89df0e8db61ce509deb70649ad5cb121119b446e9c559b33583f0f2717fcb5` / `size=379,504` / `mtime=2026-12-12 06:16:04` —— **作废原因：v1.4.18 重建取代**（版本串 1.4.18，size +33 B）。
+  3. `sha256=51071ef4e60d132031cb9c4e93bbe183bc1cf713fb432261921b57792044d8f4` / `size=356,278` / `mtime=2026-12-12 05:16:05` —— 作废原因：v1.4.17 审核整改后重建取代。
 
 ---
 
@@ -137,4 +139,4 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\android-shell\build-engine
 3. **判定顺序**：`Get-FileHash` 复算 → 比 §1 → 不等即按 `docs/build-provenance-20261211.md` §5 处置（重跑构建 + 更新指纹）。
 4. **禁止**用"尺寸相同/时间更新"推断正本（`AGENTS.md` 可信度原则）；只认哈希 + 构建来源。
 
-_建立：2026-12-11（v1.4.14 收尾）；源文档：`docs/build-provenance-20261211.md`。最近更新：2026-12-12（v1.4.18：so/APK/HAP 自 76f36bb 重建，四件指纹重测；exe/.sig/latest.json/SHA256SUMS 由发布节点回填）。_
+_建立：2026-12-11（v1.4.14 收尾）；源文档：`docs/build-provenance-20261211.md`。最近更新：2026-12-12（v1.4.18：so/APK/HAP 自 76f36bb 重建，四件指纹重测；exe/.sig/latest.json/SHA256SUMS 由发布节点回填）；2026-12-12 20:31（R-20261212-005 卡片完成态：仅 HAP 重建并换新指纹，版本串待主会话统一 bump）。_

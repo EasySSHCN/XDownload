@@ -2,7 +2,11 @@
  *
  * 数据来源：form/SpeedCardAbility.ets 的 formBindingData（键名 = 下列 @LocalStorageProp 键名）：
  *   speed:string("3.2 MB/s"|""), task:string("ubuntu.iso 62%"|""), progress:number(0-100),
- *   status:string("ok"|"idle"|"off"), active:number
+ *   status:string("ok"|"idle"|"done"|"off"), active:number
+ *
+ * R-20261212-005（完成态）：status 增加 "done" —— 状态角标显示「已完成」（词条键 statusDone，
+ * 四语言齐备），进度条固定 100% 且走成功色 token（card_ok），任务行由提供方给 "名称 100%"，
+ * 速度为空串时本页兜底渲染「—」（见下方速度 Text 的 `'—'` 分支）。
  *
  * 交互（ArkTS 卡片只能通过 postCardAction 与提供方/应用通信）：
  *   ① 整卡点按 → action:"router" → bundleName cn.xdownload.mobile / EntryAbility（直达任务页）；
@@ -39,6 +43,50 @@ interface CardRouterAction {
 interface CardMessageAction {
   action: string;
   params: CardMessageParams;
+}
+
+/**
+ * R-20261212-005：状态 → 词条**键名**。
+ * done 态新增键 `statusDone`（zh-CN/zh-TW/en/ko 四语齐备）；其余三态沿用既有 `form_status_*` 结构。
+ * 该键名同时用于状态角标的组件 id（`card-status-<key>`），给真机 UITest 一个稳定定位点；
+ * 也把键名以字符串形式留在本页（`$r` 的资源 id 是编译期求值，abc 里看不到键名本身）。
+ */
+function statusKeyOf(status: string): string {
+  if (status === 'ok') {
+    return 'form_status_ok';
+  }
+  if (status === 'idle') {
+    return 'form_status_idle';
+  }
+  if (status === 'done') {
+    return 'statusDone';
+  }
+  return 'form_status_off';
+}
+
+/** 状态词条文本：下载中 / 空闲 / 已完成（新增） / 引擎未连接 */
+function statusTextOf(status: string): Resource {
+  if (status === 'ok') {
+    return $r('app.string.form_status_ok');
+  }
+  if (status === 'idle') {
+    return $r('app.string.form_status_idle');
+  }
+  if (status === 'done') {
+    return $r('app.string.statusDone');
+  }
+  return $r('app.string.form_status_off');
+}
+
+/** 状态色：ok/done 都走成功色（沿用现有 token card_ok），idle 弱化，off 用错误色 */
+function statusColorOf(status: string): Resource {
+  if (status === 'ok' || status === 'done') {
+    return $r('app.color.card_ok');
+  }
+  if (status === 'idle') {
+    return $r('app.color.card_fg_dim');
+  }
+  return $r('app.color.card_off');
 }
 
 @Entry(storage)
@@ -82,12 +130,11 @@ struct SpeedCard {
             .maxLines(1)
             .textOverflow({ overflow: TextOverflow.Ellipsis })
             .layoutWeight(1)
-          Text(this.status === 'ok' ? $r('app.string.form_status_ok')
-            : (this.status === 'idle' ? $r('app.string.form_status_idle') : $r('app.string.form_status_off')))
+          Text(statusTextOf(this.status))
             .fontSize(10)
-            .fontColor(this.status === 'ok' ? $r('app.color.card_ok')
-              : (this.status === 'idle' ? $r('app.color.card_fg_dim') : $r('app.color.card_off')))
+            .fontColor(statusColorOf(this.status))
             .maxLines(1)
+            .id('card-status-' + statusKeyOf(this.status))
             .padding({ left: 8, right: 2, top: 4, bottom: 4 })
             .onClick(() => {
               this.requestRefresh();
@@ -113,11 +160,11 @@ struct SpeedCard {
           .textOverflow({ overflow: TextOverflow.Ellipsis })
           .margin({ top: 2 })
 
-        // 进度条（status=off 时归零，提供方已置 0）
-        Progress({ value: this.progress, total: 100 })
+        // 进度条（status=off/idle 时归零，提供方已置 0；R-005：done 固定 100% 且走成功色）
+        Progress({ value: this.status === 'done' ? 100 : this.progress, total: 100 })
           .width('100%')
           .height(4)
-          .color($r('app.color.card_bar'))
+          .color(this.status === 'done' ? $r('app.color.card_ok') : $r('app.color.card_bar'))
           .backgroundColor($r('app.color.card_bar_bg'))
           .borderRadius(2)
           .margin({ top: 8 })

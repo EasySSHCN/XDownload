@@ -31,6 +31,16 @@
  *     本文件只负责"把 payload 送到每张卡"，失败仅 hilog.warn（卡片缺失/被移除不打扰下载）。
  *   跨进程说明：FormExtensionAbility 与 UIAbility 通常不在同一进程，ArkData preferences 各自有内存缓存；
  *   列表在添加/移除时 flush 落盘，App 侧首次取用即从盘上读到（本改动不写回列表，避免两进程互覆）。
+ *
+ * R-20261212-005（卡片「已完成」完成态，修"完成后卡面立刻变空闲"）：
+ *   原先 status 只有 ok/idle/off 三态，`tellActive` 一旦为空就直接 idle —— 下载完成瞬间卡面从
+ *   "名称 99%" 跳成"空闲"，用户看不到"已完成"。故除 `tellActive` 外**再查 `aria2.tellStopped`**
+ *   （最近 STOPPED_QUERY_LIMIT 条），取最近一条 status=complete 作为 lastDone（字段 lastDoneName /
+ *   lastDoneSize / lastDoneAt，其中 lastDoneAt = 完成查询时刻）。活动数为 0 且存在 lastDone →
+ *   status=done（卡面「已完成」+ 任务名 + 100% + 速度「—」）；无 lastDone 才是真实空闲 idle。
+ *   lastDone 三字段一并落盘（'xdownload_card'），首帧秒显不会把完成态翻回 idle。
+ *   与 App 推送侧（pages/Index.ets）共用同一构造点 `donePayload()`：完成边沿推的 done 帧与
+ *   本 Ability 自己拉取的 done 帧形状完全一致（`donePayloadOf()` 供 Index 调用）。
  */
 
 import { FormExtensionAbility, formBindingData, formProvider } from '@kit.FormKit';
@@ -61,6 +71,15 @@ const RPC_TIMEOUT_MS: number = 3000;
 const STATUS_OK: string = 'ok';
 const STATUS_IDLE: string = 'idle';
 const STATUS_OFF: string = 'off';
+/** R-20261212-005：完成态（活动任务清零 **且** 存在最近完成记录） */
+const STATUS_DONE: string = 'done';
+/** 完成态「查不到」哨兵（donePayloadOf 用空 status 表示"没有 complete"，调用方据此推 idle） */
+const STATUS_NONE: string = '';
+/** aria2.tellStopped 查询条数（只需最近一条 complete；本引擎忽略 offset/num，按创建序返回） */
+const STOPPED_QUERY_LIMIT: number = 5;
+/** aria2 标准完成态词条（服务端自 R-20261207-014 起透出 complete；老实例可能仍透内部词 done） */
+const STOP_STATUS_COMPLETE: string = 'complete';
+const STOP_STATUS_COMPLETE_LEGACY: string = 'done';
 /** form_config.src 的 formId 参数键（formInfo.FormParam.IDENTITY_KEY 字面量） */
 const KEY_FORM_ID: string = 'ohos.extra.param.key.form_identity';
 /** 卡片内「状态角标」点按 → onFormEvent(message) 的手动刷新指令 */
@@ -79,6 +98,8 @@ interface AriaBt {
 }
 
 interface AriaTask {
+  /** R-20261212-005：tellStopped 也按此形状解析（gid 用于对账；判定只看 status） */
+  gid?: string;
   status?: string;
   totalLength?: string;
   completedLength?: string;
@@ -101,7 +122,8 @@ interface RpcCall {
   jsonrpc: string;
   id: number;
   method: string;
-  params: Array<string>;
+  /** R-20261212-005：tellStopped 的 offset/num 是真 aria2 要求的整数，故允许数字位置参数 */
+  params: Array<string | number>;
 }
 
 /** 卡片数据持久化形状（读回做容错，缺字段走默认值） */
@@ -111,6 +133,22 @@ interface CardLast {
   progress?: number;
   status?: string;
   active?: number;
+  /** R-20261212-005：完成态三字段（首帧秒显并保住 done，不回退 idle） */
+  lastDoneName?: string;
+  lastDoneSize?: string;
+  lastDoneAt?: number;
+}
+
+/**
+ * R-20261212-005：最近完成任务的摘要（`aria2.tellStopped` 取最近一条 status=complete）。
+ * found=false 表示最近 N 条里没有完成项 → 卡片应展示 idle（真实空闲）。
+ */
+class LastDone {
+  found: boolean = false;
+  name: string = '';
+  size: string = '';
+  /** 完成查询时刻（ms；需求指定用查询时刻而非任务完成时刻——引擎不返回完成时间戳） */
+  at: number = 0;
 }
 
 /**
@@ -127,6 +165,12 @@ export class CardPayload {
   progress: number = 0;
   status: string = STATUS_IDLE;
   active: number = 0;
+  /** R-20261212-005：最近完成的任务（仅 status=done 时填充；idle/ok/off 一律空） */
+  lastDoneName: string = '';
+  /** 最近完成任务的总大小（人类可读；卡面暂不渲染，供诊断/后续展示与持久化） */
+  lastDoneSize: string = '';
+  /** 最近完成查询时刻（ms epoch） */
+  lastDoneAt: number = 0;
 }
 
 /** 数值字段容错解析（"123" → 123；缺失/NaN → 0） */
@@ -182,16 +226,17 @@ function destroyQuiet(req: http.HttpRequest): void {
   }
 }
 
-/** 调 engine RPC（与 common/enginewatch.ets rpcList 同构：无位置参数、token 走 Authorization 头） */
-function rpcTellActive(base: string, token: string): Promise<Array<AriaTask>> {
+/** 调 engine RPC 并取"任务数组"结果（tellActive/tellStopped 共用；token 走 Authorization 头） */
+function rpcList(base: string, token: string, method: string,
+  params: Array<string | number>): Promise<Array<AriaTask>> {
   return new Promise<Array<AriaTask>>((resolve: (list: Array<AriaTask>) => void,
     reject: (err: Error) => void) => {
     const req: http.HttpRequest = http.createHttp();
     const call: RpcCall = {
       jsonrpc: '2.0',
       id: Date.now(),
-      method: 'aria2.tellActive',
-      params: []
+      method: method,
+      params: params
     };
     req.request(base + 'jsonrpc', {
       method: http.RequestMethod.POST,
@@ -223,8 +268,85 @@ function rpcTellActive(base: string, token: string): Promise<Array<AriaTask>> {
   });
 }
 
-/** 活动任务列表 → 卡片数据（速度求和、首个任务进度；无活动任务 → idle） */
-function snapshotOf(tasks: Array<AriaTask>): CardPayload {
+/** 活动任务（running/probing） */
+function rpcTellActive(base: string, token: string): Promise<Array<AriaTask>> {
+  return rpcList(base, token, 'aria2.tellActive', []);
+}
+
+/**
+ * R-20261212-005：已停止任务（done + error）。取最近 STOPPED_QUERY_LIMIT 条用于判定完成态。
+ * 本引擎的 `aria2.tellStopped` 忽略 offset/num 且按任务创建序（旧→新）返回，故 lastDoneOf 倒序扫；
+ * 若对端是原生 aria2（offset 0 = 最新在前），"倒序第一条 complete"退化为最旧一条 ——
+ * 仅影响卡面任务名文案，不影响 done 态判定（有无 complete）。
+ */
+function rpcTellStopped(base: string, token: string): Promise<Array<AriaTask>> {
+  return rpcList(base, token, 'aria2.tellStopped', [0, STOPPED_QUERY_LIMIT]);
+}
+
+/** 文件大小格式化（lastDoneSize 用；单位是通用符号，不参与词条翻译） */
+function fmtBytes(bytes: number): string {
+  if (bytes >= 1073741824) {
+    return (bytes / 1073741824).toFixed(1) + ' GB';
+  }
+  if (bytes >= 1048576) {
+    return (bytes / 1048576).toFixed(1) + ' MB';
+  }
+  if (bytes >= 1024) {
+    return (bytes / 1024).toFixed(0) + ' KB';
+  }
+  return String(Math.round(bytes)) + ' B';
+}
+
+/**
+ * R-20261212-005：从 tellStopped 结果取最近一条完成态。
+ * 倒序扫描（本引擎按创建序返回 → 末尾最新），命中第一条 status=complete 即返回；
+ * `done` 是老引擎透出的内部词（见 internal/rpc/client/client.go normalizeStatus），一并接受。
+ * 找不到 complete（只有 error / 空列表）→ found=false，卡片走 idle（真实空闲）。
+ */
+function lastDoneOf(stopped: Array<AriaTask>, at: number): LastDone {
+  const out: LastDone = new LastDone();
+  for (let i = stopped.length - 1; i >= 0; i--) {
+    const st: string = stopped[i].status ?? '';
+    if (st !== STOP_STATUS_COMPLETE && st !== STOP_STATUS_COMPLETE_LEGACY) {
+      continue;
+    }
+    out.found = true;
+    out.name = taskName(stopped[i]);
+    const total: number = numOf(stopped[i].totalLength);
+    const doneLen: number = numOf(stopped[i].completedLength);
+    out.size = fmtBytes(total > 0 ? total : doneLen);
+    out.at = at;
+    return out;
+  }
+  return out;
+}
+
+/**
+ * R-20261212-005：完成态 payload 的**唯一构造点**。
+ * Ability 自拉（snapshotOf）与 App 推送（donePayloadOf）都走这里，保证两条链路写进卡片的
+ * done 帧逐字一致：状态 done、速度空串（卡面兜底渲染「—」）、进度 100%、
+ * 任务行「名称 100%」（名称缺失时只留「100%」）。
+ */
+function donePayload(lastDone: LastDone): CardPayload {
+  const p: CardPayload = new CardPayload();
+  p.status = STATUS_DONE;
+  p.active = 0;
+  p.speed = '';
+  p.progress = 100;
+  p.task = lastDone.name.length > 0 ? `${lastDone.name} 100%` : '100%';
+  p.lastDoneName = lastDone.name;
+  p.lastDoneSize = lastDone.size;
+  p.lastDoneAt = lastDone.at;
+  return p;
+}
+
+/**
+ * 活动任务 + 最近完成记录 → 卡片数据。
+ *   ① 有活动任务 → ok（速度求和、首任务进度，语义与 R-005 前完全一致）；
+ *   ② 无活动任务且存在 lastDone → done（R-20261212-005 新增）；
+ *   ③ 无活动任务且无 lastDone → idle（真实空闲）。
+ */
+function snapshotOf(tasks: Array<AriaTask>, lastDone: LastDone): CardPayload {
   const p: CardPayload = new CardPayload();
   let speed: number = 0;
   for (let i = 0; i < tasks.length; i++) {
@@ -233,6 +355,9 @@ function snapshotOf(tasks: Array<AriaTask>): CardPayload {
   p.active = tasks.length;
   p.speed = fmtSpeed(speed);
   if (tasks.length === 0) {
+    if (lastDone.found) {
+      return donePayload(lastDone);
+    }
     p.status = STATUS_IDLE;
     p.task = '';
     p.progress = 0;
@@ -402,18 +527,32 @@ export default class SpeedCardAbility extends FormExtensionAbility {
     }
   }
 
-  /** 拉一次 RPC 并 updateForm；失败 → status=off（不覆盖上次成功快照） */
+  /**
+   * 拉一次 RPC 并 updateForm；失败 → status=off（不覆盖上次成功快照）。
+   * R-20261212-005：tellActive 与 tellStopped **并发**起飞（各自 3s 超时，总耗时仍≈1 个 RPC），
+   * tellStopped 失败只降级（按"无完成记录"处理，卡片退 idle）不阻断本次刷新 ——
+   * 卡片进程空闲 10s 就被回收，不能因为多一条查询把刷新拖过回收窗口。
+   */
   private async refresh(formId: string): Promise<void> {
     if (formId.length === 0) {
       return;
     }
     try {
-      const tasks: Array<AriaTask> = await rpcTellActive(this.readBase(), this.readToken());
-      const payload: CardPayload = snapshotOf(tasks);
+      const base: string = this.readBase();
+      const token: string = this.readToken();
+      const stoppedP: Promise<Array<AriaTask>> = rpcTellStopped(base, token)
+        .catch((e: Error): Array<AriaTask> => {
+          hilog.warn(0, TAG, 'tellStopped failed (degrade to no lastDone): %{public}s', e.message);
+          const empty: Array<AriaTask> = [];
+          return empty;
+        });
+      const tasks: Array<AriaTask> = await rpcTellActive(base, token);
+      const stopped: Array<AriaTask> = await stoppedP;
+      const payload: CardPayload = snapshotOf(tasks, lastDoneOf(stopped, Date.now()));
       await formProvider.updateForm(formId, formBindingData.createFormBindingData(payload));
       this.saveLast(payload);
-      hilog.info(0, TAG, 'card %{public}s updated status=%{public}s active=%{public}d',
-        formId, payload.status, payload.active);
+      hilog.info(0, TAG, 'card %{public}s updated status=%{public}s active=%{public}d lastDone=%{public}s',
+        formId, payload.status, payload.active, payload.lastDoneName);
     } catch (e) {
       hilog.warn(0, TAG, 'card %{public}s engine unreachable: %{public}s', formId, (e as Error).message);
       const off: CardPayload = new CardPayload();
@@ -432,9 +571,44 @@ export default class SpeedCardAbility extends FormExtensionAbility {
 
   /** 引擎基址：用户配置的网关 → 归一化；未配置回退引擎默认端口 16800 */
   private readBase(): string {
+    return SpeedCardAbility.readBaseOf(this.context);
+  }
+
+  /** RPC token：Asset 加密优先 → 老 preferences 明文兜底；空串表示网关未开鉴权 */
+  private readToken(): string {
+    return SpeedCardAbility.readTokenOf(this.context);
+  }
+
+  /**
+   * R-20261212-005：App 侧完成边沿用 —— 单独查一次 tellStopped 构造 done 帧。
+   *
+   * 与 snapshotOf 的完成分支共用 `donePayload()` 唯一构造点，故 Index 推的 done 帧与
+   * 本 Ability 自己拉取时写进卡片的字段逐字一致（不会出现两套 done 渲染数据）。
+   * 返回值语义：status=done 且携带 lastDoneName/lastDoneSize/lastDoneAt 表示查到完成记录；
+   * status 为空串（STATUS_NONE）表示最近 N 条里没有 complete 或引擎不可达 → 调用方推 idle。
+   */
+  static async donePayloadOf(context: common.Context): Promise<CardPayload> {
+    const none: CardPayload = new CardPayload();
+    none.status = STATUS_NONE;
+    try {
+      const stopped: Array<AriaTask> = await rpcTellStopped(
+        SpeedCardAbility.readBaseOf(context), SpeedCardAbility.readTokenOf(context));
+      const lastDone: LastDone = lastDoneOf(stopped, Date.now());
+      if (!lastDone.found) {
+        return none;
+      }
+      return donePayload(lastDone);
+    } catch (e) {
+      hilog.warn(0, TAG, 'done payload query failed (degrade to idle): %{public}s', (e as Error).message);
+      return none;
+    }
+  }
+
+  /** 引擎基址（静态版：App 侧与卡片进程共用同一配置源，避免两处读法漂移） */
+  static readBaseOf(context: common.Context): string {
     let raw: string = '';
     try {
-      const prefs: preferences.Preferences = preferences.getPreferencesSync(this.context, { name: PREFS_GW });
+      const prefs: preferences.Preferences = preferences.getPreferencesSync(context, { name: PREFS_GW });
       raw = prefs.getSync(KEY_URL, '') as string;
     } catch (e) {
       hilog.warn(0, TAG, 'read gateway_url failed: %{public}s', (e as Error).message);
@@ -443,17 +617,17 @@ export default class SpeedCardAbility extends FormExtensionAbility {
     return base.length > 0 ? base : LOCAL_BASE;
   }
 
-  /** RPC token：Asset 加密优先 → 老 preferences 明文兜底；空串表示网关未开鉴权 */
-  private readToken(): string {
+  /** RPC token（静态版）：Asset 加密优先 → 老 preferences 明文兜底；空串表示网关未开鉴权 */
+  static readTokenOf(context: common.Context): string {
     let token: string = '';
     try {
-      token = getSecure(this.context, KEY_TOKEN);
+      token = getSecure(context, KEY_TOKEN);
     } catch (e) {
       hilog.warn(0, TAG, 'secure token read failed: %{public}s', (e as Error).message);
     }
     if (token.length === 0) {
       try {
-        const prefs: preferences.Preferences = preferences.getPreferencesSync(this.context, { name: PREFS_GW });
+        const prefs: preferences.Preferences = preferences.getPreferencesSync(context, { name: PREFS_GW });
         token = prefs.getSync(KEY_TOKEN, '') as string;
       } catch (e) {
         hilog.warn(0, TAG, 'plain token read failed: %{public}s', (e as Error).message);
@@ -477,13 +651,17 @@ export default class SpeedCardAbility extends FormExtensionAbility {
       p.progress = o.progress ?? 0;
       p.status = o.status ?? STATUS_IDLE;
       p.active = o.active ?? 0;
+      // R-20261212-005：完成态三字段随快照回读，首帧卡面直接显示「已完成」而不是闪一下 idle
+      p.lastDoneName = o.lastDoneName ?? '';
+      p.lastDoneSize = o.lastDoneSize ?? '';
+      p.lastDoneAt = o.lastDoneAt ?? 0;
     } catch (e) {
       hilog.warn(0, TAG, 'load last snapshot failed: %{public}s', (e as Error).message);
     }
     return p;
   }
 
-  /** 落盘成功快照（仅 ok/idle，off 不写，避免离线时覆盖最后一次可见数据） */
+  /** 落盘成功快照（ok/idle/done 都写，off 不写，避免离线时覆盖最后一次可见数据） */
   private saveLast(payload: CardPayload): void {
     try {
       const prefs: preferences.Preferences = preferences.getPreferencesSync(this.context, { name: PREFS_CARD });

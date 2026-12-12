@@ -21,6 +21,10 @@
       "value": "引擎未连接"
     },
     {
+      "name": "statusDone",
+      "value": "已完成"
+    },
+    {
       "name": "form_idle_hint",
       "value": "暂无活动任务"
     },

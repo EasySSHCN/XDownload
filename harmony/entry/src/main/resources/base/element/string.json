@@ -33,6 +33,10 @@
       "value": "Engine offline"
     },
     {
+      "name": "statusDone",
+      "value": "Done"
+    },
+    {
       "name": "form_idle_hint",
       "value": "No active task"
     },

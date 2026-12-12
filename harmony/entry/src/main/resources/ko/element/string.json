@@ -21,6 +21,10 @@
       "value": "엔진 연결 끊김"
     },
     {
+      "name": "statusDone",
+      "value": "완료됨"
+    },
+    {
       "name": "form_idle_hint",
       "value": "활성 작업 없음"
     },

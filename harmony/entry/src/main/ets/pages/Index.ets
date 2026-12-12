@@ -50,6 +50,8 @@ const HAPTIC_MS_FALLBACK: number = 10;  // 未知 kind（含旧版 WebUI 传值�
 const CARD_PUSH_MIN_MS: number = 5000;
 /** 空闲心跳：进入空闲后 30s 推一帧 status:'idle' 即可（无意义刷屏会白耗卡片进程唤醒） */
 const CARD_IDLE_HEARTBEAT_MS: number = 30000;
+/** R-20261212-005：卡片完成态词条（与 form/SpeedCardAbility.ets 的 STATUS_DONE 同一字面量） */
+const CARD_STATUS_DONE: string = 'done';
 
 /** F8-haptic：window.XdShell 注入语句——方法转发到 javaScriptProxy 对象 nxd（幂等，可重复注入）。
  *  独立注入而不注册第二个 javaScriptProxy：本 SDK 对象注册以单对象为准，复用 nxd 最稳。
@@ -261,14 +263,17 @@ struct GatewayWebView {
    * 三时机（用时间戳 + 上拍计数 + 内容签名实现，全部单拍内判定，无额外定时器）：
    *   ① 速度变化：存在活动任务 **且** 内容签名(状态|速度|任务|进度|活动数) 与上拍不同 → 推；
    *      受 CARD_PUSH_MIN_MS=5s 节流（窗口内改变化只记不推，签名不更新 → 下一拍补推，不丢变化）。
-   *   ② 下载完成：活动数 cardActivePrev>0 → 本拍 0 的**边沿** → 必推一帧 idle，**不受节流限制**
-   *      （语义跳变，宁多一帧也不让卡面停在"下载中 N%"）。推完 cardPushAt 随之刷新，
-   *      于是下一次空闲心跳自然顺延 30s。
-   *   ③ 空闲心跳：无活动任务且（从未推过 或 距上次推送 ≥30s）→ 推一帧 idle；
+   *   ② 下载完成：活动数 cardActivePrev>0 → 本拍 0 的**边沿** → 必推一帧，**不受节流限制**
+   *      （语义跳变，宁多一帧也不让卡面停在"下载中 N%"）。R-20261212-005：这一帧不再是无条件
+   *      idle，而是先查 `aria2.tellStopped` 取最近完成项 → 推 **done**（「已完成」+ 任务名 + 100%
+   *      + 速度「—」）；查不到 complete 才退化成 idle。推完 cardPushAt 随之刷新，
+   *      于是下一次空闲心跳自然顺延 30s（done 帧至少停留 30s，不会被下一拍立刻盖掉）。
+   *   ③ 空闲心跳：无活动任务且（从未推过 或 距上次推送 ≥30s）→ 推一帧；R-005 起同样先问一次
+   *      tellStopped：有 lastDone 就继续推 done（"真实空闲"= 无活动任务**且**无 lastDone 才推 idle），
    *      窗口内重复的空闲拍**一律不推**（避免每 5s 白唤醒卡片进程）。
    *
    * 闸：cardPushing（在途未回不叠拍）、cardCtx 未就绪不推（aboutToAppear 之前不会进来，双保险）。
-   * 失败：pushToForms 内部逐卡 warn 不抛；这里的 .catch 只兜"读列表/构造异常"。
+   * 失败：pushToForms 内部逐卡 warn 不抛；pushCardFrame 只兜"查完成态/构造异常"。
    */
   private pushCardOnTick(snap: EngineSnapshot): void {
     const ctx: common.UIAbilityContext | undefined = this.cardCtx;
@@ -285,7 +290,7 @@ struct GatewayWebView {
     const sincePush: number = this.cardPushAt === 0 ? Number.MAX_SAFE_INTEGER : now - this.cardPushAt;
     let reason: string = '';
     if (wasActive && !isActive) {
-      reason = 'finish';            // ② 完成边沿（优先判定，独立于节流）
+      reason = 'finish';            // ② 完成边沿（优先判定，独立于节流）→ done 帧，见 pushCardFrame
     } else if (isActive && sig !== this.cardSigPrev) {
       if (sincePush >= CARD_PUSH_MIN_MS) {
         reason = 'speed';           // ① 速度/进度变化
@@ -300,10 +305,35 @@ struct GatewayWebView {
     this.cardPushAt = now;
     this.cardSigPrev = sig;         // 只有真正推送才更新签名：被节流挡掉的变化留给下一拍
     this.cardPushing = true;
-    SpeedCardAbility.pushToForms(ctx, payload).then((ok: number) => {
+    this.pushCardFrame(ctx, reason, payload);
+  }
+
+  /**
+   * R-20261212-005：送一帧到卡片。finish（完成边沿）与 idle（空闲心跳）两路都要先问一次
+   * `aria2.tellStopped`：
+   *   · 查到 complete → 推 done 帧（状态「已完成」/ 任务名 / 100% / 速度「—」，携带 lastDone 信息）；
+   *   · 查不到 → 退化成 idle（真实空闲 = 无活动任务 **且** 无 lastDone）。
+   * speed 路不查（活动任务 >0 时完成态无意义，省一次 RPC，也不给卡片进程加唤醒）。
+   */
+  private pushCardFrame(ctx: common.UIAbilityContext, reason: string, payload: CardPayload): void {
+    if (reason !== 'finish' && reason !== 'idle') {
+      this.sendCardFrame(ctx, reason, payload);
+      return;
+    }
+    SpeedCardAbility.donePayloadOf(ctx).then((done: CardPayload) => {
+      this.sendCardFrame(ctx, reason, done.status === CARD_STATUS_DONE ? done : payload);
+    }).catch((e: Error) => {
       this.cardPushing = false;
-      hilog.info(0, TAG, 'card push %{public}s ok=%{public}d active=%{public}d speed=%{public}s',
-        reason, ok, payload.active, payload.speed);
+      hilog.warn(0, TAG, 'card push %{public}s (done probe) failed: %{public}s', reason, e.message);
+    });
+  }
+
+  /** 真正 updateForm 的一步（含在途闸复位与日志；失败只 warn，不影响下载） */
+  private sendCardFrame(ctx: common.UIAbilityContext, reason: string, out: CardPayload): void {
+    SpeedCardAbility.pushToForms(ctx, out).then((ok: number) => {
+      this.cardPushing = false;
+      hilog.info(0, TAG, 'card push %{public}s ok=%{public}d status=%{public}s active=%{public}d speed=%{public}s',
+        reason, ok, out.status, out.active, out.speed);
     }).catch((e: Error) => {
       this.cardPushing = false;
       hilog.warn(0, TAG, 'card push %{public}s failed: %{public}s', reason, e.message);
