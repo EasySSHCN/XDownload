@@ -1,0 +1,17 @@
+﻿== x19 preflight 2026-12-13 00:05:34 dev=192.168.200.218:39957 ==
+--- [1] cmd /c "netstat -ano | findstr :16800" ---
+  TCP    127.0.0.1:16800        0.0.0.0:0              LISTENING       22136
+[1] RESULT=PASS (LISTENING)
+--- [2] hdc -t 192.168.200.218:39957 fport ls ---
+[Empty]
+
+[2] RESULT=OK (readable)
+--- [3] aria2.getGlobalStat with FILE token (first8=a1b2c3d4, len=32) ---
+HTTP=200
+{"id":"x19pre","result":{"downloadSpeed":"0","numActive":"0","numStopped":"3","numWaiting":"0","uploadSpeed":"0","version":"v0.1.0"}}
+
+[3] RESULT=PASS (HTTP 200 + result)
+--- [4] hap ---
+size=402817 mtime=2026-12-12T20:59:19 sha256=19F74B4C4099B555BB15219D8713C2C43B2CC601352D974F2BD078C764753DF4
+[4] RESULT=PASS (402817 / 19f74b4c...)
+PREFLIGHT=PASS

@@ -1,0 +1,2 @@
+﻿[Info]App install path:B:\Users\ZhenAn\Documents\deepseek-harness\default-workspace\XDownload\harmony\entry\build\default\outputs\default\entry-default-signed.hap msg:install bundle successfully. 
+AppMod finish

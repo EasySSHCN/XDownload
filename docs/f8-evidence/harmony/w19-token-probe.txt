@@ -1,0 +1,2 @@
+﻿AUTH-PROBE appdata token=a1b2c3d4... -> {"id":"w19","error":{"code":-32600,"message":"unauthorized"}}
+AUTH-PROBE portable token=b17824a4... -> {"id":"w19","error":{"code":-1,"message":"gid not found"}}

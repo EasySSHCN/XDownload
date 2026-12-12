@@ -1,0 +1,6 @@
+﻿== w19 hilog filtered 2026-12-12T21:51:10 ==
+raw-lines=7833
+match 'card push finish status=done' = 0
+match 'status=done' total = 0
+-- lines matching 'card push finish' --
+(none)
