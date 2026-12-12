@@ -923,3 +923,10 @@
 - 2026-12-12 09:38:55 v1.4.18 官网部署节点完成（远端备份后缀 .bak-202612120937）
 - 2026-12-12 09:39:35 v1.4.18 首页大图随版：webp 34,702B sha256 3a49172ff6f08b78…、png 52,645B sha256 86039cdfaf796860…、index.html 引用 ?v=12（webp）/?v=9（png）；站点语义版本 1.5.19
 - 2026-12-12 09:40:54 GitHub 同步状态：09:4x 再次 443 不可达（Recv reset / connect timeout），本地 ahead=1（c0cfeba 仅 release-log 一行）；以 Gitee c0cfeba + 线上 + 本地归档为发布基准
+- 2026-12-12 13:25:36 [dev-machine] v1.4.18 冒烟门禁: FAIL — 原因: 冒烟: 进程数=0（单进程口径应为 1）
+- 2026-12-12 13:25:36 [dev-machine] v1.4.18 冒烟门禁: ABORT — 原因: 冒烟门禁未通过，发布中止
+- 2026-12-12 13:26:39 [dev-machine] v1.4.18 冒烟门禁: PASS
+- 2026-12-12 13:33:53 [dev-machine] v1.4.18 冒烟门禁: PASS
+- 2026-12-12 13:34:25 [dev-machine] v1.4.18 冒烟门禁: FAIL — 原因: 冒烟前置检查: 已存在同版本实例（v1.4.18）—— v1.4.18 pid=19928 path=C:\Users\ZhenAn\AppData\Local\Temp\xd-precheck-demo-22732\XDownload-1.4.18-portable.exe。请先关闭该实例再重跑；若该实例即上一次冒烟的残留，同样需要结束它（互斥体 Local\XDownload.SingleIn…
+- 2026-12-12 13:34:25 [dev-machine] v1.4.18 冒烟门禁: ABORT — 原因: 冒烟门禁未通过，发布中止
+- 2026-12-12 13:35:20 [dev-machine] v1.4.18 冒烟门禁: PASS
