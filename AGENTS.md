@@ -103,6 +103,8 @@
 13. **收尾前记录卡片页位（2026-12-12）**：`bm clean -c/-d` 可能连带清掉桌面卡片实例（实证：08:49 卡片在 `WorkSpace_1`，18:45 逐页扫描两页 `FormItem=0`）。真机收尾前**先 dump 记录卡片所在页码与 `FormItem` bounds**（如“第 2 页 `[48,813][476,1241]`”），下次窗口直接滑到该页定位，避免再把“无卡”误判成“搜不到/功能缺失”。
 12. **鸿蒙真机自动化三坑（2026-12-12 CH-B 实测）**：①`uitest uiInput longClick <x> <y> 600` 第三参是 **displayId 不是时长**（传 0/600 会报 Invalid display id 或落到默认屏），长按改用 `uitest uiInput longClick <x> <y>` 或 `uinput -T -m x y x y 600`；②桌面翻页用 `swipe` 或 `dircFling 1`，**`dircFling 0` 会滑到负一屏**；③**长按桌面卡片（HarmonyOS 5）给的是「编辑桌面」菜单，不含「移除」**——移除需进编辑模式后找角标×/拖拽移除区，勿假设“长按卡心出移除”。
 
+14. **引擎 token 坑（2026-12-12 实测）**：`XDownload-*-portable.exe` 的 `-rpc-token <T>` **只对本次进程生效，且不会回写** `%APPDATA%\XDownload\rpc.token`。因此「带 flag 起过一次」后文件里仍是旧 token；下次**不带 flag** 重启时生效的是文件里的旧 token，此时用 flag 里的 token 调 RPC 会 `-32600 unauthorized`（21:37 事故根因）。规矩：①起引擎前先读文件 token，flag 与文件**两者一致**或干脆不带 flag；②真机窗自检必须用**文件 token** 打一次 `aria2.getGlobalStat` 确认 200 再开工；③实验记录：`T1 flag=AAAA… → AAAA 200 / file a1b2… -32600`；`T2 无 flag → file a1b2… 200`。
+
 ## 会话工作纪律（本项目落地，2026-12-11 LB 下达）
 
 1. **按《手机版 UI 设计方案》/需求池/本 AGENTS.md 推进，不因等 LEAD/通道/审批停摆**：不需真机的活（代码/构建/单测/文档/方案核对）先做；需通道的先申请再继续做别的。
