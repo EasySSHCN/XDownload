@@ -26,7 +26,7 @@ MIT — 见 LICENSE。
 ## 当前版本 v1.4.18（2026-12-12）
 - 鸿蒙动态卡片（form_config isDynamic=true + updateDuration=1/30min 周期刷新，router 点按直达拉起 App）
 - 卡片实时推送（App 侧引擎轮询 tick 内 ≥5s 节流 updateForm：速度变化/完成/空闲三类事件即时上卡）+ 点卡直达任务页（hilog 取证 from=speed_card）
-- **B 项待网关**：卡面连接态数据与角标刷新未取证（取证窗内网关 `/ui/` 404、`/gw/ui/` 502，远端引擎未运行）→ R-20261212-003 待验证
+- **B 项待网关**：R-20261212-003 待验证｜阻塞=服务端引擎未提供 WebUI（/ui/ 404、/gw/ui/ 502，OTA /v1/ 正常）｜非手机侧缺陷｜LEAD 2026-12-12 09:23 实测：https://api.xdownload.cn/ui/ → 404、https://api.xdownload.cn/gw/ui/ → 502、/v1/update/check?ver=1.4.18 → 200
 - 鸿蒙触觉反馈（@ohos.vibrator 桥 + VIBRATE 权限，设置开关与 Android 同语义、同落盘键，无马达设备静默降级）
 - 小组件空闲抖动修复（活动态需连续 2 拍确认才翻转，消除引擎 RPC 单次超时导致的约 6s 假空闲闪烁）
 - 桌面小组件（Android AppWidget 4 项数据 5s 节流直推 / 鸿蒙 2x2 卡片三重刷新，点击直达任务页）——**需用户手动添加到桌面**；自动化环境无法放置，出数/直达待真机补验（R-20261212-002，状态=待验证），不作通过结论
