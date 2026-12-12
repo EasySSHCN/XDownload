@@ -4,7 +4,7 @@
 
   var SOFTWARE_VERSION = "v1.4.18";
 
-  var SITE_VERSION = "v1.5.18";
+  var SITE_VERSION = "v1.5.19";
 
   /* ----- 当前导航高亮 ----- */
   var path = (location.pathname.split("/").pop() || "index.html").toLowerCase();
