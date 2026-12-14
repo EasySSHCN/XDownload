@@ -1018,3 +1018,9 @@
 - 2026-12-14 19:16:06 v1.4.20 网关 OTA 清单部署完成（releases/versions/latest.json，纯 Manifest+Ed25519 清单签名，sig 线上验签通过）
 - 2026-12-14 19:16:12 v1.4.20 官网部署节点完成（远端备份后缀 .bak-202612141913）
 - 2026-12-14 19:16:45 v1.4.20 官网门禁(Remote) PASS
+- 2026-12-14 19:24:37 v1.4.20 7/9 官网部署（开发机补执行）：regen-ota.ps1 -Version 1.4.20 exit=0（线上 check 已返回 v1.4.20，sig 验证通过）；deploy-website.ps1 -Version 1.4.20 -Force exit=0
+- 2026-12-14 19:24:37 v1.4.20 7/9 线上门禁：verify-site-release.ps1 -Version 1.4.20 -SiteVersion 1.5.21 -PrevAppVersion 1.4.19 -Phase Remote exit=0（官网发布门禁 PASS，G1-R~G9 全绿）
+- 2026-12-14 19:24:37 v1.4.20 7b/9 发布后复验：EVIDENCE=OK / BASELINE-OK=4 / NOT-BASELINE=0 / rebuilt-after-release=0（GitHub 此时无 v1.4.20 记录，BASELINE 降级为本地 SUMS 裁决，不判 FAIL——按执行单原序 7b 在 8/9 前，无需顺序调整）
+- 2026-12-14 19:24:37 v1.4.20 8/9 双仓：main e854937 双端 push + annotated tag v1.4.20 双端推；GitHub Release id=481525537（4 附件 201，exe digest=4495780818ab… 匹配）；Gitee Release id=1452300（4 附件 201）
+- 2026-12-14 19:24:37 v1.4.20 9/9 需求池回写：跳过（池中无 v1.4.20 关联待回写条目；完成发布=100/已开发=3/待开发=2，宽搜 0 命中），按 POOL-AUTOWRITE 口径记一行不算失败
+- 2026-12-14 19:24:37 发布流程完成（7/9 起开发机补执行）
