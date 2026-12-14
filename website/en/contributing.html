@@ -7,7 +7,7 @@
   <meta name="description" content="How to contribute to XDownload: feedback guidelines, the Go engine + WebUI development environment, contribution flow and the community code of conduct.">
 <link rel="icon" href="../assets/img/icon.png" type="image/png">
   <script>(function(){try{var t=localStorage.getItem("xd.site-theme");if(t!=="light"&&t!=="dark"){t=(window.matchMedia&&window.matchMedia("(prefers-color-scheme: light)").matches)?"light":"dark";}document.documentElement.setAttribute("data-theme",t);}catch(e){document.documentElement.setAttribute("data-theme","dark");}})();</script>
-  <link rel="stylesheet" href="../assets/css/style.css?v=41">
+  <link rel="stylesheet" href="../assets/css/style.css?v=44">
   <link rel="canonical" href="https://xdownload.cn/en/contributing.html" />
   <link rel="alternate" hreflang="x-default" href="https://xdownload.cn/en/contributing.html" />
   <link rel="alternate" hreflang="zh-CN" href="https://xdownload.cn/contributing.html" />
@@ -85,7 +85,7 @@ cd xdownload
 # Unit tests
 go test ./...
 # Ship build (single exe with embedded WebUI; output in dist\v&lt;ver&gt;\)
-pwsh scripts/build-single-portable.ps1 -Version 1.4.19</pre>
+pwsh scripts/build-single-portable.ps1 -Version 1.4.20</pre>
       <p>Requirements: Go 1.22+ (verified with go1.26.11) and PowerShell 7/5.1; no Node/pnpm or Rust needed (edit web/dist directly).</p>
     </div>
   </section>
@@ -152,6 +152,6 @@ pwsh scripts/build-single-portable.ps1 -Version 1.4.19</pre>
     </div>
   </footer>
 
-  <script src="../assets/js/main.js?v=53"></script>
+  <script src="../assets/js/main.js?v=54"></script>
 </body>
 </html>

@@ -7,7 +7,7 @@
   <meta name="description" content="如何参与 XDownload 开源贡献：反馈规范、Go 引擎 + WebUI 开发环境搭建、贡献流程与社区行为准则。">
 <link rel="icon" href="assets/img/icon.png" type="image/png">
   <script>(function(){try{var t=localStorage.getItem("xd.site-theme");if(t!=="light"&&t!=="dark"){t=(window.matchMedia&&window.matchMedia("(prefers-color-scheme: light)").matches)?"light":"dark";}document.documentElement.setAttribute("data-theme",t);}catch(e){document.documentElement.setAttribute("data-theme","dark");}})();</script>
-  <link rel="stylesheet" href="assets/css/style.css?v=41">
+  <link rel="stylesheet" href="assets/css/style.css?v=44">
   <link rel="canonical" href="https://xdownload.cn/contributing.html" />
   <link rel="alternate" hreflang="x-default" href="https://xdownload.cn/contributing.html" />
   <link rel="alternate" hreflang="zh-CN" href="https://xdownload.cn/contributing.html" />
@@ -86,7 +86,7 @@ cd xdownload
 # 单测
 go test ./...
 # 出货构建（单 exe，含 WebUI；产物在 dist\v&lt;ver&gt;\）
-pwsh scripts/build-single-portable.ps1 -Version 1.4.19</pre>
+pwsh scripts/build-single-portable.ps1 -Version 1.4.20</pre>
       <p>环境要求：Go 1.22+（实测 go1.26.11）与 PowerShell 7/5.1；不需要 Node/pnpm 或 Rust（WebUI 直接改 <code>web/dist</code>）。</p>
     </div>
   </section>
@@ -151,6 +151,6 @@ pwsh scripts/build-single-portable.ps1 -Version 1.4.19</pre>
     </div>
   </footer>
 
-  <script src="assets/js/main.js?v=53"></script>
+  <script src="assets/js/main.js?v=54"></script>
 </body>
 </html>

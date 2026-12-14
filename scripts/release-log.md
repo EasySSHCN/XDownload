@@ -968,3 +968,53 @@
 - 2026-12-14 01:06:29 [dev-machine] v9.9.99 冒烟门禁: FAIL — 原因: 产物不存在: <WORKSPACE>\XDownload\dist\v9.9.99\XDownload-9.9.99-portable.exe
 - 2026-12-14 01:06:29 [dev-machine] v9.9.99 冒烟门禁: ABORT — 原因: 冒烟门禁未通过，发布中止
 - 2026-12-14 01:06:30 v9.9.99 冒烟门禁未通过，发布中止（exit=-1；未取得 SMOKE-RESULT=PASS 或出现 SMOKE-RESULT=FAIL）
+- 2026-12-14 18:20:44 v1.4.20 PREFLIGHT so-stamp=STALE（APK 会是新包旧 WebUI；打 APK 前请重跑 android-shell/build-engine.ps1）—— so 内戳版本=1.4.19，目标版本=1.4.20
+- 2026-12-14 18:20:56 [dev-machine] v1.4.20 冒烟门禁: PASS
+- 2026-12-14 18:20:56 v1.4.20 2/9 冒烟门禁 PASS（真实执行，非跳过；判据 SMOKE-RESULT=PASS）
+- 2026-12-14 18:27:02 v1.4.20 PREFLIGHT so-stamp=STALE（APK 会是新包旧 WebUI；打 APK 前请重跑 android-shell/build-engine.ps1）—— so 内戳版本=1.4.19，目标版本=1.4.20
+- 2026-12-14 18:29:32 v1.4.20 PREFLIGHT so-stamp=STALE（APK 会是新包旧 WebUI；打 APK 前请重跑 android-shell/build-engine.ps1）—— so 内戳版本=1.4.19，目标版本=1.4.20
+- 2026-12-14 18:29:43 [dev-machine] v1.4.20 冒烟门禁: PASS
+- 2026-12-14 18:29:43 v1.4.20 2/9 冒烟门禁 PASS（真实执行，非跳过；判据 SMOKE-RESULT=PASS）
+- 2026-12-14 18:31:29 v1.4.20 PREFLIGHT so-stamp=STALE（APK 会是新包旧 WebUI；打 APK 前请重跑 android-shell/build-engine.ps1）—— so 内戳版本=1.4.19，目标版本=1.4.20
+- 2026-12-14 18:31:40 [dev-machine] v1.4.20 冒烟门禁: PASS
+- 2026-12-14 18:31:40 v1.4.20 2/9 冒烟门禁 PASS（真实执行，非跳过；判据 SMOKE-RESULT=PASS）
+- 2026-12-14 18:32:49 v1.4.20 PREFLIGHT so-stamp=STALE（APK 会是新包旧 WebUI；打 APK 前请重跑 android-shell/build-engine.ps1）—— so 内戳版本=1.4.19，目标版本=1.4.20
+- 2026-12-14 18:33:01 [dev-machine] v1.4.20 冒烟门禁: PASS
+- 2026-12-14 18:33:01 v1.4.20 2/9 冒烟门禁 PASS（真实执行，非跳过；判据 SMOKE-RESULT=PASS）
+- 2026-12-14 18:33:07 v1.4.20 ✗ 证据门禁失败，发布中止（未上传任何远端）: git : 无法将“git”项识别为 cmdlet、函数、脚本文件或可运行程序的名称。请检查名称的拼写，如果包括路径，请确保路径正确， exit=-1
+- 2026-12-14 18:34:07 v1.4.20 PREFLIGHT so-stamp=STALE（APK 会是新包旧 WebUI；打 APK 前请重跑 android-shell/build-engine.ps1）—— so 内戳版本=1.4.19，目标版本=1.4.20
+- 2026-12-14 18:34:18 [dev-machine] v1.4.20 冒烟门禁: PASS
+- 2026-12-14 18:34:18 v1.4.20 2/9 冒烟门禁 PASS（真实执行，非跳过；判据 SMOKE-RESULT=PASS）
+- 2026-12-14 18:34:21 v1.4.20 ✗ 证据门禁失败，发布中止（未上传任何远端）: ?# : 无法将“?#”项识别为 cmdlet、函数、脚本文件或可运行程序的名称。请检查名称的拼写，如果包括路径，请确保路径正确，然 exit=-1
+- 2026-12-14 18:39:32 v1.4.20 PREFLIGHT so-stamp=STALE（APK 会是新包旧 WebUI；打 APK 前请重跑 android-shell/build-engine.ps1）—— so 内戳版本=1.4.19，目标版本=1.4.20
+- 2026-12-14 18:39:44 [dev-machine] v1.4.20 冒烟门禁: PASS
+- 2026-12-14 18:39:44 v1.4.20 2/9 冒烟门禁 PASS（真实执行，非跳过；判据 SMOKE-RESULT=PASS）
+- 2026-12-14 18:39:46 v1.4.20 ✗ 证据门禁失败，发布中止（未上传任何远端）: 无法加载文件 C:\Users\xmmaster\XD-REL-v1420\scripts\release-evidence.ps1，因为在此系统上禁止运行脚本。有关详细信息，请 exit=-1
+- 2026-12-14 18:41:01 v1.4.20 PREFLIGHT so-stamp=STALE（APK 会是新包旧 WebUI；打 APK 前请重跑 android-shell/build-engine.ps1）—— so 内戳版本=1.4.19，目标版本=1.4.20
+- 2026-12-14 18:41:12 [dev-machine] v1.4.20 冒烟门禁: PASS
+- 2026-12-14 18:41:12 v1.4.20 2/9 冒烟门禁 PASS（真实执行，非跳过；判据 SMOKE-RESULT=PASS）
+- 2026-12-14 18:41:18 v1.4.20 ✗ 证据门禁失败，发布中止（未上传任何远端）: Get-Content : 找不到路径“C:\Users\xmmaster\XD-REL-v1420\reqpool\requirements-pool.json”，因为该路径不存在。 exit=-1
+- 2026-12-14 18:41:53 v1.4.20 PREFLIGHT so-stamp=STALE（APK 会是新包旧 WebUI；打 APK 前请重跑 android-shell/build-engine.ps1）—— so 内戳版本=1.4.19，目标版本=1.4.20
+- 2026-12-14 18:42:04 [dev-machine] v1.4.20 冒烟门禁: PASS
+- 2026-12-14 18:42:04 v1.4.20 2/9 冒烟门禁 PASS（真实执行，非跳过；判据 SMOKE-RESULT=PASS）
+- 2026-12-14 18:42:12 v1.4.20 证据门禁通过: EVIDENCE=OK
+- 2026-12-14 18:42:12 v1.4.20 OTA 清单生成（sha256=4495780818ab…，url=官网直链）
+- 2026-12-14 18:42:13 v1.4.20 官网内容回写提示: v1.4.20 正式版
+- 2026-12-14 18:54:29 v1.4.20 PREFLIGHT so-stamp=STALE（APK 会是新包旧 WebUI；打 APK 前请重跑 android-shell/build-engine.ps1）—— so 内戳版本=1.4.19，目标版本=1.4.20
+- 2026-12-14 18:54:40 [dev-machine] v1.4.20 冒烟门禁: PASS
+- 2026-12-14 18:54:40 v1.4.20 2/9 冒烟门禁 PASS（真实执行，非跳过；判据 SMOKE-RESULT=PASS）
+- 2026-12-14 18:54:48 v1.4.20 证据门禁通过: EVIDENCE=OK
+- 2026-12-14 18:54:48 v1.4.20 OTA 清单生成（sha256=4495780818ab…，url=官网直链）
+- 2026-12-14 18:54:48 v1.4.20 官网内容回写提示: v1.4.20 正式版
+- 2026-12-14 18:54:49 v1.4.20 官网门禁(Local) FAIL: [G6] main.js SOFTWARE_VERSION = v1.4.20 ; [G6] main.js SITE_VERSION = v1.5.21
+- 2026-12-14 19:03:37 v1.4.20 PREFLIGHT so-stamp=STALE（APK 会是新包旧 WebUI；打 APK 前请重跑 android-shell/build-engine.ps1）—— so 内戳版本=1.4.19，目标版本=1.4.20
+- 2026-12-14 19:03:49 [dev-machine] v1.4.20 冒烟门禁: PASS
+- 2026-12-14 19:03:49 v1.4.20 2/9 冒烟门禁 PASS（真实执行，非跳过；判据 SMOKE-RESULT=PASS）
+- 2026-12-14 19:03:58 v1.4.20 证据门禁通过: EVIDENCE=OK
+- 2026-12-14 19:03:58 v1.4.20 OTA 清单生成（sha256=4495780818ab…，url=官网直链）
+- 2026-12-14 19:03:58 v1.4.20 官网内容回写提示: v1.4.20 zhengshiban
+- 2026-12-14 19:03:58 v1.4.20 官网门禁(Local) PASS
+- 2026-12-14 19:13:34 v1.4.20 网关 OTA 清单部署完成（releases/versions/latest.json，纯 Manifest+Ed25519 清单签名，sig 线上验签通过）
+- 2026-12-14 19:16:06 v1.4.20 网关 OTA 清单部署完成（releases/versions/latest.json，纯 Manifest+Ed25519 清单签名，sig 线上验签通过）
+- 2026-12-14 19:16:12 v1.4.20 官网部署节点完成（远端备份后缀 .bak-202612141913）
+- 2026-12-14 19:16:45 v1.4.20 官网门禁(Remote) PASS
