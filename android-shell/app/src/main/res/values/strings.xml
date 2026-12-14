@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Default = English (fallback for locales outside zh-CN / zh-TW / ko, same policy as the WebUI i18n Detect chain). -->
+<resources>
+    <string name="app_name">XDownload</string>
+
+    <!-- Shell pages (loading / error) -->
+    <string name="shell_starting">Starting download engine…</string>
+    <string name="shell_start_failed">Engine failed to start</string>
+    <string name="shell_start_failed_detail">Cannot execute %1$s\n(extractNativeLibs=true and an arm64-v8a device are required)</string>
+    <string name="shell_not_ready">Engine not ready within %1$d seconds</string>
+    <string name="shell_page_failed">Page failed to load</string>
+    <string name="shell_retry">Retry</string>
+    <string name="shell_log_missing">(no engine log)</string>
+    <string name="shell_log_unreadable">(unreadable engine log)</string>
+
+    <!-- F3 ongoing download notification (channel id "download") -->
+    <string name="notif_channel_download">Downloads</string>
+    <string name="notif_channel_desc">Download progress and completion notices</string>
+    <string name="notif_running">Connecting to download engine…</string>
+    <string name="notif_speed_fmt">%1$s/s</string>
+    <string name="notif_more_speed">%1$s +%2$d more · %3$s/s</string>
+    <string name="notif_done_title">Download complete</string>
+    <plurals name="notif_active_n">
+        <item quantity="one">%1$d download active</item>
+        <item quantity="other">%1$d downloads active</item>
+    </plurals>
+    <plurals name="notif_done_n">
+        <item quantity="one">%1$d task finished</item>
+        <item quantity="other">%1$d tasks finished</item>
+    </plurals>
+
+    <!-- F2 system share -->
+    <string name="share_no_link">No downloadable link in the shared content</string>
+
+    <!-- F5 boot autostart (BootReceiver → DownloadForegroundService) -->
+    <string name="notif_boot_started">Background download service started · tap to open</string>
+
+    <!-- F4 SAF download folder picker -->
+    <string name="saf_cancelled">Directory selection cancelled</string>
+    <string name="saf_map_failed_fmt">Cannot resolve this folder to a writable path (%1$s)</string>
+    <string name="saf_not_writable">This folder is still not writable — please pick another folder</string>
+    <string name="saf_path_rejected">This folder path is not allowed (it refers to a parent directory) — please pick another folder</string>
+    <string name="share_torrent_bad">Torrent file could not be parsed</string>
+    <!-- F8 home-screen widget: overall speed + current task progress, tap to open -->
+    <string name="widget_title">XDownload</string>
+    <string name="widget_label">XDownload speed</string>
+    <string name="widget_desc">Overall speed and current task progress</string>
+    <string name="widget_speed_fmt">%1$s/s</string>
+    <string name="widget_speed_off">—</string>
+    <string name="widget_engine_off">Engine not started</string>
+    <string name="widget_no_task">No active task</string>
+    <string name="widget_task_fmt">%1$s · %2$d%%</string>
+    <string name="widget_footer">Tap to open</string>
+</resources>

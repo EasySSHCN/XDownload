@@ -1,0 +1,32 @@
+﻿package main
+
+import (
+	"fmt"
+	"os"
+	"strings"
+)
+
+func main() {
+	args := strings.Join(os.Args[1:], " ")
+	if strings.Contains(args, "--version") {
+		fmt.Println("2026.12.11-stub")
+		return
+	}
+	url := ""
+	for _, a := range os.Args[1:] {
+		if strings.HasPrefix(a, "http://") || strings.HasPrefix(a, "https://") {
+			url = a
+		}
+	}
+	if strings.Contains(url, "list=") {
+		fmt.Print(`{"_type":"playlist","title":"Stub List","entries":[{"title":"Part One","webpage_url":"https://www.youtube.com/watch?v=entry-one"},{"title":"Part Two","webpage_url":"https://www.youtube.com/watch?v=entry-two"}]}`)
+		return
+	}
+	name := "Stub Video"
+	if strings.Contains(url, "entry-one") {
+		name = "Part One"
+	} else if strings.Contains(url, "entry-two") {
+		name = "Part Two"
+	}
+	fmt.Printf(`{"title":"%s","ext":"mp4","formats":[{"url":"http://127.0.0.1:17001/media.bin","ext":"webm","vcodec":"vp9","acodec":"opus","tbr":900},{"url":"http://127.0.0.1:17001/media.bin","ext":"mp4","vcodec":"h264","acodec":"aac","tbr":1200}],"http_headers":{"User-Agent":"StubUA/1.0","Referer":"https://example.test/","X-Trace":"drop-me"}}`, name)
+}

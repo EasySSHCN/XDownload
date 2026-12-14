@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  F8 桌面小组件配置（MOBUI-20261211 · 方案 §7 F8）。
+  · updatePeriodMillis = 1800000（30 分钟）= AppWidget 允许的最小周期，系统到点回调 onUpdate；
+    更小的值会被系统直接钳到 30 分钟，故不写更小值。
+  · minWidth/minHeight 按 4x2 单元格估算（70dp/格），resizeMode 允许用户横向/纵向拉伸。
+  · previewImage 复用应用图标（API 26–30 的旧启动器没有 previewLayout 也能显示预览）。
+  · 不声明 initialKeyguardLayout：锁屏小部件在 Android 5+ 已由系统弃用。
+-->
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:description="@string/widget_desc"
+    android:initialLayout="@layout/speed_widget"
+    android:minHeight="110dp"
+    android:minWidth="250dp"
+    android:previewImage="@mipmap/ic_launcher"
+    android:resizeMode="horizontal|vertical"
+    android:targetCellHeight="2"
+    android:targetCellWidth="4"
+    android:updatePeriodMillis="1800000"
+    android:widgetCategory="home_screen"
+    tools:targetApi="31" />

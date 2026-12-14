@@ -1,0 +1,75 @@
+# ci.yml —— XDownload 持续集成（只校验，不发布）
+# 依据：《XDownload软件开发手册》§9.1（出货构建唯一路径 scripts/build-single-portable.ps1，
+#       依赖 Go 1.22+/实测 go1.26.11、PowerShell 7/5.1，不需要 Node/pnpm —— 本文件只用 node 跑 i18n 脚本）
+#       §9.2（原状：仓库无任何 workflow；本文件为新增，发布仍走人工单实例 scripts/release.ps1）
+# 边界：**CI = 预检，发布 = 本地 release.ps1（9 步、单实例、禁自动重试）**，详见 docs/CI-说明.md
+# 本文件不做：自动发布、调用 release.ps1、任何 secrets、tag/Release/上传。
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: windows-latest
+    # CGO_ENABLED=0：仓库构建脚本 scripts/build-single-portable.ps1 第 24 行同样强制置 0。
+    # Windows 默认 CGO_ENABLED=1 且 runner 无 gcc，不置 0 时 `go build ./...` 直接报
+    # `cgo: C compiler "gcc" not found`（2026-12-13 本机实测，置 0 后 exit 0）。
+    env:
+      CGO_ENABLED: "0"
+    steps:
+      - name: 检出
+        uses: actions/checkout@v4
+
+      - name: 安装 Go（版本取自 go.mod 的 go 行）
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      - name: 构建校验
+        # 手册 §9.1 第 2/5 步同款命令
+        run: go build ./...
+
+      - name: 静态检查
+        # 判据 = exit code。全部分析器默认开启：internal/ui 的 10 条 unsafeptr 报告已于
+        # 2026-12-13 清零（8 条真问题改持 unsafe.Pointer、2 条误报经单一转换边界 ptrFromAddr
+        # 注明 unsafeptr-safe 理由），故不再需要 `-unsafeptr=false` 逃生参数；实测 `go vet ./...` exit 0。
+        run: go vet ./...
+
+      - name: 单元/集成测试
+        # 已知 Windows 抖动（非本次改动引入）：全量并发跑时 internal/core/scheduler 的
+        # TestSchedulerHLSPauseResume 偶发 FAIL ——
+        # `open ...\seg_000000000000.done.part: The process cannot access the file because it is
+        # being used by another process`；该用例单独复跑实测 PASS。
+        # 按发布纪律不做自动重试；红则按抖动排查后再合并。
+        run: go test ./... -count=1
+
+      - name: i18n 键位一致性
+        # scripts/i18n-check.js 存在；以 internal/i18n/locales/en.json 为基线做键位对齐，
+        # 通过输出 `i18n check OK`（2026-12-13 实测 exit 0）。
+        run: node scripts/i18n-check.js
+
+      - name: 版本号同步校验（软件端 ↔ 官网端）
+        # -Version 必须传**裸版本号**（如 1.4.19）：脚本把 website/versions/latest.json 的 version
+        # 与之字面比较，传 v1.4.19 会误判 "不一致"（2026-12-13 实测：带 v → exit 1，裸号 → exit 0）。
+        # 版本来源 website/version.txt（仓库根无 version.txt，该处为 v1.4.19）。
+        # 判据只看 exit code：脚本内部 ✓ 行走 Write-Host，不作判据（AGENTS.md「Write-Host ≠ stdout」）。
+        shell: pwsh
+        run: |
+          $v = (Get-Content website/version.txt -Raw).Trim() -replace '^v', ''
+          Write-Host "VERSION=$v"
+          & ./scripts/check-version-sync.ps1 -Version $v
+          # 显式收敛退出码：脚本失败分支是 exit 1（会直接终止本 step），成功分支不设
+          # $LASTEXITCODE（值为 $null）。这里做 null 安全兜底 —— 注意不能写成
+          # `if ($LASTEXITCODE -ne 0)`，$null -ne 0 为 True，会把成功误判成失败。
+          if ($null -ne $LASTEXITCODE -and $LASTEXITCODE -ne 0) { exit 1 }

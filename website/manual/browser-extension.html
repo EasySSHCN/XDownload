@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>浏览器接管 — XDownload 用户手册</title>
+  <meta name="description" content="XDownload 用户级操作手册：安装浏览器扩展，接管浏览器下载。">
+  <script>(function(){try{var t=localStorage.getItem("xd.site-theme");if(t!=="light"&&t!=="dark"){t=(window.matchMedia&&window.matchMedia("(prefers-color-scheme: light)").matches)?"light":"dark";}document.documentElement.setAttribute("data-theme",t);}catch(e){document.documentElement.setAttribute("data-theme","dark");}})();</script>
+  <link rel="stylesheet" href="../assets/css/style.css?v=41">
+  <link rel="canonical" href="https://xdownload.cn/manual/browser-extension.html" />
+  <link rel="alternate" hreflang="zh-CN" href="https://xdownload.cn/manual/browser-extension.html" />
+  <link rel="alternate" hreflang="x-default" href="https://xdownload.cn/manual/browser-extension.html" />
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="XDownload">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:title" content="浏览器接管 — XDownload 用户手册">
+  <meta property="og:description" content="XDownload 用户级操作手册：安装浏览器扩展，接管浏览器下载。">
+  <meta property="og:url" content="https://xdownload.cn/manual/browser-extension.html">
+  <meta property="og:image" content="https://xdownload.cn/assets/img/og-cover.png">
+  <meta property="og:image:alt" content="XDownload">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="浏览器接管 — XDownload 用户手册">
+  <meta name="twitter:description" content="XDownload 用户级操作手册：安装浏览器扩展，接管浏览器下载。">
+  <meta name="twitter:image" content="https://xdownload.cn/assets/img/og-cover.png">
+  <script type="application/ld+json">
+  {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "首页", "item": "https://xdownload.cn/"}, {"@type": "ListItem", "position": 2, "name": "用户操作手册", "item": "https://xdownload.cn/manual/index.html"}, {"@type": "ListItem", "position": 3, "name": "浏览器接管", "item": "https://xdownload.cn/manual/browser-extension.html"}]}
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="nav-inner">
+      <a class="logo" href="index.html">
+        <img src="../assets/img/icon.png" width="30" height="30" alt="" style="display:block;border-radius:7px;">
+        XDownload <span class="ver-badge" data-version>v1.1.2</span>
+      </a>
+      <button class="nav-toggle" aria-label="打开菜单" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+      <button class="theme-toggle" type="button" aria-label="切换到亮色主题" title="切换亮 / 暗 主题">
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+      <nav class="nav-links">
+        <a href="../index.html">首页</a>
+        <a href="../download.html">下载</a>
+        <a href="../docs.html">文档</a>
+        <a href="index.html">操作手册</a>
+        <a href="../changelog.html">更新日志</a>
+        <a href="../features.html">皮肤</a>
+      </nav>
+    </div>
+  </header>
+  <div class="container" style="margin-top:10px;">
+    <p style="margin:0;"><a href="index.html">← 返回操作手册总目录</a></p>
+  </div>
+  <div class="container doc-layout">
+    <aside class="doc-toc">
+      <h4>操作手册目录</h4>
+            <a href="index.html">手册总目录</a>
+      <a href="quick-start.html">快速上手</a>
+      <a href="add-task.html">新建下载任务</a>
+      <a href="multi-thread.html">多线程分段加速</a>
+      <a href="bt-magnet.html">BT / 磁力下载</a>
+      <a href="browser-extension.html" class="active">浏览器接管</a>
+      <a href="webui-rpc.html">WebUI 与 RPC</a>
+      <a href="update-notify.html">更新与自动升级</a>
+      <a href="themes.html">主题皮肤</a>
+      <a href="settings.html">设置</a>
+      <a href="feedback.html">反馈</a>
+      <a href="faq.html">常见操作问题</a>
+    </aside>
+    <article class="doc-content">
+      <h1>浏览器接管</h1>
+      <p>安装浏览器扩展后，浏览器中的下载会被拦截并转交 XDownload 处理；视频直链嗅探还会在页面上悬浮「用 XDownload 下载」按钮。</p>
+      <h2 id="entry">功能入口</h2>
+      <p>浏览器右上角扩展栏的 XDownload 图标；安装入口见官网 <a href="../download.html">下载页</a> 的扩展说明。</p>
+      <h2 id="params">前置条件</h2>
+      <ul>
+        <li>Chromium 内核浏览器（Chrome / Edge 等，Manifest V3）；</li>
+        <li>XDownload 正在本机运行（扩展通过本机通道把下载转交程序）；</li>
+        <li>首次接管浏览器会询问授权，允许一次即可长期生效。</li>
+      </ul>
+      <h2 id="usage">分步操作</h2>
+      <ol>
+        <li>确保 XDownload 已运行；</li>
+        <li>安装浏览器扩展（按官网下载页指引加载或安装）；</li>
+        <li>在浏览器中点击任意下载链接，弹出接管提示，选择「用 XDownload 下载」；</li>
+        <li>XDownload 唤起新建任务窗口（自动填入链接与文件名），确认目录后开始下载；</li>
+        <li>观看网页视频时，扩展嗅探到媒体直链会在角落悬浮按钮，点击即可把视频加入任务；</li>
+        <li>不想接管某次下载时，在提示中选择「继续浏览器下载」即可。</li>
+      </ol>
+      <div class="callout"><strong>小贴士</strong>：接管后走 XDownload 的多线程引擎，大文件通常比浏览器单线程下载更快；嗅探仅针对页面正在播放/加载的媒体直链，不上传任何浏览数据。</div>
+      <p><img src="assets/img/manual/browser-extension.png" alt="浏览器接管提示与视频嗅探悬浮按钮" style="max-width:100%;border:1px solid var(--border);border-radius:10px;" loading="lazy" onerror="this.style.display='none'"></p>
+      <p>相关页面：<a href="index.html">操作手册总目录</a> · <a href="../docs.html">使用文档</a> · <a href="../download.html">下载</a></p>
+    </article>
+  </div>
+  <div class="container">
+    <div class="manual-pager" style="display:flex;justify-content:space-between;margin:18px 0 8px;">
+      <a class="pager-prev" href="bt-magnet.html">← 上一篇：BT / 磁力下载</a>
+      <a class="pager-next" href="webui-rpc.html">下一篇：WebUI 与 aria2 兼容 RPC →</a>
+    </div>
+  </div>
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a class="logo" href="../index.html">
+            <img src="../assets/img/icon.png" width="26" height="26" alt="" style="display:block;border-radius:7px;">
+            XDownload
+          </a>
+          <p>跨平台多线程下载管理器。绿色单文件，HTTP(S)/FTP 动态分段、BT/磁力、WebUI 与 aria2 兼容 RPC，MIT 协议开源。</p>
+        </div>
+        <div class="footer-col">
+          <h4>产品</h4>
+          <a href="../index.html">首页</a>
+          <a href="../download.html">下载</a>
+          <a href="../changelog.html">更新日志</a>
+          <a href="../features.html">皮肤</a>
+        </div>
+        <div class="footer-col">
+          <h4>资源</h4>
+          <a href="https://github.com/EasySSHCN/XDownload" target="_blank" rel="noopener">GitHub 仓库 ↗</a>
+          <a href="https://gitee.com/easyssh/XDownload" target="_blank" rel="noopener">Gitee 仓库 ↗</a>
+          <a href="../docs.html">使用文档</a>
+          <a href="index.html">操作手册</a>
+          <a href="faq.html">常见操作问题</a>
+        </div>
+        <div class="footer-col">
+          <h4>社区</h4>
+          <a href="feedback.html">使用反馈</a>
+          <a href="../download.html">获取最新版本</a>
+        </div>
+      </div>
+      
+      <div class="friend-links" style="border-top:1px solid var(--border);margin-top:16px;padding-top:12px;text-align:center;color:var(--text-dim);font-size:13px;">友情链接：<a href="https://easyrdp.cn/" target="_blank" rel="noopener">EasyRDP官网</a> · <a href="https://easyssh.cn/" target="_blank" rel="noopener">EasySSH官网</a> · <a href="https://jmail.cn/" target="_blank" rel="noopener">Jmail官网</a></div>
+<div class="footer-bottom">
+        <span>© <span data-year>2026</span> XDownload Contributors · 以 MIT 协议开源<span data-site-ver></span></span>
+      <a class="lang-switch" href="en/index.html" style="color:var(--text-dim);text-decoration:none;">🌐 English</a></div>
+    </div>
+  </footer>
+  <script src="../assets/js/main.js"></script>
+</body>
+</html>

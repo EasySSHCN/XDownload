@@ -1,0 +1,31 @@
+{
+  "name": "lanzou-pan",
+  "author": "xdownload",
+  "version": "0.1.0",
+  "match": [
+    {
+      "event": "onResolve",
+      "pattern": "^https://([a-z0-9]{1,10}\\.)?(lanzou[a-z]?|lanzn)\\.com/.+"
+    }
+  ],
+  "settings": [
+    {
+      "name": "userAgent",
+      "type": "string",
+      "label": "User-Agent（分享页请求）",
+      "default": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36"
+    },
+    {
+      "name": "password",
+      "type": "string",
+      "label": "分享密码（无密码留空）",
+      "default": ""
+    },
+    {
+      "name": "apiOrigin",
+      "type": "string",
+      "label": "API 基址（可选，一般留空；测试/镜像用）",
+      "default": ""
+    }
+  ]
+}

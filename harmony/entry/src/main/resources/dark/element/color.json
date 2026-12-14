@@ -1,0 +1,32 @@
+{
+  "color": [
+    {
+      "name": "card_bg",
+      "value": "#1A1A20"
+    },
+    {
+      "name": "card_fg",
+      "value": "#F5F5F7"
+    },
+    {
+      "name": "card_fg_dim",
+      "value": "#9A9AA5"
+    },
+    {
+      "name": "card_bar",
+      "value": "#5B8CFF"
+    },
+    {
+      "name": "card_bar_bg",
+      "value": "#2A2A33"
+    },
+    {
+      "name": "card_ok",
+      "value": "#3DD68C"
+    },
+    {
+      "name": "card_off",
+      "value": "#FF6B6B"
+    }
+  ]
+}

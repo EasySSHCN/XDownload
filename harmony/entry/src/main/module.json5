@@ -1,0 +1,103 @@
+{
+  "module": {
+    "name": "entry",
+    "type": "entry",
+    "description": "$string:module_desc",
+    "mainElement": "EntryAbility",
+    "deviceTypes": [
+      "phone",
+      "tablet",
+      "2in1"
+    ],
+    "deliveryWithInstall": true,
+    "installationFree": false,
+    "pages": "$profile:main_pages",
+    "requestPermissions": [
+      {
+        "name": "ohos.permission.INTERNET"
+      },
+      {
+        // MOBUI-F1-20261211（§7 F1）：读取默认网络能力（getDefaultNet / getNetCapabilities /
+        // connection.register），用于判定计费网络并回推 window.nxdOnNetworkMetered。
+        // 级别 normal + system_grant，安装即授予，无需用户弹窗。
+        "name": "ohos.permission.GET_NETWORK_INFO"
+      },
+      {
+        // MOBUI-F8-20261212（设计方案 §7 触觉行）：关键操作轻震（@ohos.vibrator.startVibration）。
+        // 级别 normal + system_grant，安装即授予；壳侧首次调用仍用 abilityAccessCtrl 兜底申请，
+        // 失败静默降级（模拟器/无马达设备不打断 UI）。
+        "name": "ohos.permission.VIBRATE"
+      }
+    ],
+    "abilities": [
+      {
+        "name": "EntryAbility",
+        "srcEntry": "./ets/entryability/EntryAbility.ets",
+        "description": "$string:EntryAbility_desc",
+        "icon": "$media:startIcon",
+        "label": "$string:EntryAbility_label",
+        "startWindowIcon": "$media:startIcon",
+        "startWindowBackground": "$color:start_window_background",
+        "orientation": "auto_rotation",
+        "exported": true,
+        "skills": [
+          {
+            "entities": [
+              "entity.system.home"
+            ],
+            "actions": [
+              "action.system.home"
+            ]
+          },
+          {
+            // MOBUI-20261210 F2：分享接收——viewData 直达 URI（浏览器/文件管理器
+            // 打开 http(s)/magnet 链接投递到本应用，EntryAbility 解析 want.uri）
+            "actions": [
+              "ohos.want.action.viewData"
+            ],
+            "uris": [
+              {
+                "scheme": "http"
+              },
+              {
+                "scheme": "https"
+              },
+              {
+                "scheme": "magnet"
+              }
+            ]
+          },
+          {
+            // MOBUI-20261210 F2：分享接收——分享面板文本（systemShare 文本分享，
+            // 链接在 want.parameters['ability.picker.params.text']，多行逐行过滤）
+            "actions": [
+              "ohos.want.action.sendData"
+            ],
+            "uris": [
+              {
+                "type": "text/plain"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "extensionAbilities": [
+      {
+        // MOBUI-F8-20261212：桌面服务卡片（2x2）——整体速度 + 当前任务进度，点按打开应用。
+        // form_config：resources/base/profile/form_config.json（name=speed_card，isDynamic=true 支持 router 点按拉起 App，
+        // updateDuration=1 → 30min 周期刷新）
+        "name": "SpeedCardAbility",
+        "srcEntry": "./ets/form/SpeedCardAbility.ets",
+        "description": "$string:form_desc",
+        "type": "form",
+        "metadata": [
+          {
+            "name": "ohos.extension.form",
+            "resource": "$profile:form_config"
+          }
+        ]
+      }
+    ]
+  }
+}

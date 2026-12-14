@@ -1,0 +1,56 @@
+bin/
+releases/
+/config/
+portable.flag
+*.log
+*.exe
+desktop/src-tauri/binaries/
+desktop/src-tauri/target/
+/XDownload/
+
+# P0-SEC-20261203: 签名私钥离线保管（历史提交仍含旧 key，公开发布前必须换钥）
+secrets/
+scripts/keys/private.key
+scripts/keys/*/private.key
+
+# 仓库卫生（R-20261203-002 关联）：机密需求池禁入库（历史含 257a782 泄露，已重写清除+换钥）
+reqpool/
+
+# graft's local graph cache — regenerable, not committed (run `graft build`).
+/graft/
+
+# Python bytecode cache（tools/gen-notices.py 被导入时生成）— regenerable, not committed.
+__pycache__/
+
+# ── 甲迁移新增（2026-12-08）：外层非 git 区（物理原位保留，永不入库）──
+/dist/
+/软件端/
+/media-dev/
+/backups/
+/verify-r2/
+/网关端/
+/网站端/
+/logs/
+/FROZEN-*.md
+# ── 移动端工程缓存与产物（源码进仓，以下不入）──
+android-shell/.gradle/
+android-shell/.kotlin/
+android-shell/build/
+android-shell/app/build/
+harmony/.hvigor/
+harmony/.idea/
+harmony/.sign/
+harmony/entry/build/
+# ── 迁移过程暂存 ──
+docs-outer-staged/
+desktop-inner-build/
+pre-merge-backup-*/
+# 构建中间产物（MOBUI-20261210）
+.tmp-gw/
+.tmp/
+
+# 本地 E2E 夹具（含 rpc.token/浏览器 profile，禁止入库）
+.tmp-e2e/
+
+# 本地测试暂存（临时脚本/日志，禁止入库）
+.tmp-test/

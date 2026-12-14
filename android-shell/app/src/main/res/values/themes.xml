@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- 全屏 WebView 壳：无 ActionBar，深色系统栏，加载期底色与引擎 UI 一致 -->
+    <style name="Theme.XDownload" parent="Theme.AppCompat.DayNight.NoActionBar">
+        <item name="android:windowBackground">@color/xd_bg</item>
+        <item name="android:statusBarColor">@color/xd_bg</item>
+        <item name="android:navigationBarColor">@color/xd_bg</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar">false</item>
+        <item name="android:windowLayoutInDisplayCutoutMode" tools:targetApi="o_mr1">shortEdges</item>
+        <item name="colorPrimary">@color/xd_accent</item>
+        <item name="colorAccent">@color/xd_accent</item>
+        <item name="android:overScrollMode">never</item>
+    </style>
+</resources>

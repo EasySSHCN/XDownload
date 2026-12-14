@@ -1,0 +1,22 @@
+{
+  "name": "pan-resolve-demo",
+  "author": "xdownload",
+  "version": "0.1.0",
+  "match": [
+    { "event": "onResolve", "pattern": "^https?://" }
+  ],
+  "settings": [
+    {
+      "name": "baseURL",
+      "type": "string",
+      "label": "Same-origin test base URL",
+      "default": "https://pan-demo.local"
+    },
+    {
+      "name": "userAgent",
+      "type": "string",
+      "label": "Fetch User-Agent",
+      "default": "XDownload-Ext/1.0"
+    }
+  ]
+}

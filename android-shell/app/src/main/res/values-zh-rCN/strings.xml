@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">XDownload</string>
+    <!-- Shell pages (loading / error) -->
+    <string name="shell_starting">XDownload 引擎启动中…</string>
+    <string name="shell_start_failed">引擎启动失败</string>
+    <string name="shell_start_failed_detail">无法执行 %1$s\n（需 extractNativeLibs=true 与 arm64-v8a 设备）</string>
+    <string name="shell_not_ready">引擎未在 %1$d 秒内就绪</string>
+    <string name="shell_page_failed">页面加载失败</string>
+    <string name="shell_retry">重试</string>
+    <string name="shell_log_missing">（无引擎日志）</string>
+    <string name="shell_log_unreadable">（引擎日志不可读）</string>
+
+    <!-- F3 常驻下载通知（渠道 "download"） -->
+    <string name="notif_channel_download">下载</string>
+    <string name="notif_channel_desc">下载进度与完成通知</string>
+    <string name="notif_running">正在连接下载引擎…</string>
+    <string name="notif_speed_fmt">%1$s/s</string>
+    <string name="notif_more_speed">%1$s 等 %2$d 个 · %3$s/s</string>
+    <string name="notif_done_title">下载完成</string>
+    <plurals name="notif_active_n">
+        <item quantity="other">%1$d 个任务下载中</item>
+    </plurals>
+    <plurals name="notif_done_n">
+        <item quantity="other">%1$d 个任务已完成</item>
+    </plurals>
+
+    <!-- F2 系统分享 -->
+    <string name="share_no_link">分享内容里没有可下载的链接</string>
+
+    <!-- F5 开机自启（BootReceiver → DownloadForegroundService） -->
+    <string name="notif_boot_started">后台下载服务已启动，点按打开</string>
+
+    <!-- F4 SAF 下载目录选择 -->
+    <string name="saf_cancelled">已取消目录选择</string>
+    <string name="saf_map_failed_fmt">无法把该目录映射为可写路径（%1$s）</string>
+    <string name="saf_not_writable">该目录仍不可写，请换一个目录</string>
+    <string name="saf_path_rejected">该目录路径不合法（含上一级目录引用），请换一个目录</string>
+    <string name="share_torrent_bad">种子文件解析失败</string>
+    <!-- F8 桌面小组件：整体速度 + 当前任务进度，点按直达任务页 -->
+    <string name="widget_title">XDownload</string>
+    <string name="widget_label">XDownload 速度</string>
+    <string name="widget_desc">显示整体速度与当前任务进度</string>
+    <string name="widget_speed_fmt">%1$s/s</string>
+    <string name="widget_speed_off">—</string>
+    <string name="widget_engine_off">引擎未启动</string>
+    <string name="widget_no_task">暂无活动任务</string>
+    <string name="widget_task_fmt">%1$s · %2$d%%</string>
+    <string name="widget_footer">点按打开</string>
+</resources>

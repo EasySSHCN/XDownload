@@ -1,0 +1,68 @@
+﻿{
+	"content" : 
+	{
+		"dns" : 
+		{
+			"b_control_plane_ipv6_first_when_dualstack" : 1,
+			"use_ipv4_first_no_dual_stack" : false,
+			"use_ipv6_first" : 1,
+			"use_more_ipv6_hosts" : 
+			[
+				"xunlei.com",
+				"sandai.net"
+			]
+		},
+		"download_dispacher" : 
+		{
+			"bool_unify_httpdown_speed_limit_switch" : true,
+			"bool_unify_idc_speed_limit_switch" : true,
+			"uint32_unify_idc_speed_limit_percentage_high" : 100,
+			"uint32_unify_idc_speed_limit_percentage_highest" : 100,
+			"uint32_unify_idc_speed_limit_percentage_low" : 100,
+			"uint32_unify_idc_speed_limit_percentage_lowest" : 100,
+			"uint32_unify_idc_speed_limit_percentage_midele" : 100,
+			"uint32_unify_idc_speed_limit_time_min" : 3000
+		},
+		"download_play" : 
+		{
+			"b_close_vod_session_on_task_finish" : true,
+			"b_enable_origin_deprioritize_when_cache_sufficient" : false,
+			"b_enable_vod_pcdn_enlarge_assign" : true,
+			"b_force_dispatch_on_add_session" : true,
+			"b_force_dispatch_on_remove_session" : true,
+			"b_idc_area12_limit_switch" : false,
+			"b_idc_duation_limit_switch" : true,
+			"b_push_front_on_add_session" : true,
+			"b_push_front_with_new_session" : true,
+			"b_refresh_prior_on_all_data_recved" : true,
+			"uint32_idc_duation_high_limit_percentage" : 50,
+			"uint32_idc_duation_highest_limit_percentage" : 50,
+			"uint32_idc_duation_low_limit_percentage" : 50,
+			"uint32_idc_duation_lowest_limit_percentage" : 50,
+			"uint32_idc_duation_middle_limit_percentage" : 50
+		},
+		"query_config" : 
+		{
+			"int32_query_interval" : 1800
+		},
+		"server" : 
+		{
+			"nce_host" : "139.196.143.117;xunlei.com;106.14.112.47;vip.xunlei.com;139.224.15.109;baidu.com;101.132.97.11;x.xunlei.com;101.132.174.28;lol.qq.com;101.132.187.234;live.douyin.com;101.132.186.59;jsq.xunlei.com;101.132.173.130;www.jd.com;101.132.182.211;www.ctrip.com;139.196.143.117;app.toutiao.com"
+		},
+		"strategy" : 
+		{
+			"name" : "(mob-pcdntest-00.d4sc2fit1p79apb90calk)(w82yjfjmkg3i8947ivzp8.l12kxu5qtk42f8jpxkhu5)(obs30b06n9429b6teaxz6.ac1oye7sovh0yt5iepqu7)(bnle2tju6croin3pe87dd.7sfugr6is4u5w2jwv6ys0)(19pvvhrpkrp3r6j6mydhf.t495zmmlvz48oze6h7uxx)(server.UpdateNCEHost_20250717)"
+		},
+		"video_control" : 
+		{
+			"use_video_control_v2" : true
+		}
+	},
+	"control" : 
+	{
+		"last_update_tick" : 1795882096
+	},
+	"sign" : "d5ce23afa66736dc648b14150d2d9ebf6f6b5053",
+	"versionid" : 1783578159
+}
+

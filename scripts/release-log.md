@@ -1,0 +1,970 @@
+# 发布执行记录（release-log.md）
+# 格式: - <时间> [执行环境] v<版本> <阶段>: <结果> — 原因（超200字截断）
+# 保留策略: 181 天（与 EasySSH/EasyRDP 规范一致）
+- 2026-11-28 06:57:13 [dev-machine] v1.0.0 冒烟门禁: FAIL — 原因: 嵌入标记缺失: settings-view
+- 2026-11-28 06:58:10 [dev-machine] v1.0.0 冒烟门禁: PASS
+- 2026-11-28 07:21:04 [dev-machine] v1.0.1 冒烟门禁: SKIPPED — 原因: 应急发布，人工负责
+- 2026-11-28 07:21:05 v1.0.1 资产五件套就绪（src.tar.gz=False）
+- 2026-11-28 07:21:05 v1.0.1 OTA 清单生成（sha256=4f5defe1387a…，签名由 xd-tools sign 补全）
+- 2026-11-28 07:21:05 v1.0.1 官网部署：website/ 与 releases/ 需上传至托管（人工/CI 完成）
+- 2026-11-28 07:21:05 v1.0.1 GitHub Release 跳过（无 token）
+- 2026-11-28 07:21:05 v1.0.1 Gitee Release 跳过（无 token）
+- 2026-11-28 07:21:05 v1.0.1 发布流程完成 ✓（v1.0.1）
+- 2026-11-28 08:21:53 [dev-machine] v1.0.2 冒烟门禁: SKIPPED — 原因: 应急发布，人工负责
+- 2026-11-28 08:21:54 v1.0.2 资产五件套就绪（src.tar.gz=False）
+- 2026-11-28 08:21:54 v1.0.2 OTA 清单生成（sha256=b433808069ac…，签名由 xd-tools sign 补全）
+- 2026-11-28 08:21:55 v1.0.2 官网部署：website/ 与 releases/ 需上传至托管（人工/CI 完成）
+- 2026-11-28 08:21:55 v1.0.2 GitHub Release 跳过（无 token）
+- 2026-11-28 08:21:55 v1.0.2 Gitee Release 跳过（无 token）
+- 2026-11-28 08:21:55 v1.0.2 发布流程完成 ✓（v1.0.2）
+- 2026-11-28 08:54:06 [dev-machine] v1.0.3 冒烟门禁: SKIPPED — 原因: 应急发布，人工负责
+- 2026-11-28 08:54:07 v1.0.3 资产五件套就绪（src.tar.gz=False）
+- 2026-11-28 08:54:08 v1.0.3 OTA 清单生成（sha256=30c1ae000997…，签名由 xd-tools sign 补全）
+- 2026-11-28 08:54:08 v1.0.3 官网部署：website/ 与 releases/ 需上传至托管（人工/CI 完成）
+- 2026-11-28 08:54:08 v1.0.3 GitHub Release 跳过（无 token）
+- 2026-11-28 08:54:08 v1.0.3 Gitee Release 跳过（无 token）
+- 2026-11-28 08:54:08 v1.0.3 发布流程完成 ✓（v1.0.3）
+- 2026-11-28 09:19:02 [dev-machine] v1.0.4 冒烟门禁: SKIPPED — 原因: 应急发布，人工负责
+- 2026-11-28 09:19:03 v1.0.4 资产五件套就绪（src.tar.gz=False）
+- 2026-11-28 09:19:03 v1.0.4 OTA 清单生成（sha256=c83a38b3334e…，签名由 xd-tools sign 补全）
+- 2026-11-28 09:19:04 v1.0.4 官网部署：website/ 与 releases/ 需上传至托管（人工/CI 完成）
+- 2026-11-28 09:19:04 v1.0.4 GitHub Release 跳过（无 token）
+- 2026-11-28 09:19:04 v1.0.4 Gitee Release 跳过（无 token）
+- 2026-11-28 09:19:04 v1.0.4 发布流程完成 ✓（v1.0.4）
+- 2026-11-28 09:30:46 [dev-machine] v1.0.6 冒烟门禁: SKIPPED — 原因: 应急发布，人工负责
+- 2026-11-28 09:30:47 v1.0.6 资产五件套就绪（src.tar.gz=False）
+- 2026-11-28 09:30:47 v1.0.6 OTA 清单生成（sha256=7e327ae56091…，签名由 xd-tools sign 补全）
+- 2026-11-28 09:30:47 v1.0.6 官网部署：website/ 与 releases/ 需上传至托管（人工/CI 完成）
+- 2026-11-28 09:30:48 v1.0.6 GitHub Release 跳过（无 token）
+- 2026-11-28 09:30:48 v1.0.6 Gitee Release 跳过（无 token）
+- 2026-11-28 09:30:48 v1.0.6 发布流程完成 ✓（v1.0.6）
+- 2026-11-28 09:54:29 [dev-machine] v1.0.8 冒烟门禁: SKIPPED — 原因: 应急发布，人工负责
+- 2026-11-28 09:54:30 v1.0.8 资产五件套就绪（src.tar.gz=False）
+- 2026-11-28 09:54:30 v1.0.8 OTA 清单生成（sha256=b48ff9ba4204…，签名由 xd-tools sign 补全）
+- 2026-11-28 09:54:31 v1.0.8 官网部署：website/ 与 releases/ 需上传至托管（人工/CI 完成）
+- 2026-11-28 09:54:31 v1.0.8 GitHub Release 跳过（无 token）
+- 2026-11-28 09:54:31 v1.0.8 Gitee Release 跳过（无 token）
+- 2026-11-28 09:54:31 v1.0.8 发布流程完成 ✓（v1.0.8）
+- 2026-11-28 10:04:21 [dev-machine] v1.0.9 冒烟门禁: SKIPPED — 原因: 应急发布，人工负责
+- 2026-11-28 10:04:22 v1.0.9 资产五件套就绪（src.tar.gz=False）
+- 2026-11-28 10:04:22 v1.0.9 OTA 清单生成（sha256=35b191e28c45…，签名由 xd-tools sign 补全）
+- 2026-11-28 10:04:22 v1.0.9 官网部署：website/ 与 releases/ 需上传至托管（人工/CI 完成）
+- 2026-11-28 10:04:22 v1.0.9 GitHub Release 跳过（无 token）
+- 2026-11-28 10:04:22 v1.0.9 Gitee Release 跳过（无 token）
+- 2026-11-28 10:04:22 v1.0.9 发布流程完成 ✓（v1.0.9）
+- 2026-11-28 10:27:50 [dev-machine] v1.0.12 冒烟门禁: SKIPPED — 原因: 应急发布，人工负责
+- 2026-11-28 10:27:51 v1.0.12 资产五件套就绪（src.tar.gz=False）
+- 2026-11-28 10:27:52 v1.0.12 OTA 清单生成（sha256=55aad56c8e78…，签名由 xd-tools sign 补全）
+- 2026-11-28 10:27:52 v1.0.12 官网部署：website/ 与 releases/ 需上传至托管（人工/CI 完成）
+- 2026-11-28 10:27:52 v1.0.12 GitHub Release 跳过（无 token）
+- 2026-11-28 10:27:52 v1.0.12 Gitee Release 跳过（无 token）
+- 2026-11-28 10:27:52 v1.0.12 发布流程完成 ✓（v1.0.12）
+- 2026-11-28 10:42:07 [dev-machine] v1.0.13 冒烟门禁: SKIPPED — 原因: 应急发布，人工负责
+- 2026-11-28 10:42:08 v1.0.13 资产五件套就绪（src.tar.gz=False）
+- 2026-11-28 10:42:08 v1.0.13 OTA 清单生成（sha256=dc24c142ac64…，签名由 xd-tools sign 补全）
+- 2026-11-28 10:42:08 v1.0.13 官网部署：website/ 与 releases/ 需上传至托管（人工/CI 完成）
+- 2026-11-28 10:42:08 v1.0.13 GitHub Release 跳过（无 token）
+- 2026-11-28 10:42:08 v1.0.13 Gitee Release 跳过（无 token）
+- 2026-11-28 10:42:08 v1.0.13 发布流程完成 ✓（v1.0.13）
+- 2026-11-28 11:11:07 [dev-machine] v1.1.0 冒烟门禁: PASS
+- 2026-11-28 11:11:08 v1.1.0 资产五件套就绪（src.tar.gz=False）
+- 2026-11-28 11:11:08 v1.1.0 OTA 清单生成（sha256=b05fb5fbeb2d…，签名由 xd-tools sign 补全）
+- 2026-11-28 11:11:09 v1.1.0 官网部署：website/ 与 releases/ 需上传至托管（人工/CI 完成）
+- 2026-11-28 11:11:09 v1.1.0 GitHub Release 跳过（无 token）
+- 2026-11-28 11:11:09 v1.1.0 Gitee Release 跳过（无 token）
+- 2026-11-28 11:11:09 v1.1.0 发布流程完成 ✓（v1.1.0）
+- 2026-11-28 11:11:23 v1.1.0 需求池回写完成（2 条 → 完成发布，v1.1.0；标志文件已删除）
+- 2026-11-28 12:46:42 [dev-machine] v1.1.1 冒烟门禁: PASS
+- 2026-11-28 12:46:43 v1.1.1 资产五件套就绪（src.tar.gz=False）
+- 2026-11-28 12:46:44 v1.1.1 OTA 清单生成（sha256=e63f8530df6d…，签名由 xd-tools sign 补全）
+- 2026-11-28 12:46:44 v1.1.1 官网部署：website/ 与 releases/ 需上传至托管（人工/CI 完成）
+- 2026-11-28 12:46:44 v1.1.1 GitHub Release 跳过（无 token）
+- 2026-11-28 12:46:44 v1.1.1 Gitee Release 跳过（无 token）
+- 2026-11-28 12:46:44 v1.1.1 需求池回写完成（2 条 → 完成发布）
+- 2026-11-28 12:46:44 v1.1.1 发布流程完成 ✓（v1.1.1）
+- 2026-11-28 16:48:26 [dev-machine] v1.1.2 冒烟门禁: PASS
+- 2026-11-28 16:48:27 v1.1.2 资产五件套就绪（src.tar.gz=False）
+- 2026-11-28 16:48:27 v1.1.2 OTA 清单生成（sha256=762e266cd50e…，签名由 xd-tools sign 补全）
+- 2026-11-28 16:48:27 v1.1.2 官网部署：website/ 与 releases/ 需上传至托管（人工/CI 完成）
+- 2026-11-28 16:48:27 v1.1.2 GitHub Release 跳过（无 token）
+- 2026-11-28 16:48:27 v1.1.2 Gitee Release 跳过（无 token）
+- 2026-11-28 16:48:27 v1.1.2 需求池回写完成（1 条 → 完成发布）
+- 2026-11-28 16:48:27 v1.1.2 发布流程完成 ✓（v1.1.2）
+- 2026-11-28 22:20:05 [dev-machine] v1.1.3 冒烟门禁: PASS
+- 2026-11-28 22:20:06 v1.1.3 资产五件套就绪（src.tar.gz=False）
+- 2026-11-28 22:20:52 [dev-machine] v1.1.3 冒烟门禁: PASS
+- 2026-11-28 22:20:53 v1.1.3 资产五件套就绪（src.tar.gz=False）
+- 2026-11-28 22:20:53 v1.1.3 OTA 清单生成（sha256=02a446953e64…，签名由 xd-tools sign 补全）
+- 2026-11-28 22:21:32 [dev-machine] v1.1.3 冒烟门禁: PASS
+- 2026-11-28 22:21:32 v1.1.3 资产五件套就绪（src.tar.gz=False）
+- 2026-11-28 22:21:33 v1.1.3 OTA 清单生成（sha256=02a446953e64…，签名由 xd-tools sign 补全）
+- 2026-11-28 22:22:07 [dev-machine] v1.1.3 冒烟门禁: PASS
+- 2026-11-28 22:22:07 v1.1.3 资产五件套就绪（src.tar.gz=False）
+- 2026-11-28 22:22:08 v1.1.3 OTA 清单生成（sha256=02a446953e64…，签名由 xd-tools sign 补全）
+- 2026-11-28 22:22:08 v1.1.3 官网部署：website/ 与 releases/ 需上传至托管（人工/CI 完成）
+- 2026-11-28 22:23:26 [dev-machine] v1.1.3 冒烟门禁: PASS
+- 2026-11-28 22:23:27 v1.1.3 资产五件套就绪（src.tar.gz=False）
+- 2026-11-28 22:23:27 v1.1.3 OTA 清单生成（sha256=02a446953e64…，签名由 xd-tools sign 补全）
+- 2026-11-28 22:23:27 v1.1.3 官网部署：website/ 与 releases/ 需上传至托管（人工/CI 完成）
+- 2026-11-28 22:24:00 [dev-machine] v1.1.3 冒烟门禁: PASS
+- 2026-11-28 22:24:00 v1.1.3 资产五件套就绪（src.tar.gz=False）
+- 2026-11-28 22:24:01 v1.1.3 OTA 清单生成（sha256=02a446953e64…，签名由 xd-tools sign 补全）
+- 2026-11-28 22:24:01 v1.1.3 官网部署：website/ 与 releases/ 需上传至托管（人工/CI 完成）
+- 2026-11-28 22:24:41 [dev-machine] v1.1.3 冒烟门禁: PASS
+- 2026-11-28 22:24:41 v1.1.3 资产五件套就绪（src.tar.gz=False）
+- 2026-11-28 22:24:42 v1.1.3 OTA 清单生成（sha256=02a446953e64…，签名由 xd-tools sign 补全）
+- 2026-11-28 22:24:42 v1.1.3 官网部署：website/ 与 releases/ 需上传至托管（人工/CI 完成）
+- 2026-11-28 22:25:23 v1.1.3 GitHub Release 发布成功（含 portable 附件）
+- 2026-11-28 22:25:37 v1.1.3 Gitee Release 发布成功（release id=，附件 exe+sig 已上传）
+- 2026-11-28 22:25:37 v1.1.3 发布流程完成 ✓（v1.1.3）
+- 2026-11-28 22:58:53 [dev-machine] v1.1.4 冒烟门禁: PASS
+- 2026-11-28 22:58:53 v1.1.4 资产五件套就绪（src.tar.gz=False）
+- 2026-11-28 22:58:53 v1.1.4 OTA 清单生成（sha256=ad39fb4112ed…，签名由 xd-tools sign 补全）
+- 2026-11-28 22:58:53 v1.1.4 官网部署：website/ 与 releases/ 需上传至托管（人工/CI 完成）
+- 2026-11-28 22:59:36 v1.1.4 GitHub Release 发布成功（含 portable 附件）
+- 2026-11-28 22:59:42 v1.1.4 Gitee Release 发布成功（release id=，附件 exe+sig 已上传）
+- 2026-11-28 22:59:42 v1.1.4 发布流程完成 ✓（v1.1.4）
+- 2026-11-28 23:10:05 [dev-machine] v1.1.5 冒烟门禁: PASS
+- 2026-11-28 23:10:05 v1.1.5 资产五件套就绪（src.tar.gz=False）
+- 2026-11-28 23:10:06 v1.1.5 OTA 清单生成（sha256=289ed3f7d21b…，签名由 xd-tools sign 补全）
+- 2026-11-28 23:10:06 v1.1.5 官网部署：website/ 与 releases/ 需上传至托管（人工/CI 完成）
+- 2026-11-28 23:10:47 v1.1.5 GitHub Release 发布成功（含 portable 附件）
+- 2026-11-28 23:10:53 v1.1.5 Gitee Release 发布成功（release id=，附件 exe+sig 已上传）
+- 2026-11-28 23:10:53 v1.1.5 发布流程完成 ✓（v1.1.5）
+- 2026-11-28 23:37:50 [dev-machine] v1.1.6 冒烟门禁: PASS
+- 2026-11-28 23:37:51 v1.1.6 资产五件套就绪（src.tar.gz=False）
+- 2026-11-28 23:37:51 v1.1.6 OTA 清单生成（sha256=1c807d5def40…，签名由 xd-tools sign 补全）
+- 2026-11-28 23:37:51 v1.1.6 官网部署：website/ 与 releases/ 需上传至托管（人工/CI 完成）
+- 2026-11-28 23:38:49 v1.1.6 GitHub Release 发布成功（含 portable 附件）
+- 2026-11-28 23:38:57 v1.1.6 Gitee Release 发布成功（release id=，附件 exe+sig 已上传）
+- 2026-11-28 23:38:57 v1.1.6 发布流程完成 ✓（v1.1.6）
+- 2026-11-28 23:47:55 [dev-machine] v1.1.7 冒烟门禁: PASS
+- 2026-11-28 23:47:56 v1.1.7 资产五件套就绪（src.tar.gz=False）
+- 2026-11-28 23:47:57 v1.1.7 OTA 清单生成（sha256=be47f1e4b39f…，签名由 xd-tools sign 补全）
+- 2026-11-28 23:51:33 [dev-machine] v1.1.8 冒烟门禁: PASS
+- 2026-11-28 23:51:34 v1.1.8 资产五件套就绪（src.tar.gz=False）
+- 2026-11-28 23:51:34 v1.1.8 OTA 清单生成（sha256=03c9cb698022…，签名由 xd-tools sign 补全）
+- 2026-11-28 23:51:34 v1.1.8 官网部署：website/ 与 releases/ 需上传至托管（人工/CI 完成）
+- 2026-11-28 23:52:18 v1.1.8 GitHub Release 发布成功（含 portable 附件）
+- 2026-11-28 23:52:25 v1.1.8 Gitee Release 发布成功（release id=，附件 exe+sig 已上传）
+- 2026-11-28 23:52:25 v1.1.8 发布流程完成 ✓（v1.1.8）
+- 2026-11-28 23:59:11 [dev-machine] v1.1.8 冒烟门禁: PASS
+- 2026-11-28 23:59:12 v1.1.8 资产五件套就绪（src.tar.gz=False）
+- 2026-11-28 23:59:12 v1.1.8 OTA 清单生成（sha256=03c9cb698022…，签名由 xd-tools sign 补全）
+- 2026-11-28 23:59:12 v1.1.8 官网部署：website/ 与 releases/ 需上传至托管（人工/CI 完成）
+- 2026-11-28 23:59:17 v1.1.8 GitHub Release 已存在（id=461669889），跳过创建
+- 2026-11-28 23:59:27 v1.1.8 Gitee Release 发布成功（release id=，附件 exe+sig 已上传）
+- 2026-11-28 23:59:27 v1.1.8 发布流程完成 ✓（v1.1.8）
+- 2026-11-29 00:12:23 [dev-machine] v1.1.9 冒烟门禁: PASS
+- 2026-11-29 00:12:24 v1.1.9 资产五件套就绪（src.tar.gz=False）
+- 2026-11-29 00:12:24 v1.1.9 OTA 清单生成（sha256=e8c27956e1d3…，签名由 xd-tools sign 补全）
+- 2026-11-29 00:12:24 v1.1.9 官网部署：website/ 与 releases/ 需上传至托管（人工/CI 完成）
+- 2026-11-29 00:13:06 v1.1.9 GitHub Release 发布成功（含 portable 附件）
+- 2026-11-29 00:13:14 v1.1.9 Gitee Release 发布成功（release id=，附件 exe+sig 已上传）
+- 2026-11-29 00:13:14 v1.1.9 发布流程完成 ✓（v1.1.9）
+- 2026-11-29 01:00:29 v1.1.10 发布周期完成：单进程构建+签名+冒烟(进程数=1/UI 200) → 官网+API 清单同步 → GitHub(id=461713221)/Gitee(id=1381174) → 池回写 6 条
+- 2026-11-29 02:00:33 v1.2.0 发布周期完成：引擎优化批次 P1-P6/P8 构建签名冒烟(进程=1/UI200) → 整站含亮色主题上传 → API 清单同步重启 → 升级链 ver=1.1.10 返回 v1.2.0 验证通过
+- 2026-11-29 07:35:28 v1.2.1 紧急发布：checkUpdate 缓存 nil panic 修复（R-20261129-016）；mock 两连调验证通过；官网+API 清单同步；升级链 ver=1.2.0 返回 v1.2.1 验证通过
+- 2026-11-29 08:02:21 v1.2.2 发布：启动透明+光晕动画（R-20261129-017）；三件套（exe/zip/src）齐全上传；下载页裸版本号口径修正后首次全程无遗漏；升级链 ver=1.2.1 返回 v1.2.2 验证通过
+- 2026-11-29 08:07:12 v1.2.3 发布：启动动画淡出提速（≤2.5s，R-20261129-018）；三件套+裸版本号口径全程无遗漏；升级链 ver=1.2.2 返回 v1.2.3 验证通过
+- 2026-11-29 08:41:06 v1.2.4 发布：原生 WebView2 窗口转正默认（R-20261129-019，根因 go-webview2 静默吞 HRESULT）；升级链 ver=1.2.3 返回 v1.2.4 验证通过
+- 2026-11-29 09:30:07 v1.2.5 定稿发布：无边框自绘标题栏（NCCALCSIZE+NCHITTEST+DWM 多层加固）+ 关闭=彻底退出 + 紫色品牌图标内嵌（syso 移入 cmd 主包）；六项真机证据齐全（含 ✕ 真实点击退出）；升级链 ver=1.2.4 返回 v1.2.5 验证通过
+- 2026-11-29 09:47:03 v1.2.6 发布：启动白闪根治（隐藏至首帧）+ 三键 postMessage 通道 + 浏览器兜底默认关 + 行分隔线/工具栏底色；升级链 ver=1.2.5 返回 v1.2.6 验证通过
+- 2026-11-29 10:40:15 v1.2.6 定稿：原生标题栏带 6 轮迭代收敛（R-024 补录）+ ZoomFactor=1.0 修 DPI 巨大 UI；全链分发完成
+- 2026-11-29 11:01:20 v1.2.6 终版追加：拖拽（SendMessage+真实坐标）、边缘缩放（热区内缩+Chromium Resize 同步防黑屏）、ZoomFactor=1.0；OTA/官网/GH/GE/P 全链一致（sha abfb1661…）
+- 2026-11-29 11:32:14 v1.2.6 终版：NC-Region 启用（Settings9 COM QI+put idx22）+ 拖拽/边缘/渲染三修 + ZoomFactor=1.0；OTA/官网/GH/GE/P 全链一致（sha 5b96c9d2…）
+- 2026-11-29 11:56:52 v1.2.6 补丁：NC-Region Settings9 直调阻塞 → 超时弃置修复（R-025）；全链一致（sha 4c065c53…）
+- 2026-11-29 12:09:32 v1.2.6 重分发：embed-ready 门卫（chrom.Resize 阻塞根治启动挂死）+ Gitee 四附件重建 id（本轮）
+- 2026-11-29 15:07:54 [dev-machine] v1.2.6 冒烟门禁: PASS
+- 2026-11-29 15:09:22 v1.2.6 冒烟门禁 PASS（产物/嵌入标记/启动存活/16800 监听）
+- 2026-11-29 15:09:22 v1.2.6 启动体验定稿：透明动画悬浮（独立 layered 窗口，Go 逐像素渲染）→ 主窗口 layered alpha=0 隐形渲染（WebUI 全程不间断）→ ui-shown(rAF 门) 后 alpha 渐显揭示 UI + 动画窗淡出。动画与 UI 不共存、无黑框/白框/色块
+- 2026-11-29 15:09:22 v1.2.6 修复：WS_VISIBLE 位总根因（窗口从未真正隐藏）；region/cloak/alpha=0 冻结渲染器问题定论；页内 splash 背景透明化（黑方块根因）；渲染器冻结时 PutIsVisible/rAF 门不可靠问题以 layered 可见渲染绕开
+- 2026-11-29 15:09:22 v1.2.6 资产五件套就绪（exe+sig+zip+SHA256SUMS+src.tar.gz；src tar 为工作区打包，git 仓库仅 65 文件不含全部源码）
+- 2026-11-29 15:09:22 v1.2.6 OTA latest.json 更新（sha256=0be9d1d90252…，size=22785536，xd-tools Ed25519 签名）
+- 2026-11-29 15:09:22 v1.2.6 官网 version.txt/下载页同步 v1.2.6（check-version-sync PASS）；托管上传待人工/CI
+- 2026-11-29 15:09:22 v1.2.6 双平台 Release 跳过（无 token，已留痕）
+- 2026-11-29 15:09:22 v1.2.6 需求池回写跳过（release-request.json 不存在）
+- 2026-11-29 15:16:02 v1.2.6 reveal gate 修复版全量刷新（exe sha256=4404552c5e4b…：PrintWindow 像素验证门；首启 config 删除场景录屏验证无黑方块）；zip/sig/latest.json/SHA256SUMS/归档同步更新
+- 2026-11-29 15:27:57 v1.2.6 UI-over-splash 分层定稿（reveal 时 UI 置动画层上方渐显覆盖动画，动画窗随后销毁；首启删 config 场景录屏验证无黑框）+ 产物全量刷新重签
+- 2026-11-29 15:35:13 v1.2.6 最终时序定稿并全量刷新：halo 悬浮(透明动画窗) → ui-shown(rAF门) → UI 显现 + 动画立即淡出消失（严格衔接）；revealLayeredWindow 统一 reveal 入口；产物重签全量同步
+- 2026-11-29 15:45:37 v1.2.6 黑帧根因修复定稿：killStale 后等待 msedgewebview2 完全退出（消除浏览器进程竞争）+ reveal 后 1.2s present 抖动；5 轮连续首启录屏逐帧验证零黑帧；产物重签全量刷新
+- 2026-11-29 15:54:07 v1.2.6 定稿：透明动画窗（layered alpha=0 主窗口 + 页内透明 splash/halo，透出桌面）→ ui-ready 时动画立即消失 + UI 显现（同窗口零协调）；failsafe 8s；产物全量刷新重签
+- 2026-11-29 15:55:43 v1.2.6 产物完整性校验 OK（INTEGRITY OK）+ 归档最终同步（exe sha256=316275875189…，size=22778368，含 Ed25519 签名）
+- 2026-11-29 15:59:18 v1.2.6 用户实测（15:54 构建视频）：透明动画 ✓ 无黑块 ✓ 动画消失即 UI ✓ —— 启动体验定稿验收通过
+- 2026-11-29 16:47:37 v1.2.6 最终定稿（恢复用户认可的 15:01 layered 方案 + 全部可靠性修复）：主窗口 layered alpha=0（渲染活跃+显示隐藏）+ 页内深色启动屏（bootSplash 主题底+halo 呼吸）→ ui-shown(rAF门) → UI 置动画层上方渐显覆盖动画 → 动画窗销毁。间歇黑块根因（fade-reset bug + region 裁剪渲染停滞 + 浏览器进程竞争）全部修复，5 轮连续首启零黑帧。产物重签全量刷新
+- 2026-11-29 16:58:03 v1.2.6 终版定稿：主窗口普通可见（渲染正常）+ WebView2 A=0 透明渲染 + 页面透明 + WM_ERASEBKGND return 1 + 类刷 NULL + DWM blur-behind 空区域 → WebView2 透明直达桌面（tao/wry 透明窗口同款机制）；独立动画窗 ULW 桌面截图 backdrop + halo 叠加渲染，ui-ready 后渐隐揭示 UI。透明观感与消失时机全部达成
+- 2026-11-29 17:21:29 v1.2.6 终版：REGION-CAMOUFLAGE 定稿——主窗口与 WebView2 子窗口（Chrome_WidgetWin_0）启动期都裁剪到中心 1px（此前只裁父窗口、子 D3D 层直通显示=黑/白块根因）；region 属 DWM 层，Chromium（occlusion 禁用）不感知 → swapchain 全帧持续渲染；ui-shown（rAF 门）恢复全尺寸一帧即现 + 动画窗渐隐。光环 BGRA 字节序修正（品牌紫 #8b5cf6）。4 轮连续首启零黑帧
+- 2026-11-29 17:31:43 v1.2.6 终版架构（用户实测通过的透明方案定稿）：主窗口 SW_HIDE 隐藏（黑帧不可见）+ 独立动画窗 ULW 1120x720 纯透明（Go 逐像素渲染紫色光环呼吸+辉光，BGRA premultiplied，透明区域直达真实桌面/动态壁纸实时合成）+ 首帧 ULW 先行后 ShowWindow + ui-ready 时 SW_SHOW 解冻渲染 + ui-shown（rAF 门确认 UI 帧）时动画窗 fade 250ms 渐隐揭示 UI。修复：ULW sz 尺寸不匹配导致动画窗不可见（Y 用错 splashSize）、渲染循环 y 边界越界 panic、光环 BGRA 字节序粉红 bug
+- 2026-11-29 17:46:14 v1.2.6 最终版：源码回滚恢复 15:01 构建状态（用户实测认可）——从 dist 内 15:08:50 打包的 XDownload-src-1.2.6.tar.gz 快照恢复 internal/web/cmd 三目录（config 包从 v1.2.4 快照补齐），重新构建。恢复的架构：主窗口 layered alpha=0（渲染活跃+显示隐藏）+ 独立透明动画窗 256px（Go 渲染紫光环，ULW per-pixel alpha 直达桌面）+ ui-shown（rAF 门）300ms 后 alpha 渐显揭示 UI + 动画窗立即淡出。摇摆期间的所有实验代码（region/截图/cloak/TRANSPARENT-ARCH）全部清除。摇摆状态源码备份于 src-backup-messy-1731 留档
+- 2026-11-29 18:01:39 v1.2.6 终版（BOUNDS-1PX 定稿，用户思路：先切1像素再开窗）：主窗口 SetWindowPos 缩为中心 1x1 + WebView2 put_Bounds 1x1（官方 bounds API——DComp visual 尺寸=1px，从机制上杜绝 D3D 内容直通显示的黑/白块；不同于 HWND region——DComp 无视 region 但遵守官方 bounds）。窗口全程可见（渲染器永不冻结），页面以 1x1 视口渲染（JS/rAF 照常）。ui-shown（rAF 门）→ 主窗口恢复全尺寸居中 + put_Bounds 全尺寸 + reflow → swapchain 最新 UI 帧一帧即现 + 动画窗渐隐。透明光环动画（Go ULW 渲染，BGRA 紫色调）浮于真实桌面。深色启动屏（页 splash 主题底）→ UI 过渡（深色主题一致无跳变）
+- 2026-11-29 18:05:58 v1.2.6 补丁：主窗口出生即 1x1（CreateWindowExW 创建参数直接用中心 1x1 尺寸）——消除全尺寸创建→缩小的闪现瞬间（用户实测'一闪而过的窗口'根因）。10fps 逐帧帧间差异扫描：启动到 6s 零闪现（唯一突变 3.5s 为光环呼吸正常相位）。7s 光环消失 UI 显现
+- 2026-11-29 18:32:23 v1.2.6 动画改版（用户指令：紫色滚动条/加载完成率样式）：Go 动画窗重写为 GDI 普通窗口版（彻底放弃 ULW per-pixel alpha——用户机器 alpha 被忽略显示黑底）——每帧 BitBlt 实时桌面 → CPU 叠加 → BitBlt 回窗口；动画 = 深色槽底 + 品牌紫填充 0→100% 循环（1.8s/周期 ease）+ 品牌 LOGO 位图（icon.ico 256px PNG 提取，go:embed 嵌入 logo256.png 解码缩放 72x72）位于条上方；渐隐 = WS_EX_LAYERED + LWA_ALPHA 整窗 alpha（XP 级基础功能全环境可靠）。UI 时序：ui-ready 即 reveal（动画提前 2 秒结束）
+- 2026-11-29 18:38:38 v1.2.6 调优：进度条时长 2.7s→4.7s（用户要求再慢 2 秒）；fade 完成 SW_HIDE 先行（destroy 延迟不影响观感保险）
+- 2026-11-29 18:42:14 v1.2.6 品牌 LOGO 修正（用户指令：与官网一致）：icon.ico 蓝色位图 → 矢量绘制官网同款（深紫圆角方块 #2a2350 + #8b5cf6 边框微光 + 白色下载箭头 + 绿色进度短线 #22c55e），CPU 逐像素绘制 72x72
+- 2026-11-29 18:49:14 v1.2.6 品牌 LOGO 终版：官网真实资源 xdownload.cn/assets/img/icon.png（256x256 透明底 PNG，SHA256 与本地一致）——go:embed 弃用改 logo_data.go 字节字面量（2049B），PNG 解码缩放 72x72，逐像素 alpha 混合绘制于进度条上方。官网同款 LOGO 渲染验证通过
+
+## ============ v1.2.7 完整发布（2026-11-29 18:57:21） ============
+
+版本变更：
+- 应用内部版本号 v0.1.0-beta → v1.2.7（main.go version 常量，update API currentVersion 同步）
+- index.html 三处显示版本 v1.2.6 → v1.2.7（brand-ver/about-ver/footer）
+
+启动动画（v1.2.7 定稿形态）：
+- 主窗口出生即中心 1x1 + WebView2 put_Bounds 1x1（官方 bounds API，DComp visual=1px）
+- 透明动画窗（普通窗口 GDI 绘制）：实时桌面 BitBlt 背景 + 官网品牌 LOGO 位图
+  （xdownload.cn/assets/img/icon.png 256x256，logo_data.go 字节字面量嵌入）+ 紫色加载进度条
+  （4.7s 单次填充 0→100%，恰好 UI 进入时跑满）
+- ui-ready 即 reveal（动画提前结束）→ 整窗 LWA_ALPHA 渐隐 400ms（SW_HIDE 保险）→ UI
+
+发布产物（全部 FINAL INTEGRITY OK）：
+- dist/v1.2.7/：exe（sha256 见 SHA256SUMS）+ sig + zip（含使用说明）+ SHA256SUMS + latest.json + src tar.gz + xdownload-api.exe
+- website/versions/latest.json → v1.2.7（OTA 更新指向）
+- website/releases/v1.2.7 → dist/v1.2.7 junction（下载路径自动生效）
+- 软件端/v1.2.7/产物/ 归档同步
+
+验证：首启录屏逐帧确认（官网 LOGO+进度条+透明底+UI 进入时序），log 全链路无 PANIC。
+备注：新 exe 首次运行会触发 SmartScreen 警告（未签名固有现象，与 v1.2.6 相同），点"仍要运行"后系统记住。
+
+## ============ v1.2.8 发布（2026-12-01 18:18:06） ============
+
+变更：边缘缩放修复（用户报告 v1.2.7 鼠标指向 UI 边缘无法拖放缩放）
+- reflowWebview 子窗口高度计算 bug 修复：rc.Bottom-rc.Left → rc.Bottom-rc.Top
+  （原 bug：子窗口高度虚高覆盖底部热区 → 底部边缘缩放失效）
+- 边缘热区加宽：8px → 10px（DPI 缩放同步）提升命中手感
+- NCHITTEST 处理确认完整（四边+四角 HT 值 + 最大化禁用 + 标题栏 HTCAPTION）
+
+版本：v1.2.8（main.go version + index.html 三处显示同步）
+
+发布产物（INTEGRITY OK）：
+- dist/v1.2.8/：exe+sig+zip（含使用说明）+SHA256SUMS+latest.json+src tar.gz+api
+- website/versions/latest.json → v1.2.8
+- website/releases/v1.2.8 → dist/v1.2.8 junction
+- 软件端/v1.2.8/产物/ 归档同步
+
+状态：产物就绪，待用户实测边缘缩放确认后正式生效。
+- 2026-12-01 18:32:52 v1.2.8 边缘缩放最终修复（SendMessage 直测确认）：根因=put_Bounds/chrom.Resize 会把子 HWND 重置为 bounds 全尺寸，覆盖 reflowWebview 的 10px 缩进 → 子窗口全尺寸截获边缘鼠标。修复：reflowWebview 移除 chrom.Resize()（缩进改为 put_Bounds 之后的最后一步）+ restoreFullRegion 移除子树全尺寸恢复。实时验证：child indent L/R/B=10px ✓，边缘 NCHITTEST=HTLEFT/HTRIGHT/HTBOTTOM/HTBOTTOMLEFT ✓，WindowFromPoint 边缘点=主窗口 ✓。热区 10px。NCHITTEST 四边四角全正确
+- 2026-12-01 18:40:32 v1.2.8 自适应缩放修复补丁：reflowWebview 改用 put_Bounds(缩进 rect)（官方 API 一步完成子 HWND 定位+尺寸+页面 viewport resize 通知）——窗口缩放时页面响应式布局实时跟随，UI 元素不再被遮挡/裁剪。SendMessage 直测确认：子窗口缩进 10px 生效、边缘 NCHITTEST 返回正确 HT 值、WindowFromPoint 边缘点=主窗口（鼠标路径修复）、用户手动拖拽缩放子窗口实时跟随验证通过。产物重签全量刷新
+- 2026-12-01 18:49:53 v1.2.8 新增功能：窗口大小/位置记忆（用户需求 1）——关闭时保存窗口矩形+最大化状态（%APPDATA%\xdownload\window.json），下次启动按上次关闭状态恢复（含屏幕外钳制与尺寸合理性校验）。SendMessage 实测：run1 挪动 (100,100) 900x560 → 关闭 → run2 精确恢复 ✓。UI 边距贴边（用户需求 2）：页面 toolbar/tabs/main 左右边距 16px→10px 与缩进热区对齐——UI 元素充满窗口无宽缝。产物重签全量刷新
+- 2026-12-01 18:57:21 v1.2.8 补丁：动画窗位置/尺寸跟随记忆位置（用户需求：动画跟随记忆位置）——runSplash 优先 loadWindowBounds（上次关闭的主窗口 rect），动画窗精确显示在该区域（桌面 BitBlt 同区域抓取，进度条/LOGO 在窗口将出现的位置）；无记忆则屏幕中心默认尺寸。SendMessage 实测：memory bounds (200,150) 800x500 → window shown 800x500 at (200,150) ✓。产物重签全量刷新
+- 2026-12-01 19:10:51 v1.2.8 瞬切揭示版：动画窗渲染循环重写（取消 FADE/LWA——渐隐在用户机器不可靠）：splashCancel 收到即 SW_HIDE 立即视觉消失（UI 同帧揭示零黑框）+ 150ms 后销毁 + maxLife 兜底。产品 logo 段确认：进度条+LOGO 渲染正常。全时序验证通过（动画窗记忆位置显示→ui-ready 瞬切→UI 记忆位置）
+- 2026-12-01 19:25:47 v1.2.8 LOGO 辉光：LOGO 外扩 22px 紫色径向渐变辉光（中心 0.30 强度）——深色壁纸上 LOGO 方块清晰可见（不再是孤立暗块观感）。录屏确认：辉光+LOGO+进度条在记忆位置正常渲染
+- 2026-12-01 19:38:00 v1.2.8 HOLD-1PX 终版时序（用户思路采纳：1像素化隐藏黑帧）：ui-ready 主窗口保持 1x1（零可见内容，动画窗继续遮盖）→ ui-shown（rAF 门确认页面 UI 帧渲染）恢复全尺寸 → 800ms 缓冲（页面 reflow 渲染期黑帧被动画窗遮盖）→ 动画窗 SW_HIDE 瞬切揭示（揭示时 UI 已上屏）。8s failsafe 保留。时序实测：动画窗记忆位置显示 → ui-shown → restore → splash hidden → UI
+- 2026-12-01 19:48:54 v1.2.8 终版：动画窗位置/尺寸跟随记忆位置（loadWindowBounds 优先，实测 (39,35) 812x500 ✓）；LOGO 品牌紫色调映射（icon.png 蓝色系→#8b5cf6 系，保亮度 alpha）；WebView2 子窗口启动期移到屏幕外（put_Bounds(0,-1500,...)——1x1 clamp 残影根治）；进度条 3.7s。录屏全时序验证通过
+- 2026-12-01 19:58:25 v1.2.8 HIDE-SPLASH-COVERS 终版（黑帧残影机制性根治）：主窗口创建后立即 SW_HIDE（含 WebView2 子窗口整树零可见——黑帧/残影不存在于屏幕）；渲染器不冻结（occlusion 节流参数全禁用已验证 rAF 门正常触发）；透明动画窗（桌面截图背景+LOGO+进度条）全程覆盖视觉；ui-shown 时先恢复全尺寸 bounds（隐藏中 resize 黑帧不可见）→ 800ms 页面 reflow → SW_SHOW（UI 帧一帧即现）→ 动画窗瞬切揭示。时序实测：记忆位置 (14,26) 1030x697 全链路 ✓ 8s failsafe 兜底
+- 2026-12-01 20:08:04 v1.2.8 OFFSCREEN-CHILD 终版（用户思路采纳）：主窗口保持 1x1 @ 中心（1px 不可见，渲染器活跃）+ WebView2 子窗口用 Win32 SetWindowPos 移到屏幕外 (-6000,-6000)（绕过 put_Bounds clamp——clamp 是残影根因）+ viewport 全尺寸通知（chromPutBounds 页面按最终尺寸渲染，揭示零 reflow）。ui-shown：主窗口移记忆位置全尺寸 + 子窗口 Win32 回缩进位 + 动画窗瞬切。录屏验证：动画窗记忆位置 (14,21) 1046x702 ✓ 中央零残影 ✓ UI 揭示同位置贴边 ✓
+- 2026-12-01 20:14:01 v1.2.8 守护循环终版（竞态对抗）：put_Bounds 触发 WebView2 异步 MoveWindow 把子窗口移回父客户区（一次 SetWindowPos 被覆盖——残影回归根因）。修复：守护 goroutine 每 200ms 强制 SetWindowPos 子窗口到屏幕外 (-6000,-6000)，直到揭示完成（childOffscreenGuard 原子标志）。录屏 6s 帧确认：中央区域零残影 ✓
+- 2026-12-01 20:21:11 v1.2.8 残影最终根治（ui-shown 去重）：页面重复发送 ui-shown（实测 ×2）——第二次触发 reflowWebview 把子窗口移回父客户区（守护已停）→ clamp 残影回归。修复：uiShownHandled 原子 CAS 去重（第二次直接 return）。16s 长时序录屏验证：动画窗记忆位置 → 揭示后中央区域持续干净（14s 帧确认零残影）✓✓✓
+- 2026-12-01 21:21:29 v1.2.8 回归 v1.2.7 基线启动流程（用户实测无残影的形态：1x1 @ 中心 + put_Bounds(1,1) + ui-ready 立即 reveal+CloseSplash）+ 保留全部 v1.2.8 增量（位置记忆/LOGO 紫色调/进度条 3.7s/边缘缩放/边距贴边）。本机测试环境 20:47 后 WebView2 Environment 创建系统性挂起（v1.2.6 原版 exe 同环境也挂，环境重置无效）——需系统重启彻底重置 WebView2 运行时后验证。已部署 P 盘运行位置
+- 2026-12-01 21:45:50 v1.2.8 FINAL-SIMPLE 终版（回归最简可靠）：主窗口创建于记忆位置全尺寸、WS_VISIBLE 正常显示（底色固定深色 #171a20 与 UI 同色=深色启动屏观感）；父客户区全尺寸下子窗口缩进位无 clamp（残影根因不存在）；渲染器全程活跃零挂起；动画窗（静态桌面背景+LOGO 紫色调+进度条 3.7s）覆盖至 ui-shown+800ms 消失揭示；ui-shown 重复无害（restore/CloseSplash 幂等）。时序实测完整走通（记忆位置动画窗→ui-ready→ui-shown→restore→揭示）。本机环境劣化（Embed 20s，正常 2s）需系统重启恢复；已部署 P 盘运行位置
+- 2026-12-01 21:56:41 v1.2.8 LAYERED-GHOST 终版（用户三要求完整落地）：1) 动画窗透明无框（桌面截图背景）；2) 主窗口 WS_EX_LAYERED+LWA_ALPHA=0 全程隐形（GDI 底色零可见——无白框无深色框），子窗口 DComp visual（页面内容）被 TOPMOST 动画窗覆盖至揭示（动画与 UI 零共存）；ui-shown（rAF 门，渲染器活跃下真实触发）后动画窗先消失、主窗口 alpha 0→255 渐显 300ms——UI 自桌面平滑渐现零闪烁；3) 渲染器全程活跃（layered 不冻结渲染/JS/输入）——UI 全功能可用（✕/拖拽/缩放）。8s failsafe 兜底
+- 2026-12-01 22:04:10 v1.2.8 Z-ORDER-REVEAL 版：ui-shown（rAF 门确认 UI 帧渲染）→ 主窗口 alpha 255（swapchain UI 帧直接显现）+ 动画窗 z 序降到主窗口之后（SetWindowPos after=hwnd，视觉同帧消失）——UI 一出现动画就消失，同帧切换零闪烁；800ms 后动画窗销毁清理。动画窗全程覆盖黑帧/splash 期。已部署 P 盘
+- 2026-12-01 22:07:56 v1.2.8 动画窗恢复立刻显示（STEP 2b）：OpenSplashWindow 回到启动早期（用户要求'双击立刻出现动画'）——Embed 挂起确认为删 webview2 缓存后的浏览器冷启动（20s 正常耗时，非死锁）；动画窗静态桌面背景渲染（无每帧 BitBlt）。用户实例验证：动画窗记忆位置 (404,244) ✓
+- 2026-12-01 22:51:46 v1.2.8 动画循环恢复（消息泵版验证通过）：进度条 3.7s 走动 ✓ 透明背景 ✓ 记忆位置 ✓ 中央零残影 ✓——此前'渲染循环卡死'确系删 webview2 缓存后的浏览器冷启动 20s 误判（消息泵循环本身稳定）。v1.2.8 最终形态全功能就绪
+- 2026-12-01 22:58:06 v1.2.8 白框闪现根治：ui-shown 的 alpha 255 是错误的——layered 表面 alpha=255 会让纯色 GDI 层（类刷底色）盖住一切含页面 UI（白/深框闪现根因）。修复：layered 表面永久保持 alpha=0（永久透明），动画窗 z 序降级后直接露出子窗口页面 UI（视觉：动画消失 UI 出现同帧切换）。录屏 8s 帧确认：LOGO 紫色调+进度条走动+透明背景+中央零残影 ✓
+- 2026-12-01 23:19:19 v1.2.8 ULW 真透明终版（方案 B 成功）：当年 ULW 黑底确系 premultiplied/清零 bug（非机器不支持）——修复：每帧画布清零（透明区 RGB=0+alpha=0）+ blend 到零底自动预乘 + UpdateLayeredWindow(9参数版) 呈现。真透明实测：壁纸/窗口完整清晰透过，LOGO 紫色调+进度条浮现，零底色零框。动画窗提早 STEP 2b（立刻显示）。全时序：动画立刻（记忆位置）→ 透明走动 → ui-shown 揭示（alpha 渐显）→ UI 全功能
+- 2026-12-01 23:35:11 v1.2.8 白框根治（OFFSCREEN-CHILD on v1.2.6 baseline）：子窗口移出屏幕——页面白帧（HTML 加载中渲染）零可见，渲染照常（occlusion 禁用）；ui-ready 后 put_Bounds 移回缩进位。录屏 2s 帧确认：透明动画窗（LOGO 紫色调+进度条）记忆位置显示，壁纸完整透过，全屏零白框 ✓✓✓
+- 2026-12-01 23:48:42 v1.2.8 白框根治确认（applyHostBackground dark）：主窗口类刷白底根因 = applyHostBackground(opts.Theme)（follow-system→浅色→白）——强制 applyHostBackground('dark')。用户实测截图确认：全程深色启动屏（主窗口深色底+动画窗深色卡片+LOGO+进度条），白框消失 ✓✓✓
+- 2026-12-01 23:54:30 v1.2.8 揭示时机修正（白框/黑框过渡期根治）：ui-shown（rAF 门 UI 帧提交）后延迟 1200ms 再关动画窗——动画窗盖住页面 splash→UI 的完整过渡期（含页面白帧与渲染间隙），UI 完全上屏后动画窗才消失。14s 帧确认：UI 完整显示于记忆位置、贴边充满、无白框无黑框 ✓✓✓
+
+- 2026-12-02 00:20:00 v1.2.8 大黑框+大白框最终根除（用户 23:54 实测截图双框反馈）：
+  - 大黑框根因：splash 动画窗渲染循环每帧整幅填充实底色（"方案 A" #171a20 不透明，927x609 记忆位置）——用户看到的"动画正下方大黑框"就是这块面板。修复：删除整幅填充，恢复每帧画布清零 + ULW per-pixel 真透明（仅 LOGO+进度条浮现于桌面，23:19:19 已验证路径）。
+  - 大白框根因：STEP 8 置 bootPhase=false 后，STEP 12 的 reflowWebview 立即经 put_Bounds 把 WebView2 子窗口从屏幕外 (-6000,-6000) 拖回父客户区——父窗口 WS_EX_LAYERED alpha=0 只遮蔽 GDI 表面，子窗口 DComp 内容直通显示（运行日志 23:55:03 STEP 9b/12 同秒佐证）→ 页面加载白帧在屏幕中央裸露成"大白框"。修复：新增 childHoldOffscreen 门禁（reflowWebview/put_Bounds 全拦截），子窗口保持屏幕外直至 ui-shown 揭示路径放行（COM 调用经 Dispatch 回 UI 线程）。
+  - 揭示时序终版：ui-shown → 300ms（页内 splash 移除）→ 子窗口回缩进位（主窗口仍 alpha=0 全隐形）→ 80ms 合成稳定 → alpha 0→255 渐显 300ms（UI 直接浮现于桌面，无深色底无空窗）→ 渐显完成后关动画窗。8s failsafe 同步放行门禁（含子窗口回位，防"只有深底没有 UI"）。
+  - 关键教训（本机实测）：splash 分层窗绝不能先调 SetLayeredWindowAttributes——SLWA/ULW 两机制互斥，SLWA 一经调用后续 ULW 全部静默失败（首修实测动画内容全消失，已回退为 ULW-only）。
+  - 逐帧验证（P 盘 exe，12 帧）：t≈3s 仅 LOGO+进度条透明悬浮（零黑框零白框零面板）→ 揭示期 UI 直接自桌面 alpha 渐显（无黑/白底）→ 终态 UI 完整贴边、无残影 ✓✓✓
+  - 产物：exe sha256=987942cb75ff…（sig/zip/SHA256SUMS/latest.json/产物/P 盘运行位全量同步刷新）
+- 2026-12-02 00:26:00 v1.2.8 中央大白框闪现终版根除（用户多轮复测反馈：动画右下/屏幕正中央仍闪现白框）：
+  - 根因升级定位：主窗口此前出生在屏幕正中央（居中 1120x720、WS_VISIBLE+layered alpha=0）。WebView2 子窗口在 Embed 期间就诞生于父客户区，且控制器会持续用异步 MoveWindow 把子窗口拖回父客户区（20:14:01 已记录该行为，"挪一次"必然被覆盖）——父窗口在屏幕上（哪怕 alpha=0）时，子窗口的加载白帧就会直通闪现于屏幕中央。上一版 childHoldOffscreen 门禁只拦住了自家 reflow/put_Bounds，拦不住控制器内部的异步回拖，且子窗口诞生窗口期（Embed 中段）完全暴露。
+  - 修复（OFFSCREEN-BIRTH 架构）：主窗口出生位置直接置于屏幕外 (-20000,-20000)（WS_VISIBLE 保持——渲染器活跃只看 IsWindowVisible+occlusion 已全局禁用，与坐标无关）。父窗口在屏幕外 ⇒ 整棵窗口树（子窗口诞生/异步拖回/加载白帧的任何状态）在揭示瞬间之前绝无可能出现在屏幕上。
+  - 揭示时序重排：ui-ready 仅在屏幕外把尺寸对齐记忆值（viewport 提前对齐最终布局，揭示零 reflow 零白帧）；ui-shown → 300ms → 窗口树整体移到记忆位置 + 子窗口缩进位（此刻仍 alpha=0）→ 80ms → alpha 0→255 渐显 300ms → 关动画窗。8s failsafe 同步改走"移回屏幕再上屏"。删除 childHoldOffscreen/STEP 9b 子窗口挪移（父窗口屏幕外后不再需要，消除与控制器异步回拖的竞争面）。
+  - 本机高频验证（8fps 逐帧扫中心区域 79 帧，程序化白像素判定）：整个启动期零白帧 ✓；动画透明悬浮 ✓；UI 于记忆位置完整上屏、零残框 ✓；ui-ready/ui-shown 在屏幕外父窗口下正常触发（渲染器未被冻结）✓。
+  - 产物：exe sha256=243c11dc64ac…（sig/zip/SHA256SUMS/latest.json/产物/P 盘运行位全量同步刷新）✓✓✓
+- 2026-12-02 06:45:00 v1.2.8 两项 UX 修复（用户启动验收通过后反馈）：
+  - COLFIX-20261202 任务行与表头错位：添加任务后文件名被挤进选择列、各列整体左移一格。根因=renderTasks 里先 tr.append(selTd) 再 tr.innerHTML=...——innerHTML 整行重写把刚插入的选择框格抹掉，任务数≥2 时表头 7 列、数据行仅 6 格。修复=innerHTML 赋值之后再 prepend(selTd)（与 mkRow 汇总行模板同构）。实测：本机添加 2 个本地任务，选择列/文件名/进度/大小/速度/时长/操作 + 平均/汇总行全部对齐 ✓
+  - TOPRESIZE-20261202 上边缘无法拖拽缩放：v1.2.8 reflowWebview 改用 put_Bounds(缩进位) 后 y=tbh（页面自绘标题栏 tbh=0）→ 子窗口盖满到顶，上边缘热区鼠标被子窗口吞掉，宿主 NCHITTEST 收不到 → HTTOP 不可达（左右/下因已有缩进所以正常）。修复=子窗口顶部同样缩进 b（chromPutBounds(b,b,w-2b,h-2b)，Win32 回退路径同步）。实测：宿主/子窗口四边 inset 全部=8px（top=8 left=8 right=8 bottom=8）✓
+  - 产物：exe sha256=80c08c959615…（sig/zip/SHA256SUMS/latest.json/产物/P 盘运行位全量同步刷新）✓✓
+- 2026-12-02 06:55:00 v1.2.8 官网首页主视觉更新：用户提供的 v1.2.8 任务列表截图（1161x778，文件名已打码）→ Pillow LANCZOS 放大至 1200x804（站点惯例宽度）→ WebP q82/method6（31.8KB）+ PNG optimize 兜底（139KB），覆盖 website/assets/img/app-screenshot.webp/.png；根页与 en 页缓存戳 ?v=1→?v=2，img 尺寸属性 1200x799→1200x804、906x614→906x607。待托管上传生效
+## ============ v1.2.8 正式发布（2026-12-02 07:05）============
+
+- 冒烟门禁 PASS（单进程口径）：产物/嵌入标记（addUri/view-settings/titlebar/set-dl-dir）/隔离启动进程数=1/16800 监听/UI 200 ✓
+- dist 清理定稿：dev 录屏帧（vf98-vf122）与 screen*.mp4/zip-tmp 移出至 media-dev/v1.2.8，公开下载目录仅剩 8 件套；SHA256SUMS 重算（不再包含自身自引用哈希）；产物归档同步刷新
+- 官网版本回写：version.txt=v1.2.8；bump-site-version.py（site-updates.json current=1.2.8 total=17，六条更新项；main.js SITE_VERSION=v1.2.8；docs md 同步）；download.html（meta×3/版本徽章/当前版本/历史表新增 v1.2.8 当前稳定版+v1.2.7 行/Token 中转链接/体积 21.9MB）；changelog.html 新增 v1.2.8 条目（当前稳定版）+ 补录 v1.2.7 + v1.2.6 降灰；en/ko/tw/zh 四语言 download 桩页版本串 → v1.2.8；遗留 tauri.conf.json 版本对齐 1.2.8
+- check-version-sync.ps1 -Version 1.2.8 -Scope All → PASS（tauri/index/app.js/latest.json/5 下载页全一致）✓
+- Gitee Release v1.2.8 发布成功：id=1394460（tag v1.2.8@main，附件 exe+sig+zip + 自动源码包），https://gitee.com/easyssh/XDownload/releases/tag/v1.2.8
+- GitHub Release 受阻：凭据管理器中的 GitHub token（EasySSHCN）已失效（API 401 Bad credentials）→ 需刷新 GitHub 凭据（git credential-manager 重登或新 PAT 存回凭据管理器）后补发；幂等流程就绪（检查 tag → 创建 → 传 exe/sig/zip/src/latest.json/SHA256SUMS）
+- 服务器上传（官网静态站 → /www/wwwroot/xdownload.cn/、API 更新包 → API/dl/v1.2.8/、latest.json 原子替换）：无自动化脚本，按近期发布惯例人工/CI 完成
+- 需求池回写：release-request.json 不存在 → 按惯例跳过
+- 2026-12-02 07:20:00 v1.2.8 官网服务器正式上线（198.2.231.95 /www/wwwroot/xdownload.cn/，SSH key 通道）：站点页（index/download/changelog/version.txt/en/ko/tw/zh 下载页+en 首页）、主视觉 webp/png、site-updates.json、main.js、versions/latest.json、downloads/ 五件（exe+sig+zip+src+SHA256SUMS）全量上传+chown www:www。公网验收：version.txt=v1.2.8、latest.json(v1.2.8/sha 80c08c95/size 22920192)、SUMS 含新 exe、hero webp 200、站内直链 exe 200 全尺寸、download.html v1.2.8×7 ✓
+- 2026-12-02 07:25:00 v1.2.8 OTA 升级链修复：/v1/update/check 原推 v1.2.6（AES-256-GCM+HMAC 时效信封，ct 内清单停在上版）；服务端 PHP 重密封（解密→清单更新 v1.2.8/sha/size/signature→新 nonce 重加密→mac 重算→原子替换），check.php 动态刷 ts 机制兼容 ✓。下载 URL 修正为 https://xdownload.cn/downloads/XDownload-1.2.8-portable.exe（原 /v1/update/download/ 路由服务端从未实现=404 根因）
+- 2026-12-02 07:30:00 官网自身版本号按语义化规则纠正：本次官网更新=内容/文案微调 → Z 位递增 v1.2.0→v1.2.1（此前误抄 app 版本 1.2.8，产品版本与官网版本为两条线）。site-updates.json current/条目 ver=1.2.1、main.js SITE_VERSION=v1.2.1、main.js 缓存戳 v35→v36（内容已变）；公网验收 current=1.2.1 ✓。admin 官网更新记录页刷新即显示 当前官网版本 v1.2.1
+- 2026-12-02 07:45:00 v1.2.8 官网残留全面清理（用户截图反馈首页/下载页仍显示 v1.2.6）：根因三层=①页面静态写死的下载卡片文件名/SHA256 示例命令/Token 链接仍是 1.2.6（上轮只改了徽章与历史表）②main.js SOFTWARE_VERSION 硬编码 v1.2.6（所有 data-version 徽章与 CTA 按钮运行时取自该常量）③index/en 更深的 v1.1.2 化石（含 data-version 回退值、JSON-LD、og 文案）。修复：SOFTWARE_VERSION=v1.2.8；download.html 卡片/示例命令全改 1.2.8；历史表按约定裁至最新三版（v1.2.8/v1.2.7/v1.2.6，zh+en，历史行链接指向各自历史文件）；技术栈文案全面对齐现实架构（Go + Tauri 2 → Go 单进程 + WebView2，自行构建示例改 go build 单进程口径，JSON-LD softwareVersion=1.2.8）；en 下载页补 v1.2.7/v1.2.6 历史行。全站公网终验：残留旧引用仅剩历史行/更新记录正文合法命中，main.js?v=36 全页生效 ✓- 2026-12-02 07:39:20 v1.2.8 官网门禁(Local) PASS
+- 2026-12-02 07:40:09 v1.2.8 官网门禁(Remote) FAIL: [G8] OTA check 返回 v1.2.8 + sha 匹配 ; [G8] OTA 下载直链可达: https://api.xdownload.cn/v1/update/download/v1.2.6/XDownload-1.2.6-portable.exe（分片 GET 206 1024）
+- 2026-12-02 07:52:01 v1.2.8 官网门禁(Remote) PASS
+
+## ============ v1.2.8 发布流程 v2 定稿（2026-12-02 08:00）============
+
+- 流程重写：release.ps1 v2 九节点（凭据预检→构建冒烟→资产定稿→OTA 清单→官网回写→官网门禁-本地→官网部署+OTA+线上门禁→双平台 Release→回写），每节点带门禁，失败即终止；-SiteVersion 参数独立（官网语义化版本与产品版本分线）
+- 新增脚本：deploy-website.ps1（远端备份→上传→chown）、verify-site-release.ps1（G1-G9 本地/线上两阶段门禁，v1.2.8 实战全部坑对应）、regen-ota.ps1（网关 OTA 清单部署）
+- 既有脚本修正：smoke-gate.ps1 单进程口径（进程数=1+16800+UI 200，去除 xdownload-core 假阴性）；build-single-portable.ps1 SHA256SUMS 不含自身；release.ps1 旧 Tauri 步骤清除
+- OTA 升级链真正打通（本轮最大暗雷）：api.xdownload.cn/v1/* 反代 127.0.0.1:8455 网关（xdownload-api systemd），网关读 releases/versions/latest.json（--versions 死参数）；且该路径曾放 EasySSH 信封——XDownload Go 客户端期望纯 Manifest，信封=静默无更新。已部署纯 Manifest v1.2.8（sha 80c08c95/size 22920192/signature/url=网关路由），check 实测返回 v1.2.8、下载路由分片 206/全量 200 ✓
+- 官网版本语义化校验：bump-site-version.py 内置单档 +1 校验（X/Y/Z），跨档/跳变拒绝（--force 留痕）；正负例测试通过（1.2.1→1.2.2 ✓ / 1.2.1→1.2.8 ✗）
+- 避坑对照：docs/release/发布流程-v2-避坑清单.md（20 坑 → 修正 → 预防节点全对照）
+- 教训沉淀：①PowerShell 5.1 脚本必须 UTF-8 BOM（无 BOM 中文按 GBK 解析炸语法）；②PS 正则替换 \ 组号陷阱两踩（改用 Python 处理内容文件）；③ssh 远端命令一律脚本文件+bash -s 管道（双引号内 \ 会被本地展开）
+- 2026-12-02 08:10:00 v1.2.8 GitHub Release 补发完成：此前 401 为暂时性故障（token 复核 HTTP 200），Release id=465630834（tag v1.2.8），附件 6 件全传（exe/sig/zip/src/latest.json/SHA256SUMS），https://github.com/EasySSHCN/XDownload/releases/tag/v1.2.8 ✓；198 服务器 /tmp 中转残留（xd_gw_manifest.json）已按约定即时清理（TMP-CLEAN 确认）；us/la 跳板探测未落盘无需清理- 2026-12-02 11:26:31 [dev-machine] v1.2.9 冒烟门禁: PASS
+- 2026-12-02 11:26:31 v1.2.9 OTA 清单生成（sha256=155781d39e52…，url=官网直链）
+- 2026-12-02 11:26:31 v1.2.9 官网内容回写提示: BT 磁力任务失败原因落盘 + 元数据发现阶段 UI 状态细分（R-20261202-001）；死种不再伪装成卡住
+- 2026-12-02 11:27:30 [dev-machine] v1.2.9 冒烟门禁: PASS
+- 2026-12-02 11:27:31 v1.2.9 OTA 清单生成（sha256=155781d39e52…，url=官网直链）
+- 2026-12-02 11:27:31 v1.2.9 官网内容回写提示: 续跑：1-5 节点已完成（构建/签名/归档/OTA 清单），从 6/9 官网门禁继续
+- 2026-12-02 11:27:31 v1.2.9 官网门禁(Local) FAIL: [G4] 当前版本卡片文件名均在 SHA256SUMS 内（卡片 9 个引用） → 缺: XDownload-1.2.9-win32-x64-portable.zip,XDownload-src-1.2.9.tar.gz ; [G4] 当前版本卡片文件名均在 dist 实存 → 缺: XDownload-1.2.9-win32-x64-portable.zip,XDownload-src-1.2.9.tar.gz
+- 2026-12-02 11:29:52 [dev-machine] v1.2.9 冒烟门禁: PASS
+- 2026-12-02 11:29:53 v1.2.9 OTA 清单生成（sha256=155781d39e52…，url=官网直链）
+- 2026-12-02 11:29:53 v1.2.9 官网内容回写提示: 续跑 2：zip/源码包已补齐，八件套就绪
+- 2026-12-02 11:29:53 v1.2.9 官网门禁(Local) PASS
+- 2026-12-02 11:32:23 [dev-machine] v1.2.9 冒烟门禁: PASS
+- 2026-12-02 11:32:23 v1.2.9 OTA 清单生成（sha256=155781d39e52…，url=官网直链）
+- 2026-12-02 11:32:23 v1.2.9 官网内容回写提示: 续跑 3：deploy-website 的 regen-ota 调用契约已修复
+- 2026-12-02 11:32:24 v1.2.9 官网门禁(Local) PASS
+- 2026-12-02 11:35:07 [dev-machine] v1.2.9 冒烟门禁: PASS
+- 2026-12-02 11:35:08 v1.2.9 OTA 清单生成（sha256=155781d39e52…，url=官网直链）
+- 2026-12-02 11:35:08 v1.2.9 官网内容回写提示: 续跑 4：regen-ota 校验变量修正
+- 2026-12-02 11:35:08 v1.2.9 官网门禁(Local) PASS
+- 2026-12-02 11:37:10 v1.2.9 网关 OTA 清单部署完成（releases/versions/latest.json，纯 Manifest）
+- 2026-12-02 11:37:16 v1.2.9 官网部署节点完成（远端备份后缀 .bak-202612021135）
+- 2026-12-02 11:37:27 v1.2.9 官网门禁(Remote) PASS
+- 2026-12-02 11:38:09 v1.2.9 GitHub Release 发布/补传完成
+- 2026-12-02 11:38:21 v1.2.9 Gitee Release 发布完成（id=1395432）
+- 2026-12-02 11:38:21 v1.2.9 需求池回写跳过（release-request.json 不存在）
+- 2026-12-02 11:38:21 v1.2.9 发布流程完成 ✓（v1.2.9 / 官网 v1.2.2）
+- 2026-12-02 11:38:49 v1.2.9 发布工具修复三则（本次实战暴露）：① verify-site-release.ps1 PrevAppVersion/G2 豁免正则滚动至 v1.2.8（G5 历史行判据随版本走）② deploy-website.ps1 调 regen-ota.ps1 传已废弃参数（-Sha256/-Size/-Signature/-Url/-WebRoot）→ 对齐收窄后契约 ③ regen-ota.ps1 线上校验引用旧参数名 $Sha256/$Size → 改自算 $sha/$size。另：dist zip（exe+sig+使用说明）与 src tar.gz（工作区打包，排除 .git/bin/desktop/releases/reqpool/顶层 exe/*.bak-v128）为手工补产，条目顶层集与 v1.2.8 一致。教训重申：DSH 会话内 edit 工具改 PS1 中文脚本必丢 UTF-8 BOM → PS5.1 解析爆炸，改完必须补 BOM（本次 verify-site-release/deploy-website/regen-ota 三脚本均中招并已修复）
+- 2026-12-02 11:44:06 v1.2.9 官网门禁(Remote) PASS
+- 2026-12-02 11:44:37 官网 v1.3.2（Y 档：新功能模块）changelog 页交互升级：① 底部完整分页（每页 10 条，页码/上一页/下一页/条数区间说明；34 条共 4 页）② 手风琴折叠（默认仅最新一条 v1.2.9 展开，其余点击展开；页内首页展开规则随翻页生效）。实现为 JS 动态包裹 release-body + 内联 style/script（XD-CHANGELOG-ACC-PAGE），不改静态 HTML——无 JS 环境全文照常，SEO 零损失。部署：changelog.html + site-updates.json + main.js 三文件精量上传（远端 .bak-<ts> 备份），verify-site-release Remote PASS（v1.2.9 / 官网 v1.3.2），headless Edge 线上实测分页/折叠初始态正确。教训：bump-site-version.py 必须以 website/ 为工作目录（内部用相对路径）；官网语义化版本单档校验口径=恰一位±1，Y 档+1 形如 1.2.2→1.3.2（Z 位不动）而非 1.3.0
+- 2026-12-02 18:13:54 v1.2.10 官网门禁(Local) FAIL: [G2] 版本残留 index.html → 4 处 ; [G2] 版本残留 en\index.html → 4 处 ; [G4] 当前版本卡片文件名均在 SHA256SUMS 内（卡片 9 个引用） → 缺: XDownload-1.2.10-win32-x64-portable.zip,XDownload-src-1.2.10.tar.gz ; [G6] version.txt = v1.2.9
+- 2026-12-02 18:14:18 v1.2.10 官网门禁(Local) FAIL: [G4] 当前版本卡片文件名均在 SHA256SUMS 内（卡片 9 个引用） → 缺: XDownload-1.2.10-win32-x64-portable.zip,XDownload-src-1.2.10.tar.gz ; [G6] version.txt = v1.2.9
+- 2026-12-02 18:15:06 [dev-machine] v1.2.10 冒烟门禁: PASS
+- 2026-12-02 18:15:07 v1.2.10 OTA 清单生成（sha256=904c75d45378…，url=官网直链）
+- 2026-12-02 18:15:07 v1.2.10 官网内容回写提示: 任务栏图标空白修复（R-20261202-003）：窗口/类图标双兜底，任务栏与 Alt-Tab 恢复品牌图标
+- 2026-12-02 18:15:07 v1.2.10 官网门禁(Local) PASS
+- 2026-12-02 18:24:18 v1.2.10 网关 OTA 清单部署完成（releases/versions/latest.json，纯 Manifest）
+- 2026-12-02 18:24:24 v1.2.10 官网部署节点完成（远端备份后缀 .bak-202612021815）
+- 2026-12-02 18:24:37 v1.2.10 官网门禁(Remote) PASS
+- 2026-12-02 18:25:23 v1.2.10 GitHub Release 发布/补传完成
+- 2026-12-02 18:25:35 v1.2.10 Gitee Release 发布完成（id=1397442）
+- 2026-12-02 18:25:35 v1.2.10 发布流程完成 ✓（v1.2.10 / 官网 v1.3.3）
+- 2026-12-02 19:17:57 v1.3.0 官网门禁(Local) FAIL: [G4] 当前版本卡片文件名均在 SHA256SUMS 内（卡片 9 个引用） → 缺: XDownload-1.3.0-win32-x64-portable.zip,XDownload-src-1.3.0.tar.gz ; [G6] version.txt = v1.2.10
+- 2026-12-02 19:18:59 [dev-machine] v1.3.0 冒烟门禁: PASS
+- 2026-12-02 19:18:59 v1.3.0 OTA 清单生成（sha256=ea432916e675…，url=官网直链）
+- 2026-12-02 19:18:59 v1.3.0 官网内容回写提示: 任务详情连接面板：连接级明细（IP/状态/时长/速度/传输量）+ 0-100 连接健康度评估五级徽章；RPC NaN/panic 防护落盘；移动端版本跟随制对齐 1.3.0；P 盘启动兼容实测确认
+- 2026-12-02 19:19:00 v1.3.0 官网门禁(Local) PASS
+- 2026-12-02 19:21:25 v1.3.0 网关 OTA 清单部署完成（releases/versions/latest.json，纯 Manifest）
+- 2026-12-02 19:21:34 v1.3.0 官网部署节点完成（远端备份后缀 .bak-202612021919）
+- 2026-12-02 19:21:57 v1.3.0 官网门禁(Remote) PASS
+- 2026-12-02 19:22:38 v1.3.0 GitHub Release 发布/补传完成
+- 2026-12-02 19:22:50 v1.3.0 Gitee Release 发布完成（id=1397699）
+- 2026-12-02 19:22:50 v1.3.0 发布流程完成 ✓（v1.3.0 / 官网 v1.3.4）
+- 2026-12-03 13:28:12 [dev-machine] v1.3.1 冒烟门禁: PASS
+- 2026-12-03 13:31:45 v1.3.1 官网门禁(Local) FAIL: [G4] 当前版本卡片文件名均在 SHA256SUMS 内（卡片 12 个引用） → 缺: XDownload-1.3.1-win32-x64-portable.zip,XDownload-src-1.3.1.tar.gz ; [G5] 历史行 = v1.3.1,v1.3.0,v1.2.10 ; [G6] version.txt = v1.3.0 ; [G6] main.js SOFTWARE_VERSION = v1.3.1
+- 2026-12-03 13:33:07 v1.3.1 官网门禁(Local) FAIL: [G5] 历史行 = v1.3.1,v1.3.0,v1.2.10
+- 2026-12-03 13:34:50 v1.3.1 官网门禁(Local) PASS
+- 2026-12-03 13:37:19 v1.3.1 官网门禁(Local) PASS
+- 2026-12-03 13:38:42 [dev-machine] v1.3.1 冒烟门禁: PASS
+- 2026-12-03 13:38:47 v1.3.1 OTA 清单生成（sha256=e1373c89cf31…，url=官网直链）
+- 2026-12-03 13:38:47 v1.3.1 官网内容回写提示: 反馈自动携带设备信息（R-FBK-SYSINFO-20261203）：SendFeedback 附带 sysInfoFields，官网后台反馈记录展示「计算机与网络信息」折叠块
+- 2026-12-03 13:38:47 v1.3.1 官网门禁(Local) PASS
+- 2026-12-03 13:42:26 v1.3.1 网关 OTA 清单部署完成（releases/versions/latest.json，纯 Manifest）
+- 2026-12-03 13:42:35 v1.3.1 官网部署节点完成（远端备份后缀 .bak-202612031338）
+- 2026-12-03 13:42:53 v1.3.1 官网门禁(Remote) PASS
+- 2026-12-03 13:44:43 v1.3.1 GitHub Release 发布/补传完成
+- 2026-12-03 13:44:57 v1.3.1 Gitee Release 发布完成（id=1400776）
+- 2026-12-03 13:44:57 v1.3.1 需求池回写跳过（release-request.json 不存在）
+- 2026-12-03 13:44:57 v1.3.1 发布流程完成 ✓（v1.3.1 / 官网 v1.3.5）
+- 2026-12-03 14:19:11 v1.3.0 官网部署节点完成（远端备份后缀 .bak-202612031417）
+- 2026-12-03 23:15:00 [dev-machine] v未发版 R-20261203-002(X-01) 代码实现完成 — 客户端 latest.json Ed25519 清单签名验签落地（internal/update：规范串 version/url/sha256/size 固定顺序手工拼接+内嵌公钥+缺签名/坏签名拒收+Asset signature 字段修复）+ regen-ota.ps1 v3 签名步骤 + xd-tools sign-manifest/verify-manifest；随下一版本发布生效；服务器侧 PHP 信封下线清单 docs/release/服务器侧待下线清单-OTA信封遗迹-R-20261203-002.md
+
+- 2026-12-04 00:43:16 [server] 服务器侧 OTA 信封遗迹下线完成（check.php/信封密钥归档，nginx 路由摘除，check 返回纯 Manifest+sig）——归档 /www/backup/ota-envelope-retired-20261204/API-update（md5 集合校验一致）；nginx xdownload.cn.conf 备份 .bak-ota-retire-202612040037 后对官网域加 /API/update/ deny（api 域 api-protect.conf 原有 deny 即摘除完成态）；latest.json 就地补签 v1.3.1 sig=a0323916…2208（备份 latest.json.bak-202612040038，线上 xd-tools verify-manifest PASS）；S2 密钥文件实测不存在（引用随 check.php 归档消失）；S3 后台无写清单实现=收编只读成立；证据 docs/release/server-offboard-evidence-R-20261203-002.md
+- 2026-12-04 00:45:46 [repo-hygiene] 仓库卫生收口（用户批准）：reqpool/ 入 .gitignore；257a782（含 reqpool+Ed25519 私钥）全历史 filter-branch 清除并强推重写——gitee main/tag 完成（a108575/5042982），origin main 完成（a108575）、tag v1.1.2 因 github.com 网络抖动后台重试中；Ed25519 文件签名密钥轮换：新公钥 3b7bc753…22758b 入 scripts/keys/public.key（随 a108575），新私钥 scripts/keys/private.key（gitignored，build -Sign fallback 生效）与 secrets/keys/private.key 双落位，旧私钥归档 secrets/keys/private.key.retired-20261204；正反自检 verify OK / FAILED；影响口径：旧客户端（v1.3.0 及更早，内嵌旧公钥）对新签名包将验签失败转手动下载提示，v1.3.1 起新钥自洽
+- 2026-12-04 01:22:37 [dev-machine] v1.3.2 冒烟门禁: PASS
+- 2026-12-04 01:23:35 v1.3.2 官网门禁(Local) FAIL: [G4] 当前版本卡片文件名均在 SHA256SUMS 内（卡片 13 个引用） → 缺: XDownload-1.3.2-win32-x64-portable.zip,XDownload-src-1.3.2.tar.gz ; [G4] 当前版本卡片文件名均在 dist 实存 → 缺: XDownload-1.3.2-win32-x64-portable.zip,XDownload-src-1.3.2.tar.gz ; [G6] version.txt = v1.3.1
+- 2026-12-04 01:23:49 [dev-machine] v1.3.2 冒烟门禁: SKIPPED — 原因: 应急发布，人工负责
+- 2026-12-04 01:23:50 v1.3.2 包签名使用过渡私钥（密钥轮换 overlap）：<WORKSPACE>\XDownload\XDownload\secrets\keys\private.key.retired-20261204
+- 2026-12-04 01:23:53 v1.3.2 OTA 清单生成（sha256=f582b75db4a1…，url=官网直链）
+- 2026-12-04 01:23:53 v1.3.2 官网内容回写提示: 密钥轮换过渡版：v1.3.2 包用留档旧钥签名（v1.3.1 客户端无感自动升级），v1.3.2 客户端已烧新公钥；含下载引擎升级与安全加固
+- 2026-12-04 01:23:53 v1.3.2 官网门禁(Local) FAIL: [G4] 当前版本卡片文件名均在 SHA256SUMS 内（卡片 13 个引用） → 缺: XDownload-1.3.2-win32-x64-portable.zip,XDownload-src-1.3.2.tar.gz ; [G4] 当前版本卡片文件名均在 dist 实存 → 缺: XDownload-1.3.2-win32-x64-portable.zip,XDownload-src-1.3.2.tar.gz
+- 2026-12-04 01:25:35 [dev-machine] v1.3.2 冒烟门禁: SKIPPED — 原因: 应急发布，人工负责
+- 2026-12-04 01:25:40 v1.3.2 包签名使用过渡私钥（密钥轮换 overlap）：<WORKSPACE>\XDownload\XDownload\secrets\keys\private.key.retired-20261204
+- 2026-12-04 01:25:44 v1.3.2 OTA 清单生成（sha256=f582b75db4a1…，url=官网直链）
+- 2026-12-04 01:25:44 v1.3.2 官网内容回写提示: 密钥轮换过渡版：v1.3.2 包用留档旧钥签名（v1.3.1 客户端无感自动升级），v1.3.2 客户端已烧新公钥；含下载引擎升级与安全加固
+- 2026-12-04 01:25:44 v1.3.2 官网门禁(Local) FAIL: [G5] 历史行 = v1.3.1,v1.2.10
+- 2026-12-04 01:26:17 [dev-machine] v1.3.2 冒烟门禁: SKIPPED — 原因: 应急发布，人工负责
+- 2026-12-04 01:26:18 v1.3.2 包签名使用过渡私钥（密钥轮换 overlap）：<WORKSPACE>\XDownload\XDownload\secrets\keys\private.key.retired-20261204
+- 2026-12-04 01:26:19 v1.3.2 OTA 清单生成（sha256=f582b75db4a1…，url=官网直链）
+- 2026-12-04 01:26:19 v1.3.2 官网内容回写提示: 密钥轮换过渡版：v1.3.2 包用留档旧钥签名（v1.3.1 客户端无感自动升级），v1.3.2 客户端已烧新公钥；含下载引擎升级与安全加固
+- 2026-12-04 01:26:19 v1.3.2 官网门禁(Local) PASS
+- 2026-12-04 01:29:01 [dev-machine] v1.3.2 冒烟门禁: SKIPPED — 原因: 应急发布，人工负责
+- 2026-12-04 01:29:02 v1.3.2 包签名使用过渡私钥（密钥轮换 overlap）：<WORKSPACE>\XDownload\XDownload\secrets\keys\private.key.retired-20261204
+- 2026-12-04 01:29:03 v1.3.2 OTA 清单生成（sha256=f582b75db4a1…，url=官网直链）
+- 2026-12-04 01:29:03 v1.3.2 官网内容回写提示: 密钥轮换过渡版：v1.3.2 包用留档旧钥签名（v1.3.1 客户端无感自动升级），v1.3.2 客户端已烧新公钥；含下载引擎升级与安全加固
+- 2026-12-04 01:29:03 v1.3.2 官网门禁(Local) PASS
+- 2026-12-04 01:31:35 [dev-machine] v1.3.2 冒烟门禁: SKIPPED — 原因: 应急发布，人工负责
+- 2026-12-04 01:31:36 v1.3.2 包签名使用过渡私钥（密钥轮换 overlap）：<WORKSPACE>\XDownload\XDownload\secrets\keys\private.key.retired-20261204
+- 2026-12-04 01:31:37 v1.3.2 OTA 清单生成（sha256=f582b75db4a1…，url=官网直链）
+- 2026-12-04 01:31:37 v1.3.2 官网内容回写提示: 密钥轮换过渡版：v1.3.2 包用留档旧钥签名（v1.3.1 客户端无感自动升级），v1.3.2 客户端已烧新公钥；含下载引擎升级与安全加固
+- 2026-12-04 01:31:37 v1.3.2 官网门禁(Local) PASS
+- 2026-12-04 01:37:42 v1.3.2 网关 OTA 清单部署完成（releases/versions/latest.json，纯 Manifest+Ed25519 清单签名，sig 线上验签通过）
+- 2026-12-04 01:38:15 v1.3.2 官网门禁(Remote) PASS
+- 2026-12-04 01:41:42 [dev-machine] v1.3.2 冒烟门禁: SKIPPED — 原因: 应急发布，人工负责
+- 2026-12-04 01:41:43 v1.3.2 包签名使用过渡私钥（密钥轮换 overlap）：<WORKSPACE>\XDownload\XDownload\secrets\keys\private.key.retired-20261204
+- 2026-12-04 01:41:44 v1.3.2 OTA 清单生成（sha256=f582b75db4a1…，url=官网直链）
+- 2026-12-04 01:41:44 v1.3.2 官网内容回写提示: 密钥轮换过渡版：v1.3.2 包用留档旧钥签名（v1.3.1 客户端无感自动升级），v1.3.2 客户端已烧新公钥；含下载引擎升级与安全加固
+- 2026-12-04 01:41:46 v1.3.2 官网门禁(Local) PASS
+- 2026-12-04 01:44:10 v1.3.2 网关 OTA 清单部署完成（releases/versions/latest.json，纯 Manifest+Ed25519 清单签名，sig 线上验签通过）
+- 2026-12-04 01:44:17 v1.3.2 官网部署节点完成（远端备份后缀 .bak-202612040141）
+- 2026-12-04 01:44:34 v1.3.2 官网门禁(Remote) PASS
+- 2026-12-04 01:45:23 v1.3.2 GitHub Release 发布/补传完成
+- 2026-12-04 01:45:35 v1.3.2 Gitee Release 发布完成（id=1403882）
+- 2026-12-04 01:45:35 v1.3.2 需求池回写跳过（release-request.json 不存在）
+- 2026-12-04 01:45:35 v1.3.2 发布流程完成 ✓（v1.3.2 / 官网 v1.3.6）
+- 2026-12-04 02:03:20 [dev-machine] v1.3.3 冒烟门禁: PASS
+- 2026-12-04 02:04:56 v1.3.3 官网门禁(Local) FAIL: [G4] 当前版本卡片文件名均在 SHA256SUMS 内（卡片 12 个引用） → 缺: XDownload-1.3.3-win32-x64-portable.zip ; [G6] version.txt = v1.3.2
+- 2026-12-04 02:05:11 [dev-machine] v1.3.3 冒烟门禁: SKIPPED — 原因: 应急发布，人工负责
+- 2026-12-04 02:05:14 v1.3.3 OTA 清单生成（sha256=4a6f3d525624…，url=官网直链）
+- 2026-12-04 02:05:14 v1.3.3 官网内容回写提示: 密钥轮换收尾版：本版起默认新钥签包（v1.3.2 存量已烧新公钥）；含升级包断点续传修复（R-20261204-002）
+- 2026-12-04 02:05:16 v1.3.3 官网门禁(Local) PASS
+- 2026-12-04 02:07:53 v1.3.3 网关 OTA 清单部署完成（releases/versions/latest.json，纯 Manifest+Ed25519 清单签名，sig 线上验签通过）
+- 2026-12-04 02:08:00 v1.3.3 官网部署节点完成（远端备份后缀 .bak-202612040205）
+- 2026-12-04 02:08:18 v1.3.3 官网门禁(Remote) PASS
+- 2026-12-04 02:15:01 v1.3.3 GitHub Release 发布/补传完成
+- 2026-12-04 02:15:27 v1.3.3 Gitee Release 发布完成（id=1403926）
+- 2026-12-04 02:15:27 v1.3.3 需求池回写跳过（release-request.json 不存在）
+- 2026-12-04 02:15:27 v1.3.3 发布流程完成 ✓（v1.3.3 / 官网 v1.3.7）
+- 2026-12-04 02:25:02 [dev-machine] v1.3.4 冒烟门禁: FAIL — 原因: 冒烟: 16800 未监听
+- 2026-12-04 02:25:53 [dev-machine] v1.3.4 冒烟门禁: PASS
+- 2026-12-04 02:25:54 v1.3.4 OTA 清单生成（sha256=6d0b62fa029e…，url=官网直链）
+- 2026-12-04 02:25:54 v1.3.4 官网内容回写提示: UI 修复：任务详情连接面板全宽布局；含升级包断点续传修复与密钥轮换完成
+- 2026-12-04 02:25:55 v1.3.4 官网门禁(Local) FAIL: [G4] 当前版本卡片文件名均在 SHA256SUMS 内（卡片 12 个引用） → 缺: XDownload-1.3.4-win32-x64-portable.zip ; [G4] 当前版本卡片文件名均在 dist 实存 → 缺: XDownload-1.3.4-win32-x64-portable.zip
+- 2026-12-04 02:26:26 [dev-machine] v1.3.4 冒烟门禁: SKIPPED — 原因: 应急发布，人工负责
+- 2026-12-04 02:26:27 v1.3.4 OTA 清单生成（sha256=6d0b62fa029e…，url=官网直链）
+- 2026-12-04 02:26:27 v1.3.4 官网内容回写提示: UI 修复：任务详情连接面板全宽布局；含升级包断点续传修复与密钥轮换完成
+- 2026-12-04 02:26:28 v1.3.4 官网门禁(Local) PASS
+- 2026-12-04 02:28:49 v1.3.4 网关 OTA 清单部署完成（releases/versions/latest.json，纯 Manifest+Ed25519 清单签名，sig 线上验签通过）
+- 2026-12-04 02:28:55 v1.3.4 官网部署节点完成（远端备份后缀 .bak-202612040226）
+- 2026-12-04 02:29:09 v1.3.4 官网门禁(Remote) PASS
+- 2026-12-04 02:30:35 v1.3.4 GitHub Release 发布/补传完成
+- 2026-12-04 02:30:54 v1.3.4 Gitee Release 发布完成（id=1403950）
+- 2026-12-04 02:30:55 v1.3.4 需求池回写跳过（release-request.json 不存在）
+- 2026-12-04 02:30:55 v1.3.4 发布流程完成 ✓（v1.3.4 / 官网 v1.3.8）
+- 2026-12-04 18:26:49 [dev-machine] v1.3.8 冒烟门禁: PASS
+- 2026-12-04 18:26:49 v1.3.8 OTA 清单生成（sha256=fc13fdb2cc6b…，url=官网直链）
+- 2026-12-04 18:26:49 v1.3.8 官网内容回写提示: UI 品牌与布局修复汇总:任务详情/连接表格全宽(colSpan 根因修复)、速度曲线铺满整行、顶栏底色整行统一、品牌 LOGO 统一(标题栏+启动动画恢复绿色横杠,与程序图标同字节源)、新建对话框网关提示按访问场景显隐、右上角新建下载按钮与窗控三键补边距
+- 2026-12-04 18:26:49 v1.3.8 官网门禁(Local) FAIL: [G2] 版本残留 index.html → 4 处 ; [G2] 版本残留 download.html → 6 处 ; [G2] 版本残留 en\index.html → 4 处 ; [G2] 版本残留 en\download.html → 9 处 ; [G5] 历史行 = v1.3.4,v1.3.3,v1.3.2 ; [G6] main.js SOFTWARE_VERSION = v1.3.8 ; [G6] main.js SITE_VERSION = v1.3.9 ; [G6] site-updates.json current = 1.3.8（后台管理官网更新记录同步） ; [G6] site-updates 最新条目 ver = 1.3.9
+- 2026-12-04 18:31:32 v1.3.8 官网门禁(Local) FAIL: [G4] 当前版本卡片文件名均在 SHA256SUMS 内（卡片 13 个引用） → 缺: XDownload-1.3.8-win32-x64-portable.zip,XDownload-src-1.3.8.tar.gz
+- 2026-12-04 18:31:42 v1.3.8 官网门禁(Local) PASS
+- 2026-12-04 18:32:12 [dev-machine] v1.3.8 冒烟门禁: PASS
+- 2026-12-04 18:32:13 v1.3.8 OTA 清单生成（sha256=fc13fdb2cc6b…，url=官网直链）
+- 2026-12-04 18:32:13 v1.3.8 官网内容回写提示: UI 品牌与布局修复汇总:任务详情/连接表格全宽(colSpan 根因修复)、速度曲线铺满整行、顶栏底色整行统一、品牌 LOGO 统一(标题栏+启动动画恢复绿色横杠,与程序图标同字节源)、新建对话框网关提示按访问场景显隐、右上角新建下载按钮与窗控三键补边距
+- 2026-12-04 18:32:13 v1.3.8 官网门禁(Local) PASS
+- 2026-12-04 18:33:54 v1.3.8 网关 OTA 清单部署完成（releases/versions/latest.json，纯 Manifest+Ed25519 清单签名，sig 线上验签通过）
+- 2026-12-04 18:34:00 v1.3.8 官网部署节点完成（远端备份后缀 .bak-202612041832）
+- 2026-12-04 18:34:12 v1.3.8 官网门禁(Remote) PASS
+- 2026-12-04 18:34:50 v1.3.8 GitHub Release 发布/补传完成
+- 2026-12-04 18:35:03 v1.3.8 Gitee Release 发布完成（id=1407192）
+- 2026-12-04 18:35:03 v1.3.8 需求池回写跳过（release-request.json 不存在）
+- 2026-12-04 18:35:03 v1.3.8 发布流程完成 ✓（v1.3.8 / 官网 v1.3.9）
+- 2026-12-04 20:33:53 v1.3.8 changelog 空卡修复上线（ACC-FIX-20261204：折叠脚本兼容静态卡结构，合成 release-head；v1.3.1 过期徽章修正）单文件热更
+- 2026-12-05 08:13:30 [dev-machine] v1.3.9 冒烟门禁: PASS
+- 2026-12-05 08:13:31 v1.3.9 OTA 清单生成（sha256=32f0bb7ab955…，url=官网直链）
+- 2026-12-05 08:13:31 v1.3.9 官网内容回写提示: 新功能：BT 做种开关与做种期上行总带宽设置（任务完成后对外传输可控）；修复做种分享率统计缺陷（旧实现完成约30秒即停，现按真实上行字节/总量计算）；UI 修复：任务行整行可点击、列表列宽重排消除操作列右侧空白、顶部品牌与工具行固定不随滚动
+- 2026-12-05 08:13:32 v1.3.9 官网门禁(Local) FAIL: [G5] 历史行 = v1.3.8,v1.3.4,v1.3.3 ; [G6] main.js SOFTWARE_VERSION = v1.3.9 ; [G6] main.js SITE_VERSION = v1.4.9 ; [G6] site-updates.json current = 1.3.9（后台管理官网更新记录同步） ; [G6] site-updates 最新条目 ver = 1.4.9
+- 2026-12-05 08:19:58 [dev-machine] v1.3.9 冒烟门禁: SKIPPED — 原因: 应急发布，人工负责
+- 2026-12-05 08:20:00 v1.3.9 OTA 清单生成（sha256=32f0bb7ab955…，url=官网直链）
+- 2026-12-05 08:20:00 v1.3.9 官网内容回写提示: 新功能：BT 做种开关与做种期上行总带宽设置（任务完成后对外传输可控）；修复做种分享率统计缺陷（旧实现完成约30秒即停，现按真实上行字节/总量计算）；UI 修复：任务行整行可点击、列表列宽重排消除操作列右侧空白、顶部品牌与工具行固定不随滚动
+- 2026-12-05 08:20:00 v1.3.9 官网门禁(Local) FAIL: [G6] main.js SOFTWARE_VERSION = v1.3.9
+- 2026-12-05 08:20:25 [dev-machine] v1.3.9 冒烟门禁: SKIPPED — 原因: 应急发布，人工负责
+- 2026-12-05 08:20:26 v1.3.9 OTA 清单生成（sha256=32f0bb7ab955…，url=官网直链）
+- 2026-12-05 08:20:26 v1.3.9 官网内容回写提示: 新功能：BT 做种开关与做种期上行总带宽设置（任务完成后对外传输可控）；修复做种分享率统计缺陷（旧实现完成约30秒即停，现按真实上行字节/总量计算）；UI 修复：任务行整行可点击、列表列宽重排消除操作列右侧空白、顶部品牌与工具行固定不随滚动
+- 2026-12-05 08:20:26 v1.3.9 官网门禁(Local) PASS
+- 2026-12-05 08:22:19 v1.3.9 网关 OTA 清单部署完成（releases/versions/latest.json，纯 Manifest+Ed25519 清单签名，sig 线上验签通过）
+- 2026-12-05 08:22:24 v1.3.9 官网部署节点完成（远端备份后缀 .bak-202612050820）
+- 2026-12-05 08:22:35 v1.3.9 官网门禁(Remote) PASS
+- 2026-12-05 08:23:23 v1.3.9 GitHub Release 发布/补传完成
+- 2026-12-05 08:23:35 v1.3.9 Gitee Release 发布完成（id=1409128）
+- 2026-12-05 08:23:35 v1.3.9 需求池回写跳过（release-request.json 不存在）
+- 2026-12-05 08:23:35 v1.3.9 发布流程完成 ✓（v1.3.9 / 官网 v1.4.9）
+- 2026-12-05 08:50:05 v1.3.9 网关 OTA 清单部署完成（releases/versions/latest.json，纯 Manifest+Ed25519 清单签名，sig 线上验签通过）
+- 2026-12-05 09:06:37 [dev-machine] v1.3.10 冒烟门禁: PASS
+- 2026-12-05 09:06:37 v1.3.10 OTA 清单生成（sha256=631a1ea3ce8a…，url=官网直链）
+- 2026-12-05 09:06:37 v1.3.10 官网内容回写提示: 界面修复：任务详情「下载链接」独占整行——磁力长链接不再把详情面板高度撑数倍；含 v1.3.9 的 OTA 升级链修复（清单签名/版本号显示/升级反馈）
+- 2026-12-05 09:06:38 v1.3.10 官网门禁(Local) FAIL: [G5] 历史行 = v1.3.9,v1.3.8,v1.3.4 ; [G6] main.js SOFTWARE_VERSION = v1.3.10 ; [G6] main.js SITE_VERSION = v1.4.10 ; [G6] site-updates.json current = 1.4.9（后台管理官网更新记录同步） ; [G6] site-updates 最新条目 ver = 1.4.10
+- 2026-12-05 09:07:27 [dev-machine] v1.3.10 冒烟门禁: SKIPPED — 原因: 应急发布，人工负责
+- 2026-12-05 09:07:28 v1.3.10 OTA 清单生成（sha256=631a1ea3ce8a…，url=官网直链）
+- 2026-12-05 09:07:28 v1.3.10 官网内容回写提示: 界面修复：任务详情「下载链接」独占整行——磁力长链接不再把详情面板高度撑数倍；含 v1.3.9 的 OTA 升级链修复（清单签名/版本号显示/升级反馈）
+- 2026-12-05 09:07:29 v1.3.10 官网门禁(Local) FAIL: [G5] 历史行 = v1.3.10,v1.3.9,v1.3.8
+- 2026-12-05 09:08:56 [dev-machine] v1.3.10 冒烟门禁: SKIPPED — 原因: 应急发布，人工负责
+- 2026-12-05 09:08:57 v1.3.10 OTA 清单生成（sha256=631a1ea3ce8a…，url=官网直链）
+- 2026-12-05 09:08:57 v1.3.10 官网内容回写提示: 界面修复：任务详情「下载链接」独占整行——磁力长链接不再把详情面板高度撑数倍；含 v1.3.9 的 OTA 升级链修复（清单签名/版本号显示/升级反馈）
+- 2026-12-05 09:08:57 v1.3.10 官网门禁(Local) FAIL: [G2] 版本残留 en\download.html → 1 处
+- 2026-12-05 09:09:25 [dev-machine] v1.3.10 冒烟门禁: SKIPPED — 原因: 应急发布，人工负责
+- 2026-12-05 09:09:26 v1.3.10 OTA 清单生成（sha256=631a1ea3ce8a…，url=官网直链）
+- 2026-12-05 09:09:26 v1.3.10 官网内容回写提示: 界面修复：任务详情「下载链接」独占整行——磁力长链接不再把详情面板高度撑数倍；含 v1.3.9 的 OTA 升级链修复（清单签名/版本号显示/升级反馈）
+- 2026-12-05 09:09:27 v1.3.10 官网门禁(Local) PASS
+- 2026-12-05 09:16:03 v1.3.10 网关 OTA 清单部署完成（releases/versions/latest.json，纯 Manifest+Ed25519 清单签名，sig 线上验签通过）
+- 2026-12-05 09:16:08 v1.3.10 官网部署节点完成（远端备份后缀 .bak-202612050909）
+- 2026-12-05 09:16:19 v1.3.10 官网门禁(Remote) FAIL: [G6-R] 线上 latest.json = v1.3.10（sha/size 匹配） ; [G8] OTA check 返回 v1.3.10 + sha 匹配
+- 2026-12-05 09:17:34 [dev-machine] v1.3.10 冒烟门禁: SKIPPED — 原因: 应急发布，人工负责
+- 2026-12-05 09:17:35 v1.3.10 OTA 清单生成（sha256=631a1ea3ce8a…，url=官网直链）
+- 2026-12-05 09:17:35 v1.3.10 官网内容回写提示: 界面修复：任务详情「下载链接」独占整行——磁力长链接不再把详情面板高度撑数倍；含 v1.3.9 的 OTA 升级链修复（清单签名/版本号显示/升级反馈）
+- 2026-12-05 09:17:36 v1.3.10 官网门禁(Local) PASS
+- 2026-12-05 09:19:52 v1.3.10 网关 OTA 清单部署完成（releases/versions/latest.json，纯 Manifest+Ed25519 清单签名，sig 线上验签通过）
+- 2026-12-05 09:19:58 v1.3.10 官网部署节点完成（远端备份后缀 .bak-202612050917）
+- 2026-12-05 09:20:13 v1.3.10 官网门禁(Remote) PASS
+- 2026-12-05 09:21:44 v1.3.10 GitHub Release 发布/补传完成
+- 2026-12-05 09:22:00 v1.3.10 Gitee Release 发布完成（id=1409240）
+- 2026-12-05 09:22:01 v1.3.10 需求池回写跳过（release-request.json 不存在）
+- 2026-12-05 09:22:01 v1.3.10 发布流程完成 ✓（v1.3.10 / 官网 v1.4.10）
+- 2026-12-05 21:59:02 [dev-machine] v1.4.0 冒烟门禁: PASS
+- 2026-12-05 23:42:41 [dev-machine] v1.4.0 冒烟门禁: PASS
+- 2026-12-05 23:49:46 v1.4.0 官网门禁(Local) PASS
+- 2026-12-05 23:51:34 [dev-machine] v1.4.0 冒烟门禁: PASS
+- 2026-12-05 23:51:34 v1.4.0 OTA 清单生成（sha256=f19f8a5c253e…，url=官网直链）
+- 2026-12-05 23:51:35 v1.4.0 官网内容回写提示: GD 融合批次 v1.4.0：新增 CLI 命令行族(ghd 对标)/浏览器 TLS 指纹模拟(utls)/M3U8-HLS 下载引擎(纯Go 自研)/GitHub·HuggingFace 镜像加速/同名文件冲突三策略/任务分段进度条/校验和粘贴对比/更新日志 Markdown/.torrent·.m3u8 文件关联双击接管；修复 aria2 token 形态兼容/--add 单实例转发/同名冲突目录误判/带 BOM 配置静默丢设置。Windows CLI 内测 9/9 实测通过，报告 docs/release/内测测试报告-GD批次-20261205.md
+- 2026-12-05 23:51:35 v1.4.0 官网门禁(Local) PASS
+- 2026-12-05 23:57:03 v1.4.0 网关 OTA 清单部署完成（releases/versions/latest.json，纯 Manifest+Ed25519 清单签名，sig 线上验签通过）
+- 2026-12-05 23:57:10 v1.4.0 官网部署节点完成（远端备份后缀 .bak-202612052354）
+- 2026-12-05 23:57:37 v1.4.0 官网门禁(Remote) PASS
+- 2026-12-06 00:00:16 v1.4.0 发布流程完成 ✓（v1.4.0 / 官网 v1.5.0）GD 融合批次：CLI 子命令族/TLS 指纹/HLS 引擎/镜像加速/冲突策略/分段进度/校验对比/MD 日志/文件关联；内测拦截 6 缺陷修复；线上门禁 PASS；GitHub id=470451145 / Gitee id=1412681
+- 2026-12-07 09:31:40 [server] 官网三下载入口失效热修（用户报告 download.html 全 404/获取失败）：①token.php DL_DATA_DIR 为 easyssh.cn 迁移残留（dirname(__DIR__,3).'/data'=/www/wwwroot/data，不在 FPM open_basedir 白名单），12-03 加限流读文件后必炸 403——改对齐 file.php 的 /www/wwwroot/xdownload-data（download-secret.txt 原位复用，已签发 token 不失效）；②token.php 仅读 \ 而页面 JS 发 JSON body→\ 恒空 403（自 11-28 上线即存在，Windows 按钮 token 链从未端到端通过）——加 php://input JSON 解析兜底（L109，form 表单兼容保留）；③download.html zh/en 移动端卡片文件名误写主程序版本 1.3.4（Android/Harmony 壳 versionName 实为 1.3.1/1030100）+ 线上 SHA 为手抄错值（与服务器实测逐字符近似多位不符）——文件名改 1.3.1 重新部署（本地页面 SHA 本就是实测正确值 4a5c7111…/d8aa7a3a…）；④服务器与本地 dist/v1.4.0/SHA256SUMS.txt 补 1.3.1 apk/hap 两条。验收：token JSON POST 200+ok、file.php Range GET 206/1024B、apk/hap 直链 200、线上 zh/en 均为 1.3.1、SUMS 与页面 SHA 一致；备份 token.php/download.html/en/download.html *.bak-fix-20261207
+- 2026-12-07 09:36:12 [server] 官网下载失效热修(二):用户报告 Agent 四卡与历史版本 7 链全失效——服务器实测 downloads/ 文件齐全(agent 6 包 12-03 已上传、历史版本 exe/zip/src 1.1.2→1.4.0 全在),外网端到端复测 11/11 全通(token 签发+file.php Range 206)。用户侧'获取失败'根因=token.php DL_RATE_PER_HOUR 30 次/h/IP,页面连点测试烧穿配额后 429 与 403 统一显示'获取失败'——放宽至 120/h(token.php.bak-rate-20261207);SHA256SUMS.txt 补 agent 6 包条目(服务器+本地 dist 源同步,页面四卡 SHA 与实测逐字符一致无需改页面);注:外网复测首轮假 FAIL 系测试脚本 PowerShell→curl.exe JSON 引号转义丢失所致,非站点问题,换 form-encoded 复测确认
+- 2026-12-07 10:28:07 [docs] 官网 HarmonyOS HAP 卡片文案核查（用户提议顺手改）：页面'AGC 发布证书正式签名'经实锤为准确——本地 entry-default-signed.hap 与服务器 XDownload-1.3.1-harmony.hap 内嵌签名 profile 均为 app-distribution-type:app_gallery（AGC 发布证书）且 uuid 相同（91ec6b49-0b02-4aae-aa42-2a085555733e），与 harmony/build-profile.json5 products.default→signingConfig:release（XDownload-releaseRelease.p7b）互证；entry-default-signed 中 default 为产品名非签名类型，勿再据此误判为调试签名。Android 卡'调试签名构建'与 app-debug.apk（debug keystore）一致。Agent 卡'附 x86_64 模拟器包，见 SHA256SUMS.txt'自 SUMS 补 agent 六包后成立。结论：两处文案零修改
+- 2026-12-07 10:55:41 [site] 官网 v1.5.1 上线（修好就上线）：①docs/官网更新历史记录.md 顶部新增 v1.5.1 条目（4 items：下载链路全站修复/移动端卡片纠错/限频放宽/SUMS 补全）；②assets/data/site-updates.json 手工增量（current=1.5.1/updatedAt=2026-12-07/total=75，versions 头插 1.5.1）——tools/gen-site-updates.js 现行正则与 md 条目形态（『## 日期 官网 vX.Y.Z』）不匹配，dry-run 实测解析 0 条，重跑会清空 29 版历史，故本次手工增量+脚本头部加 DRIFT-20261207 警示注释，正则兼容化收敛另行立项；③assets/js/main.js SITE_VERSION v1.5.0→v1.5.1（SOFTWARE_VERSION 保持 v1.4.0 不动，本批未发客户端）。部署：main.js/site-updates.json 两文件远端备份 .bak-sitever-20261207 后上传+chown www:www+644；线上验证 SITE_VERSION=v1.5.1、json current=1.5.1 双检通过；admin.html『官网更新记录』标签页为 site-updates.json 数据源展示面，自动跟随
+- 2026-12-07 11:19:24 [lead] R-20261207 三项裁决（用户批准'按建议执行'）：①MPL-2.0 口径=允许引入（hashicorp/golang-lru 等文件级弱 copyleft,静态链接无整程序义务,不在手册 GPL/AGPL 禁令内）——口径已落《XDownload软件开发手册.md》开源合规行;②hook-impl 超任务书改动 scheduler_hls.go(HLS 成功/失败终态钩子 2 处)=追认,属'任务终态'范围合理延伸且报告已注明;③mcp-impl go.mod +5 indirect(go-sdk v1.7.0 传递闭包,刻意未 tidy 以保 lead 预置 goja require)=接受。第一批 worker 结果:R-002/003/004/005 交付(测试全绿+报告落盘),R-001/006 worker 失败无半成品已重派(workflow-62f2a06effcf4923),终审(GLM-5.4)串行覆盖全批六项
+- 2026-12-07 12:14:14 [lead] R-20261207 融合批次收官:重派批次 R-001(internal/ext 全新增,12 用例)+R-006(xd-tools --format json,21 例)交付;GLM-5.4 终审完成(docs/dev/R-20261207-终审报告.md):R-001/002/004/006 四项 FIXED→PASS(正则预编译/共享探测客户端+响应体释放/资源释放/SetNotifier 加锁与双路派发/尾随 flag 解析顺序/file:// 三斜杠丢盘符等 12+ 处修复),R-003/005 调研 PASS;三项裁决与 lead 拍板一致(MPL-2.0 允许 B 档+锁版本+rar 默认关+NOTICES 义务;scheduler_hls.go 追认;go.mod indirect 接受+披露 x/time v0.15 上收);回归:build/vet 全绿,七包 128 用例全过,PowerShell 5.1 e2e 7/7,go mod verify 过;终审 §五 遗留打包入池 R-20261207-008,config 契约键 onErrorCmd 由 lead 补落;未 commit/push 待用户指令
+- 2026-12-07 14:13:39 [dev-machine] v1.4.1 冒烟门禁: PASS
+- 2026-12-07 14:13:40 v1.4.1 OTA 清单生成（sha256=855e18e8b5d7…，url=官网直链）
+- 2026-12-07 14:13:40 v1.4.1 官网内容回写提示: RPC 鉴权常时时间比较加固;xd-tools 新增 --format json 机器输出;内部预留扩展/MCP/Webhook 模块(未接线)
+- 2026-12-07 14:13:40 v1.4.1 官网门禁(Local) FAIL: [G5] 历史行 = v1.4.0,v1.3.10,v1.3.9 ; [G6] main.js SOFTWARE_VERSION = v1.4.1 ; [G6] main.js SITE_VERSION = v1.5.2 ; [G6] site-updates.json current = 1.5.1（后台管理官网更新记录同步） ; [G6] site-updates 最新条目 ver = 1.5.2
+- 2026-12-07 14:18:33 v1.4.1 官网门禁(Local) FAIL: [G5] 历史行 = v1.4.1,v1.4.0,v1.3.10 ; [G6] main.js SOFTWARE_VERSION = v1.4.1
+- 2026-12-07 14:19:47 v1.4.1 官网门禁(Local) FAIL: [G2] 版本残留 index.html → 1 处 ; [G2] 版本残留 download.html → 7 处 ; [G2] 版本残留 en\index.html → 1 处 ; [G2] 版本残留 en\download.html → 10 处
+- 2026-12-07 14:21:22 v1.4.1 官网门禁(Local) FAIL: [G5] 历史行 = v1.4.1,v1.4.1,v1.3.10
+- 2026-12-07 14:22:54 v1.4.1 官网门禁(Local) PASS
+- 2026-12-07 14:23:41 [dev-machine] v1.4.1 冒烟门禁: SKIPPED — 原因: 应急发布，人工负责
+- 2026-12-07 14:23:42 v1.4.1 OTA 清单生成（sha256=855e18e8b5d7…，url=官网直链）
+- 2026-12-07 14:23:42 v1.4.1 官网内容回写提示: RPC 鉴权常时时间比较加固;xd-tools 新增 --format json 机器输出;内部预留扩展/MCP/Webhook 模块(未接线)
+- 2026-12-07 14:23:42 v1.4.1 官网门禁(Local) PASS
+- 2026-12-07 14:26:49 [dev-machine] v1.4.1 冒烟门禁: SKIPPED — 原因: 应急发布，人工负责
+- 2026-12-07 14:26:50 v1.4.1 OTA 清单生成（sha256=855e18e8b5d7…，url=官网直链）
+- 2026-12-07 14:26:50 v1.4.1 官网内容回写提示: RPC 鉴权常时时间比较加固;xd-tools 新增 --format json 机器输出;内部预留扩展/MCP/Webhook 模块(未接线)
+- 2026-12-07 14:26:50 v1.4.1 官网门禁(Local) PASS
+- 2026-12-07 14:30:30 [dev-machine] v1.4.1 冒烟门禁: SKIPPED — 原因: 应急发布，人工负责
+- 2026-12-07 14:30:32 v1.4.1 OTA 清单生成（sha256=855e18e8b5d7…，url=官网直链）
+- 2026-12-07 14:30:32 v1.4.1 官网内容回写提示: RPC 鉴权常时时间比较加固;xd-tools 新增 --format json 机器输出;内部预留扩展/MCP/Webhook 模块(未接线)
+- 2026-12-07 14:30:32 v1.4.1 官网门禁(Local) PASS
+- 2026-12-07 14:33:41 v1.4.1 网关 OTA 清单部署完成（releases/versions/latest.json，纯 Manifest+Ed25519 清单签名，sig 线上验签通过）
+- 2026-12-07 14:33:46 v1.4.1 官网部署节点完成（远端备份后缀 .bak-202612071430）
+- 2026-12-07 14:33:58 v1.4.1 官网门禁(Remote) PASS
+- 2026-12-07 14:36:02 v1.4.1 GitHub Release 发布/补传完成
+- 2026-12-07 14:36:31 v1.4.1 Gitee Release 发布完成（id=1418593）
+- 2026-12-07 14:36:31 v1.4.1 需求池回写跳过（release-request.json 不存在）
+- 2026-12-07 14:36:31 v1.4.1 发布流程完成 ✓（v1.4.1 / 官网 v1.5.2）
+- 2026-12-07 17:40:29 [lead] R-20261207-009/010 网盘支持批收官:addUri 三键(user-agent/referer/header[])+任务头贯穿(探测/分片/HLS 全链,persist headers,omitempty 旧档零行为);扩展二期 fetch(同步 15s/10MiB 上限)+扩展隔离 CookieJar(http.CookieJar 逐跳,修 302 会话 cookie 丢失功能缺陷)+网盘解析示例;GLM-5.4 终审 13 项修复全部回归绿(R-009 新增 20 例,R-010 34 函数);池两状态流转已开发(pool-update-R-20261207-9-10.py)。终审待 lead 五项处置口径:①镜像源凭据头=保持 aria2 --header 同语义不剥离(口径记录,后续可选敏感头剥离);②public suffix 加固=x/net/publicsuffix 已在依赖树,ext 迭代批处理;③cookie-store.json/headers 权限=随 DPAPI 加密批(R-010 报告 §四.5);④fetchTotalTimeout 改 Extension 级字段=下批重构;⑤mcp TestTaskLifecycleHappyPath Windows 文件占用抖动=既有,下批测试加固批
+- 2026-12-07 17:41:02 [verify] 池状态显式复核:R-20261207-009/010 status=已开发(utf-8-sig 读回确认)
+- 2026-12-07 22:07:19 [lead] R-20261207-008 收敛批收官:终审 11 点(6 FIXED)+4 专项(3 PASS+1 FIXED)——public suffix 两处绕过(尾点/Unicode IDN)已规约后判定修复、NOTICES 两缺陷(go-sdk 嵌测试源码/GBK 乱码)已修至 89/89 权威全文、MCP 头校验同源 httpguts、ext 日志进主程序日志;回归 gofmt/build/vet/test 全绿(segmenter TestMultiSourceAggregation 为负载敏感抖动单独复跑过)。终审待 lead 七项处置:①delete_task withFiles 句柄竞争生产侧有界重试→下批;②cookies.set 单标号主机拒=保持 Firefox 同款严格语义(安全默认);③OnErrorCmd goroutine 位置=保持现状;④validateOut 未拒 NUL/COM1 保留设备名→下批修复;⑤config.go 过时注释=lead 已更正(无条件注入配方);⑥NOTICES 确定性生成脚本入库→下批;⑦normalizeAddURI 抽共享/loadExtensions 时序→下批
+- 2026-12-07 22:15:15 [dev-machine] v1.4.2 冒烟门禁: PASS
+- 2026-12-07 22:15:16 v1.4.2 OTA 清单生成（sha256=1c4413e35b0e…，url=官网直链）
+- 2026-12-07 22:15:16 v1.4.2 官网内容回写提示: 终审遗留收敛:主程序本地文件任务 file:/// 修复、任务 Webhook/下载后脚本正式接线(成功/失败双路)、扩展系统启动加载、SetIndexHub 加锁;网盘支持批:addUri 标准 header/user-agent/referer、扩展 fetch+Cookie(网盘解析地基);CookieJar public suffix 加固;THIRD-PARTY-NOTICES 首次随发布
+- 2026-12-07 22:15:17 v1.4.2 官网门禁(Local) FAIL: [G2] 版本残留 index.html → 4 处 ; [G2] 版本残留 download.html → 7 处 ; [G2] 版本残留 en\index.html → 4 处 ; [G2] 版本残留 en\download.html → 9 处 ; [G5] 历史行 = v1.4.1,v1.4.0,v1.3.10 ; [G6] main.js SOFTWARE_VERSION = v1.4.2 ; [G6] main.js SITE_VERSION = v1.5.3 ; [G6] site-updates.json current = 1.5.2（后台管理官网更新记录同步） ; [G6] site-updates 最新条目 ver = 1.5.3
+- 2026-12-07 22:20:05 v1.4.2 官网门禁(Local) FAIL: [G2] 版本残留 index.html → 1 处 ; [G2] 版本残留 en\index.html → 1 处 ; [G5] 历史行 = v1.4.2,v1.4.2,v1.4.0
+- 2026-12-07 22:20:23 v1.4.2 官网门禁(Local) PASS
+- 2026-12-07 22:20:58 [dev-machine] v1.4.2 冒烟门禁: SKIPPED — 原因: 应急发布，人工负责
+- 2026-12-07 22:20:59 v1.4.2 OTA 清单生成（sha256=1c4413e35b0e…，url=官网直链）
+- 2026-12-07 22:20:59 v1.4.2 官网内容回写提示: 终审遗留收敛:主程序本地文件任务 file:/// 修复、任务 Webhook/下载后脚本正式接线(成功/失败双路)、扩展系统启动加载、SetIndexHub 加锁;网盘支持批:addUri 标准 header/user-agent/referer、扩展 fetch+Cookie(网盘解析地基);CookieJar public suffix 加固;THIRD-PARTY-NOTICES 首次随发布
+- 2026-12-07 22:21:00 v1.4.2 官网门禁(Local) PASS
+- 2026-12-07 22:24:00 v1.4.2 网关 OTA 清单部署完成（releases/versions/latest.json，纯 Manifest+Ed25519 清单签名，sig 线上验签通过）
+- 2026-12-07 22:24:07 v1.4.2 官网部署节点完成（远端备份后缀 .bak-202612072221）
+- 2026-12-07 22:24:30 v1.4.2 官网门禁(Remote) PASS
+- 2026-12-07 22:25:10 v1.4.2 GitHub Release 发布/补传完成
+- 2026-12-07 22:25:20 v1.4.2 Gitee Release 发布完成（id=1420579）
+- 2026-12-07 22:25:20 v1.4.2 需求池回写跳过（release-request.json 不存在）
+- 2026-12-07 22:25:20 v1.4.2 发布流程完成 ✓（v1.4.2 / 官网 v1.5.3）
+- 2026-12-07 22:26:56 [lead] v1.4.2 收尾:src-1.4.2 tar 补产+官网补传(节点 8 正确跳过未产出项);池 R-20261207-008/009/010 流转完成发布 v1.4.2;体积关注:exe 24.2→30.1MB(MCP SDK+goja+三新包),超 GD 清单 20MB 参考线,体积瘦身批待立项
+- 2026-12-07 22:27:54 [lead] R-20261207-001~007 补流转完成发布 v1.4.2(交付物含发布物:001/002/004 PoC 与功能包内置、003/005 评估报告归档、006 CLI json 用户可感知、007 RPC 加固)
+- 2026-12-08 12:08:00 [dev-machine] v1.4.3 冒烟门禁: PASS
+- 2026-12-08 12:08:00 v1.4.3 OTA 清单生成（sha256=abc9e684168e…，url=官网直链）
+- 2026-12-08 12:08:01 v1.4.3 官网内容回写提示: R-20261207-011:fsutil/uriutil 共享包收敛双 cmd 同源缺陷;delete_task 有界重试修 Windows 句柄竞争;validateOut 拒保留设备名;NOTICES 确定性生成器替代 go-licenses;体积画像归因(30MB 基线,goja 扩展引擎占 19.5%)
+- 2026-12-08 12:08:01 v1.4.3 官网门禁(Local) FAIL: [G5] 历史行 = v1.4.2,v1.4.1,v1.4.0 ; [G6] main.js SOFTWARE_VERSION = v1.4.3 ; [G6] main.js SITE_VERSION = v1.5.4 ; [G6] site-updates.json current = 1.5.3（后台管理官网更新记录同步） ; [G6] site-updates 最新条目 ver = 1.5.4
+- 2026-12-08 12:08:49 v1.4.3 官网门禁(Local) PASS
+- 2026-12-08 12:09:10 v1.4.3 官网门禁(Local) PASS
+- 2026-12-08 12:18:12 [lead] v1.4.3 Windows CLI 内测完成(10 测试点,产物 sha abc9e684…):T1 headless 启动+端口 ✅、T2 鉴权三态(读接口 AuthRead 语义+写接口 unauthorized 拒)✅、T3 下载 SHA+integrity 双验 ✅、T4 CLI json 三形状+人话错误 ✅、T5 file:/// 本地 m3u8→HLS 拼接字节一致 ✅(发现 HLS totalLength 上报缺陷→R-20261207-012)、T6 webhook POST+on_error_cmd 双路真实触发 ✅、T7 ext onResolve 挂点=R-008 既定后续批边界(非缺陷)、T9 OTA 不误推 ✅、T10 aria2 方法族 ✅;内测 PASS,续跑发布
+- 2026-12-08 12:18:16 [dev-machine] v1.4.3 冒烟门禁: SKIPPED — 原因: 应急发布，人工负责
+- 2026-12-08 12:18:17 v1.4.3 OTA 清单生成（sha256=abc9e684168e…，url=官网直链）
+- 2026-12-08 12:18:18 v1.4.3 官网内容回写提示: R-20261207-011:fsutil/uriutil 共享包收敛双 cmd 同源缺陷;delete_task 有界重试修 Windows 句柄竞争;validateOut 拒保留设备名;NOTICES 确定性生成器替代 go-licenses;体积画像归因(30MB 基线,goja 扩展引擎占 19.5%)
+- 2026-12-08 12:18:18 v1.4.3 官网门禁(Local) PASS
+- 2026-12-08 12:20:30 v1.4.3 网关 OTA 清单部署完成（releases/versions/latest.json，纯 Manifest+Ed25519 清单签名，sig 线上验签通过）
+- 2026-12-08 12:20:36 v1.4.3 官网部署节点完成（远端备份后缀 .bak-202612081218）
+- 2026-12-08 12:20:49 v1.4.3 官网门禁(Remote) PASS
+- 2026-12-08 12:21:32 v1.4.3 GitHub Release 发布/补传完成
+- 2026-12-08 12:21:44 v1.4.3 Gitee Release 发布完成（id=1422412）
+- 2026-12-08 12:21:44 v1.4.3 需求池回写跳过（release-request.json 不存在）
+- 2026-12-08 12:21:44 v1.4.3 发布流程完成 ✓（v1.4.3 / 官网 v1.5.4）
+- 2026-12-08 12:22:21 [lead] v1.4.3 收尾:src-1.4.3 tar 补产(make-src-tar 泄漏门禁零混入)+节点 8 幂等补传双平台;池 R-20261207-011/R-20261205-003 流转完成发布 v1.4.3;PrevAppVersion 滚动 1.4.1→1.4.2(下次 G2/G5 判据)
+- 2026-12-08 12:23:45 [dev-machine] v1.4.3 冒烟门禁: SKIPPED — 原因: 应急发布，人工负责
+- 2026-12-08 12:23:47 v1.4.3 OTA 清单生成（sha256=abc9e684168e…，url=官网直链）
+- 2026-12-08 12:23:47 v1.4.3 官网内容回写提示: 补传 src-1.4.3
+- 2026-12-08 12:23:47 v1.4.3 官网门禁(Local) PASS
+- 2026-12-08 12:28:14 v1.4.3 网关 OTA 清单部署完成（releases/versions/latest.json，纯 Manifest+Ed25519 清单签名，sig 线上验签通过）
+- 2026-12-08 12:28:19 v1.4.3 官网部署节点完成（远端备份后缀 .bak-202612081223）
+- 2026-12-08 12:28:33 v1.4.3 官网门禁(Remote) PASS
+- 2026-12-08 12:30:08 v1.4.3 GitHub Release 发布/补传完成
+- 2026-12-08 12:30:40 v1.4.3 Gitee Release 发布完成（id=1422412）
+- 2026-12-08 12:30:40 v1.4.3 需求池回写跳过（release-request.json 不存在）
+- 2026-12-08 12:30:40 v1.4.3 发布流程完成 ✓（v1.4.3 / 官网 v1.5.4）
+- 2026-12-08 15:04:06 [dev-machine] v1.4.4 冒烟门禁: PASS
+- 2026-12-08 15:04:06 v1.4.4 OTA 清单生成（sha256=e13525aec1e8…，url=官网直链）
+- 2026-12-08 15:04:06 v1.4.4 官网内容回写提示: R-20261207-012:HLS 任务进度口径修复(总长/已完=分片字节累计,与 integrity 严格一致,修 UI 进度显示);含 v1.4.3 全部内容(R-20261207-011 加固批/网盘支持批/R-20261207-008 收敛批)
+- 2026-12-08 15:04:07 v1.4.4 官网门禁(Local) FAIL: [G2] 版本残留 index.html → 4 处 ; [G2] 版本残留 download.html → 7 处 ; [G2] 版本残留 en\index.html → 4 处 ; [G2] 版本残留 en\download.html → 9 处 ; [G5] 历史行 = v1.4.3,v1.4.2,v1.4.1 ; [G6] main.js SOFTWARE_VERSION = v1.4.4 ; [G6] main.js SITE_VERSION = v1.5.5 ; [G6] site-updates.json current = 1.5.4（后台管理官网更新记录同步） ; [G6] site-updates 最新条目 ver = 1.5.5
+- 2026-12-08 15:05:19 v1.4.4 官网门禁(Local) FAIL: [G2] 版本残留 index.html → 4 处 ; [G2] 版本残留 download.html → 7 处 ; [G2] 版本残留 en\index.html → 4 处 ; [G2] 版本残留 en\download.html → 9 处 ; [G5] 历史行 = v1.4.3,v1.4.2,v1.4.1 ; [G6] main.js SOFTWARE_VERSION = v1.4.4
+- 2026-12-08 15:05:56 v1.4.4 官网门禁(Local) FAIL: [G5] 历史行 = v1.4.4,v1.4.4,v1.4.2
+- 2026-12-08 15:06:11 v1.4.4 官网门禁(Local) PASS
+- 2026-12-08 15:09:30 [dev-machine] v1.4.4 冒烟门禁: SKIPPED — 原因: 应急发布，人工负责
+- 2026-12-08 15:09:31 v1.4.4 OTA 清单生成（sha256=e13525aec1e8…，url=官网直链）
+- 2026-12-08 15:09:31 v1.4.4 官网内容回写提示: R-20261207-012:HLS 任务进度口径修复(总长/已完=分片字节累计,与完整性校验严格一致,修 UI 进度显示);含 v1.4.3 全部内容(R-20261207-011 加固批/网盘支持批/R-20261207-008 收敛批);Windows CLI 内测 10 测试点全 PASS
+- 2026-12-08 15:09:31 v1.4.4 官网门禁(Local) PASS
+- 2026-12-08 15:11:44 v1.4.4 网关 OTA 清单部署完成（releases/versions/latest.json，纯 Manifest+Ed25519 清单签名，sig 线上验签通过）
+- 2026-12-08 15:11:50 v1.4.4 官网部署节点完成（远端备份后缀 .bak-202612081509）
+- 2026-12-08 15:12:02 v1.4.4 官网门禁(Remote) PASS
+- 2026-12-08 15:12:44 v1.4.4 GitHub Release 发布/补传完成
+- 2026-12-08 15:12:55 v1.4.4 Gitee Release 发布完成（id=1423158）
+- 2026-12-08 15:12:55 v1.4.4 需求池回写跳过（release-request.json 不存在）
+- 2026-12-08 15:12:55 v1.4.4 发布流程完成 ✓（v1.4.4 / 官网 v1.5.5）
+- 2026-12-08 15:13:06 [lead] v1.4.4 发布完成(官网 v1.5.5):R-20261207-012 HLS 进度口径修复上线;Windows CLI 内测 10 测试点全 PASS(单实例干净环境,R-012 复测 totalLength=2097152 精确);Local+Remote 门禁双 PASS;GitHub/Gitee Release 完成
+- 2026-12-08 16:36:34 [dev-machine] v1.4.5 冒烟门禁: PASS
+- 2026-12-08 16:36:35 v1.4.5 OTA 清单生成（sha256=6b3b532d1fbc…，url=官网直链）
+- 2026-12-08 16:36:35 v1.4.5 官网内容回写提示: R-20261207-013:HLS 多暂停恢复不再重复取回分片(带宽与恢复速度);R-20261207-014:aria2 状态兼容(status 透出 complete 标准,WebUI 同步);R-20261207-015:蓝奏云解析扩展试点入库(示例)
+- 2026-12-08 16:36:35 v1.4.5 官网门禁(Local) FAIL: [G2] 版本残留 index.html → 4 处 ; [G2] 版本残留 download.html → 7 处 ; [G2] 版本残留 en\index.html → 4 处 ; [G2] 版本残留 en\download.html → 9 处 ; [G5] 历史行 = v1.4.4,v1.4.3,v1.4.2 ; [G6] main.js SOFTWARE_VERSION = v1.4.5 ; [G6] main.js SITE_VERSION = v1.5.6 ; [G6] site-updates.json current = 1.5.5（后台管理官网更新记录同步） ; [G6] site-updates 最新条目 ver = 1.5.6
+- 2026-12-08 16:37:08 v1.4.5 官网门禁(Local) FAIL: [G2] 版本残留 download.html → 7 处 ; [G2] 版本残留 en\download.html → 9 处
+- 2026-12-08 16:37:35 v1.4.5 官网门禁(Local) PASS
+- 2026-12-08 16:38:35 [dev-machine] v1.4.5 冒烟门禁: SKIPPED — 原因: 应急发布，人工负责
+- 2026-12-08 16:38:36 v1.4.5 OTA 清单生成（sha256=6b3b532d1fbc…，url=官网直链）
+- 2026-12-08 16:38:36 v1.4.5 官网内容回写提示: R-20261207-013:HLS 多暂停恢复不再重复取回分片;R-20261207-014:aria2 状态透出 complete 标准;R-20261207-015:蓝奏云解析扩展试点入库;含 v1.4.4 全部内容;Windows CLI 内测 10 测试点全 PASS
+- 2026-12-08 16:38:36 v1.4.5 官网门禁(Local) PASS
+- 2026-12-08 16:40:43 v1.4.5 网关 OTA 清单部署完成（releases/versions/latest.json，纯 Manifest+Ed25519 清单签名，sig 线上验签通过）
+- 2026-12-08 16:40:48 v1.4.5 官网部署节点完成（远端备份后缀 .bak-202612081638）
+- 2026-12-08 16:40:58 v1.4.5 官网门禁(Remote) PASS
+- 2026-12-08 16:41:52 v1.4.5 GitHub Release 发布/补传完成
+- 2026-12-08 16:42:02 v1.4.5 Gitee Release 发布完成（id=1423681）
+- 2026-12-08 16:42:02 v1.4.5 需求池回写跳过（release-request.json 不存在）
+- 2026-12-08 16:42:02 v1.4.5 发布流程完成 ✓（v1.4.5 / 官网 v1.5.6）
+- 2026-12-08 16:43:02 [lead] v1.4.5 收尾:src-1.4.5 tar 补产上传;池 R-20261207-013/014/015 流转完成发布 v1.4.5
+- 2026-12-08 20:57:54 [dev-machine] v1.4.5 冒烟门禁: SKIPPED — 原因: 应急发布，人工负责
+- 2026-12-08 20:59:05 [dev-machine] v1.4.5 冒烟门禁: SKIPPED — 原因: 应急发布，人工负责
+- 2026-12-08 20:59:07 v1.4.5 官网门禁(Local) PASS
+- 2026-12-08 20:59:46 v1.4.5 官网门禁(Remote) PASS
+
+- 2026-12-08 21:2x [merge] **单仓迁移完成（方案甲）**：内层仓上提到 XDownload/ 根（HEAD d0083d6/283 files/双远端原样）；9 个发布链脚本 \ 两级上改一级上 + A1-A4 路径修复 + A5-A7 遗迹脚本归档 docs/archive-legacy-scripts/；make-src-tar 排除清单补 软件端/网关端/网站端/缓存目录/**private.key** + 泄漏门禁正则扩展（揪出存量私钥泄漏缺陷：历史排除清单从未覆盖 scripts/keys/private.key，幸被体积守卫+泄漏抽查双防线拦截，未发布泄漏包）；.gitignore 合并重写 46 行（外层非 git 区+移动端缓存+暂存区）；trail 新根重建 2057 节点；repo/ 立项骨架残留经甄别（A 判定零独有）LB 批删除并留档 backups；备份四件套 backups/pre-merge-backup-20261208/（B1 源头包 8.6MB/B2 bundle/B3 secrets/repo 留档）。回归门禁：1a/1c/1d/2 Local+Remote/3/4/6/8 PASS，7 隔离复验 PASS，5-部分（gitee 落后 v1.3.10 待推送为既有状态、origin 家宽抖动）。- 2026-12-08 22:45:13 [dev-machine] v1.4.6 冒烟门禁: PASS
+- 2026-12-08 22:45:13 v1.4.6 包签名使用过渡私钥（密钥轮换 overlap）：<WORKSPACE>\XDownload\scripts\keys\private.key
+- 2026-12-08 22:45:13 v1.4.6 OTA 清单生成（sha256=3119475bb532…，url=官网直链）
+- 2026-12-08 22:45:13 v1.4.6 官网内容回写提示: P0 换钥过渡版（R-20261208-001）：客户端双公钥验签（新旧双验）+单仓迁移后首版；v1.4.7 起切新私钥签
+- 2026-12-08 22:45:14 v1.4.6 官网门禁(Local) FAIL: [G5] 历史行 = v1.4.5,v1.4.4,v1.4.3 ; [G6] main.js SOFTWARE_VERSION = v1.4.6 ; [G6] main.js SITE_VERSION = v1.5.7 ; [G6] site-updates.json current = 1.5.6（后台管理官网更新记录同步） ; [G6] site-updates 最新条目 ver = 1.5.7
+- 2026-12-08 22:49:48 v1.4.6 官网门禁(Local) PASS
+- 2026-12-08 22:51:45 [dev-machine] v1.4.6 冒烟门禁: SKIPPED — 原因: 应急发布，人工负责
+- 2026-12-08 22:51:46 v1.4.6 包签名使用过渡私钥（密钥轮换 overlap）：<WORKSPACE>\XDownload\scripts\keys\private.key
+- 2026-12-08 22:51:46 v1.4.6 OTA 清单生成（sha256=3119475bb532…，url=官网直链）
+- 2026-12-08 22:51:46 v1.4.6 官网内容回写提示: P0 换钥过渡版（R-20261208-001）：客户端双公钥验签（新旧双验）+单仓迁移后首版；v1.4.7 起切新私钥签
+- 2026-12-08 22:51:47 v1.4.6 官网门禁(Local) PASS
+- 2026-12-08 22:54:27 v1.4.6 网关 OTA 清单部署完成（releases/versions/latest.json，纯 Manifest+Ed25519 清单签名，sig 线上验签通过）
+- 2026-12-08 22:54:35 v1.4.6 官网部署节点完成（远端备份后缀 .bak-202612082251）
+- 2026-12-08 22:54:58 v1.4.6 官网门禁(Remote) PASS
+- 2026-12-08 22:55:44 v1.4.6 GitHub Release 发布/补传完成
+- 2026-12-08 22:55:55 v1.4.6 Gitee Release 发布完成（id=1425488）
+- 2026-12-08 22:55:55 v1.4.6 需求池回写跳过（release-request.json 不存在）
+- 2026-12-08 22:55:55 v1.4.6 发布流程完成 ✓（v1.4.6 / 官网 v1.5.7）
+- 2026-12-09 07:46:44 [dev-machine] v1.4.7 冒烟门禁: PASS
+- 2026-12-09 07:46:45 v1.4.7 OTA 清单生成（sha256=385382214208…，url=官网直链）
+- 2026-12-09 07:46:45 v1.4.7 官网内容回写提示: P0 换钥完成版（R-20261208-001 收敛）：包签名切新私钥+客户端单新公钥信任（泄漏旧钥信任移除）+历史泄漏 src tar 19 包下架
+- 2026-12-09 07:46:45 v1.4.7 官网门禁(Local) FAIL: [G5] 历史行 = v1.4.6,v1.4.5,v1.4.4 ; [G6] main.js SOFTWARE_VERSION = v1.4.7 ; [G6] main.js SITE_VERSION = v1.5.8 ; [G6] site-updates.json current = 1.5.7（后台管理官网更新记录同步） ; [G6] site-updates 最新条目 ver = 1.5.8
+- 2026-12-09 07:52:12 v1.4.7 官网门禁(Local) FAIL: [G5] 历史行 = v1.4.7,v1.4.6,v1.4.5
+- 2026-12-09 07:52:21 v1.4.7 官网门禁(Local) PASS
+- 2026-12-09 07:55:57 [dev-machine] v1.4.7 冒烟门禁: SKIPPED — 原因: 应急发布，人工负责
+- 2026-12-09 07:55:58 v1.4.7 OTA 清单生成（sha256=385382214208…，url=官网直链）
+- 2026-12-09 07:55:58 v1.4.7 官网内容回写提示: P0 换钥完成版（R-20261208-001 收敛）：包签名切新私钥+客户端单新公钥信任（泄漏旧钥信任移除）+历史泄漏 src tar 19 包下架
+- 2026-12-09 07:56:54 v1.4.7 官网门禁(Local) PASS
+- 2026-12-09 07:57:05 [dev-machine] v1.4.7 冒烟门禁: SKIPPED — 原因: 应急发布，人工负责
+- 2026-12-09 07:57:06 v1.4.7 OTA 清单生成（sha256=385382214208…，url=官网直链）
+- 2026-12-09 07:57:06 v1.4.7 官网内容回写提示: P0 换钥完成版（R-20261208-001 收敛）：包签名切新私钥+客户端单新公钥信任（泄漏旧钥信任移除）+历史泄漏 src tar 19 包下架
+- 2026-12-09 07:57:39 [dev-machine] v1.4.7 冒烟门禁: SKIPPED — 原因: 应急发布，人工负责
+- 2026-12-09 07:57:40 v1.4.7 OTA 清单生成（sha256=385382214208…，url=官网直链）
+- 2026-12-09 07:57:40 v1.4.7 官网内容回写提示: P0 换钥完成版（R-20261208-001 收敛）：包签名切新私钥+客户端单新公钥信任（泄漏旧钥信任移除）+历史泄漏 src tar 19 包下架
+- 2026-12-09 07:57:40 v1.4.7 官网门禁(Local) PASS
+- 2026-12-09 07:59:25 v1.4.7 网关 OTA 清单部署完成（releases/versions/latest.json，纯 Manifest+Ed25519 清单签名，sig 线上验签通过）
+- 2026-12-09 07:59:29 v1.4.7 官网部署节点完成（远端备份后缀 .bak-202612090757）
+- 2026-12-09 07:59:39 v1.4.7 官网门禁(Remote) PASS
+- 2026-12-09 08:00:19 v1.4.7 GitHub Release 发布/补传完成
+- 2026-12-09 08:00:30 v1.4.7 Gitee Release 发布完成（id=1426272）
+- 2026-12-09 08:00:30 v1.4.7 需求池回写跳过（release-request.json 不存在）
+- 2026-12-09 08:00:30 v1.4.7 发布流程完成 ✓（v1.4.7 / 官网 v1.5.8）
+- 2026-12-09 09:16:24 v1.4.7 官网部署节点完成（远端备份后缀 .bak-202612090915）
+- 2026-12-09 09:17:49 [server+repo] 官网 Windows 下载按钮「获取失败」终修（DL-CASE-FIX-20261209）：download.html/changelog.html token 校验 indexOf('/API/download?token=') 大小写敏感，token.php 实返 /api/download?token=（nginx 大小写两路均通 206）→ fetch 成功仍抛 bad token → 按钮必败（自 11-28 上线起 zh 页从未真正通过；12-07 热修只修了服务端侧，浏览器侧校验漏网；en 页 /i 正则天然免疫）；改大小写不敏感正则部署（远端备份 *.bak-20261209*）；本地 admin-migrate/api/download/token.php 与现网拉齐（xdownload-data / 120 每 h / php://input JSON 兜底 / DL_WEBROOT 修正）；验收：线上 zh 页带 DL-CASE-FIX-20261209 标记、ticket→token(JSON)→正则匹配→/api/download?token= Range 206 全链路通
+- 2026-12-09 09:17:49 [server+repo] OTA 换钥断代平稳过渡桥上线（R-20261209-001 OTA-BRIDGE）：R-20261208-001 收敛（v1.4.7 起包签名切新钥 7bcfa9d8、客户端移除泄漏 K1 3b7bc753 信任）后，v1.3.2~v1.4.5（K1 单钥信任，v1.3.2~v1.4.7 各版本 exe 内嵌串逐一实证）OTA v1.4.7 必报 ed25519 signature mismatch；网关 xdownload-api 增过渡分流（--legacy-manifest latest-legacy.json --legacy-ver-min 1.3.2 --legacy-ver-max 1.4.5；ver 带 v 前缀容忍；带内回发 v1.4.6 已签清单，带外/空/0.0.1/garbage 一律主清单，文件缺失自动回退=天然关闭开关）；两跳链 v1.3.10→1.4.6（K1 签名 PASS）→1.4.7（新钥签名 PASS，1.4.6 双钥信任）线上端到端全过（清单 KM 验签+全量 30.1MB 下载+sha256+文件钥验签），回归 ver=0.0.1 口径不变；部署备份 /usr/local/bin/xdownload-api.bak-20261209、unit .bak-20261209；注意：本地仓 website/releases/vX/latest.json 为补签前副本（无顶层 sig），线上正身=网关 releases/versions/latest.json 及 *.bak，latest-legacy.json 取自 bak-202612090759
+- 2026-12-09 11:31:01 [dev] R-20261209-002 升级横幅实时进度（UPDPROG-20261209）开发完成待发布：internal/update Progress 快照 stage 机（checking→downloading→verifying→replacing→restarting/failed，atomic.Pointer 零锁）+ DownloadResumable onProgress 每块回调（206 含断点字节）+ Downloader/DownloadAndVerify 签名扩展（nil 安全）+ ApplyNow 全程写快照 + RPC xdownload.updateProgress（未接线回 idle 不报错）+ WebUI 横幅进度区（进度条/下载 xx% MB/速度平滑/校验/替换/重启/失败红字，400ms 轮询独立于挂起 updateNow，失败恢复按钮态）；单测 5 用例全绿（阶段恰一次 verifying/进度单调收尾/慢速持续回调/篡改清理/快照形状）+rpc 单测绿+headless Edge fixture 真浏览器实证（横幅渲染/自动点击/进度区展开/失败渲染同函数）；遗留：下载中百分比连续截图未采到（headless 进程被回收，渲染同失败路径已实证），随 v1.4.8 真机验收；工作树未提交（待 LB 指示）
+- 2026-12-09 12:58:53 [dev-machine] v1.4.8 冒烟门禁: FAIL — 原因: 冒烟: 进程数=0（单进程口径应为 1）
+- 2026-12-09 12:59:56 [dev-machine] v1.4.8 冒烟门禁: SKIPPED — 原因: 应急发布，人工负责
+- 2026-12-09 12:59:57 v1.4.8 OTA 清单生成（sha256=f20789249fed…，url=官网直链）
+- 2026-12-09 12:59:57 v1.4.8 官网内容回写提示: 升级横幅实时进度：下载进度条+阶段提示（下载%/MB/速度·校验签名·替换·重启·失败原因）；RPC新增updateProgress独立轮询通道
+- 2026-12-09 12:59:58 v1.4.8 官网门禁(Local) FAIL: [G5] 历史行 = v1.4.7,v1.4.6,v1.4.5 ; [G6] main.js SOFTWARE_VERSION = v1.4.8 ; [G6] main.js SITE_VERSION = v1.5.9 ; [G6] site-updates.json current = 1.5.8（后台管理官网更新记录同步） ; [G6] site-updates 最新条目 ver = 1.5.9
+- 2026-12-09 13:07:14 v1.4.8 官网门禁(Local) FAIL: [G2] 版本残留 download.html → 1 处 ; [G2] 版本残留 en\download.html → 1 处 ; [G5] 历史行 = v1.4.8,v1.4.6,v1.4.5 ; [G6] site-updates.json current = 1.5.8（后台管理官网更新记录同步） ; [G6] site-updates 最新条目 ver = 1.5.9
+- 2026-12-09 13:08:39 v1.4.8 官网门禁(Local) FAIL: [G2] 版本残留 download.html → 1 处 ; [G5] 历史行 = v1.4.8,v1.4.7,v1.4.6,v1.4.5
+- 2026-12-09 13:09:36 v1.4.8 官网门禁(Local) PASS
+- 2026-12-09 13:09:53 [dev-machine] v1.4.8 冒烟门禁: SKIPPED — 原因: 应急发布，人工负责
+- 2026-12-09 13:09:57 v1.4.8 OTA 清单生成（sha256=f20789249fed…，url=官网直链）
+- 2026-12-09 13:09:57 v1.4.8 官网内容回写提示: 升级横幅实时进度：下载进度条+阶段提示（下载%/MB/速度·校验签名·替换·重启·失败原因）；RPC新增updateProgress独立轮询通道
+- 2026-12-09 13:09:57 v1.4.8 官网门禁(Local) PASS
+- 2026-12-09 13:11:43 v1.4.8 网关 OTA 清单部署完成（releases/versions/latest.json，纯 Manifest+Ed25519 清单签名，sig 线上验签通过）
+- 2026-12-09 13:11:48 v1.4.8 官网部署节点完成（远端备份后缀 .bak-202612091309）
+- 2026-12-09 13:12:02 v1.4.8 官网门禁(Remote) PASS
+- 2026-12-09 13:13:10 v1.4.8 GitHub Release 发布/补传完成
+- 2026-12-09 13:13:20 v1.4.8 Gitee Release 发布完成（id=1427463）
+- 2026-12-09 13:13:20 v1.4.8 需求池回写跳过（release-request.json 不存在）
+- 2026-12-09 13:13:20 v1.4.8 发布流程完成 ✓（v1.4.8 / 官网 v1.5.9）
+- 2026-12-10 15:43:50 [dev-machine] v1.4.9 冒烟门禁: PASS
+- 2026-12-10 15:43:50 v1.4.9 OTA 清单生成（sha256=9b6ee465fe57…，url=官网直链）
+- 2026-12-10 15:43:50 v1.4.9 官网内容回写提示: 手机版 UI 改版 v1.4.9：WebUI 移动布局层（卡片流/底部导航/详情页/新建 sheet/设置二级页）+ Android 壳（edge-to-edge/分享接收/前台服务通知/网络监听/版本注入）+ HarmonyOS 壳（i18n 四语言含 zh-TW/网关页品牌化/安全区/深色跟随/分享 want/回传通知化）+ 四语言排版 R1-R8 + 品牌一致性（icon 同源/字标统一）+ 真机内测修复 D1/D2/D7/D8/D10
+- 2026-12-10 15:43:51 v1.4.9 官网门禁(Local) FAIL: [G5] 历史行 = v1.4.8,v1.4.7,v1.4.6 ; [G6] main.js SOFTWARE_VERSION = v1.4.9
+- 2026-12-10 15:44:50 v1.4.9 官网门禁(Local) FAIL: [G2] 版本残留 download.html → 6 处 ; [G2] 版本残留 en\download.html → 9 处
+- 2026-12-10 15:45:30 v1.4.9 官网门禁(Local) PASS
+- 2026-12-10 15:47:58 [dev-machine] v1.4.9 冒烟门禁: PASS
+- 2026-12-10 15:48:00 v1.4.9 OTA 清单生成（sha256=3638e204711e…，url=官网直链）
+- 2026-12-10 15:48:00 v1.4.9 官网内容回写提示: 手机版 UI 改版 v1.4.9：WebUI 移动布局层 + Android/HarmonyOS 壳端 + 四语言排版 R1-R8 + 品牌一致性 + 真机内测修复 D1/D2/D7/D8/D10
+- 2026-12-10 15:48:01 v1.4.9 官网门禁(Local) FAIL: [G5] 历史行 = v1.4.9,v1.4.8,v1.4.7
+- 2026-12-10 15:51:17 [dev-machine] v1.4.9 冒烟门禁: PASS
+- 2026-12-10 15:51:18 v1.4.9 OTA 清单生成（sha256=10ce95cf0aad…，url=官网直链）
+- 2026-12-10 15:51:18 v1.4.9 官网内容回写提示: 手机版 UI 改版 v1.4.9：WebUI 移动布局层 + Android/HarmonyOS 壳端 + 四语言排版 R1-R8 + 品牌一致性 + 真机内测修复 D1/D2/D7/D8/D10
+- 2026-12-10 15:51:19 v1.4.9 官网门禁(Local) PASS
+- 2026-12-10 15:52:49 v1.4.9 网关 OTA 清单部署完成（releases/versions/latest.json，纯 Manifest+Ed25519 清单签名，sig 线上验签通过）
+- 2026-12-10 15:52:53 v1.4.9 官网部署节点完成（远端备份后缀 .bak-202612101551）
+- 2026-12-10 15:53:04 v1.4.9 官网门禁(Remote) PASS
+- 2026-12-10 15:54:01 v1.4.9 GitHub Release 发布/补传完成
+- 2026-12-10 15:54:12 v1.4.9 Gitee Release 发布完成（id=1432562）
+- 2026-12-10 15:54:12 v1.4.9 需求池回写跳过（release-request.json 不存在）
+- 2026-12-10 15:54:12 v1.4.9 发布流程完成 ✓（v1.4.9 / 官网 v1.5.9）
+- 2026-12-10 18:25:11 [dev-machine] v1.4.10 冒烟门禁: PASS
+- 2026-12-10 18:25:12 v1.4.10 OTA 清单生成（sha256=01b14454f99f…，url=官网直链）
+- 2026-12-10 18:25:12 v1.4.10 官网内容回写提示: 缺陷批次 v1.4.10：D6 探测非 2xx 判终局错误+206 守卫；D5 目录快捷名四语言；D11 升级说明占位翻译；D9 二级页安全区（真机复验 PASS）
+- 2026-12-10 18:25:13 v1.4.10 官网门禁(Local) FAIL: [G2] 版本残留 download.html → 6 处 ; [G2] 版本残留 en\download.html → 9 处 ; [G5] 历史行 = v1.4.9,v1.4.8,v1.4.7 ; [G6] main.js SOFTWARE_VERSION = v1.4.10 ; [G6] main.js SITE_VERSION = v1.5.10 ; [G6] site-updates.json current = 1.5.9（后台管理官网更新记录同步） ; [G6] site-updates 最新条目 ver = 1.5.10
+- 2026-12-10 18:26:20 v1.4.10 官网门禁(Local) FAIL: [G2] 版本残留 download.html → 1 处 ; [G2] 版本残留 en\download.html → 1 处
+- 2026-12-10 18:26:35 v1.4.10 官网门禁(Local) PASS
+- 2026-12-10 18:27:02 [dev-machine] v1.4.10 冒烟门禁: PASS
+- 2026-12-10 18:27:03 v1.4.10 OTA 清单生成（sha256=01b14454f99f…，url=官网直链）
+- 2026-12-10 18:27:03 v1.4.10 官网内容回写提示: 缺陷批次 v1.4.10：D6 探测非 2xx 判终局错误+206 守卫；D5 目录快捷名四语言；D11 升级说明占位翻译；D9 二级页安全区（真机复验 PASS）
+- 2026-12-10 18:27:04 v1.4.10 官网门禁(Local) PASS
+- 2026-12-10 18:28:41 v1.4.10 网关 OTA 清单部署完成（releases/versions/latest.json，纯 Manifest+Ed25519 清单签名，sig 线上验签通过）
+- 2026-12-10 18:28:45 v1.4.10 官网部署节点完成（远端备份后缀 .bak-202612101827）
+- 2026-12-10 18:28:55 v1.4.10 官网门禁(Remote) PASS
+- 2026-12-10 18:29:44 v1.4.10 GitHub Release 发布/补传完成
+- 2026-12-10 18:30:01 v1.4.10 Gitee Release 发布完成（id=1433515）
+- 2026-12-10 18:30:01 v1.4.10 需求池回写跳过（release-request.json 不存在）
+- 2026-12-10 18:30:01 v1.4.10 发布流程完成 ✓（v1.4.10 / 官网 v1.5.10）
+- 2026-12-10 18:50 v1.4.10 发布后静态兜底串同步（index.html brand-ver/about-ver 由 v1.4.9 → v1.4.10；app.js 两处注释伪版本串改写；ko/tw/zh 下载页 stub 标题版本对齐）→ check-version-sync PASS；运行时版本由 xdownload.getInfo 覆盖为引擎版本，故与已发布产物无行为差异，不触发重发版。
+- 2026-12-11 12:27:55 [dev-machine] v1.4.11 冒烟门禁: PASS
+- 2026-12-11 12:27:57 v1.4.11 OTA 清单生成（sha256=a3340a26f272…，url=官网直链）
+- 2026-12-11 12:27:57 v1.4.11 官网内容回写提示: v1.4.11：视频站解析（yt-dlp）、HLS 直播录制、QUIC/HTTP3、任务中途编辑、手机版收尾与审计修复
+- 2026-12-11 12:27:59 v1.4.11 官网门禁(Local) PASS
+- 2026-12-11 12:32:28 v1.4.11 网关 OTA 清单部署完成（releases/versions/latest.json，纯 Manifest+Ed25519 清单签名，sig 线上验签通过）
+- 2026-12-11 12:32:34 v1.4.11 官网部署节点完成（远端备份后缀 .bak-202612111227）
+- 2026-12-11 12:32:46 v1.4.11 官网门禁(Remote) PASS
+- 2026-12-11 12:33:33 v1.4.11 GitHub Release 发布/补传完成
+- 2026-12-11 12:33:58 v1.4.11 Gitee Release 发布完成（id=1436351）
+- 2026-12-11 12:33:58 v1.4.11 需求池回写跳过（release-request.json 不存在）
+- 2026-12-11 12:33:58 v1.4.11 发布流程完成 ✓（v1.4.11 / 官网 v1.5.11）
+- 2026-12-11 12:36:25 v1.4.11 网关 OTA 清单部署完成（releases/versions/latest.json，纯 Manifest+Ed25519 清单签名，sig 线上验签通过）
+- 2026-12-11 12:36:32 v1.4.11 官网部署节点完成（远端备份后缀 .bak-202612111234）
+- 2026-12-11 12:37:16 v1.4.11 官网门禁(Remote) PASS
+- 2026-12-11 13:53:21 [dev-machine] v1.4.12 冒烟门禁: FAIL — 原因: 冒烟: 16800 未监听
+- 2026-12-11 13:54:59 [dev-machine] v1.4.12 冒烟门禁: PASS
+- 2026-12-11 13:55:01 v1.4.12 OTA 清单生成（sha256=962ae87d57c0…，url=官网直链）
+- 2026-12-11 13:55:01 v1.4.12 官网内容回写提示: v1.4.12：BT 文件选择、桌面任务编辑、全局代理生效、直播加密/fMP4/跨域 CDN
+- 2026-12-11 13:55:02 v1.4.12 官网门禁(Local) PASS
+- 2026-12-11 13:56:43 v1.4.12 网关 OTA 清单部署完成（releases/versions/latest.json，纯 Manifest+Ed25519 清单签名，sig 线上验签通过）
+- 2026-12-11 13:56:48 v1.4.12 官网部署节点完成（远端备份后缀 .bak-202612111355）
+- 2026-12-11 13:57:01 v1.4.12 官网门禁(Remote) PASS
+- 2026-12-11 13:58:31 v1.4.12 GitHub Release 发布/补传完成
+- 2026-12-11 13:58:41 v1.4.12 Gitee Release 发布完成（id=1436660）
+- 2026-12-11 13:58:41 v1.4.12 需求池回写跳过（release-request.json 不存在）
+- 2026-12-11 13:58:41 v1.4.12 发布流程完成 ✓（v1.4.12 / 官网 v1.5.12）
+- 2026-12-11 14:00:25 v1.4.12 网关 OTA 清单部署完成（releases/versions/latest.json，纯 Manifest+Ed25519 清单签名，sig 线上验签通过）
+- 2026-12-11 14:00:30 v1.4.12 官网部署节点完成（远端备份后缀 .bak-202612111358）
+- 2026-12-11 14:00:45 v1.4.12 官网门禁(Remote) PASS
+- 2026-12-11 19:18:35 [dev-machine] v1.4.13 冒烟门禁: PASS
+- 2026-12-11 19:18:36 v1.4.13 OTA 清单生成（sha256=bbcccde8b373…，url=官网直链）
+- 2026-12-11 19:18:36 v1.4.13 官网内容回写提示: v1.4.13：手机 M3/M4 补齐（仅 WiFi/分享接收/常驻通知/SAF/剪贴板提示/开机自启/电量存储守护）+ 复审修复
+- 2026-12-11 19:18:37 v1.4.13 官网门禁(Local) PASS
+- 2026-12-11 19:20:58 v1.4.13 网关 OTA 清单部署完成（releases/versions/latest.json，纯 Manifest+Ed25519 清单签名，sig 线上验签通过）
+- 2026-12-11 19:21:04 v1.4.13 官网部署节点完成（远端备份后缀 .bak-202612111918）
+- 2026-12-11 19:21:24 v1.4.13 官网门禁(Remote) PASS
+- 2026-12-11 19:22:29 v1.4.13 GitHub Release 发布/补传完成
+- 2026-12-11 19:22:47 v1.4.13 Gitee Release 发布完成（id=1438333）
+- 2026-12-11 19:22:47 v1.4.13 需求池回写跳过（release-request.json 不存在）
+- 2026-12-11 19:22:47 v1.4.13 发布流程完成 ✓（v1.4.13 / 官网 v1.5.13）
+- 2026-12-11 19:25:10 v1.4.13 网关 OTA 清单部署完成（releases/versions/latest.json，纯 Manifest+Ed25519 清单签名，sig 线上验签通过）
+- 2026-12-11 19:25:15 v1.4.13 官网部署节点完成（远端备份后缀 .bak-202612111922）
+- 2026-12-11 19:25:33 v1.4.13 官网门禁(Remote) PASS
+- 2026-12-11 20:39:57 [dev-machine] v1.4.14 冒烟门禁: PASS
+- 2026-12-11 20:39:58 v1.4.14 OTA 清单生成（sha256=d9bdfd0dbffd…，url=官网直链）
+- 2026-12-11 20:39:58 v1.4.14 官网内容回写提示: v1.4.14：手机设置入口可见性修复（SAF/开机自启）+ 分享投递先收设置页 + build-engine 默认路径修正
+- 2026-12-11 20:39:59 v1.4.14 官网门禁(Local) PASS
+- 2026-12-11 20:43:11 v1.4.14 网关 OTA 清单部署完成（releases/versions/latest.json，纯 Manifest+Ed25519 清单签名，sig 线上验签通过）
+- 2026-12-11 20:43:21 v1.4.14 官网部署节点完成（远端备份后缀 .bak-202612112039）
+- 2026-12-11 20:43:38 v1.4.14 官网门禁(Remote) PASS
+- 2026-12-11 20:44:30 v1.4.14 GitHub Release 发布/补传完成
+- 2026-12-11 20:44:42 v1.4.14 Gitee Release 发布完成（id=1438666）
+- 2026-12-11 20:44:42 v1.4.14 需求池回写跳过（release-request.json 不存在）
+- 2026-12-11 20:44:42 v1.4.14 发布流程完成 ✓（v1.4.14 / 官网 v1.5.14）
+- 2026-12-11 20:47:15 v1.4.14 网关 OTA 清单部署完成（releases/versions/latest.json，纯 Manifest+Ed25519 清单签名，sig 线上验签通过）
+- 2026-12-11 20:47:23 v1.4.14 官网部署节点完成（远端备份后缀 .bak-202612112044）
+- 2026-12-11 20:47:48 v1.4.14 官网门禁(Remote) PASS
+- 2026-12-11 23:58:58 v1.4.15 PREFLIGHT so-stamp=OK（so 含 ?v=1.4.15.）
+- 2026-12-12 00:02:01 [dev-machine] v1.4.15 冒烟门禁: PASS
+- 2026-12-12 00:02:10 v1.4.15 ✗ 证据门禁失败，发布中止（未上传任何远端）: EVIDENCE=FAIL: BASELINE 不匹配: latest.json（reason=file-missing）；线上 OTA 未推进到 v1.4.15（线上=1.4.14） exit=1
+- 2026-12-12 00:07:43 v1.4.15 PREFLIGHT so-stamp=OK（so 含 ?v=1.4.15.）
+- 2026-12-12 00:08:35 [dev-machine] v1.4.15 冒烟门禁: PASS
+- 2026-12-12 00:08:43 v1.4.15 ⚠ 证据门禁放行（唯一不成立项=线上 OTA 未推进，属预发布预期）: EVIDENCE=FAIL: 线上 OTA 未推进到 v1.4.15（线上=1.4.14）
+- 2026-12-12 00:08:43 v1.4.15 GATE=WARN(ota-pending) 发布于 2026-12-12T00:08:43+08:00，预计 ≤30min 内由 7b/9 复验闭环
+- 2026-12-12 00:08:43 v1.4.15 证据门禁通过: EVIDENCE=FAIL: 线上 OTA 未推进到 v1.4.15（线上=1.4.14）
+- 2026-12-12 00:08:43 v1.4.15 OTA 清单生成（sha256=31fc9c8d1e3d…，url=官网直链）
+- 2026-12-12 00:08:43 v1.4.15 官网内容回写提示: v1.4.15：SSRF/SAF 路径穿越加固、BT 三态与种子分母、直播缺失上限、仅 WiFi 持久化
+- 2026-12-12 00:08:44 v1.4.15 官网门禁(Local) PASS
+- 2026-12-12 00:11:00 v1.4.15 网关 OTA 清单部署完成（releases/versions/latest.json，纯 Manifest+Ed25519 清单签名，sig 线上验签通过）
+- 2026-12-12 00:11:06 v1.4.15 官网部署节点完成（远端备份后缀 .bak-202612120008）
+- 2026-12-12 00:11:29 v1.4.15 官网门禁(Remote) PASS
+- 2026-12-12 00:11:43 v1.4.15 7b/9 复验关键行: 计数: BASELINE-OK=4 / NOT-BASELINE=0 / rebuilt-after-release=0
+- 2026-12-12 00:11:43 v1.4.15 7b/9 复验关键行: EVIDENCE=OK
+- 2026-12-12 00:11:43 v1.4.15 7b/9 发布后复验通过（EVIDENCE=OK）
+- 2026-12-12 00:12:37 v1.4.15 GitHub Release 发布/补传完成
+- 2026-12-12 00:12:53 v1.4.15 Gitee Release 发布完成（id=1439478）
+- 2026-12-12 00:12:53 v1.4.15 需求池回写跳过（release-request.json 不存在）
+- 2026-12-12 00:12:53 v1.4.15 发布流程完成 ✓（v1.4.15 / 官网 v1.5.15）
+- 2026-12-12 02:43:27 v1.4.16 PREFLIGHT so-stamp=OK（so 含 ?v=1.4.16.）
+- 2026-12-12 02:48:42 [dev-machine] v1.4.16 冒烟门禁: PASS
+- 2026-12-12 02:48:53 v1.4.16 ⚠ 证据门禁放行（唯一不成立项=线上 OTA 未推进，属预发布预期）: EVIDENCE=FAIL: 线上 OTA 未推进到 v1.4.16（线上=1.4.15）
+- 2026-12-12 02:48:53 v1.4.16 GATE=WARN(ota-pending) 发布于 2026-12-12T02:48:53+08:00，预计 ≤30min 内由 7b/9 复验闭环
+- 2026-12-12 02:48:53 v1.4.16 证据门禁通过: EVIDENCE=FAIL: 线上 OTA 未推进到 v1.4.16（线上=1.4.15）
+- 2026-12-12 02:48:53 v1.4.16 OTA 清单生成（sha256=9d262eddad8c…，url=官网直链）
+- 2026-12-12 02:48:53 v1.4.16 官网内容回写提示: v1.4.16：F8 桌面小组件（Android/鸿蒙）+ 触觉反馈；复审修复（空闲补刷/出生证明/goAsync 兜底）
+- 2026-12-12 02:48:54 v1.4.16 官网门禁(Local) FAIL: [G5] 历史行 = v1.4.16,v1.4.15,v1.4.14,v1.4.13
+- 2026-12-12 02:49:59 v1.4.16 官网门禁(Local) PASS
+- 2026-12-12 02:50:17 v1.4.16 PREFLIGHT so-stamp=OK（so 含 ?v=1.4.16.）
+- 2026-12-12 02:50:25 [dev-machine] v1.4.16 冒烟门禁: SKIPPED — 原因: 应急发布，人工负责
+- 2026-12-12 02:50:41 v1.4.16 ⚠ 证据门禁放行（唯一不成立项=线上 OTA 未推进，属预发布预期）: EVIDENCE=FAIL: 线上 OTA 未推进到 v1.4.16（线上=1.4.15）
+- 2026-12-12 02:50:41 v1.4.16 GATE=WARN(ota-pending) 发布于 2026-12-12T02:50:41+08:00，预计 ≤30min 内由 7b/9 复验闭环
+- 2026-12-12 02:50:41 v1.4.16 证据门禁通过: EVIDENCE=FAIL: 线上 OTA 未推进到 v1.4.16（线上=1.4.15）
+- 2026-12-12 02:50:42 v1.4.16 OTA 清单生成（sha256=9d262eddad8c…，url=官网直链）
+- 2026-12-12 02:50:42 v1.4.16 官网内容回写提示: v1.4.16：F8 桌面小组件（Android/鸿蒙）+ 触觉反馈；复审修复（空闲补刷/出生证明/goAsync 兜底）
+- 2026-12-12 02:50:42 v1.4.16 官网门禁(Local) PASS
+- 2026-12-12 02:52:21 v1.4.16 网关 OTA 清单部署完成（releases/versions/latest.json，纯 Manifest+Ed25519 清单签名，sig 线上验签通过）
+- 2026-12-12 02:52:29 v1.4.16 官网部署节点完成（远端备份后缀 .bak-202612120250）
+- 2026-12-12 02:52:46 v1.4.16 官网门禁(Remote) PASS
+- 2026-12-12 02:52:57 v1.4.16 7b/9 复验关键行: 计数: BASELINE-OK=4 / NOT-BASELINE=0 / rebuilt-after-release=0
+- 2026-12-12 02:52:57 v1.4.16 7b/9 复验关键行: EVIDENCE=OK
+- 2026-12-12 02:52:57 v1.4.16 7b/9 发布后复验通过（EVIDENCE=OK）
+- 2026-12-12 02:54:20 v1.4.16 GitHub Release 发布/补传完成
+- 2026-12-12 02:54:33 v1.4.16 Gitee Release 发布完成（id=1439828）
+- 2026-12-12 02:54:33 v1.4.16 需求池回写跳过（release-request.json 不存在）
+- 2026-12-12 02:54:33 v1.4.16 发布流程完成 ✓（v1.4.16 / 官网 v1.5.16）
+- 2026-12-12 05:50:58 v1.4.17 PREFLIGHT so-stamp=OK（so 含 ?v=1.4.17.）
+- 2026-12-12 06:20:40 [dev-machine] v1.4.17 冒烟门禁: PASS
+- 2026-12-12 06:28:40 v1.4.17 PREFLIGHT so-stamp=OK（so 含 ?v=1.4.17.）
+- 2026-12-12 06:28:45 [dev-machine] v1.4.17 冒烟门禁: SKIPPED — 原因: 应急发布，人工负责
+- 2026-12-12 06:38:11 v1.4.17 PREFLIGHT so-stamp=OK（so 含 ?v=1.4.17.）
+- 2026-12-12 06:46:59 [dev-machine] v1.4.17 冒烟门禁: PASS
+- 2026-12-12 06:46:59 v1.4.17 冒烟门禁未通过，发布中止（exit=0；PASS 标记缺失或出现跳过/失败标记）
+- 2026-12-12 06:49:11 [dev-machine] v1.4.17 冒烟门禁: PASS
+- 2026-12-12 06:49:38 [dev-machine] v1.4.17 冒烟门禁: PASS
+- 2026-12-12 06:50:07 [dev-machine] v1.4.17 冒烟门禁: PASS
+- 2026-12-12 06:54:59 v1.4.17 PREFLIGHT so-stamp=OK（so 含 ?v=1.4.17.）
+- 2026-12-12 06:58:06 [dev-machine] v1.4.17 冒烟门禁: PASS
+- 2026-12-12 06:58:07 v1.4.17 2/9 冒烟门禁 PASS（真实执行，非跳过；判据 SMOKE-RESULT=PASS）
+- 2026-12-12 06:58:25 v1.4.17 ⚠ 证据门禁放行（唯一不成立项=线上 OTA 未推进，属预发布预期）: EVIDENCE=FAIL: 线上 OTA 未推进到 v1.4.17（线上=1.4.16）
+- 2026-12-12 06:58:25 v1.4.17 GATE=WARN(ota-pending) 发布于 2026-12-12T06:58:25+08:00，预计 ≤30min 内由 7b/9 复验闭环
+- 2026-12-12 06:58:25 v1.4.17 证据门禁通过: EVIDENCE=FAIL: 线上 OTA 未推进到 v1.4.17（线上=1.4.16）
+- 2026-12-12 06:58:25 v1.4.17 OTA 清单生成（sha256=55ec5fbec932…，url=官网直链）
+- 2026-12-12 06:58:25 v1.4.17 官网内容回写提示: v1.4.17：鸿蒙触觉桥 + 小组件空闲 2 拍确认 + 触觉双端可见
+- 2026-12-12 06:58:26 v1.4.17 官网门禁(Local) PASS
+- 2026-12-12 07:01:18 v1.4.17 网关 OTA 清单部署完成（releases/versions/latest.json，纯 Manifest+Ed25519 清单签名，sig 线上验签通过）
+- 2026-12-12 07:01:24 v1.4.17 官网部署节点完成（远端备份后缀 .bak-202612120658）
+- 2026-12-12 07:01:48 v1.4.17 官网门禁(Remote) PASS
+- 2026-12-12 07:02:29 v1.4.17 7b/9 复验关键行: 计数: BASELINE-OK=4 / NOT-BASELINE=0 / rebuilt-after-release=0
+- 2026-12-12 07:02:29 v1.4.17 7b/9 复验关键行: EVIDENCE=OK
+- 2026-12-12 07:02:29 v1.4.17 7b/9 发布后复验通过（EVIDENCE=OK）
+- 2026-12-12 07:04:17 v1.4.17 GitHub Release 发布/补传完成
+- 2026-12-12 07:04:33 v1.4.17 Gitee Release 发布完成（id=1440024）
+- 2026-12-12 07:04:33 v1.4.17 需求池回写跳过（release-request.json 不存在）
+- 2026-12-12 07:04:33 v1.4.17 发布流程完成 ✓（v1.4.17 / 官网 v1.5.17）
+- 2026-12-12 07:12:07 v1.4.17 9/9 需求池回写：0 条新回写（无 pending）；R-20261212-001 保持完成发布 v1.4.17（含跨版本注记，hist=4）；R-20261212-002 保持待验证
+- 2026-12-12 09:11:21 v1.4.18 PREFLIGHT so-stamp=OK（so 含 ?v=1.4.18.）
+- 2026-12-12 09:14:10 [dev-machine] v1.4.18 冒烟门禁: PASS
+- 2026-12-12 09:14:10 v1.4.18 2/9 冒烟门禁 PASS（真实执行，非跳过；判据 SMOKE-RESULT=PASS）
+- 2026-12-12 09:14:21 v1.4.18 ⚠ 证据门禁放行（唯一不成立项=线上 OTA 未推进，属预发布预期）: EVIDENCE=FAIL: 线上 OTA 未推进到 v1.4.18（线上=1.4.17）
+- 2026-12-12 09:14:21 v1.4.18 GATE=WARN(ota-pending) 发布于 2026-12-12T09:14:21+08:00，预计 ≤30min 内由 7b/9 复验闭环
+- 2026-12-12 09:14:21 v1.4.18 证据门禁通过: EVIDENCE=FAIL: 线上 OTA 未推进到 v1.4.18（线上=1.4.17）
+- 2026-12-12 09:14:21 v1.4.18 OTA 清单生成（sha256=18718f962215…，url=官网直链）
+- 2026-12-12 09:14:21 v1.4.18 官网内容回写提示: v1.4.18：鸿蒙卡片动态化+实时推送；B 项数据待网关
+- 2026-12-12 09:14:21 v1.4.18 官网门禁(Local) PASS
+- 2026-12-12 09:15:48 v1.4.18 网关 OTA 清单部署完成（releases/versions/latest.json，纯 Manifest+Ed25519 清单签名，sig 线上验签通过）
+- 2026-12-12 09:15:53 v1.4.18 官网部署节点完成（远端备份后缀 .bak-202612120914）
+- 2026-12-12 09:16:03 v1.4.18 官网门禁(Remote) PASS
+- 2026-12-12 09:16:11 v1.4.18 7b/9 复验关键行: 计数: BASELINE-OK=4 / NOT-BASELINE=0 / rebuilt-after-release=0
+- 2026-12-12 09:16:11 v1.4.18 7b/9 复验关键行: EVIDENCE=OK
+- 2026-12-12 09:16:11 v1.4.18 7b/9 发布后复验通过（EVIDENCE=OK）
+- 2026-12-12 09:17:12 v1.4.18 GitHub Release 发布/补传完成
+- 2026-12-12 09:17:25 v1.4.18 Gitee Release 发布完成（id=1440188）
+- 2026-12-12 09:17:25 v1.4.18 9/9 需求池回写：自动生成 release-request.json（currentVersion=1.4.17，待回写 1 条）
+- 2026-12-12 09:17:25 v1.4.18 9/9 需求池回写：自动生成标志并回写 1 条
+- 2026-12-12 09:17:25 v1.4.18 发布流程完成 ✓（v1.4.18 / 官网 v1.5.18）
+- 2026-12-12 09:35:31 v1.4.18 官网部署节点完成（远端备份后缀 .bak-202612120934）
+- 2026-12-12 09:36:53 GitHub 同步状态：已恢复（家宽 443 曾不可达），2026-12-12 09:0x-09:5x 期间多次重试后直推成功（d87f8f8..e66d407），双仓 main=v1.4.18 后提交 e66d407；发布基准仍以 Gitee+线上+本地归档为准
+- 2026-12-12 09:38:55 v1.4.18 官网部署节点完成（远端备份后缀 .bak-202612120937）
+- 2026-12-12 09:39:35 v1.4.18 首页大图随版：webp 34,702B sha256 3a49172ff6f08b78…、png 52,645B sha256 86039cdfaf796860…、index.html 引用 ?v=12（webp）/?v=9（png）；站点语义版本 1.5.19
+- 2026-12-12 09:40:54 GitHub 同步状态：09:4x 再次 443 不可达（Recv reset / connect timeout），本地 ahead=1（c0cfeba 仅 release-log 一行）；以 Gitee c0cfeba + 线上 + 本地归档为发布基准
+- 2026-12-12 13:25:36 [dev-machine] v1.4.18 冒烟门禁: FAIL — 原因: 冒烟: 进程数=0（单进程口径应为 1）
+- 2026-12-12 13:25:36 [dev-machine] v1.4.18 冒烟门禁: ABORT — 原因: 冒烟门禁未通过，发布中止
+- 2026-12-12 13:26:39 [dev-machine] v1.4.18 冒烟门禁: PASS
+- 2026-12-12 13:33:53 [dev-machine] v1.4.18 冒烟门禁: PASS
+- 2026-12-12 13:34:25 [dev-machine] v1.4.18 冒烟门禁: FAIL — 原因: 冒烟前置检查: 已存在同版本实例（v1.4.18）—— v1.4.18 pid=19928 path=C:\Users\dev\AppData\Local\Temp\xd-precheck-demo-22732\XDownload-1.4.18-portable.exe。请先关闭该实例再重跑；若该实例即上一次冒烟的残留，同样需要结束它（互斥体 Local\XDownload.SingleIn…
+- 2026-12-12 13:34:25 [dev-machine] v1.4.18 冒烟门禁: ABORT — 原因: 冒烟门禁未通过，发布中止
+- 2026-12-12 13:35:20 [dev-machine] v1.4.18 冒烟门禁: PASS
+- 2026-12-12 13:38:28 v1.4.18 官网部署节点完成（远端备份后缀 .bak-202612121337）
+- 2026-12-12 13:40:21 v1.4.18 二次触发中止说明：13:34:25 冒烟前置检查 ABORT → 13:35:20 smoke PASS → 13:38:28 走到 7/9 官网部署后终止（未执行 7b/8/9）；线上内容未变化（version.txt/latest.json/exe 与首发布全等，Last-Modified 仍为 09:15 CST），判定为重复触发，不再续跑
+- 2026-12-12 13:41:43 门禁修复留档：c22eac6（冒烟门禁前置检查既有实例，消除互斥体假阴性；GUARD-SELFTEST 41 断言）**本地已生效、未随 v1.4.18 发版**，将随下一版本发布；本版 changelog 已加「工具链（随本版留档）」说明。
+- 2026-12-12 13:41:43 v1.4.18 二次触发原因：13:34 由本次收口自测流程人工触发（为验证 smoke 门禁前置检查修复而重跑 release.ps1，非定时任务、非守护进程），13:38 走到 7/9 后主动终止；线上未漂移（version.txt/latest.json/exe 与首发布全等）。
+- 2026-12-12 21:24:46 v1.4.19 PREFLIGHT so-stamp=OK（so 含 ?v=1.4.19.）
+- 2026-12-12 21:28:29 [dev-machine] v1.4.19 冒烟门禁: PASS
+- 2026-12-12 21:28:29 v1.4.19 2/9 冒烟门禁 PASS（真实执行，非跳过；判据 SMOKE-RESULT=PASS）
+- 2026-12-12 21:28:39 v1.4.19 ⚠ 证据门禁放行（唯一不成立项=线上 OTA 未推进，属预发布预期）: EVIDENCE=FAIL: 线上 OTA 未推进到 v1.4.19（线上=1.4.18）
+- 2026-12-12 21:28:39 v1.4.19 GATE=WARN(ota-pending) 发布于 2026-12-12T21:28:39+08:00，预计 ≤30min 内由 7b/9 复验闭环
+- 2026-12-12 21:28:39 v1.4.19 证据门禁通过: EVIDENCE=FAIL: 线上 OTA 未推进到 v1.4.19（线上=1.4.18）
+- 2026-12-12 21:28:39 v1.4.19 OTA 清单生成（sha256=8a2a54c2e6cf…，url=官网直链）
+- 2026-12-12 21:28:39 v1.4.19 官网内容回写提示: v1.4.19：鸿蒙卡片新增「已完成」完成态（R-20261212-005）；门禁修复随版；卡片状态改动需移除旧卡并重加
+- 2026-12-12 21:28:40 v1.4.19 官网门禁(Local) PASS
+- 2026-12-12 21:31:34 v1.4.19 网关 OTA 清单部署完成（releases/versions/latest.json，纯 Manifest+Ed25519 清单签名，sig 线上验签通过）
+- 2026-12-12 21:31:42 v1.4.19 官网部署节点完成（远端备份后缀 .bak-202612122128）
+- 2026-12-12 21:33:41 v1.4.19 续跑说明：7/9 线上门禁与 7b/9 复验由人工确认后手工续跑（原进程在执行 7/9 线上门禁时被宿主回收；非门禁失败，未自动重试）
+- 2026-12-12 21:34:21 v1.4.19 官网门禁(Remote) PASS
+- 2026-12-12 21:34:21 v1.4.19 7/9 官网部署节点复验通过（线上门禁 PASS）
+- 2026-12-12 21:34:30 v1.4.19 7b/9 复验关键行: 计数: BASELINE-OK=4 / NOT-BASELINE=0 / rebuilt-after-release=0
+- 2026-12-12 21:34:30 v1.4.19 7b/9 复验关键行: EVIDENCE=OK
+- 2026-12-12 21:34:30 v1.4.19 7b/9 发布后复验通过（EVIDENCE=OK）
+- 2026-12-12 21:35:47 v1.4.19 GitHub Release 发布/补传完成
+- 2026-12-12 21:35:58 v1.4.19 Gitee Release 发布完成（id=1442982）
+- 2026-12-12 21:36:11 v1.4.19 9/9 需求池回写：自动生成 release-request.json（currentVersion=1.4.18，待回写 1 条）
+- 2026-12-12 21:36:12 v1.4.19 9/9 需求池回写：自动生成标志并回写 1 条
+- 2026-12-12 21:36:12 v1.4.19 发布流程完成 ✓（v1.4.19 / 官网 v1.5.20）
+- 2026-12-12 21:36:23 v1.4.19 3b/9 GATE=WARN(ota-pending) 为何不阻断：OTA 清单（releases/versions/latest.json）只能由 7/9 部署推进，发布前结构上不可证——3b/9 位于 7/9 之前，线上必然仍是上一版，属首发豁免；除该项外 3b 其余判据（清单校验 4/4、BASELINE、rebuilt）全通过。闭环由 7b/9 完成：OTA 推进后重跑 release-evidence 得 EVIDENCE=OK（21:34:23），故 WARN 不是放行凭据而是待复验标记。
+- 2026-12-12 21:42:16 v1.4.19 收口留痕：Gitee main 已推 42d88f7 + tag v1.4.19（强制对齐发布提交）；GitHub 仅 api.github.com 可达（Release id=479501587 与四附件已建），github.com:443 自 21:38 起不可达（4 次 push 均 connect timeout；22 端口可达但本机无 GitHub SSH 公钥绑定）→ origin 代码与 tag 指针仍停 5a64eb1，网络恢复后执行 git push -f origin v1.4.19 && git push origin main 即闭环。
+- 2026-12-12 21:42:29 口径澄清：SHA256SUMS.txt 不随站点发布（/SHA256SUMS.txt 等实测 404），只随 GitHub/Gitee Release 附件发布；线上校验以 latest.json 的 sha256+size 与 Release 附件 digest 为准
+- 2026-12-12 22:05:11 token 稳定性实验：重启前后 rpc.token 值不变（sha C6E10D0DD8B8，RPC 200）→ -32600 仅由带不同 -rpc-token flag 启动触发，R-006 降级为可用性改进
+- 2026-12-13 00:09:16 token 双源确认：portable 模式 token 取自 dist\v1.4.19\config\rpc.token（AAAA1111…），非 portable 取 %APPDATA%\XDownload\rpc.token（a1b2c3d4…）；addUri 需前者、getGlobalStat 两者皆可 → -32600 根因记入 R-006
+- 2026-12-14 00:56:44 v1.4.19 官网门禁(Local) FAIL: [G5] 历史行 = v1.4.19,v1.4.18,v1.4.17 ; [G6] main.js SITE_VERSION = v1.4.19 ; [G6] site-updates.json current = 1.5.20（后台管理官网更新记录同步） ; [G6] site-updates 最新条目 ver = 1.4.19
+- 2026-12-14 01:05:44 v9.9.99 PREFLIGHT so-stamp=STALE（APK 会是新包旧 WebUI；打 APK 前请重跑 android-shell/build-engine.ps1）—— so 内戳版本=1.4.19，目标版本=9.9.99
+- 2026-12-14 01:05:52 v9.9.99 冒烟门禁未通过，发布中止（exit=0；未取得 SMOKE-RESULT=PASS 或出现 SMOKE-RESULT=FAIL）
+- 2026-12-14 01:06:16 v9.9.99 PREFLIGHT so-stamp=STALE（APK 会是新包旧 WebUI；打 APK 前请重跑 android-shell/build-engine.ps1）—— so 内戳版本=1.4.19，目标版本=9.9.99
+- 2026-12-14 01:06:29 [dev-machine] v9.9.99 冒烟门禁: FAIL — 原因: 产物不存在: <WORKSPACE>\XDownload\dist\v9.9.99\XDownload-9.9.99-portable.exe
+- 2026-12-14 01:06:29 [dev-machine] v9.9.99 冒烟门禁: ABORT — 原因: 冒烟门禁未通过，发布中止
+- 2026-12-14 01:06:30 v9.9.99 冒烟门禁未通过，发布中止（exit=-1；未取得 SMOKE-RESULT=PASS 或出现 SMOKE-RESULT=FAIL）

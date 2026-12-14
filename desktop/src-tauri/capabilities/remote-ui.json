@@ -1,0 +1,16 @@
+{
+  "identifier": "remote-ui",
+  "description": "Allow the WebUI page (served by the local Go core) to use core IPC",
+  "windows": ["main"],
+  "remote": {
+    "urls": ["http://127.0.0.1:16800", "http://localhost:16800"]
+  },
+  "permissions": [
+    "core:default",
+    "core:window:allow-minimize",
+    "core:window:allow-toggle-maximize",
+    "core:window:allow-close",
+    "core:window:allow-start-dragging",
+    "core:window:allow-internal-toggle-maximize"
+  ]
+}

@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /admin.html
+Disallow: /gw-admin.html
+Disallow: /api/
+
+Sitemap: https://xdownload.cn/sitemap.xml

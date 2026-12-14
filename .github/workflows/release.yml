@@ -1,0 +1,103 @@
+# release.yml —— 人工触发的**门禁预检**，不是发布流水线。
+#
+# 边界（先读这三条）：
+#   1) 真正发布仍走**本地** `pwsh scripts/release.ps1`（9 步：冒烟 → 证据门禁 → 归档 → 官网部署
+#      → 发布后复验 EVIDENCE=OK → 双仓 Release → 池回写），单实例、禁止自动重试、禁止并发实例
+#      （AGENTS.md「发布流程禁止自动重试 / 禁止并发实例」、手册 §9.2）。
+#   2) 本 workflow **不做**：scp/上传服务器、建 GitHub/Gitee Release、推 tag、写 latest.json、
+#      改 version.txt、部署官网、回写需求池。发布动作一律不在这里发生 —— 避免出现"两套发布入口"。
+#   3) 只有 workflow_dispatch（手动）可触发；无 secrets、permissions 只读。
+name: release-preflight
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "预检版本号（裸版本号，如 1.4.19；带 v 会自动剥离）"
+        required: true
+        type: string
+      confirm:
+        description: "防误触：必须输入 PUBLISH 才继续"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+# 与 release.ps1「禁止并发实例」同源：预检同样串行，绝不 cancel-in-progress（避免同一版本并发跑门禁）
+concurrency:
+  group: release-preflight
+  cancel-in-progress: false
+
+jobs:
+  preflight:
+    runs-on: windows-latest
+    env:
+      CGO_ENABLED: "0"
+    steps:
+      - name: 确认闸门（confirm 必须等于 PUBLISH）
+        shell: pwsh
+        env:
+          CONFIRM: ${{ inputs.confirm }}
+        run: |
+          if ($env:CONFIRM -ne 'PUBLISH') {
+            Write-Host "CONFIRM=FAIL 输入不是 PUBLISH，预检中止（本步骤不触发任何发布动作）"
+            exit 1
+          }
+          Write-Host "CONFIRM=OK"
+
+      - name: 解析版本号
+        shell: pwsh
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
+        run: |
+          $v = $env:INPUT_VERSION.Trim() -replace '^v', ''
+          if ($v -notmatch '^\d+\.\d+\.\d+$') {
+            Write-Host "VERSION=FAIL 非法版本号: $v"
+            exit 1
+          }
+          "VER=$v" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          Write-Host "VERSION=$v"
+
+      - name: 检出
+        uses: actions/checkout@v4
+
+      - name: 安装 Go（版本取自 go.mod 的 go 行）
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      - name: 单元/集成测试
+        # 与 ci.yml 同口径；已知 internal/core/scheduler 偶发临时文件占用抖动，不做自动重试。
+        run: go test ./... -count=1
+
+      - name: 构建产物（仅供门禁判据，不发布）
+        # perf-gate / smoke-gate 的判据产物是 dist\v<ver>\XDownload-<ver>-portable.exe，
+        # 干净 runner 无产物则两道门禁必然 FAIL，故先按手册 §9.1 唯一构建路径本机构建。
+        # 产物不上传、不 scp、不进 Release、随 runner 销毁。
+        shell: pwsh
+        run: ./scripts/build-single-portable.ps1 -Version $env:VER
+
+      - name: 性能/DOD 门禁（说明性 · 不阻断）
+        continue-on-error: true   # 说明：见下方注释，本 runner 结构性无法 PASS
+        # 本步为什么只能是说明性（两条，都是实测出来的，不是配置问题）：
+        # ① 产物口径：perf-gate 同判 exe/apk/hap/so 四项体积（scripts/perf-gate.ps1 第 29-45 行，
+        #    缺文件即 `PERF size_*_mb=MISSING` → PERF-GATE=FAIL）。apk(`android-shell/app/build/`)
+        #    与 hap(`harmony/entry/build/`) 是 .gitignore 的本机构建产物（.gitignore 第 39/43 行），
+        #    干净 runner 上没有；且 runner 无 Android NDK / DevEco Studio，无法在此补齐；
+        #    `libxdengine.so` 已入库、exe 由上一步构建，这两项可判。
+        # ② 基线口径：即便产物齐，本机基线也是 FAIL —— 2026-12-13 实测
+        #    `startup_ms=1288 > 500 (STARTUP=FAIL)`、`rss_resident_mb=84.1 > 50 (RSS=FAIL)`，
+        #    与手册 §13「v1.4.19：RSS 84.0MB>50、startup 1651ms>500 两项 FAIL，按『超限需说明』
+        #    流程处置」一致。runner 更慢，只会更差。
+        # 因此本步仅留痕（size_exe_mb / ready / startup_ms / rss_resident_mb 可读），不阻断；
+        # 硬判据与"超限说明"仍由本地 `pwsh scripts/perf-gate.ps1 -Version <ver>` + release.ps1 处置。
+        shell: pwsh
+        run: ./scripts/perf-gate.ps1 -Version $env:VER
+
+      - name: 冒烟门禁（硬门禁）
+        # 判据串 `SMOKE-RESULT=PASS` 走 stdout（Write-Host 的界面文字不作判据，AGENTS.md「Write-Host ≠ stdout」）。
+        # SMOKE-NOSKIP-20261212：冒烟不可跳过，-SkipSmoke 传入即判失败，本文件不传。
+        shell: pwsh
+        run: ./scripts/smoke-gate.ps1 -Version $env:VER

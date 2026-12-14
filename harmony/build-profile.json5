@@ -1,0 +1,63 @@
+{
+  "app": {
+    "signingConfigs": [
+      {
+        "name": "default",
+        "type": "HarmonyOS",
+        "material": {
+          "certpath": "C:\\Users\\dev\\.ohos\\config\\default_harmony_t0oIkmi-APWT0sBzatwjs9ixu1ryttZCu_aU0AvtVS8=.cer",
+          "keyAlias": "debugKey",
+          "keyPassword": "0000001B8BC7CF90BA0659EF4711C9E1ABD888DFA2BCFC4F07C980784ED4199373D1BCC5021334DB446167",
+          "profile": "C:\\Users\\dev\\.ohos\\config\\default_harmony_t0oIkmi-APWT0sBzatwjs9ixu1ryttZCu_aU0AvtVS8=.p7b",
+          "signAlg": "SHA256withECDSA",
+          "storeFile": "C:\\Users\\dev\\.ohos\\config\\default_harmony_t0oIkmi-APWT0sBzatwjs9ixu1ryttZCu_aU0AvtVS8=.p12",
+          "storePassword": "0000001BB97CDDB2C406BEE2CE5051ACFBFC390731BF1D540CAA9E6BAD9ACA581255A7409BB3FDF72157DF"
+        }
+      },
+      {
+        "name": "release",
+        "type": "HarmonyOS",
+        "material": {
+          "storeFile": "C:/Users/dev/.ohos/config/release.p12",
+          "storePassword": "00000036197B5F3DA08B82390EE8DC9C2CC1EBDF490A8AD58B3F391C635F107724DFCF69950C0526D01F2342FA0FA5E31A267F05AC93135FA5D78C9962B5F43FD88512C63F20",
+          "keyAlias": "releaseKey",
+          "keyPassword": "00000036B8AF83AD0BD1AA79650822C41F274E6CDD3580C29E1960F929198551AD4BDFA750E946A69103EDE9063277A32D03C1242D234E5A8B44339C0AEA1648CE8ACB2AD8C0",
+          "signAlg": "SHA256withECDSA",
+          "profile": "D:/harmony-key/XDownload-releaseRelease.p7b",
+          "certpath": "D:/harmony-key/XDownload.cer"
+        }
+      }
+    ],
+    "products": [
+      {
+        "name": "default",
+        "signingConfig": "default",
+        "compatibleSdkVersion": "5.1.1(19)",
+        "targetSdkVersion": "5.1.1(19)",
+        "runtimeOS": "HarmonyOS"
+      }
+    ],
+    "buildModeSet": [
+      {
+        "name": "debug"
+      },
+      {
+        "name": "release"
+      }
+    ]
+  },
+  "modules": [
+    {
+      "name": "entry",
+      "srcPath": "./entry",
+      "targets": [
+        {
+          "name": "default",
+          "applyToProducts": [
+            "default"
+          ]
+        }
+      ]
+    }
+  ]
+}
