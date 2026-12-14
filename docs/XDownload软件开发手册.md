@@ -374,6 +374,7 @@ type Platform interface {
 ## 8. 浏览器接管扩展（extension/）
 
 - Chromium MV3 扩展：拦截下载 → Native Messaging 发给本机 exe（`xdownload.exe --add`）；
+> 2026-12-14 LEAD 裁定：本节 Firefox 扩展条款已删除（H-106 删条款），不再纳入版本规划
 - Firefox 版本复用同一 Native Host 清单脚本；
 - 嗅探：监听 media 请求（video/audio mime + 大小阈值）→ 悬浮"用 XDownload 下载"。
 

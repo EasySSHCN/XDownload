@@ -108,7 +108,7 @@
 | H-103 | §7 键盘可达 + a11y | 部分落实 | app.css 全量引用主题 token（:57 `color: var(--xd-primary)`）；`Get-ChildItem -Include *.spec.ts,playwright.config.* → 0 命中` | 无键盘可达/焦点序用例，无 UI 自动化 | 加 tab 序回归（随 H-115）；12-18 前 |
 | H-104 | §8 Chromium MV3 扩展 | 已落实 | extension/manifest.json:3 `"manifest_version": 3`、:6 `"service_worker": "background.js"` | — | — |
 | H-105 | §8 Native Messaging 投递 --add | 部分落实 | extension/background.js:8 `rpcBase: "http://127.0.0.1:16800"`、:26 `fetch(base + "/jsonrpc"` | 走 HTTP JSON-RPC，非 Native Messaging；manifest 无 nativeMessaging 权限 | 改手册为"本机 RPC"或补 native host；今日 18:00 前 |
-| H-106 | §8 Firefox 版本复用 Native Host | 未落实 | `Select-String extension/* -Pattern "firefox" → 0 命中` | 无 Firefox 扩展与 host manifest | 立项或删条款；12-16 前 |
+| H-106 | §8 Firefox 版本复用 Native Host | 未落实 | `Select-String extension/* -Pattern "firefox" → 0 命中` | 无 Firefox 扩展与 host manifest | 立项或删条款；12-16 前；**删条款（LEAD 2026-12-14 裁定：Firefox 扩展不做，从方案范围移除）** |
 | H-107 | §8 media 请求嗅探 + 悬浮下载按钮 | 未落实 | extension/background.js 全文 90 行，`Select-String -Pattern "video\|audio\|media" → 0 命中` | 无嗅探逻辑与悬浮 UI | 与 H-29 sniffer 一并立项；12-18 前 |
 | H-108 | §9.1 pnpm --filter web build + go generate | 未落实 | `Test-Path web/package.json → False`；`Select-String internal,cmd -Pattern "go:generate" → 0 命中` | 前端无构建工程；embed 由 build-single-portable.ps1:51-60 直接复制 web\dist | 改手册构建步骤；今日 14:00 前 |
 | H-109 | §9.1 go build -trimpath -ldflags -s -w | 已落实 | scripts/build-single-portable.ps1:88 `go build -trimpath -ldflags $ld -o $out ./cmd/XDownload` | 产物落 dist\v<ver>\ 而非 bin\xdownload.exe | 改手册产物路径；今日 14:00 前 |
