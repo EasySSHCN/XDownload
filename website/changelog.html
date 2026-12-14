@@ -68,6 +68,25 @@
 <section class="section">
     <div class="container">
 <div class="release">
+<h3>v1.4.20 <span class="date">2026-12-14</span></h3>
+<ul>
+<li><b>Metalink 4/3 解析与多镜像展开</b>（功能）：支持 Metalink 4/3 格式解析，按 priority 排序镜像、hash 规范化校验（来源 2d4fa51）。</li>
+<li><b>Metalink 多文件展开</b>（功能）：单个 .metalink 内多 <code>&lt;file&gt;</code> 展开为多任务；metaurl(torrent) 优先走 BT、失败回落 HTTP；本地 .metalink 文件直接展开（来源 c85389a）。</li>
+<li><b>SSRF 四层守卫</b>（安全）：七种变形 IP 归一化 + 私网/回环/链路本地拒绝；清单与 metaurl 硬拒；DialContext 拨号层再判封堵 DNS rebinding（来源 0cc162d）。</li>
+<li><b>日志 token 脱敏</b>（安全）：完整 token 替换为 tokenPrefix4+len 形式；uiURL URL 参数边界脱敏（来源 0444c31）。</li>
+<li><b>HLS pause→start 竞态修复</b>（稳定）：beginRun 同锁抢槽 + awaitPrevRun，消除暂停后立即开始的竞态（来源 b8f39bd）。</li>
+<li><b>persist 写失败降级</b>（稳定）：持久化写失败保持 dirty + 降级标记，不再静默丢数据；xtheme 写入计量、残留清理与读侧校验（来源 9d9d9dc）。</li>
+<li><b>启动期 persist-degraded 暴露</b>（稳定）：降级状态启动即暴露；Pause 状态同锁；BT 收口 beginRun；版本回归 buildinfo/dev（来源 2a7b3fa）。</li>
+<li><b>tracker 多源合并与健康度</b>（功能）：多源 tracker 合并去重（6144 上限）+ 健康度评分（3 连败移除 / 7 天半衰期）+ health.json（来源 fd097ea）。</li>
+<li><b>BT 磁力元数据落盘</b>（功能）：metadata/&lt;infohash&gt;.torrent 落盘，命中复用、损坏回落重新获取（来源 5165443）。</li>
+<li><b>--webui-dir 外挂 WebUI 调试口</b>（功能）：默认 embed 内嵌；指定非法目录直接 fatal（来源 8203d17）。</li>
+<li><b>.xtheme 皮肤包</b>（功能）：皮肤包规范与安装/卸载，13 键白名单、路径穿越拦截、版本门槛（来源 f796935）。</li>
+<li><b>aria2 接管面与工程链</b>（工程/测试）：aria2 接管面自检与吞吐门禁；mutation-check 自测脚本化；CI（ci.yml/release.yml）；go vet unsafeptr 清零；测试回环开关移出生产符号（来源 396606e、9455431、6d4a518、da3e76b、8494d59、9c6a691）。</li>
+<li><b>WebUI 设置页翻译修复</b>：applySettingsI18n 变量声明顺序（TDZ）导致部分下拉选项不随界面语言翻译（如升级页通道 stable/beta），已修复 —— 稳定（commit a761eb6）。</li>
+</ul>
+<p class="muted">已知限制：exe 右键属性暂无 VERSIONINFO 版本号（登记下一版补齐）；docs/verify/site 内部口径类改动不进本页。</p>
+</div>
+<div class="release">
 <h3>v1.4.19 <span class="date">2026-12-12</span></h3>
 <ul>
 <li><b>鸿蒙卡片「已完成」完成态</b>（R-20261212-005）：活动任务清零时不再直接翻「空闲」，改为同拍查 <code>aria2.tellStopped</code>（最近 5 条，取最近一条 <code>status=complete</code>）得到 <code>lastDone</code>（<code>lastDoneName</code> / <code>lastDoneSize</code> / <code>lastDoneAt</code>，三字段随 <code>xdownload_card</code> 落盘，首帧秒显不回退）→ 卡面显示「已完成 / 任务名 / 100% / 速度 —」；查不到 complete 才是真实空闲（idle）。</li>
