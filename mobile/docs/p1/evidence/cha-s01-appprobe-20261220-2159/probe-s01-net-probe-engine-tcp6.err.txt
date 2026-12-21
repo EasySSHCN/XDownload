@@ -1,0 +1,1 @@
+path=/proc/self/net/tcp6 error=FileNotFoundException: /proc/self/net/tcp6: open failed: EACCES (Permission denied)

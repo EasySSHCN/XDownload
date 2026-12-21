@@ -1,0 +1,1 @@
+cat: /proc/25593/net/tcp: Permission denied

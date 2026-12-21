@@ -34,7 +34,10 @@ import (
 const (
 	MinSplitSize   int64 = 4 << 20 // 4 MB, design §7
 	MinFileToSplit int64 = 8 << 20
-	MaxConns             = 32
+	MaxConns             = 32 // 默认并发上限（缺省/0 = 32）
+	// MaxConfigurableConns E-04：可配置并发上限（WithConnCeiling 夹取上界；
+	// 与冻结契约 connections 1..64 一致）。
+	MaxConfigurableConns = 64
 	InitialSegs          = 4
 	SplitTick            = 5 * time.Second
 	MaxTries             = 20
@@ -206,6 +209,19 @@ func SplitSegment(segsPtr *[]Segment, slowIdx int) bool {
 	segs[slowIdx] = Segment{ID: s.ID, Start: s.Start, End: half - 1, Done: s.Done, Conn: s.Conn, Speed: s.Speed}
 	*segsPtr = append(segs, tail)
 	return true
+}
+
+// connCeiling normalises a requested connection ceiling (E-04): 0/negative
+// means the default MaxConns (32); values above MaxConfigurableConns are
+// clamped to 64.
+func connCeiling(requested int) int {
+	if requested <= 0 {
+		return MaxConns
+	}
+	if requested > MaxConfigurableConns {
+		return MaxConfigurableConns
+	}
+	return requested
 }
 
 // AdaptiveMaxConns caps concurrency by estimated bandwidth (2Mbps each).
@@ -476,10 +492,7 @@ func Download(
 	// AdaptiveMaxConns 此前只有测试调用）。新模型：worker 池由爬山器驱动，
 	// 从初始段数向硬上限动态扩容；段池按 ×8 工作窃取切片（planning.go），
 	// 快连接干完立刻抢下一片，慢的只拖自己手上一片。
-	cfgCeiling := cfg.maxConns
-	if cfgCeiling <= 0 || cfgCeiling > MaxConns {
-		cfgCeiling = MaxConns
-	}
+	cfgCeiling := connCeiling(cfg.maxConns)
 	// 🚨 SMOKEFIX-20261204（真机冒烟抓到）：初始 worker 数绝不能取 len(segs)——
 	// ×8 切片后 len(segs)=并发×8（如 128 片），取段数会让任务起步就顶格
 	// cfgCeiling(32) 连接，慢启动直接失效，正中 GeZi"瞬时开满被风控"的教训。
@@ -496,12 +509,14 @@ func Download(
 	// 的实现；SpeedSample 此前声明后从未赋值）。
 	if probe.SpeedSample > 0 {
 		live = AdaptiveMaxConns(probe.SpeedSample)
-		if live > cfgCeiling {
-			live = cfgCeiling
-		}
 		if live < 1 {
 			live = 1
 		}
+	}
+	// E-04：初始在飞连接数必须按硬上限裁剪（旧实现只在有 SpeedSample 时裁剪，
+	// WithConnCeiling(1..3) 且 len(segs)≥4 时 live=4 会越界访问 conns 槽位）。
+	if live > cfgCeiling {
+		live = cfgCeiling
 	}
 	targetConns := live // 🚨 SMOKEFIX-20261204：扩容目标初始=起步数，只由爬山器抬升——
 	// 旧值 cfgCeiling 会让 monitor 绕过爬升器（idle≥2 就孵化）直通 32 连接。

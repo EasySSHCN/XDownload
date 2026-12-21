@@ -576,6 +576,27 @@ class MainActivity : AppCompatActivity() {
             /** F8：写触觉开关，返回落盘后的当前值（与 setBootAutostart 同范式：同步返回）。 */
             @JavascriptInterface
             fun setHaptic(enabled: Boolean): Boolean = setHapticPref(enabled)
+
+            /**
+             * W-19（1.4.21 热修）：旧壳导出桥。WebUI/注入方传 optionsJson（白名单构造的
+             * `xdownload-legacy-export@1` 顶层对象 + files 数组），壳侧校验（敏感键整批排除，
+             * E_SENSITIVE/E_SCHEMA fail-fast，均发生在写盘之前）后写
+             * `Download/XDownload-export/<ts>/`（API 26–28 回退私有 filesDir/downloads/export-<ts>/）：
+             * tasks.json + manifest.json（`xdownload-legacy-export-manifest@1`，网关 host 仅入 manifest）
+             * + 可选 files/<out>（复制，不移动；大小+SHA 双对齐才入 manifest）。
+             * 进度/结果回调：window.nxdOnExportProgress(payload) / window.nxdOnExportResult(payload)。
+             * 取消：XdShell.cancelLegacyExport()（未完成目录不出现正式 tasks.json）。
+             */
+            @JavascriptInterface
+            fun exportLegacy(optionsJson: String) {
+                startLegacyExport(optionsJson)
+            }
+
+            /** W-19：取消进行中的导出（写线程在下一次写入前检查取消标志，清理临时件）。 */
+            @JavascriptInterface
+            fun cancelLegacyExport() {
+                legacyExportCancelled.set(true)
+            }
         }, "XdShell")
 
         webView.webViewClient = object : WebViewClient() {
@@ -692,6 +713,154 @@ class MainActivity : AppCompatActivity() {
             cb?.invoke(null)
         }
     }
+
+    // ------------------------------------------------------------------
+    // W-19（1.4.21 热修）：旧壳导出实现（单线程串行；敏感键排除在写盘之前；临时件先写后转正）。
+    // ------------------------------------------------------------------
+
+    private fun exportProgress(payload: String) {
+        Log.i(TAG, "legacy export progress: ${payload.take(120)}")
+        deliverExportJs("window.nxdOnExportProgress", "window.nxdOnExportProgress && window.nxdOnExportProgress($payload);")
+    }
+
+    private fun exportResult(payload: String) {
+        Log.i(TAG, "legacy export result: ${payload.take(160)}")
+        deliverExportJs("window.nxdOnExportResult", "window.nxdOnExportResult && window.nxdOnExportResult($payload);")
+    }
+
+    /**
+     * W-19 r4（CH-A r3 复验实证：空任务导出 UI 复位但无产物、失败原因不可见）：回调投递兜底。
+     * 先探测 JS 端回调是否已定义再注入——`window.nxdOnExportXxx && …` 短路会静默丢失回调
+     * （壳认为已通知、JS 无感知）；未定义时主线程 1s 间隔重试至多 5 次，全失败 Log.e 留痕。
+     * 配合 JS 端 10s 看门狗（app.js r4），回调链任一环丢失均可观测。
+     */
+    private val exportUiHandler = Handler(Looper.getMainLooper())
+
+    private fun deliverExportJs(probe: String, js: String, attempt: Int = 0) {
+        runJs("!!($probe)") { defined ->
+            if (defined == "true") {
+                runJs(js)
+            } else if (attempt < 5 && !destroyed) {
+                Log.w(TAG, "export JS callback $probe not defined yet (attempt $attempt), retry in 1s")
+                exportUiHandler.postDelayed({ deliverExportJs(probe, js, attempt + 1) }, 1000)
+            } else {
+                Log.e(TAG, "export JS callback $probe absent after ${attempt + 1} attempts; callback dropped")
+            }
+        }
+    }
+
+    /**
+     * optionsJson 契约：`{schema:"xdownload-legacy-export@1",exportedAt,appVersion,platform,mode,
+     * settings?,tasks:[...]}` + 顶层可选 `gatewayHost`（仅 host，壳侧只透传不加工）；
+     * `files`：`[{out, source}]`——out 为导出内相对名（files/<out>），source 为应用私有目录
+     * 绝对路径（filesDir/xdownload/downloads/…）。shell 复制后实算 size+sha256 写入 manifest.files。
+     */
+    private fun startLegacyExport(optionsJson: String) {
+        // files 数组（可选）：[{out, source}]——桥线程解析后暂存，写线程消费
+        val files = try {
+            val root = LegacyExport.parseJson(optionsJson) as? Map<*, *>
+            ((root?.get("files") as? List<*>) ?: emptyList<Any?>()).mapNotNull { e ->
+                val m = e as? Map<*, *> ?: return@mapNotNull null
+                mapOf<String, Any?>("out" to m["out"], "source" to m["source"])
+            }
+        } catch (_: Exception) {
+            emptyList<Map<String, Any?>>()
+        }
+        legacyExportFiles.set(files)
+        legacyExportCancelled.set(false)
+        thread(name = "legacy-export") {
+            val ts = SimpleDateFormat("yyyyMMdd-HHmmss", Locale.US).format(Date())
+            try {
+                when (val built = LegacyExport.buildExport(optionsJson, emptyList())) {
+                    is LegacyExport.BuildResult.Fail -> {
+                        Log.w(TAG, "legacy export rejected: ${built.code} ${built.detail}")
+                        exportResult("""{"ok":false,"code":"${built.code}","detail":${jsStr(built.detail)}}""")
+                        return@thread
+                    }
+                    is LegacyExport.BuildResult.Ok -> {
+                        // files/ 复制（大小+SHA 双对齐；不符则该条不写入 manifest.files 并记 warnings）
+                        val manifestFiles = ArrayList<Map<String, Any?>>()
+                        val fileWarns = ArrayList<String>()
+                        var copied = 0
+                        for ((idx, f) in files.withIndex()) {
+                            if (legacyExportCancelled.get()) break
+                            val out = LegacyExport.sanitizeRelSegment(f["out"]?.toString() ?: "") ?: continue
+                            val src = f["source"]?.toString() ?: continue
+                            val sf = File(src)
+                            if (!sf.isFile) { fileWarns.add("files[$idx] source-missing"); continue }
+                            // 目标可用空间预检（≥ 文件大小 + 32 MiB）
+                            try {
+                                val stat = StatFs(Environment.getExternalStorageDirectory().absolutePath)
+                                if (stat.availableBytes < sf.length() + 32L * 1024 * 1024) {
+                                    fileWarns.add("files[$idx] space-low"); continue
+                                }
+                            } catch (_: Exception) { /* 预检失败不阻塞，写入失败会逐条报 */ }
+                            exportProgress("""{"phase":"copy","index":$idx,"done":$copied,"total":${files.size}}""")
+                            val w = DownloadStore.openExportWrite(this, ts, "files/$out")
+                                ?: run { fileWarns.add("files[$idx] write-failed"); continue }
+                            val ok = try {
+                                val data = sf.readBytes()
+                                w.second.use { it.write(data) }
+                                val sha = LegacyExport.sha256HexOf(data)
+                                manifestFiles.add(mapOf(
+                                    "path" to "files/$out",
+                                    "size" to data.size.toLong(),
+                                    "sha256" to sha,
+                                    "taskIndex" to -1L,
+                                ))
+                                copied++
+                                true
+                            } catch (e: Exception) {
+                                Log.w(TAG, "export copy failed[$idx]: $e")
+                                fileWarns.add("files[$idx] copy-failed")
+                                false
+                            }
+                            if (!ok) runCatching { w.second.close() }
+                        }
+                        if (legacyExportCancelled.get()) {
+                            exportResult("""{"ok":false,"code":"cancelled","detail":""}""")
+                            return@thread
+                        }
+                        // manifest.json 回填 files 与文件级 warnings
+                        val manifestText = when (val m = LegacyExport.buildManifest(
+                            optionsJson, manifestFiles, fileWarns,
+                        )) {
+                            is LegacyExport.BuildResult.Fail -> {
+                                exportResult("""{"ok":false,"code":"${m.code}","detail":${jsStr(m.detail)}}""")
+                                return@thread
+                            }
+                            is LegacyExport.BuildResult.Ok -> m.manifestJson
+                        }
+                        val write1 = DownloadStore.openExportWrite(this, ts, "tasks.json", "application/json")
+                            ?: throw IllegalStateException("open tasks.json failed")
+                        write1.second.use { it.write(built.tasksJson.toByteArray(Charsets.UTF_8)) }
+                        val write2 = DownloadStore.openExportWrite(this, ts, "manifest.json", "application/json")
+                            ?: throw IllegalStateException("open manifest.json failed")
+                        write2.second.use { it.write(manifestText.toByteArray(Charsets.UTF_8)) }
+                        val shown = write1.third.substringBeforeLast('/')
+                        exportResult("""{"ok":true,"dir":${jsStr(shown)},"taskCount":${countTasks(built.tasksJson)},"fileCount":$copied,"warnings":${LegacyExport.toJson(built.warnings + fileWarns)}}""")
+                        Log.i(TAG, "legacy export done: $shown tasks+manifest files=$copied")
+                    }
+                }
+            } catch (e: Exception) {
+                Log.e(TAG, "legacy export failed: $e")
+                exportResult("""{"ok":false,"code":"E_INTERNAL","detail":${jsStr(e.message ?: "export failed")}}""")
+            }
+        }
+    }
+
+    private fun jsStr(s: String): String = LegacyExport.toJson(s)
+
+    /** 已写盘 tasks.json 的任务计数（粗解析；仅供结果回执显示）。 */
+    private fun countTasks(tasksJson: String): Int = try {
+        (LegacyExport.parseJson(tasksJson) as? Map<*, *>)?.get("tasks")?.let { it as? List<*> }?.size ?: 0
+    } catch (_: Exception) { 0 }
+
+    /** 取消标志（桥线程置位，写线程轮询）。 */
+    private val legacyExportCancelled = java.util.concurrent.atomic.AtomicBoolean(false)
+
+    /** 导出文件清单（由 optionsJson 附带的 files 数组，桥线程解析后暂存，写线程消费）。 */
+    private val legacyExportFiles = AtomicReference<List<Map<String, Any?>>>(emptyList())
 
     private fun isEngineUrl(u: Uri): Boolean =
         (u.scheme == "http" || u.scheme == "https") &&

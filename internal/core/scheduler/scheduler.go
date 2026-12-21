@@ -16,6 +16,7 @@ import (
 	"sort"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"github.com/xdownload/xdownload/internal/config"
@@ -29,6 +30,7 @@ import (
 	"github.com/xdownload/xdownload/internal/core/segmenter"
 	"github.com/xdownload/xdownload/internal/fsutil"
 	"github.com/xdownload/xdownload/internal/webhook"
+	"golang.org/x/time/rate"
 )
 
 // TaskState enumerates task lifecycle states.
@@ -41,10 +43,22 @@ const (
 	StatePaused  TaskState = "paused"
 	StateError   TaskState = "error"
 	StateDone    TaskState = "done"
+	// StateWaiting E-04：已 Start 但运行槽已满，在 FIFO 等待队列中（不启动
+	// 任何 goroutine）。重启恢复时落回 paused（队列仅在内存），facade 将其
+	// 映射到既有契约状态 waiting。
+	StateWaiting TaskState = "waiting"
 )
 
 // Kind 任务类型标记（R-20261205-007）："" = 普通 HTTP/BT；KindHLS = HLS/M3U8。
 const KindHLS = "hls"
+
+// E-04 连接上限常量：默认 32（与 segmenter.MaxConns / settings 默认一致），
+// 可配置上限 64（与冻结契约 settings.connectionsPerTask/task connections 的
+// 1..64 范围一致）。
+const (
+	defaultTaskConnections = 32
+	maxTaskConnections     = segmenter.MaxConfigurableConns
+)
 
 // Task is the scheduler-facing task record exposed to RPC/WebUI.
 type Task struct {
@@ -80,6 +94,14 @@ type Task struct {
 	// 运行期写入时机同 Header（UpdateTask 暂停落地后替换）。落盘到任务 JSON
 	// （persist.TaskRow.Proxy），旧存档无此字段 → 反序列化为空串 = 全局语义。
 	Proxy string `json:"proxy,omitempty"`
+	// HeadersRef/ProxyRef 任务级密钥引用（H-03 手机端重构）：非空时表示
+	// Header/Proxy 的值来自宿主 resolve_secret 回调，属于运行时敏感值，
+	// **不会进入 tasks.json 的 headers/proxy 字段**；恢复时由上层（facade）
+	// 通过 hostOps 按 ref 重新解析并调用 ApplyRuntimeSecrets 注入。ref 本身
+	// 不是密钥，随 TaskRow 的 headers_ref/proxy_ref 落盘以便新进程重解析。
+	// 桌面直接传 header/proxy 的任务这两个字段为空，落盘行为与引入前一致。
+	HeadersRef string `json:"-"`
+	ProxyRef   string `json:"-"`
 	// MetaLinkHashes H-04：Metalink 清单声明的期望校验值（key = sha-256/
 	// sha-1/md5，value = 小写 hex）。**仅记录，不强制校验**：既有
 	// integrity.Fingerprint 是「本地实算指纹」而非期望值，语义不同故不复用；
@@ -134,6 +156,33 @@ type Task struct {
 	finished time.Time
 	// R-20261207-012：原 hlsBytes 字节旁路通道废止——HLS Total/Done 已改为
 	// 字节口径（见 Kind 注释），真实字节数直接由 Total/Done 承载。
+
+	// E-04：per-task 连接上限（0 = 跟随 scheduler 默认值；范围 1..64）。
+	// 仅作用于 HTTP 分片链路（BT/HLS 引擎无连接数参数，接受但不影响）。
+	Connections int `json:"-"`
+	// ChecksumAlgo/ChecksumExpected W-13：期望成品校验值（空 = 不校验）。
+	// 由上层 TaskOpts 在创建/恢复时写入，运行期只读。
+	ChecksumAlgo     string `json:"-"`
+	ChecksumExpected string `json:"-"`
+	// v2 checksum observability (internal keys persisted incrementally):
+	// status pending|verifying|verified|mismatch|skipped, actual computed
+	// digest, and reason (required when skipped).
+	ChecksumStatus string `json:"-"`
+	ChecksumActual string `json:"-"`
+	ChecksumReason string `json:"-"`
+	// LimitBps v2 task-level download limit in bytes/second (0 = global only).
+	LimitBps int64 `json:"-"`
+	// MetadataState for bt/magnet (fetching|ready|failed); empty for others.
+	MetadataState string `json:"-"`
+	// limitTask is the hot-updatable per-task bucket (never nil after add).
+	limitTask *rate.Limiter
+	// E-04：跨会话时间戳（epoch 秒，0 = 未发生），受 s.mu 保护并经 TaskTimes
+	// 暴露给 facade。startedAt = 首次进入 StateRunning；completedAt = 首次进入
+	// 终态（done/error），resume 清空、再次终态写新值；暂停时两值保持原样。
+	startedAt   int64
+	completedAt int64
+	// E-04：是否在 maxConcurrent FIFO 等待队列中（受 s.mu 保护）。
+	queued bool
 }
 
 // Created 返回任务创建时间（RPC/WS 已用时长展示用）。
@@ -163,8 +212,47 @@ func (t *Task) finishAt() {
 	}
 }
 
-// resume 清除冻结点（重新开始计时）。
-func (t *Task) resume() { t.finished = time.Time{} }
+// resume 清除冻结点（重新开始计时），并清除上一次终态的 completedAt
+// （E-04：重试离开终态后再入终态写新值；startedAt 保持首次进入 running 的值）。
+func (t *Task) resume() {
+	t.finished = time.Time{}
+	t.completedAt = 0
+}
+
+// markStarted 首次进入 StateRunning 时记录 startedAt（epoch 秒，幂等）。
+func (t *Task) markStarted() {
+	if t.startedAt == 0 {
+		t.startedAt = time.Now().Unix()
+	}
+}
+
+// markCompleted 首次进入终态（done/error）时记录 completedAt（epoch 秒，幂等；
+// 新一次运行由 resume 清零后重新记录）。
+func (t *Task) markCompleted() {
+	if t.completedAt == 0 {
+		t.completedAt = time.Now().Unix()
+	}
+}
+
+// TaskTimes 返回任务跨会话时间戳（E-04；epoch 秒，nil = 未发生）。
+// 受 s.mu 保护；任务不存在返回 nil, nil。
+func (s *Scheduler) TaskTimes(id string) (startedAt, completedAt *int64) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	t := s.tasks[id]
+	if t == nil {
+		return nil, nil
+	}
+	return unixPtr(t.startedAt), unixPtr(t.completedAt)
+}
+
+func unixPtr(v int64) *int64 {
+	if v <= 0 {
+		return nil
+	}
+	cp := v
+	return &cp
+}
 
 // BTSession 返回 BT/磁力会话句柄（RPC 任务详情面板用），无会话返回 nil。
 func (t *Task) BTSession() *bt.Torrent { return t.bt }
@@ -213,16 +301,28 @@ type Scheduler struct {
 	client  *http.Client
 	dataDir string
 	maxConc int
+	// E-04 并发闸门状态（受 s.mu 保护）：queue = StateWaiting 的 FIFO 任务 ID；
+	// running = 已占运行槽的 goroutine 数（含 Pause 后正在收尾的 goroutine）。
+	queue   []string
+	running int
+	// E-04：默认连接上限（0 = 出厂默认 32；SetDefaultConnections 夹取 1..64）。
+	defaultConns int
+	// W-13 v2：defaultConns 的无锁原子镜像（facade 摘要面取配置上限时不再
+	// 取 s.mu，消除 e.mu→s.mu 锁序边；见 SetDefaultConnections/TaskConnectionsCap）。
+	defaultConnsSnap atomic.Int64
 	// DirOverride 非空时作为未指定 dir 的任务的默认保存目录（设置页可改，重启生效）
 	DirOverride string
 	BT          *bt.Manager // 可选：BT/磁力子系统（桌面模式注入）
 	btCfg       config.BTCfg
 	// SEEDCTL-20261205：btCfg 现含做种开关/限速且设置页可热更，读写加锁
 	btCfgMu sync.Mutex
-	// LIMIT-20261129-009：三级限速下行两级（KB/s，0=不限速），设置页可热更
-	limitMu      sync.Mutex
-	globalDownKB int64
-	taskDownKB   int64
+	// LIMIT v2: exact bytes/second global + per-task buckets (0=unlimited).
+	// globalLimiter is allocated once and hot-updated in place so running
+	// tasks see globalLimitBps changes without restart.
+	limitMu       sync.Mutex
+	globalDownBps int64
+	taskDownBps   int64
+	globalLimiter *rate.Limiter
 	// P5 INTEGRITY（R-20261129-012 ①）：设置页校验开关（默认整文件开/分块关）
 	verifyMu     sync.Mutex
 	verifySHA    bool
@@ -370,19 +470,212 @@ func (s *Scheduler) notifyTerminal(t *Task, state string, errMsg string) {
 	}
 }
 
-// ApplyLimits 热更新全局下行/任务级下行限速（KB/s，0=不限速）。
-// 已在跑的任务下一个 tick 起按新值生效（每任务限速器每秒重建）。
+// ApplyLimits 热更新全局下行/任务级默认下行限速（KB/s，0=不限速）。
+// Retained for legacy desktop callers; v2 uses ApplyLimitsBps (exact bytes/s).
 func (s *Scheduler) ApplyLimits(globalDownKB, taskKB int64) {
+	s.ApplyLimitsBps(kbToBytesSched(globalDownKB), kbToBytesSched(taskKB))
+}
+
+func kbToBytesSched(kb int64) int64 {
+	if kb <= 0 {
+		return 0
+	}
+	return kb * 1024
+}
+
+// ApplyLimitsBps hot-updates global and default per-task download limits in
+// exact bytes/second. +0 means unlimited. The global bucket is shared by all
+// tasks and updated in place.
+func (s *Scheduler) ApplyLimitsBps(globalBps, taskBps int64) {
+	if globalBps < 0 {
+		globalBps = 0
+	}
+	if taskBps < 0 {
+		taskBps = 0
+	}
 	s.limitMu.Lock()
-	s.globalDownKB, s.taskDownKB = globalDownKB, taskKB
+	s.globalDownBps, s.taskDownBps = globalBps, taskBps
+	if s.globalLimiter == nil {
+		s.globalLimiter = limit.NewDynamicLimiter(globalBps)
+	} else {
+		limit.SetLimiterBps(s.globalLimiter, globalBps)
+	}
 	s.limitMu.Unlock()
 }
 
-// downLimiter 返回当前配置下的组合下行限速器。
-func (s *Scheduler) downLimiter() *limit.Down {
+// ApplyGlobalLimitBps hot-updates only the global download limit (v2).
+func (s *Scheduler) ApplyGlobalLimitBps(globalBps int64) {
+	if globalBps < 0 {
+		globalBps = 0
+	}
+	s.limitMu.Lock()
+	s.globalDownBps = globalBps
+	if s.globalLimiter == nil {
+		s.globalLimiter = limit.NewDynamicLimiter(globalBps)
+	} else {
+		limit.SetLimiterBps(s.globalLimiter, globalBps)
+	}
+	s.limitMu.Unlock()
+}
+
+// GlobalLimitBps returns the current global download limit (bytes/second).
+func (s *Scheduler) GlobalLimitBps() int64 {
 	s.limitMu.Lock()
 	defer s.limitMu.Unlock()
-	return limit.NewDown(s.globalDownKB, s.taskDownKB)
+	return s.globalDownBps
+}
+
+// SetTaskLimitBps hot-updates one task's download limit (0 = global only).
+// The per-task bucket is updated in place so an active reader observes it.
+func (s *Scheduler) SetTaskLimitBps(id string, bps int64) error {
+	if bps < 0 {
+		bps = 0
+	}
+	s.mu.Lock()
+	t := s.tasks[id]
+	if t != nil {
+		t.LimitBps = bps
+		if t.limitTask == nil {
+			t.limitTask = limit.NewDynamicLimiter(bps)
+		} else {
+			limit.SetLimiterBps(t.limitTask, bps)
+		}
+	}
+	s.mu.Unlock()
+	if t == nil {
+		return fmt.Errorf("task not found")
+	}
+	s.persist(t)
+	s.store.Flush()
+	return nil
+}
+
+// TaskLimitBps returns the task-level limit and current effective limit
+// (min of positive task/global values; 0 = no limit).
+func (s *Scheduler) TaskLimitBps(id string) (limitBps, effectiveBps int64, ok bool) {
+	s.limitMu.Lock()
+	global := s.globalDownBps
+	s.limitMu.Unlock()
+	s.mu.Lock()
+	t := s.tasks[id]
+	if t != nil {
+		limitBps = t.LimitBps
+	}
+	s.mu.Unlock()
+	if t == nil {
+		return 0, 0, false
+	}
+	return limitBps, EffectiveLimitBps(limitBps, global), true
+}
+
+// EffectiveLimitBps computes min(task,global) over positive sides; 0 = none.
+func EffectiveLimitBps(taskBps, globalBps int64) int64 {
+	switch {
+	case taskBps > 0 && globalBps > 0:
+		if taskBps < globalBps {
+			return taskBps
+		}
+		return globalBps
+	case taskBps > 0:
+		return taskBps
+	case globalBps > 0:
+		return globalBps
+	default:
+		return 0
+	}
+}
+
+// SetMaxConcurrent E-04：热更新最大并发任务数（运行槽上限）。新值高于当前
+// 运行数时立即从 FIFO 等待队列补位；降低上限不抢占正在运行的任务（它们继续
+// 跑完），后续只在 running < 新上限时补位。<=0 与构造参数同口径按 5 处理。
+func (s *Scheduler) SetMaxConcurrent(n int) {
+	s.mu.Lock()
+	s.maxConc = n
+	s.scheduleQueuedLocked()
+	s.mu.Unlock()
+}
+
+// effMaxConcLocked 返回生效的最大并发任务数（<=0 取 5）；调用方持有 s.mu。
+func (s *Scheduler) effMaxConcLocked() int {
+	if s.maxConc <= 0 {
+		return 5
+	}
+	return s.maxConc
+}
+
+// SetDefaultConnections E-04：设置新任务/未显式指定连接数的任务所使用的
+// 默认连接上限。0 → 32（出厂默认）；其余夹取 1..64。
+func (s *Scheduler) SetDefaultConnections(n int) {
+	v := normalizeTaskConnections(n)
+	s.mu.Lock()
+	s.defaultConns = v
+	s.mu.Unlock()
+	// W-13 v2：为无锁快照读（TaskConnectionsCap）同步原子镜像，避免 facade
+	// 在持有自身 e.mu 时取默认值造成 e.mu→s.mu 锁序边（死锁实证 2026-12-20）。
+	s.defaultConnsSnap.Store(int64(v))
+}
+
+// normalizeTaskConnections 统一连接上限校验：0 → 默认 32，越界夹取 1..64。
+func normalizeTaskConnections(n int) int {
+	if n == 0 {
+		return defaultTaskConnections
+	}
+	if n < 1 {
+		return 1
+	}
+	if n > maxTaskConnections {
+		return maxTaskConnections
+	}
+	return n
+}
+
+// defaultConnections 返回当前默认连接上限（并发安全）。
+func (s *Scheduler) defaultConnections() int {
+	s.mu.Lock()
+	d := s.defaultConns
+	s.mu.Unlock()
+	return normalizeTaskConnections(d)
+}
+
+// effectiveConnections 解析任务的有效连接数：任务级覆盖优先，0 跟随默认，
+// 最终夹取 1..64。
+func (s *Scheduler) effectiveConnections(t *Task) int {
+	conns := 0
+	if t != nil {
+		conns = t.Connections
+	}
+	if conns <= 0 {
+		conns = s.defaultConnections()
+	}
+	return normalizeTaskConnections(conns)
+}
+
+// downLimiterFor returns the combined global+task limiter for t. The global
+// bucket is the scheduler-wide shared limiter; t.limitTask is hot-updatable.
+func (s *Scheduler) downLimiterFor(t *Task) *limit.Down {
+	s.limitMu.Lock()
+	global := s.globalLimiter
+	if global == nil {
+		global = limit.NewDynamicLimiter(s.globalDownBps)
+		s.globalLimiter = global
+	}
+	s.limitMu.Unlock()
+	var task *rate.Limiter
+	if t != nil {
+		s.mu.Lock()
+		task = t.limitTask
+		if task == nil {
+			task = limit.NewDynamicLimiter(t.LimitBps)
+			t.limitTask = task
+		}
+		s.mu.Unlock()
+	}
+	return limit.NewDownWithLimiters(global, task)
+}
+
+// downLimiter is the legacy helper used when no task is given.
+func (s *Scheduler) downLimiter() *limit.Down {
+	return s.downLimiterFor(nil)
 }
 
 // New creates a scheduler bound to a data dir.
@@ -406,16 +699,19 @@ func NewWithCfg(dataDir string, maxConcurrent int, btCfg *config.BTCfg, cacheDir
 		btCfg = &defaultCfg
 	}
 	s := &Scheduler{
-		tasks:     map[string]*Task{},
-		store:     store,
-		client:    segmenter.NewHTTPClient(true),
-		dataDir:   dataDir,
-		maxConc:   maxConcurrent,
-		btCfg:     *btCfg,
-		verifySHA: true, // P5 ①：设置页校验开关默认开
-		ctx:       ctx,
-		cancel:    cancel,
+		tasks:        map[string]*Task{},
+		store:        store,
+		client:       segmenter.NewHTTPClient(true),
+		dataDir:      dataDir,
+		maxConc:      maxConcurrent,
+		defaultConns: defaultTaskConnections,
+		btCfg:         *btCfg,
+		verifySHA:     true, // P5 ①：设置页校验开关默认开
+		ctx:           ctx,
+		cancel:        cancel,
+		globalLimiter: limit.NewDynamicLimiter(0),
 	}
+	s.defaultConnsSnap.Store(int64(defaultTaskConnections))
 	// GD-006（R-20261205-006）beta-1 修复：NewWithCfg 构造 client 时 SetNetConfig
 	// 尚未注入会固化 verify_tls=true/go 指纹——若进程级网络配置已就位则重建。
 	if n := segmenter.NetConfig(); n != nil {
@@ -450,28 +746,47 @@ func (s *Scheduler) restore() {
 			state = StateDone
 		case string(StateError):
 			state = StateError
+		case string(StateWaiting):
+			// E-04：等待队列仅驻留内存，重启后一律落回 paused（不自动起）。
+			state = StatePaused
 		}
 		t := &Task{
 			ID: row.ID, URIs: uris, Dir: row.Dir, Out: row.Out,
 			Total: row.Total, Done: row.Done, ETag: row.ETag, LastMod: row.LastMod,
 			State: state, created: time.Unix(row.CreatedAt, 0),
 			pool: multiuri.NewPool(uris),
+			// E-04：跨会话时间戳/连接上限（旧档缺键 → nil / 0 = 跟随默认）。
+			startedAt:   int64Value(row.StartedAt),
+			completedAt: int64Value(row.CompletedAt),
+			Connections: normalizeRestoredConnections(row.Connections),
 			// BTERR-20261202：恢复落盘的失败原因，重启后 UI 可见
 			ErrMsg: row.ErrorMessage,
 			// R-20261205-007：恢复任务类型（Start 按此路由 HLS 引擎）
 			Kind: row.Type,
-			// R-20261207-009：恢复任务级自定义头（旧存档无 headers 字段 →
-			// row.Headers 为 nil，续传请求头与历史版本零差异）
-			Header: row.Headers,
-			// R-20261205-017：恢复任务级代理（旧存档无 proxy 字段 → 空串 =
-			// 走全局 net.proxy，与历史版本零差异）
-			Proxy: row.Proxy,
+			// H-03：ref 派生的头/代理不落盘，恢复时由上层按 ref 重解析注入。
+			// 直接传值（桌面）仍按原样恢复：row.HeadersRef/ProxyRef 为空。
+			HeadersRef: row.HeadersRef,
+			ProxyRef:   row.ProxyRef,
+			Header:     restoreRowHeaders(row),
+			Proxy:      restoreRowProxy(row),
+			// W-13：期望校验值随任务落盘，重启后续传/重试仍执行同一校验。
+			ChecksumAlgo:     row.ChecksumAlgo,
+			ChecksumExpected: row.ChecksumExpected,
+			ChecksumStatus:   row.ChecksumStatus,
+			ChecksumActual:   row.ChecksumActual,
+			ChecksumReason:   row.ChecksumReason,
+			LimitBps:         normalizeLimitBps(row.LimitBps),
+			MetadataState:    row.MetadataState,
 			// BTFRAGSEL-20261211：恢复文件选择集合（旧存档无 selected_files →
 			// nil = 全选，与历史版本零差异）。恢复期无并发，直接落字段。
 			// REVIEW-P2-20261211：走 SelectedFilesOf 的三态读回——显式空集合
 			// （存档里是 `[]`）恢复成非 nil 空切片，不会被当成"全选"。
 			SelectedFiles: rowSelectedFiles(row),
 		}
+		if t.ChecksumAlgo != "" && t.ChecksumExpected != "" && t.ChecksumStatus == "" {
+			t.ChecksumStatus = "pending"
+		}
+		t.limitTask = limit.NewDynamicLimiter(t.LimitBps)
 		if row.FinishedAt > 0 {
 			t.finished = time.Unix(row.FinishedAt, 0)
 		} else if state == StateDone || state == StateError || state == StatePaused {
@@ -488,6 +803,26 @@ func (s *Scheduler) restore() {
 	}
 }
 
+// int64Value 解引用可空持久化时间戳（nil → 0）。
+func int64Value(p *int64) int64 {
+	if p == nil {
+		return 0
+	}
+	return *p
+}
+
+// normalizeRestoredConnections 恢复行里的连接上限：非法/缺省值归 0（跟随
+// 默认），合法值夹取 1..64。
+func normalizeRestoredConnections(n int) int {
+	if n <= 0 {
+		return 0
+	}
+	if n > maxTaskConnections {
+		return maxTaskConnections
+	}
+	return n
+}
+
 func newGID() string {
 	b := make([]byte, 8)
 	rand.Read(b)
@@ -500,12 +835,35 @@ func newGID() string {
 // HLS 引擎（hls.Options.Header）三个注入点；nil/空 = 零行为。
 type TaskOpts struct {
 	Header map[string]string
+	// HeadersRef/ProxyRef 非空表示 Header/Proxy 由 ref 解析而来（H-03）：
+	// 这两个字段只用于标记“敏感值不落盘 + 恢复时按 ref 重解析”，本身随
+	// TaskRow 落盘（ref 非密钥）。桌面直接传 header/proxy 时保持为空。
+	HeadersRef string
+	ProxyRef   string
 
 	// MetaLinkContentType H-04：调用方（rpc 层的 m3u8 识别探测）已获得的
 	// Content-Type 原文；空串 = 未知（默认路径，不做任何额外探测）。
 	// 仅用于识别「没有 .meta4/.metalink 后缀、但以 metalink MIME 返回」的清单；
 	// 非 metalink 内容类型不影响任何既有分支（含 HLS 判定）。
 	MetaLinkContentType string
+
+	// Connections E-04：任务级连接上限（1..64；0 = 跟随 scheduler 默认值
+	// SetDefaultConnections / 出厂默认 32）。仅作用于 HTTP 分片链路；
+	// BT/HLS 引擎无连接数参数（接受但语义为不影响）。
+	Connections int
+
+	// ChecksumAlgo / ChecksumExpected W-13：期望的成品校验值（md5/sha1/
+	// sha256/sha512 + 小写 hex）。空 = 不做期望校验（与历史行为一致）；
+	// 非空时调度层在任务进入 done 前对成品文件实算并比对，不一致置 error。
+	ChecksumAlgo     string
+	ChecksumExpected string
+
+	// v2 additions: exact bytes/second task download limit (0 = global only),
+	// optional BT file selection applied before any auto-start, and a switch
+	// that keeps the facade in control of Start for magnet tasks.
+	LimitBps     int64
+	SelectedFiles []int
+	NoAutoStart  bool
 }
 
 // AddURI queues a new download.
@@ -555,8 +913,21 @@ func (s *Scheduler) addURIPlain(uris []string, dir, out string, opts TaskOpts, m
 	t := &Task{
 		ID: newGID(), URIs: uris, State: StateProbing, Dir: dir, Out: out,
 		created: time.Now(), pool: multiuri.NewPool(uris),
-		MetaLinkHashes: mlHashes,    // H-04：清单期望校验值（仅记录，不强制校验）
-		Header:         opts.Header, // R-20261207-009：任务级自定义头（BT 分支不消费）
+		MetaLinkHashes:   mlHashes,                                       // H-04：清单期望校验值（仅记录，不强制校验）
+		Header:           opts.Header,                                    // R-20261207-009：任务级自定义头（BT 分支不消费）
+		HeadersRef:       opts.HeadersRef,                                // H-03：ref 派生头不落盘
+		ProxyRef:         opts.ProxyRef,                                  // H-03：ref 派生代理不落盘
+		Connections:      normalizeRestoredConnections(opts.Connections), // E-04：0 = 跟随默认
+		ChecksumAlgo:     opts.ChecksumAlgo,                              // W-13
+		ChecksumExpected: opts.ChecksumExpected,                          // W-13
+		LimitBps:         normalizeLimitBps(opts.LimitBps),
+		limitTask:        limit.NewDynamicLimiter(normalizeLimitBps(opts.LimitBps)),
+	}
+	if opts.ChecksumAlgo != "" && opts.ChecksumExpected != "" {
+		t.ChecksumStatus = "pending"
+	}
+	if opts.SelectedFiles != nil {
+		t.SetSelectedFiles(opts.SelectedFiles)
 	}
 	s.mu.Lock()
 	s.tasks[t.ID] = t
@@ -577,23 +948,11 @@ func (s *Scheduler) addURIPlain(uris []string, dir, out string, opts TaskOpts, m
 		}()
 	}
 
-	// BT/磁力分支：magnet: 前缀走 BT 子系统
-	if s.BT != nil && strings.HasPrefix(uris[0], "magnet:") {
-		// RV-20261213 F4：与 Start 同口径抢槽（beginRun 在 s.mu 下读改写），
-		// 于是"新建即自动起"的这条路径也占住运行槽——后续并发 Start 拿到
-		// ErrAlreadyStarting，不会在同 infohash 上再起第二个 runBTTask 会话。
-		if ctx, runDone, prev, ok := s.beginRun(t); ok {
-			s.wg.Add(1)
-			go func() {
-				defer s.wg.Done()
-				defer s.endRun(t, runDone)
-				defer close(runDone) // R-20261205-017：运行退出信号
-				if !awaitPrevRun(ctx, prev) {
-					return
-				}
-				s.runBTTask(ctx, t, uris[0])
-			}()
-		}
+	// BT/磁力分支：magnet: 前缀走 BT 子系统。E-04：新建即自动起同样经过
+	// maxConcurrent 闸门（Start 在 s.mu 下抢槽/入队，并由同一 launchRunLocked
+	// 占住运行槽——并发 Start 拿到 ErrAlreadyStarting，不会双起 runBTTask）。
+	if s.BT != nil && strings.HasPrefix(uris[0], "magnet:") && !opts.NoAutoStart {
+		_ = s.Start(t.ID)
 	}
 	s.persist(t)
 	return t, nil
@@ -626,7 +985,20 @@ func (s *Scheduler) AddHLSOpts(uris []string, dir, out string, opts TaskOpts) (*
 	t := &Task{
 		ID: newGID(), URIs: uris, State: StateProbing, Dir: dir, Out: out,
 		created: time.Now(), pool: multiuri.NewPool(uris), Kind: KindHLS,
-		Header: opts.Header, // R-20261207-009
+		Header:           opts.Header,                                    // R-20261207-009
+		HeadersRef:       opts.HeadersRef,                                // H-03
+		ProxyRef:         opts.ProxyRef,                                  // H-03
+		Connections:      normalizeRestoredConnections(opts.Connections), // E-04：0 = 跟随默认
+		ChecksumAlgo:     opts.ChecksumAlgo,                              // W-13
+		ChecksumExpected: opts.ChecksumExpected,                          // W-13
+		LimitBps:         normalizeLimitBps(opts.LimitBps),
+		limitTask:        limit.NewDynamicLimiter(normalizeLimitBps(opts.LimitBps)),
+	}
+	if opts.ChecksumAlgo != "" && opts.ChecksumExpected != "" {
+		t.ChecksumStatus = "pending"
+	}
+	if opts.SelectedFiles != nil {
+		t.SetSelectedFiles(opts.SelectedFiles)
 	}
 	s.mu.Lock()
 	s.tasks[t.ID] = t
@@ -636,12 +1008,21 @@ func (s *Scheduler) AddHLSOpts(uris []string, dir, out string, opts TaskOpts) (*
 	return t, nil
 }
 
+func normalizeLimitBps(v int64) int64 {
+	if v < 0 {
+		return 0
+	}
+	return v
+}
+
 // runBTTask 执行 BT/磁力下载生命周期。
 func (s *Scheduler) runBTTask(ctx context.Context, t *Task, magnet string) {
 	// RV-20261213 F4：ctx 与运行槽由调用方（beginRun）统一发放——本函数不再
 	// 自建 ctx、不再自写 t.cancel，避免"两处都是槽主"的双槽语义（旧实现让
 	// Pause 与并发 Start 各自看到不同的 cancel 值）。
 	t.State = StateRunning
+	t.markStarted() // E-04：首次进入 running 记录 startedAt
+	t.MetadataState = "fetching"
 	// BTPHASE-20261202：元数据发现阶段给 UI 细分提示，替代"正在下载 0%"假象
 	t.StatusText = btPhaseText(-1, -1)
 	s.persist(t)
@@ -652,13 +1033,16 @@ func (s *Scheduler) runBTTask(ctx context.Context, t *Task, magnet string) {
 	t.StatusText = "" // 成败均清空发现阶段提示
 	if err != nil {
 		t.State, t.ErrMsg = StateError, err.Error()
+		t.MetadataState = "failed"
 		t.finishAt()
+		t.markCompleted() // E-04：终态记录 completedAt
 		s.persist(t)
 		s.store.Flush()                                  // R-20261129-010：错误终态立即落盘
 		s.notifyTerminal(t, webhook.StateFail, t.ErrMsg) // R-20261207-004
 		return
 	}
 	t.bt = btT
+	t.MetadataState = "ready"
 	t.Out = btT.Name
 	// BTFRAGSEL-20261211：元数据就绪（AddMagnetIn 返回 ⟺ GotInfo 已触发、文件表
 	// 已构建）→ 立刻应用用户勾选，再进入下载循环。这是唯一的应用点：新任务
@@ -699,8 +1083,38 @@ func (s *Scheduler) runBTTask(ctx context.Context, t *Task, magnet string) {
 			t.Speed = read - prevRead
 			prevRead = read
 			if done >= total && total > 0 {
+				// v2 checksum: single-file BT verifies the finished file;
+				// multi-file targets are explicitly skipped with a reason.
+				if t.ChecksumAlgo != "" && t.ChecksumExpected != "" {
+					files := btT.Files()
+					if len(files) > 1 {
+						if serr := MarkTaskChecksumSkipped(t, false, len(files),
+							"multi-file BT target has no single output artifact"); serr != nil {
+							t.State, t.Speed, t.ErrMsg = StateError, 0, serr.Error()
+							t.finishAt()
+							t.markCompleted()
+							s.persist(t)
+							s.store.Flush()
+							s.notifyTerminal(t, webhook.StateFail, t.ErrMsg)
+							return
+						}
+					} else if len(files) == 1 {
+						if path, ok := btSafeJoin(t.Dir, files[0].Path); ok {
+							if cerr := VerifyTaskChecksum(t, path); cerr != nil {
+								t.State, t.Speed, t.ErrMsg = StateError, 0, cerr.Error()
+								t.finishAt()
+								t.markCompleted()
+								s.persist(t)
+								s.store.Flush()
+								s.notifyTerminal(t, webhook.StateFail, t.ErrMsg)
+								return
+							}
+						}
+					}
+				}
 				t.State, t.Done, t.Speed = StateDone, t.Total, 0
 				t.finishAt()
+				t.markCompleted() // E-04：终态记录 completedAt
 				s.persist(t)
 				s.store.Flush()                               // R-20261129-010：终态立即落盘
 				s.notifyTerminal(t, webhook.StateSuccess, "") // R-20261207-004：BT 下载完成
@@ -815,14 +1229,112 @@ func (s *Scheduler) persist(t *Task) {
 		Fingerprint:  t.Fingerprint, // P5 ③：本地指纹随任务落盘
 		ErrorMessage: t.ErrMsg,      // BTERR-20261202：失败原因落盘
 		Type:         t.Kind,        // R-20261205-007：任务类型（hls / ""）
-		Headers:      t.Header,      // R-20261207-009：任务级自定义头落盘（续传恢复）
-		Proxy:        t.Proxy,       // R-20261205-017：任务级代理落盘（重启后仍生效）
+		HeadersRef:   t.HeadersRef,  // H-03：ref 可落盘（非密钥），解析值不落盘
+		ProxyRef:     t.ProxyRef,
+		// E-04：跨会话时间戳（nil = 未发生，显式落 null 键）与任务级连接上限。
+		StartedAt:   unixPtr(t.startedAt),
+		CompletedAt: unixPtr(t.completedAt),
+		Connections: normalizeRestoredConnections(t.Connections),
+		// W-13：期望校验值（非密钥）随任务落盘，旧档缺键 = 不校验。
+		ChecksumAlgo:     t.ChecksumAlgo,
+		ChecksumExpected: t.ChecksumExpected,
+		ChecksumStatus:   t.ChecksumStatus,
+		ChecksumActual:   t.ChecksumActual,
+		ChecksumReason:   t.ChecksumReason,
+		LimitBps:         t.LimitBps,
+		MetadataState:    t.MetadataState,
+	}
+	// H-03：ref 派生的 Header/Proxy 是解析后的敏感明文，不会进入 tasks.json；
+	// 头/代理直接传值（桌面，ref 为空）时落盘口径与引入前逐字节一致。
+	if t.HeadersRef == "" {
+		row.Headers = t.Header
+	}
+	if t.ProxyRef == "" {
+		row.Proxy = t.Proxy
 	}
 	// BTFRAGSEL-20261211：文件选择集合落盘（nil = 全选，不写键；暂停/重启后
 	// 仍按用户勾选继续）。REVIEW-P2-20261211：走 SetSelectedFiles 的指针三态
 	// ——非 nil 的空集合（用户取消全部）也必须落键，否则重启后退化成"全选"。
 	row.SetSelectedFiles(t.SelectedFilesSnapshot())
 	s.store.Upsert(row)
+}
+
+// restoreRowHeaders / restoreRowProxy 实现 H-03 的恢复口径：ref 派生的
+// 敏感值不落盘，因此 ref 非空时恢复为空、等待上层通过 hostOps 重解析；
+// 直接传值（ref 为空）的任务按旧档原样恢复。
+func restoreRowHeaders(row *persist.TaskRow) map[string]string {
+	if row.HeadersRef != "" {
+		return nil
+	}
+	return row.Headers
+}
+
+func restoreRowProxy(row *persist.TaskRow) string {
+	if row.ProxyRef != "" {
+		return ""
+	}
+	return row.Proxy
+}
+
+// ApplyRuntimeSecrets 把上层按 ref 重新解析出的 header/proxy 注入任务
+// （H-03）。值只驻留内存：persist() 因 HeadersRef/ProxyRef 非空而跳过这两个
+// 字段，不会把明文写回 tasks.json。用于恢复路径（新进程）与 resume 重试，
+// 调用时任务处于暂停/未运行态，无运行 goroutine 并发读。
+func (s *Scheduler) ApplyRuntimeSecrets(id string, header map[string]string, setHeader bool, proxy string, setProxy bool) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	t := s.tasks[id]
+	if t == nil {
+		return fmt.Errorf("task not found")
+	}
+	if setHeader {
+		t.Header = header
+	}
+	if setProxy {
+		t.Proxy = proxy
+	}
+	return nil
+}
+
+// ScrubPersistedSecrets 清除任务行里遗留的敏感明文（H-03 迁移）：ref 派生
+// 的任务只清内存头/代理（持久化行本就无明文）；无 ref 的旧版任务清除后
+// 重新落盘，使旧 tasks.json 中的明文被覆盖。桌面直接传值的任务由调用方
+// （enginefacade）只对移动端数据目录调用，scheduler 自身不主动触发。
+func (s *Scheduler) ScrubPersistedSecrets(id string) error {
+	s.mu.Lock()
+	t := s.tasks[id]
+	if t == nil {
+		s.mu.Unlock()
+		return fmt.Errorf("task not found")
+	}
+	var cleared bool
+	if t.HeadersRef == "" && t.Header != nil {
+		t.Header = nil
+		cleared = true
+	}
+	if t.ProxyRef == "" && t.Proxy != "" {
+		t.Proxy = ""
+		cleared = true
+	}
+	s.mu.Unlock()
+	if cleared {
+		s.persist(t)
+		s.store.Flush()
+	}
+	return nil
+}
+
+// PurgePersistedBackups drops the tasks.json backup rotation chain (H-03
+// legacy migration): backups taken before scrubbing may still carry the old
+// plaintext header/proxy values.
+func (s *Scheduler) PurgePersistedBackups() {
+	s.store.PurgeBackups()
+}
+
+// SanitizePersistedBackups strips header/proxy plaintext from the backup
+// rotation chain while keeping the remaining task rows (H-03).
+func (s *Scheduler) SanitizePersistedBackups() {
+	s.store.ScrubBackupSecretFields()
 }
 
 // rowSelectedFiles 把落盘行里的文件选择集合还原成 Task 的三态
@@ -848,80 +1360,47 @@ func finishedUnix(fin time.Time) int64 {
 // 并发双发也因此不可观测。现在返回可读错误，调用点按需容忍（见 rpc/mcp/edit）。
 var ErrAlreadyStarting = errors.New("任务已在启动/运行中（运行槽被占用）")
 
-// Start launches a paused/probing task in background.
+// Start launches a paused/probing task in background. E-04：运行槽已达
+// maxConcurrent 上限时任务进入 StateWaiting 并排入 FIFO 等待队列（不启动
+// goroutine）；endRun / Pause / Remove / SetMaxConcurrent 释放或新增槽位时
+// 由 scheduleQueuedLocked 按 FIFO 补位。
 func (s *Scheduler) Start(id string) error {
 	s.mu.Lock()
 	t := s.tasks[id]
+	if t == nil {
+		s.mu.Unlock()
+		return fmt.Errorf("task %s not found", id)
+	}
 	// RV-20261213：已完成任务不自动重下——与引入前行为一致（旧实现靠"槽未释放"
 	// 顺带实现这个 no-op，现在槽由 endRun 释放，故显式判定）。要重下请
 	// Remove+Add，或先 Pause（Pause 置回 paused 后 Start 即重跑）。
-	// 注意这与 F2 修的不是同一件事：F2 修的是"并发第二发静默 nil"，那种情形
-	// 任务确实在跑（槽被占），现在返回 ErrAlreadyStarting。
-	done := t != nil && t.State == StateDone
+	if t.State == StateDone {
+		s.mu.Unlock()
+		return nil
+	}
+	// RV-20261213 F2/F4：running/probing 任务的运行槽已被占用，第二发返回
+	// ErrAlreadyStarting；已在 FIFO 队列中的等待任务二次 Start 幂等。
+	if t.cancel != nil {
+		s.mu.Unlock()
+		return ErrAlreadyStarting
+	}
+	if t.queued {
+		s.mu.Unlock()
+		return nil
+	}
+	if s.running >= s.effMaxConcLocked() {
+		t.State = StateWaiting
+		t.queued = true
+		s.queue = append(s.queue, id)
+		s.mu.Unlock()
+		s.persist(t)
+		return nil
+	}
+	ok := s.launchRunLocked(t)
 	s.mu.Unlock()
-	if t == nil {
-		return fmt.Errorf("task %s not found", id)
-	}
-	if done {
-		return nil
-	}
-	// RV-20261213 F2/F4：三条生命周期（HTTP / HLS / BT）统一由 beginRun 在
-	// s.mu 下抢槽——旧的锁外 `t.cancel != nil` 首判 + BT 分支自建槽是并发
-	// Start 起两个引擎的入口（BT 同 infohash 双会话即由此产生）。
-	// RESUME-BT-20261128：BT/磁力任务恢复必须走 BT 分支。
-	// 旧逻辑一律走 runTask（HTTP Probe），magnet: URI Probe 必失败 → 任务被误标
-	// StateError 直接落到"已完成/已停止"，用户点"继续"任务就消失。
-	if s.BT != nil && len(t.URIs) > 0 && strings.HasPrefix(t.URIs[0], "magnet:") {
-		ctx, runDone, prev, ok := s.beginRun(t)
-		if !ok {
-			return ErrAlreadyStarting
-		}
-		// BTFRAGSEL-20261211：文件选择（t.SelectedFiles）不在这里应用——
-		// runBTTask 在元数据就绪处统一应用（新任务/恢复同一条路径）。
-		s.wg.Add(1)
-		go func() {
-			defer s.wg.Done()
-			defer s.endRun(t, runDone) // RV-20261213：退出即释放槽（cancel=nil 才是"没在跑"）
-			defer close(runDone)       // R-20261205-017
-			if !awaitPrevRun(ctx, prev) {
-				return // 关停/再次暂停：本次运行不再启动（状态已由 Pause 落定）
-			}
-			s.runBTTask(ctx, t, t.URIs[0])
-		}()
-		return nil
-	}
-	// R-20261205-007：HLS 任务恢复走 HLS 引擎（分片完成集由临时分片文件重建）。
-	if t.Kind == KindHLS {
-		ctx, runDone, prev, ok := s.beginRun(t)
-		if !ok {
-			return ErrAlreadyStarting // 并发 Start 的第二发：运行槽已被占
-		}
-		s.wg.Add(1)
-		go func() {
-			defer s.wg.Done()
-			defer s.endRun(t, runDone)
-			defer close(runDone) // R-20261205-017：运行退出信号（UpdateTask 暂停等待用）
-			if !awaitPrevRun(ctx, prev) {
-				return // 关停/再次暂停：本次运行不再启动（状态已由 Pause 落定）
-			}
-			s.runHLSTask(ctx, t)
-		}()
-		return nil
-	}
-	ctx, runDone, prev, ok := s.beginRun(t)
 	if !ok {
 		return ErrAlreadyStarting
 	}
-	s.wg.Add(1)
-	go func() {
-		defer s.wg.Done()
-		defer s.endRun(t, runDone)
-		defer close(runDone) // R-20261205-017
-		if !awaitPrevRun(ctx, prev) {
-			return
-		}
-		s.runTask(ctx, t)
-	}()
 	return nil
 }
 
@@ -940,17 +1419,19 @@ func (s *Scheduler) endRun(t *Task, runDone chan struct{}) {
 	if t.runDone == runDone {
 		t.cancel = nil
 	}
+	// E-04：每次 launchRunLocked 占一个运行槽，其 goroutine 退出时恰好归还
+	// 一次（即使 t 已被 Remove 或已有新运行接管，running 计数仍按占用归还）。
+	if s.running > 0 {
+		s.running--
+	}
+	s.scheduleQueuedLocked()
 	s.mu.Unlock()
 }
 
-// beginRun 抢占任务的"运行槽"（cancel + runDone）并返回本次运行的 ctx、
-// 本次退出信号，以及"上一次运行"的退出信号 prev 供调用方做前置等待。
-// 运行槽的读改写统一在 s.mu 下完成，与 Pause 的释放点同锁——并发 Start
-// 只有第一发能拿到槽，第二发返回 ok=false（旧实现无锁，"already running"
-// 判定会被并发改写穿透）。
-func (s *Scheduler) beginRun(t *Task) (ctx context.Context, runDone, prev chan struct{}, ok bool) {
-	s.mu.Lock()
-	defer s.mu.Unlock()
+// beginRunLocked 抢占任务的"运行槽"（cancel + runDone + 全局 running 计数）
+// 并返回本次运行的 ctx、退出信号与上一次运行的退出信号 prev。调用方持有
+// s.mu；并发 Start 只有第一发能拿到槽，第二发返回 ok=false。
+func (s *Scheduler) beginRunLocked(t *Task) (ctx context.Context, runDone, prev chan struct{}, ok bool) {
 	if t.cancel != nil {
 		return nil, nil, nil, false
 	}
@@ -961,7 +1442,79 @@ func (s *Scheduler) beginRun(t *Task) (ctx context.Context, runDone, prev chan s
 	t.resume()
 	runDone = make(chan struct{})
 	t.runDone = runDone
+	s.running++
 	return ctx, runDone, prev, true
+}
+
+// launchRunLocked 为任务占用运行槽并启动对应生命周期的 goroutine
+// （BT 磁力 / HLS / HTTP）。调用方持有 s.mu；返回 false 表示任务已在运行。
+func (s *Scheduler) launchRunLocked(t *Task) bool {
+	ctx, runDone, prev, ok := s.beginRunLocked(t)
+	if !ok {
+		return false
+	}
+	s.wg.Add(1)
+	go func() {
+		defer s.wg.Done()
+		defer s.endRun(t, runDone) // RV-20261213：退出即释放槽并补位
+		defer close(runDone)       // R-20261205-017：运行退出信号
+		if !awaitPrevRun(ctx, prev) {
+			return // 关停/再次暂停：本次运行不再启动（状态已由 Pause 落定）
+		}
+		switch {
+		// RESUME-BT-20261128：BT/磁力任务恢复必须走 BT 分支。
+		case s.BT != nil && len(t.URIs) > 0 && strings.HasPrefix(t.URIs[0], "magnet:"):
+			s.runBTTask(ctx, t, t.URIs[0])
+		// R-20261205-007：HLS 任务恢复走 HLS 引擎（分片完成集由临时分片文件重建）。
+		case t.Kind == KindHLS:
+			s.runHLSTask(ctx, t)
+		default:
+			s.runTask(ctx, t)
+		}
+	}()
+	return true
+}
+
+// scheduleQueuedLocked 按 FIFO 补位：只要 running < 生效上限，就从队首取
+// 仍在 StateWaiting 且未删除的任务启动（跳过 Pause/Remove 留下的陈旧条目）。
+// 调用方持有 s.mu。关停中（s.ctx 已取消）不补位，队列状态留给 Shutdown 落盘。
+func (s *Scheduler) scheduleQueuedLocked() {
+	if s.ctx.Err() != nil {
+		return
+	}
+	for s.running < s.effMaxConcLocked() && len(s.queue) > 0 {
+		id := s.queue[0]
+		s.queue = s.queue[1:]
+		t := s.tasks[id]
+		if t == nil || !t.queued || t.State != StateWaiting {
+			if t != nil && t.queued {
+				t.queued = false
+			}
+			continue
+		}
+		t.queued = false
+		if !s.launchRunLocked(t) {
+			// 理论不可达（waiting 任务无运行槽）；保守放回队首等待下次机会。
+			t.queued = true
+			t.State = StateWaiting
+			s.queue = append([]string{id}, s.queue...)
+			return
+		}
+	}
+}
+
+// dequeueLocked 从 FIFO 队列移除指定任务 ID（Pause/Remove 用）。调用方持有 s.mu。
+func (s *Scheduler) dequeueLocked(id string) {
+	if len(s.queue) == 0 {
+		return
+	}
+	out := s.queue[:0]
+	for _, qid := range s.queue {
+		if qid != id {
+			out = append(out, qid)
+		}
+	}
+	s.queue = out
 }
 
 // awaitPrevRun 等上一次运行的 goroutine 真正退出后才放行本次运行。
@@ -1008,6 +1561,18 @@ func (s *Scheduler) Pause(id string) error {
 		s.mu.Unlock()
 		return fmt.Errorf("task not found")
 	}
+	// E-04：等待队列中的任务不占运行槽，直接移出队列并置 paused（无 goroutine
+	// 需要等待）；队列变化不影响运行中任务，无需补位。
+	if t.queued {
+		t.queued = false
+		s.dequeueLocked(id)
+		t.State = StatePaused
+		t.finishAt()
+		s.mu.Unlock()
+		s.persist(t)
+		s.store.Flush() // R-20261129-010：暂停立即落盘
+		return nil
+	}
 	cancel := t.cancel
 	t.cancel = nil
 	t.State = StatePaused
@@ -1025,6 +1590,17 @@ func (s *Scheduler) Pause(id string) error {
 func (s *Scheduler) Remove(id string) error {
 	s.mu.Lock()
 	t := s.tasks[id]
+	var cancel context.CancelFunc
+	if t != nil {
+		// E-04：等待队列中的任务移出队列（不占槽）；运行中的任务清槽并取消，
+		// 其 goroutine 退出时由 endRun 归还运行槽并补位下一个等待任务。
+		if t.queued {
+			t.queued = false
+			s.dequeueLocked(id)
+		}
+		cancel = t.cancel
+		t.cancel = nil
+	}
 	delete(s.tasks, id)
 	for i, oid := range s.order {
 		if oid == id {
@@ -1033,8 +1609,8 @@ func (s *Scheduler) Remove(id string) error {
 		}
 	}
 	s.mu.Unlock()
-	if t != nil && t.cancel != nil {
-		t.cancel()
+	if cancel != nil {
+		cancel()
 	}
 	// BTDEL-20261128：BT/磁力任务删除记录时连同数据一起删（含重启后无会话句柄的历史残留）
 	if t != nil && s.BT != nil && len(t.URIs) > 0 && strings.HasPrefix(t.URIs[0], "magnet:") {
@@ -1119,6 +1695,7 @@ func (s *Scheduler) runTask(ctx context.Context, t *Task) {
 		}
 		t.State, t.ErrMsg = StateError, msg
 		t.finishAt()
+		t.markCompleted() // E-04：终态记录 completedAt（从未进入 running 则 startedAt 保持 nil）
 		s.persist(t)
 		s.store.Flush()                                  // R-20261129-010：错误终态立即落盘
 		s.notifyTerminal(t, webhook.StateFail, t.ErrMsg) // R-20261207-004
@@ -1126,6 +1703,9 @@ func (s *Scheduler) runTask(ctx context.Context, t *Task) {
 	}
 	t.Total = probe.TotalSize
 	dst := filepath.Join(t.Dir, t.Out)
+
+	// E-04：有效连接数 = 任务级覆盖优先，0 跟随 scheduler 默认（夹取 1..64）。
+	conns := s.effectiveConnections(t)
 
 	segs := t.Segments
 	if len(segs) == 0 || !segmenter.ValidateResume(probe, segmenter.Bitmap{Segments: segs}, t.ETag, t.LastMod) {
@@ -1136,13 +1716,15 @@ func (s *Scheduler) runTask(ctx context.Context, t *Task) {
 			// 旧 4 大段模型把并发钉死在段数，慢连接攥着大段造成尾部塌缩；
 			// 切成"并发×8"量级的小片后快连接抢片、慢连接只拖自己一片。
 			// 纯函数规划，续传时位图逐字节一致才能对上。
-			segs = segmenter.NewSegmentsWorkStealing(probe.TotalSize, segmenter.InitialSegs)
+			// E-04：规划并发取任务有效连接数（1..64），与引擎天花板同源。
+			segs = segmenter.NewSegmentsWorkStealing(probe.TotalSize, conns)
 		}
 	}
 	// ④ legacy bitmaps (no version / no SourceURL) resume as
 	// single-source-compatible: dispatcher re-binds sources naturally.
 	t.ETag, t.LastMod = probe.ETag, probe.LastModified
 	t.State = StateRunning
+	t.markStarted() // E-04：首次进入 running 记录 startedAt
 	t.Segments = segs
 	s.persist(t)
 
@@ -1172,9 +1754,10 @@ func (s *Scheduler) runTask(ctx context.Context, t *Task) {
 	s.verifyMu.Unlock()
 	var tracker *integrity.Tracker
 	opts := []segmenter.DownloadOption{
-		segmenter.WithLimiter(s.downLimiter()), // LIMIT-20261129-009: 三级限速注入
+		segmenter.WithLimiter(s.downLimiterFor(t)), // v2: shared global + hot per-task bytes/s
 		segmenter.WithPool(t.pool),             // R-20261129-011: 多源 dispatcher 注入
 		segmenter.WithHeaders(t.Header),        // R-20261207-009: 任务级自定义头（nil = 零行为）
+		segmenter.WithConnCeiling(conns),       // E-04：任务级有效连接上限（1..64）
 	}
 	// CONNS-20261202：连接快照集散点（每任务新实例，RPC 详情面板读取）
 	connHub := &segmenter.ConnHub{}
@@ -1200,10 +1783,18 @@ func (s *Scheduler) runTask(ctx context.Context, t *Task) {
 	if err != nil {
 		t.State, t.ErrMsg = StateError, err.Error()
 		t.finishAt()
+		t.markCompleted() // E-04：终态记录 completedAt
+	} else if cerr := VerifyTaskChecksum(t, dst); cerr != nil {
+		// W-13：期望校验不一致 → 失败终态（不进入 done，不触发异步指纹校验）。
+		err = cerr
+		t.State, t.Speed, t.ErrMsg = StateError, 0, cerr.Error()
+		t.finishAt()
+		t.markCompleted()
 	} else {
 		t.State, t.Speed = StateDone, 0
 		t.Done = t.Total
 		t.finishAt()
+		t.markCompleted() // E-04：终态记录 completedAt
 	}
 	s.persist(t)
 	s.store.Flush() // R-20261129-010：终态立即落盘
@@ -1430,7 +2021,7 @@ func (s *Scheduler) GlobalStat() (active, waiting, stopped int, speed int64) {
 		case StateRunning, StateProbing:
 			active++
 			speed += t.Speed
-		case StatePaused:
+		case StatePaused, StateWaiting:
 			waiting++
 		default:
 			stopped++

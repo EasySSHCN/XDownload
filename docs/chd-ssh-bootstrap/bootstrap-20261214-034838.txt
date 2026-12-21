@@ -1,7 +1,0 @@
-﻿[03:48:38] PRE mstsc_count=0 host=192.168.200.26 user=xmmaster window_minutes=10 dry_run=True
-[03:48:39] PRE rdp3389_reachable=True
-[03:48:39] PRE cmdkey_has_target=True
-[03:48:39] REMOTE_BLOCK_BEGIN
-[03:48:39] REMOTE_BLOCK_END
-[03:48:39] DRYRUN 结束：未开窗口、未改 CH-D 任何配置
-[03:48:39] POST mstsc_count=0

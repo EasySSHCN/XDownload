@@ -1,0 +1,1 @@
+cat: /proc/self/net/tcp6: Permission denied

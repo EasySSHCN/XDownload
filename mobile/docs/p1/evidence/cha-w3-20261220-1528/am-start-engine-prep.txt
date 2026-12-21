@@ -1,0 +1,7 @@
+Starting: Intent { cmp=cn.xdownload.mobile.dev/cn.xdownload.mobile.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: cn.xdownload.mobile.dev/cn.xdownload.mobile.MainActivity
+TotalTime: 760
+WaitTime: 763
+Complete

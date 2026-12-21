@@ -1,0 +1,59 @@
+﻿SUBJECT: libhello.so (go -buildmode=c-shared, GOOS=linux GOARCH=arm64, CC=OHOS clang 15.0.4)
+COMMAND: llvm-readelf -h libhello.so
+
+ELF Header:
+  Magic:   7f 45 4c 46 02 01 01 00 00 00 00 00 00 00 00 00
+  Class:                             ELF64
+  Data:                              2's complement, little endian
+  Version:                           1 (current)
+  OS/ABI:                            UNIX - System V
+  ABI Version:                       0
+  Type:                              DYN (Shared object file)
+  Machine:                           AArch64
+  Version:                           0x1
+  Entry point address:               0x0
+  Start of program headers:          64 (bytes into file)
+  Start of section headers:          3375416 (bytes into file)
+  Flags:                             0x0
+  Size of this header:               64 (bytes)
+  Size of program headers:           56 (bytes)
+  Number of program headers:         12
+  Size of section headers:           64 (bytes)
+  Number of section headers:         47
+  Section header string table index: 45
+
+COMMAND: llvm-readelf -d libhello.so
+
+Dynamic section at offset 0x195540 contains 24 entries:
+  Tag                Type           Name/Value
+  0x0000000000000001 (NEEDED)       Shared library: [libc.so]
+  0x000000000000001e (FLAGS)        SYMBOLIC BIND_NOW 
+  0x000000006ffffffb (FLAGS_1)      NOW NODELETE 
+  0x0000000000000007 (RELA)         0x16c0
+  0x0000000000000008 (RELASZ)       172848 (bytes)
+  0x0000000000000009 (RELAENT)      24 (bytes)
+  0x000000006ffffff9 (RELACOUNT)    7196
+  0x0000000000000017 (JMPREL)       0x2b9f0
+  0x0000000000000002 (PLTRELSZ)     1080 (bytes)
+  0x0000000000000003 (PLTGOT)       0x197718
+  0x0000000000000014 (PLTREL)       RELA
+  0x0000000000000006 (SYMTAB)       0x360
+  0x000000000000000b (SYMENT)       24 (bytes)
+  0x0000000000000005 (STRTAB)       0x10ec
+  0x000000000000000a (STRSZ)        1492 (bytes)
+  0x000000006ffffef5 (GNU_HASH)     0xc60
+  0x0000000000000004 (HASH)         0xde4
+  0x0000000000000019 (INIT_ARRAY)   0x16f0c0
+  0x000000000000001b (INIT_ARRAYSZ) 16 (bytes)
+  0x000000000000001a (FINI_ARRAY)   0x16f0d0
+  0x000000000000001c (FINI_ARRAYSZ) 16 (bytes)
+  0x000000000000000c (INIT)         0x16dd9c
+  0x000000000000000d (FINI)         0x16ddb0
+  0x0000000000000000 (NULL)         0x0
+
+COMMAND: llvm-nm -D libhello.so | grep Xd
+
+000000000016d13c T XdAdd
+000000000016d0f4 T XdHello
+000000000016d0c0 T _cgoexp_5c3b1fb20208_XdAdd
+000000000016d040 T _cgoexp_5c3b1fb20208_XdHello

@@ -1,0 +1,8 @@
+{
+  "v": 2,
+  "method": "task.update",
+  "params": {
+    "id": "task-1",
+    "patch": {}
+  }
+}

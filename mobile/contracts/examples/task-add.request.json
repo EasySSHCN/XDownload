@@ -1,0 +1,20 @@
+{
+  "v": 1,
+  "id": "req-0001",
+  "method": "task.add",
+  "params": {
+    "urls": [
+      {
+        "url": "https://example.com/ubuntu-24.04.iso",
+        "kind": "http"
+      }
+    ],
+    "options": {
+      "targetRef": "mediastore:downloads",
+      "relDir": "XDownload",
+      "conflict": "rename",
+      "startPaused": false,
+      "connections": 8
+    }
+  }
+}

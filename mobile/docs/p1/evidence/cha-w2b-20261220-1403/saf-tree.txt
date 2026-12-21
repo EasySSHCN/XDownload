@@ -1,0 +1,5 @@
+result=ok
+uri=content://com.android.externalstorage.documents/tree/primary%3ADownload%2FXDownload
+requested_flags=3
+persisted_flags=3
+time=1797746625088

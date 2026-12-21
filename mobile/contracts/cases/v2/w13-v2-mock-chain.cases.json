@@ -1,0 +1,242 @@
+{
+  "name": "w13-v2-mock-chain",
+  "description": "W-13 schema v2 正向链（内置 MOCK，contractVersion=2 CallEnvelope 硬切）：engine.info v2 caps → settings.patch globalLimitBps → task.add（显式 kind=hls + checksum sha256 + limitBps + startPaused）→ task.get TaskDetail（connectionList + checksum pending）→ task.update 热改 limitBps（effectiveLimitBps=min(task,global)）→ paused 改 checksum → resume 完成 checksum verified → url.probe http/hls → remove/stop。",
+  "contractVersion": 2,
+  "seq": {
+    "first": 1,
+    "monotonic": true,
+    "contiguous": true
+  },
+  "fixtureUrl": "http://127.0.0.1:18080/files/sample.bin?size=65536&seed=7",
+  "steps": [
+    {
+      "id": "s01-start",
+      "kind": "call",
+      "method": "engine.start",
+      "params": {},
+      "schema": {
+        "request": "#/$defs/Request",
+        "response": "#/$defs/Response",
+        "result": "#/$defs/methods/engine.start/result"
+      },
+      "expect": { "ok": true, "result.state": "running" }
+    },
+    {
+      "id": "s02-info-v2",
+      "kind": "call",
+      "method": "engine.info",
+      "params": {},
+      "schema": {
+        "request": "#/$defs/Request",
+        "response": "#/$defs/Response",
+        "result": "#/$defs/methods/engine.info/result"
+      },
+      "expect": {
+        "ok": true,
+        "result.contractVersion": 2,
+        "result.minClientVersion": 2,
+        "result.abi": 1,
+        "result.caps": { "includes": "url.probe" }
+      }
+    },
+    {
+      "id": "s03-settings-get",
+      "kind": "call",
+      "method": "settings.get",
+      "params": {},
+      "schema": {
+        "request": "#/$defs/Request",
+        "response": "#/$defs/Response",
+        "result": "#/$defs/methods/settings.get/result"
+      },
+      "expect": { "ok": true, "result.values.globalLimitBps": 0 },
+      "save": { "settingsRev": "result.rev" }
+    },
+    {
+      "id": "s04-settings-patch-global-limit",
+      "kind": "call",
+      "method": "settings.patch",
+      "params": { "rev": "{settingsRev}", "patch": { "globalLimitBps": 4096 } },
+      "schema": {
+        "request": "#/$defs/Request",
+        "response": "#/$defs/Response",
+        "result": "#/$defs/methods/settings.patch/result"
+      },
+      "expect": { "ok": true, "result.values.globalLimitBps": 4096 }
+    },
+    {
+      "id": "s05-add-hls-paused",
+      "kind": "call",
+      "method": "task.add",
+      "params": {
+        "urls": [{ "url": "{fixtureUrl}", "kind": "hls" }],
+        "options": {
+          "relDir": "XDownload",
+          "conflict": "rename",
+          "limitBps": 2048,
+          "startPaused": true,
+          "checksum": {
+            "algo": "sha256",
+            "expected": "aabbccdd00112233445566778899aabbccdd00112233445566778899aabbccdd"
+          }
+        }
+      },
+      "schema": {
+        "request": "#/$defs/Request",
+        "response": "#/$defs/Response",
+        "result": "#/$defs/methods/task.add/result"
+      },
+      "expect": { "ok": true, "result.tasks[0].state": "paused", "result.tasks[0].kind": "hls" },
+      "save": { "taskId": "result.tasks[0].id" }
+    },
+    {
+      "id": "s06-get-detail",
+      "kind": "call",
+      "method": "task.get",
+      "params": { "id": "{taskId}", "include": ["connections"] },
+      "schema": {
+        "request": "#/$defs/Request",
+        "response": "#/$defs/Response",
+        "result": "#/$defs/methods/task.get/result"
+      },
+      "expect": {
+        "ok": true,
+        "result.id": "{taskId}",
+        "result.kind": "hls",
+        "result.state": "paused",
+        "result.limitBps": 2048,
+        "result.effectiveLimitBps": 2048,
+        "result.checksum.status": "pending",
+        "result.checksum.algo": "sha256",
+        "result.connectionList": { "exists": true }
+      }
+    },
+    {
+      "id": "s07-update-hot-limit",
+      "kind": "call",
+      "method": "task.update",
+      "params": { "id": "{taskId}", "patch": { "limitBps": 8192 } },
+      "schema": {
+        "request": "#/$defs/Request",
+        "response": "#/$defs/Response",
+        "result": "#/$defs/methods/task.update/result"
+      },
+      "expect": {
+        "ok": true,
+        "result.task.id": "{taskId}",
+        "result.task.limitBps": 8192,
+        "result.task.effectiveLimitBps": 4096
+      }
+    },
+    {
+      "id": "s08-update-checksum-paused",
+      "kind": "call",
+      "method": "task.update",
+      "params": {
+        "id": "{taskId}",
+        "patch": { "checksum": { "algo": "sha256", "expected": "111122223333444455556666777788889999aaaabbbbccccddddeeeeffff0000" } }
+      },
+      "schema": {
+        "request": "#/$defs/Request",
+        "response": "#/$defs/Response",
+        "result": "#/$defs/methods/task.update/result"
+      },
+      "expect": {
+        "ok": true,
+        "result.task.checksum.status": "pending",
+        "result.task.checksum.expected": "111122223333444455556666777788889999aaaabbbbccccddddeeeeffff0000"
+      }
+    },
+    {
+      "id": "s09-resume",
+      "kind": "call",
+      "method": "task.action",
+      "params": { "ids": ["{taskId}"], "action": "resume" },
+      "schema": {
+        "request": "#/$defs/Request",
+        "response": "#/$defs/Response",
+        "result": "#/$defs/methods/task.action/result"
+      },
+      "expect": { "ok": true, "result.results[0].ok": true }
+    },
+    {
+      "id": "s10-upsert-completed-verified",
+      "kind": "expectEvent",
+      "event": "task.upsert",
+      "timeoutMs": 10000,
+      "match": {
+        "type": "task.upsert",
+        "data.task.id": "{taskId}",
+        "data.task.state": "completed",
+        "data.task.error": null,
+        "data.task.checksum.status": "verified",
+        "data.task.checksum.actual": { "exists": true },
+        "data.changed": { "includes": "state" }
+      },
+      "schema": {
+        "event": "#/$defs/Event",
+        "data": "#/$defs/eventData/task.upsert"
+      }
+    },
+    {
+      "id": "s11-probe-http",
+      "kind": "call",
+      "method": "url.probe",
+      "params": { "url": "{fixtureUrl}" },
+      "schema": {
+        "request": "#/$defs/Request",
+        "response": "#/$defs/Response",
+        "result": "#/$defs/methods/url.probe/result"
+      },
+      "expect": {
+        "ok": true,
+        "result.kind": "http",
+        "result.statusCode": 200,
+        "result.totalBytes": 65536,
+        "result.fileNameHint": "sample.bin",
+        "result.probedAt": { "gte": 1 }
+      }
+    },
+    {
+      "id": "s12-probe-hls",
+      "kind": "call",
+      "method": "url.probe",
+      "params": { "url": "http://127.0.0.1:18080/hls/live/playlist.m3u8?size=512&seed=3" },
+      "schema": {
+        "request": "#/$defs/Request",
+        "response": "#/$defs/Response",
+        "result": "#/$defs/methods/url.probe/result"
+      },
+      "expect": {
+        "ok": true,
+        "result.kind": "hls",
+        "result.statusCode": 200,
+        "result.fileNameHint": "playlist.m3u8"
+      }
+    },
+    {
+      "id": "s13-remove",
+      "kind": "call",
+      "method": "task.action",
+      "params": { "ids": ["{taskId}"], "action": "remove" },
+      "schema": {
+        "request": "#/$defs/Request",
+        "response": "#/$defs/Response",
+        "result": "#/$defs/methods/task.action/result"
+      },
+      "expect": { "ok": true, "result.results[0].ok": true }
+    },
+    {
+      "id": "s14-stop",
+      "kind": "call",
+      "method": "engine.stop",
+      "params": { "flush": true },
+      "schema": {
+        "request": "#/$defs/Request",
+        "response": "#/$defs/Response",
+        "result": "#/$defs/methods/engine.stop/result"
+      },
+      "expect": { "ok": true, "result.state": "stopped" }
+    }
+  ]
+}

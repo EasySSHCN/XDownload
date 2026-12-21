@@ -1,0 +1,8 @@
+state=ready
+reason=
+elapsedMs=1980
+engineDir=True
+servicePresent=True
+serviceCreated=True
+serviceForeground=False
+processes=main:cn.xdownload.mobile.dev:29470;engine:cn.xdownload.mobile.dev:engine:29533

@@ -1,0 +1,3 @@
+--------- beginning of main
+12-20 15:29:21.452 I/XdAndroidHostOps( 5198): resolveSecret ok key=headers ref=xd-probe-headers bytes=36
+12-20 15:29:21.461 I/XdAndroidHostOps( 5198): resolveSecret ok key=proxy ref=xd-probe-proxy bytes=22

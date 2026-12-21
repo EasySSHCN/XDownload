@@ -1,0 +1,6 @@
+uri=content://com.android.externalstorage.documents/tree/primary%3ADownload%2FXDownload/document/primary%3ADownload%2FXDownload%2Fp1-chain.bin
+exit=0
+timedOut=False
+bytes=1224
+sha256=DF6278AB98F9922D50949C9386C8A70762CC6312C682AEFB644BB8D2D58C5A62
+hard=false warn_only=true

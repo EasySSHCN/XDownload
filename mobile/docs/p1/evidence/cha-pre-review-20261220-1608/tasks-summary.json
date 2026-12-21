@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 2,
+  "rows": [
+    {
+      "id": "e04a1e6ac0000001",
+      "uris": "[\"http://127.0.0.1:18771/files/e04ui-legacy.bin?size=65536\\u0026seed=11\"]",
+      "state": "paused",
+      "dir": "/data/user/0/cn.xdownload.mobile.dev/files/downloads",
+      "out": "e04ui-legacy.bin",
+      "total": 65536,
+      "done": 0,
+      "etag": "",
+      "last_modified": "",
+      "created_at": 1797754075,
+      "updated_at": 1797754080,
+      "finished_at": 1797754075,
+      "started_at": null,
+      "completed_at": null
+    },
+    {
+      "id": "bb3d95cdb297466e",
+      "uris": "[\"http://127.0.0.1:18771/files/p1-chain.bin?size=6291456\"]",
+      "state": "done",
+      "dir": "/data/user/0/cn.xdownload.mobile.dev/files/downloads",
+      "out": "p1-chain.bin",
+      "total": 6291456,
+      "done": 6291456,
+      "etag": "\"xd-v1-6291456-seed0\"",
+      "last_modified": "",
+      "created_at": 1797754081,
+      "updated_at": 1797754082,
+      "finished_at": 1797754082,
+      "started_at": 1797754081,
+      "completed_at": 1797754082,
+      "segments": [
+        {
+          "id": 0,
+          "start": 0,
+          "end": 6291455,
+          "done": 6291456,
+          "conn": 0,
+          "source_url": "http://127.0.0.1:18771/files/p1-chain.bin?size=6291456"
+        }
+      ],
+      "fingerprint": {
+        "path": "/data/user/0/cn.xdownload.mobile.dev/files/downloads/p1-chain.bin",
+        "size": 6291456,
+        "sha256": "eb3bf6bec2ee5db5533ebe9091979e07c1ad012f6d0cb31c6b7a617958649739",
+        "mtime_ns": 1797754082095866163
+      }
+    }
+  ]
+}

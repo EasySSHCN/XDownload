@@ -1,0 +1,15 @@
+{
+  "v": 2,
+  "method": "task.add",
+  "params": {
+    "urls": [
+      {
+        "url": "magnet:?xt=urn:btih:0123456789abcdef0123456789abcdef01234567",
+        "kind": "magnet"
+      }
+    ],
+    "options": {
+      "selectedFiles": []
+    }
+  }
+}

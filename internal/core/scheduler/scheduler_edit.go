@@ -114,10 +114,11 @@ func (s *Scheduler) UpdateTask(gid string, p EditPatch) error {
 	switch t.State {
 	case StateDone:
 		return ErrEditDone
-	case StateRunning, StateProbing, StatePaused, StateError:
-		// 可编辑（前两态走"暂停等待落地"，后两态无运行实例）
+	case StateRunning, StateProbing, StatePaused, StateError, StateWaiting:
+		// 可编辑（前两态走"暂停等待落地"，后三态无运行实例；StateWaiting 在
+		// FIFO 队列中保持等待，编辑后仍按队列顺序启动）
 	default:
-		return fmt.Errorf("任务 %s 当前状态 %s 不可编辑（仅 running/paused/error）", gid, t.State)
+		return fmt.Errorf("任务 %s 当前状态 %s 不可编辑（仅 running/probing/paused/error/waiting）", gid, t.State)
 	}
 	if isBTTask(t) {
 		return ErrEditBT
@@ -459,7 +460,7 @@ func (s *Scheduler) clientFor(t *Task) *http.Client {
 	if err != nil {
 		// 代理非法（RPC 侧已校验，此处只兜直接调用方）：退回全局 client，
 		// 让任务以"代理连通性/配置错误"以外的真实原因继续，并留可诊断日志。
-		editLogf("任务代理 %q 构建失败，退回全局传输客户端: %v", proxy, err)
+		editLogf("任务代理 %q 构建失败，退回全局传输客户端: %v", redactProxyForLog(proxy), err)
 		return s.globalClient()
 	}
 	s.storeProxyClient(proxy, c)
@@ -541,3 +542,12 @@ func (s *Scheduler) buildTaskClient(proxy string) (*http.Client, error) {
 
 // editLogf 日志挂点（默认 log.Printf；测试可替换以避免噪音）。
 var editLogf = log.Printf
+
+// redactProxyForLog 日志脱敏（H-03）：代理 URL 可能内嵌 user:pass 口令，
+// 失败日志只输出 scheme://user:xxxxx@host（或占位符），不输出明文口令。
+func redactProxyForLog(proxy string) string {
+	if u, err := url.Parse(proxy); err == nil && u != nil {
+		return u.Redacted()
+	}
+	return "<invalid-proxy>"
+}

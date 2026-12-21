@@ -1,0 +1,8 @@
+﻿get-state: device
+sdk=31 release=12 model=NOH-AN00
+wakefulness_awake=True
+focus: mCurrentFocus=Window{4f5d27e u0 com.huawei.android.launcher/com.huawei.android.launcher.unihome.UniHomeLauncher}
+focus: mFocusedApp=ActivityRecord{3a91ae7 u0 com.huawei.android.launcher/.unihome.UniHomeLauncher t5}
+locked=False
+package_visible attempt=1 ms=127 visible=true exit=0 output=package:/data/app/~~mDx5UxZXo2kPGTajy6ONgQ==/cn.xdownload.mobile.dev-6ot6pKMVeL4IoVlfF3dMyw==/base.apk
+installed: exit=0 output=package:/data/app/~~mDx5UxZXo2kPGTajy6ONgQ==/cn.xdownload.mobile.dev-6ot6pKMVeL4IoVlfF3dMyw==/base.apk

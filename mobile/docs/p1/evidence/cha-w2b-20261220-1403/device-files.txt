@@ -1,0 +1,7 @@
+files/profileInstalled
+files/saf-tree.txt
+files/p1-chain.log
+--- ls -l files/downloads ---
+ls: files/downloads: No such file or directory
+--- direct private probe files/downloads/p1-chain.bin ---
+no

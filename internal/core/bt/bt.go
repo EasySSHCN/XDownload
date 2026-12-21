@@ -28,6 +28,13 @@ type Torrent struct {
 	Name string
 	// Dir 数据实际落盘目录（客户端 DataDir；BTDEL-20261128 删除任务时连同数据一起删）
 	Dir string
+	// S2b2 tracker 聚合观测面（announce.go）：并入集 + 会话级错误（非 per-tracker
+	// 真值；上游无 per-tracker announce API，见 announce.go 文件头）。
+	announceMu  sync.Mutex
+	trackerURLs []string
+	announceErr string
+	// mgr 反向引用（TrackerFace 查 H-53 健康度；构造期注入，只读使用）
+	mgr *Manager
 	// CONNS-20261202：peer 首见/最近活跃记录（连接时长与闲置时长面板展示用）
 	peerMu      sync.Mutex
 	peerFirst   map[string]time.Time
@@ -252,6 +259,9 @@ func (m *Manager) addIn(c *torrent.Client, uri string, onWaiting func(seeds, pee
 	// 过滤（连续 3 次失败已移除的 tracker 不再并入）。无缓存文件、无
 	// health.json 时该列表与改动前硬编码的 7 条逐条一致，拼接结果逐字节相同。
 	uri = m.withPublicTrackers(uri)
+	// S2b2：记录并入后的 tracker 全集（magnet tr= + 公共列表），供 TrackerFace
+	// 聚合观测面输出（announce.go；只记录 URL，不伪造 per-tracker announce 状态）。
+	trackerList := trackerURLsFromMagnet(uri)
 	// H-54 磁力元数据落盘：本地已有该 infohash 的 .torrent 就直接用它建任务
 	// （等价于加 .torrent），不再依赖 tracker/DHT 现场拉 metadata。文件不存在
 	// 或损坏时静默/删文件后回落下面的磁力流程——无文件即与改动前逐字节一致，
@@ -262,7 +272,7 @@ func (m *Manager) addIn(c *torrent.Client, uri string, onWaiting func(seeds, pee
 			if mt, merr := addFromMetaInfo(c, uri, mi); merr == nil {
 				log.Printf("[bt] bt-metadata-hit=%s path=%s", hashHex(magnetHash)[:8], metaPath)
 				mt.DownloadAll()
-				return &Torrent{T: mt, Name: mt.Name()}, nil
+				return &Torrent{T: mt, Name: mt.Name(), trackerURLs: trackerList, mgr: m}, nil
 			} else {
 				// 能解析但客户端拒绝（如 v2-only / info 与客户端不兼容）：删掉坏
 				// 文件并回落磁力流程，避免每次都撞同一条死路。
@@ -291,7 +301,7 @@ func (m *Manager) addIn(c *torrent.Client, uri string, onWaiting func(seeds, pee
 				log.Printf("[bt] bt-metadata-save-fail=%s err=%v", hashHex(t.InfoHash())[:8], serr)
 			}
 			t.DownloadAll()
-			return &Torrent{T: t, Name: t.Name()}, nil
+			return &Torrent{T: t, Name: t.Name(), trackerURLs: trackerList, mgr: m}, nil
 		case <-timeout:
 			if lastSeeds < 0 || (lastPeers <= 0 && lastSeeds <= 0) {
 				return nil, fmt.Errorf("获取磁力元数据超时：180 秒内未连接到任何节点/做种（该磁力可能已无源，或本机 BT 网络受限）")
@@ -342,7 +352,7 @@ func (m *Manager) AddTorrentFile(path string) (*Torrent, error) {
 		return nil, fmt.Errorf("读取种子元数据失败")
 	}
 	t.DownloadAll()
-	return &Torrent{T: t, Name: t.Name()}, nil
+	return &Torrent{T: t, Name: t.Name(), mgr: m}, nil
 }
 
 // Stats 返回进度：总字节/已完成字节/本次会话读取字节（速度由调用方差分）。

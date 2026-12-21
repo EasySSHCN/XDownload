@@ -1,0 +1,13 @@
+{
+  "v": 1,
+  "ok": true,
+  "result": {
+    "tasks": [
+      {
+        "id": "01J9ZEXAMPLE0000000000001",
+        "state": "connecting",
+        "name": "ubuntu-24.04.iso"
+      }
+    ]
+  }
+}

@@ -1,0 +1,22 @@
+﻿附加探测（非主产物，仅用于核实设计稿 §2.2 的 NEEDED 说法）
+
+[P-A] 直接 -lace_napi（设计稿口径的隐含写法）
+  COMMAND: clang++ --target=aarch64-linux-ohos --sysroot=<ndk>/sysroot -fPIC -shared -o libxdnapi_probe_lace.so xdnapi.cpp -lace_napi
+  EXIT_CODE=1
+  STDERR: ld.lld: error: unable to find library -lace_napi
+  STDERR: clang++: error: linker command failed with exit code 1 (use -v to see invocation)
+  原因: sysroot 内实际文件名为 libace_napi.z.so（15568B），-lace_napi 只找 libace_napi.so
+
+[P-B] 改为 -l:libace_napi.z.so
+  COMMAND: clang++ --target=aarch64-linux-ohos --sysroot=<ndk>/sysroot -fPIC -shared -o libxdnapi_probe_lace.so xdnapi.cpp -l:libace_napi.z.so
+  EXIT_CODE=0  size=13352
+  NEEDED: libace_napi.z.so / libc++_shared.so / libc.so
+  => 设计稿 §2.2 的 NEEDED 说法可复现，但前提是必须写 -l:libace_napi.z.so，否则 NEEDED 不含它
+
+[P-C] 追加 -static-libstdc++（消除 libc++_shared.so 依赖）
+  COMMAND: clang++ --target=aarch64-linux-ohos --sysroot=<ndk>/sysroot -fPIC -shared -o libxdnapi_probe_staticcpp.so xdnapi.cpp -static-libstdc++
+  EXIT_CODE=0  size=13288
+  NEEDED: libc.so  （无 libc++_shared.so）
+
+主产物 libxdnapi.so 的 NEEDED = libc++_shared.so + libc.so（未加 -lace_napi、未加 -static-libstdc++），
+含义: 若按主产物形态打进 HAP，必须把 libc++_shared.so 一并放进 libs/arm64-v8a/。此项属 M1-3 范围，本轮未验。

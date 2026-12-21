@@ -423,6 +423,47 @@ if ($null -eq $online) {
   }
 }
 
+# ============================================================ 5b) 移动包段（W-19 LEAD 2026-12-20 22:56 裁定③）
+# dist\mobile\v<ver>\ 3 件套（Android APK / Harmony HAP / 导出 JSON 样本）+ MOBILE-ARTIFACTS.md + SHA256SUMS.txt；
+# 与桌面段同口径：文件 sha256 ↔ dist\mobile\v<ver>\SHA256SUMS.txt 逐件比对；目录缺失=本轮未归档移动包（提示跳过，不判 FAIL）。
+Write-Output "`n### 移动包段（dist\mobile\v$Version\）"
+$mobileDir = Join-Path $root "dist\mobile\v$Version"
+$mobileNames = @("XDownload-$Version-android-arm64.apk", "XDownload-$Version-harmony.hap",
+                 "xdownload-legacy-export-sample-$Version.json", "MOBILE-ARTIFACTS.md", "SHA256SUMS.txt")
+if (-not (Test-Path -LiteralPath $mobileDir)) {
+  Write-Output ("- dist\mobile\v$Version\ 不存在：移动段跳过（本轮未归档移动包，不判 FAIL；历史版本无此目录属正常）")
+} else {
+  $mSums = Join-Path $mobileDir "SHA256SUMS.txt"
+  $mRecords = @{}
+  if (Test-Path -LiteralPath $mSums) {
+    foreach ($raw in (Get-Content -LiteralPath $mSums -Encoding UTF8)) {
+      $mm = [regex]::Match("$raw".Trim(), '^([0-9a-fA-F]{64})\s+\*?(.+)$')
+      if ($mm.Success) { $mRecords[$mm.Groups[2].Value.Trim()] = $mm.Groups[1].Value.ToLower() }
+    }
+  } else {
+    Write-Output "- 移动清单缺失: $mSums"
+    Add-Fail "移动包段: SHA256SUMS.txt 缺失（dist\mobile\v$Version）"
+  }
+  foreach ($n in $mobileNames) {
+    if ($n -eq 'SHA256SUMS.txt') { continue }
+    $p = Join-Path $mobileDir $n
+    if (-not (Test-Path -LiteralPath $p)) {
+      Write-Output ("NOT-MOBILE {0} reason=file-missing（dist\mobile\v{1}\）" -f $n, $Version)
+      Add-Fail ("移动包段: {0} 缺失（dist\mobile\v{1}）" -f $n, $Version)
+      continue
+    }
+    $sz = Get-FileSize $p; $sh = Get-ShaHex $p
+    $mState = '未收录'; $mBad = $false
+    if ($mRecords.ContainsKey($n)) { if ($mRecords[$n] -eq $sh) { $mState = 'match' } else { $mState = 'mismatch'; $mBad = $true } }
+    if ($mBad) {
+      Write-Output ("NOT-MOBILE {0} size={1} sha256={2} local-sums=mismatch（对照记录={3}）" -f $n, $sz, $sh, $mRecords[$n])
+      Add-Fail ("移动包段: {0} 与 dist\mobile\v{1}\SHA256SUMS.txt 不符" -f $n, $Version)
+    } else {
+      Write-Output ("MOBILE-OK {0} size={1} sha256={2} local-sums={3}" -f $n, $sz, $sh, $mState)
+    }
+  }
+}
+
 Write-Output "`n### 中间构建检查（固定步骤）"
 Write-Output "- 若以上任何哈希与发布记录不一致：以**最终落盘文件**为准，历史值标注「中间构建作废」；"
 Write-Output "- 判据：mtime 必须是最后一次构建时间；APK 版本号须等于 exe 版本号。"

@@ -119,8 +119,13 @@ try {
     $env:CGO_ENABLED = "0"
     # -checklinkname=0：github.com/wlynxg/anet（anacrolix/torrent 依赖）在 GOOS=android 下
     # 以 //go:linkname 引用 net.zoneCache；Go 1.23+ 链接器默认拒绝该 pull-linkname。
+    # W-19 r3（缺陷②单一来源修复，2026-12-21）：未注入 -X main.version 时 resolveVersion
+    # 回退 VCS 伪版本（真机自报 v1.4.20-0.<ts>-<hash>）。版本唯一来源 = tauri.conf.json
+    # 的 version（与 SO-STAMP 闸同源），此处强制注入，禁双写。
+    $buildVer = Get-TauriVersion $confPath
+    if (-not $buildVer) { throw "无法读取版本单一来源 $confPath（version 注入必需）" }
     $t0 = Get-Date
-    go build -trimpath -ldflags "-s -w -checklinkname=0" -o $out .\cmd\XDownload
+    go build -trimpath -ldflags "-s -w -checklinkname=0 -X main.version=v$buildVer" -o $out .\cmd\XDownload
     if ($LASTEXITCODE -ne 0) { throw "go build (android/arm64) 失败，退出码 $LASTEXITCODE" }
 } finally {
     Pop-Location

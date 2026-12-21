@@ -1,0 +1,11 @@
+12-20 16:08:12.231  2454  2454 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|cn.xdownload.mobile.dev|1561251309|null|10355
+12-20 16:08:12.235  2454  2454 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|cn.xdownload.mobile.dev|1480851457|null|10355
+12-20 16:08:27.345 19696 19696 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-20 16:08:27.350 19696 19696 I AndroidRuntime: Using default boot image
+12-20 16:08:27.350 19696 19696 I AndroidRuntime: Leaving lock profiling enabled
+12-20 16:08:27.475 19696 19696 D AndroidRuntime: Entered preForkInit.
+12-20 16:08:27.475 19696 19696 D AndroidRuntime: RuntimeInit: Starting tool
+12-20 16:08:27.475 19696 19696 D AndroidRuntime: Entered RuntimeInit!
+12-20 16:08:27.481 19696 19696 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-20 16:08:28.760 19696 19696 D AndroidRuntime: Leaving RuntimeInit!
+12-20 16:08:28.760 19696 19696 D AndroidRuntime: Shutting down VM

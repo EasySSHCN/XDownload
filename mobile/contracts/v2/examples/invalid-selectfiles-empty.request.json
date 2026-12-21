@@ -1,0 +1,8 @@
+{
+  "v": 2,
+  "method": "task.selectFiles",
+  "params": {
+    "id": "task-1",
+    "selected": []
+  }
+}

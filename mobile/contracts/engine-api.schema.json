@@ -1,0 +1,847 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://xdownload.cn/schemas/mobile/engine-api.v1.schema.json",
+  "title": "XDownload Mobile Engine Contract v1 (frozen 2026-12-20)",
+  "description": "XDownload 手机端引擎 JSON 契约 v1（2026-12-20 语义冻结）。通用约定：字段名一律 camelCase；字节数为整数 bytes；速率为整数 bytes/second（字段后缀 Bps）；时长以秒计（字段后缀 Sec）；时间戳为 Unix epoch 秒（UTC 整数，非毫秒）；所有 JSON 整数必须在安全整数范围内（0..9007199254740991，即 2^53-1）；required 且 nullable 的字段必须出现，未知或不适用时取 null；optional 字段缺席表示采用该字段默认语义（见字段 description），显式 null 仅在该字段 schema 允许 null 时合法，且表示未知/不适用；Request.params / Response.result / Event.data 为开放对象，按 method / 调用上下文 / type 绑定到对应生成模型（P1 不引入 sealed 判别联合）；未知字段由解析方忽略；v 为契约版本，只增。",
+  "oneOf": [
+    { "$ref": "#/$defs/Request" },
+    { "$ref": "#/$defs/Response" },
+    { "$ref": "#/$defs/Event" }
+  ],
+  "$defs": {
+    "ContractVersion": {
+      "const": 1,
+      "description": "契约版本。加字段保持 1；语义破坏性变更才递增。"
+    },
+    "EpochSec": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 4102444800,
+      "description": "Unix epoch 秒（UTC 整数）。上限 4102444800 = 2100-01-01T00:00:00Z；毫秒时间戳落在上限之外。"
+    },
+    "ByteCount": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991,
+      "description": "字节数（整数 bytes）。上界 9007199254740991 = 2^53-1（JSON 安全整数）。"
+    },
+    "BytesPerSec": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991,
+      "description": "速率（整数 bytes/second）。上界 9007199254740991 = 2^53-1（JSON 安全整数）。"
+    },
+    "ErrorCode": {
+      "type": "string",
+      "description": "错误码集合，与 contracts/errors.json 的 codes 键集合一致。",
+      "enum": [
+        "E_STATE",
+        "E_NOT_FOUND",
+        "E_INVALID",
+        "E_STORAGE_PERMISSION",
+        "E_STORAGE_CAPABILITY",
+        "E_STORAGE_COMMIT",
+        "E_STORAGE_EXPORT",
+        "E_DISK_FULL",
+        "E_NETWORK",
+        "E_LIMIT",
+        "E_CANCELLED",
+        "E_UNSUPPORTED",
+        "E_CONFLICT",
+        "E_INTERNAL",
+        "E_PAYLOAD_TOO_LARGE",
+        "E_BAD_RESPONSE",
+        "E_TIMEOUT",
+        "E_VERSION"
+      ]
+    },
+    "Error": {
+      "type": "object",
+      "description": "错误对象。客户端只按 code 分支与提示；detail 仅进日志；retryable 为该实例的默认可重试性（缺省取 errors.json 的 retryable）。",
+      "required": ["code", "retryable"],
+      "properties": {
+        "code": { "$ref": "#/$defs/ErrorCode" },
+        "retryable": { "type": "boolean" },
+        "detail": {
+          "type": "string",
+          "description": "仅供日志的诊断细节，非本地化文案。"
+        }
+      }
+    },
+    "EngineState": {
+      "type": "string",
+      "enum": ["starting", "running", "degraded", "stopping", "stopped"]
+    },
+    "TaskKind": {
+      "type": "string",
+      "enum": ["http", "ftp", "hls", "bt", "magnet"]
+    },
+    "TaskState": {
+      "type": "string",
+      "enum": ["waiting", "connecting", "downloading", "paused", "verifying", "completed", "failed"]
+    },
+    "ConflictPolicy": {
+      "type": "string",
+      "description": "同名策略：ask 询问；overwrite 覆盖；rename 重命名；skip 跳过。",
+      "enum": ["ask", "overwrite", "rename", "skip"]
+    },
+    "WarningCode": {
+      "type": "string",
+      "description": "引擎告警码，形如 W_<UPPER_SNAKE>；初始集合见 README，未知告警码由客户端忽略并计数。",
+      "pattern": "^W_[A-Z][A-Z0-9_]*$"
+    },
+    "TaskField": {
+      "type": "string",
+      "description": "TaskSummary 字段名集合，用于 task.upsert.data.changed。",
+      "enum": [
+        "id",
+        "rev",
+        "kind",
+        "state",
+        "name",
+        "totalBytes",
+        "completedBytes",
+        "speedBps",
+        "etaSec",
+        "connections",
+        "targetRef",
+        "relPath",
+        "error",
+        "createdAt",
+        "startedAt",
+        "completedAt"
+      ]
+    },
+    "SettingKey": {
+      "type": "string",
+      "description": "Settings 最小键集，用于 settings.changed.data.changed。",
+      "enum": [
+        "defaultTargetRef",
+        "defaultRelDir",
+        "conflict",
+        "maxConcurrent",
+        "connectionsPerTask",
+        "globalLimitBps"
+      ]
+    },
+    "TaskSummary": {
+      "type": "object",
+      "description": "任务核心摘要。全部字段 required；可空字段以 null 表示。id 为引擎生成的不透明字符串；rev 为该任务可见字段的修订号（从 1 起，任一所列字段变化即 +1）。可选字段缺席即采用默认语义；显式 null 仅在 schema 允许 null 时合法。",
+      "required": [
+        "id",
+        "rev",
+        "kind",
+        "state",
+        "name",
+        "totalBytes",
+        "completedBytes",
+        "speedBps",
+        "etaSec",
+        "connections",
+        "targetRef",
+        "relPath",
+        "error",
+        "createdAt",
+        "startedAt",
+        "completedAt"
+      ],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "rev": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991,
+          "description": "任务可见字段修订号，从 1 起；任一 TaskSummary 字段变化即 +1；新任务初始为 1。"
+        },
+        "kind": { "$ref": "#/$defs/TaskKind" },
+        "state": { "$ref": "#/$defs/TaskState" },
+        "name": { "type": "string", "minLength": 1 },
+        "totalBytes": {
+          "type": ["integer", "null"],
+          "minimum": 0,
+          "description": "总字节数；null 表示未知。"
+        },
+        "completedBytes": { "$ref": "#/$defs/ByteCount" },
+        "speedBps": { "$ref": "#/$defs/BytesPerSec" },
+        "etaSec": {
+          "type": ["integer", "null"],
+          "minimum": 0,
+          "description": "预计剩余秒数；null 表示不可估算。"
+        },
+        "connections": { "type": "integer", "minimum": 0 },
+        "targetRef": {
+          "type": "string",
+          "minLength": 1,
+          "description": "宿主存储目标引用。"
+        },
+        "relPath": {
+          "type": "string",
+          "description": "相对 targetRef 的目标路径。"
+        },
+        "error": {
+          "anyOf": [
+            { "$ref": "#/$defs/Error" },
+            { "type": "null" }
+          ],
+          "description": "state=failed 时为错误对象；其余为 null。"
+        },
+        "createdAt": { "$ref": "#/$defs/EpochSec" },
+        "startedAt": {
+          "anyOf": [
+            { "$ref": "#/$defs/EpochSec" },
+            { "type": "null" }
+          ]
+        },
+        "completedAt": {
+          "anyOf": [
+            { "$ref": "#/$defs/EpochSec" },
+            { "type": "null" }
+          ]
+        }
+      }
+    },
+    "QueueStats": {
+      "type": "object",
+      "description": "队列统计。active/waiting/paused 为任务计数；speedBps 为当前总下载速率。sessionDown/sessionUp 为自本次引擎会话启动（sessionSeq 对应会话起点）以来累计下载/上传字节数，单位 bytes（是累计量，不是速率，不得按秒解释）；queue.stats 方法响应必须返回二者，queue.stats 事件中可省略。upBps 为当前总上传速率（bytes/second，queue.stats 事件可选返回）。",
+      "required": ["active", "waiting", "paused", "speedBps"],
+      "properties": {
+        "active": { "type": "integer", "minimum": 0, "maximum": 9007199254740991 },
+        "waiting": { "type": "integer", "minimum": 0, "maximum": 9007199254740991 },
+        "paused": { "type": "integer", "minimum": 0, "maximum": 9007199254740991 },
+        "speedBps": { "$ref": "#/$defs/BytesPerSec" },
+        "sessionDown": {
+          "$ref": "#/$defs/ByteCount",
+          "description": "本次引擎会话启动以来累计下载字节数（bytes，累计量非速率）；queue.stats 方法响应必须返回，事件中可省略。"
+        },
+        "sessionUp": {
+          "$ref": "#/$defs/ByteCount",
+          "description": "本次引擎会话启动以来累计上传字节数（bytes，累计量非速率）；queue.stats 方法响应必须返回，事件中可省略。"
+        },
+        "upBps": { "$ref": "#/$defs/BytesPerSec" }
+      }
+    },
+    "SettingsValues": {
+      "type": "object",
+      "description": "Settings 最小键集。默认保存位置 = defaultTargetRef + defaultRelDir。",
+      "required": [
+        "defaultTargetRef",
+        "defaultRelDir",
+        "conflict",
+        "maxConcurrent",
+        "connectionsPerTask",
+        "globalLimitBps"
+      ],
+      "properties": {
+        "defaultTargetRef": {
+          "type": "string",
+          "minLength": 1,
+          "description": "默认保存位置：宿主存储目标引用。"
+        },
+        "defaultRelDir": {
+          "type": "string",
+          "description": "默认保存位置内的相对目录；空串表示 targetRef 根。"
+        },
+        "conflict": { "$ref": "#/$defs/ConflictPolicy" },
+        "maxConcurrent": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 16,
+          "description": "同时下载任务数。"
+        },
+        "connectionsPerTask": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 64,
+          "description": "单任务连接数。"
+        },
+        "globalLimitBps": {
+          "$ref": "#/$defs/BytesPerSec",
+          "description": "全局限速（bytes/second）；0 表示不限速。"
+        }
+      }
+    },
+    "SettingsPatch": {
+      "type": "object",
+      "description": "SettingsValues 的局部更新；至少一个键。未知键由引擎返回 E_INVALID。",
+      "minProperties": 1,
+      "properties": {
+        "defaultTargetRef": { "type": "string", "minLength": 1 },
+        "defaultRelDir": { "type": "string" },
+        "conflict": { "$ref": "#/$defs/ConflictPolicy" },
+        "maxConcurrent": { "type": "integer", "minimum": 1, "maximum": 16 },
+        "connectionsPerTask": { "type": "integer", "minimum": 1, "maximum": 64 },
+        "globalLimitBps": { "$ref": "#/$defs/BytesPerSec" }
+      }
+    },
+    "ChecksumSpec": {
+      "type": "object",
+      "required": ["algo", "expected"],
+      "properties": {
+        "algo": { "type": "string", "enum": ["md5", "sha1", "sha256", "sha512"] },
+        "expected": { "type": "string", "minLength": 1 }
+      }
+    },
+    "TaskAddOptions": {
+      "type": "object",
+      "properties": {
+        "targetRef": { "type": "string", "minLength": 1 },
+        "relDir": { "type": "string" },
+        "fileName": { "type": "string", "minLength": 1 },
+        "headersRef": { "type": "string", "minLength": 1 },
+        "proxyRef": { "type": "string", "minLength": 1 },
+        "checksum": { "$ref": "#/$defs/ChecksumSpec" },
+        "conflict": { "$ref": "#/$defs/ConflictPolicy" },
+        "startPaused": { "type": "boolean" },
+        "connections": { "type": "integer", "minimum": 1, "maximum": 64 }
+      }
+    },
+    "TaskAddParams": {
+      "type": "object",
+      "required": ["urls"],
+      "properties": {
+        "urls": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["url"],
+            "properties": {
+              "url": { "type": "string", "minLength": 1 },
+              "kind": { "$ref": "#/$defs/TaskKind" }
+            }
+          }
+        },
+        "options": { "$ref": "#/$defs/TaskAddOptions" }
+      }
+    },
+    "TaskAddResult": {
+      "type": "object",
+      "required": ["tasks"],
+      "properties": {
+        "tasks": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "state"],
+            "properties": {
+              "id": { "type": "string", "minLength": 1 },
+              "state": { "$ref": "#/$defs/TaskState" },
+              "name": { "type": "string", "minLength": 1 }
+            }
+          }
+        }
+      }
+    },
+    "TaskListParams": {
+      "type": "object",
+      "properties": {
+        "filter": {
+          "type": "string",
+          "enum": ["all", "active", "waiting", "paused", "completed", "failed"],
+          "default": "all"
+        },
+        "sort": {
+          "type": "object",
+          "properties": {
+            "key": {
+              "type": "string",
+              "enum": ["createdAt", "name", "state", "completedBytes", "speedBps"]
+            },
+            "desc": { "type": "boolean" }
+          }
+        },
+        "cursor": {
+          "type": ["string", "null"],
+          "description": "上一页响应返回的 nextCursor；省略或 null 表示从第一页开始。"
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 200,
+          "default": 50,
+          "description": "每页条数，缺省 50；响应超过 64 KB 时客户端须调小 limit 或改用更窄过滤。"
+        }
+      }
+    },
+    "TaskListResult": {
+      "type": "object",
+      "required": ["items", "total", "rev"],
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/TaskSummary" }
+        },
+        "total": { "type": "integer", "minimum": 0, "maximum": 9007199254740991 },
+        "rev": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991,
+          "description": "任务集合修订号（会话内全局）：任一任务加入、移除或字段变化即递增，从 0 起；用于判断列表快照新旧。"
+        },
+        "nextCursor": {
+          "type": "string",
+          "minLength": 1,
+          "description": "下一页游标（不透明字符串，仅当还有下一页时出现）；末页省略该字段，禁止以 null 表示末页。"
+        }
+      }
+    },
+    "TaskGetParams": {
+      "type": "object",
+      "required": ["id"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "include": {
+          "type": ["array", "null"],
+          "description": "详情扩展选择器；null 或省略表示仅返回 TaskSummary 核心字段。数组元素为 P4 扩展位，P1 返回值仅含核心字段。",
+          "items": {
+            "type": "string",
+            "enum": ["files", "peers", "connections", "segments", "trackers"]
+          },
+          "uniqueItems": true
+        }
+      }
+    },
+    "TaskActionParams": {
+      "type": "object",
+      "required": ["ids", "action"],
+      "properties": {
+        "ids": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "minLength": 1 },
+          "uniqueItems": true
+        },
+        "action": {
+          "type": "string",
+          "enum": ["pause", "resume", "remove"]
+        },
+        "deleteFiles": {
+          "type": "boolean",
+          "description": "仅 action=remove 时有意义；缺省 false。"
+        }
+      }
+    },
+    "TaskActionItemResult": {
+      "type": "object",
+      "required": ["id", "ok"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "ok": { "type": "boolean" },
+        "error": {
+          "anyOf": [
+            { "$ref": "#/$defs/Error" },
+            { "type": "null" }
+          ]
+        }
+      }
+    },
+    "TaskActionResult": {
+      "type": "object",
+      "required": ["results"],
+      "properties": {
+        "results": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/TaskActionItemResult" }
+        }
+      }
+    },
+    "SettingsGetParams": {
+      "type": "object",
+      "properties": {
+        "group": { "type": ["string", "null"] }
+      }
+    },
+    "SettingsGetResult": {
+      "type": "object",
+      "required": ["rev", "values"],
+      "properties": {
+        "rev": { "type": "integer", "minimum": 0, "maximum": 9007199254740991 },
+        "values": { "$ref": "#/$defs/SettingsValues" }
+      }
+    },
+    "SettingsPatchParams": {
+      "type": "object",
+      "required": ["rev", "patch"],
+      "properties": {
+        "rev": { "type": "integer", "minimum": 0, "maximum": 9007199254740991 },
+        "patch": { "$ref": "#/$defs/SettingsPatch" }
+      }
+    },
+    "SettingsPatchResult": {
+      "type": "object",
+      "required": ["rev", "values"],
+      "properties": {
+        "rev": { "type": "integer", "minimum": 0, "maximum": 9007199254740991 },
+        "values": { "$ref": "#/$defs/SettingsValues" }
+      }
+    },
+    "QueueStatsParams": {
+      "type": "object",
+      "properties": {}
+    },
+    "QueueStatsResult": { "$ref": "#/$defs/QueueStats" },
+    "EventsResyncParams": {
+      "type": "object",
+      "properties": {
+        "sinceSeq": {
+          "type": ["integer", "null"],
+          "minimum": 0,
+          "maximum": 9007199254740991,
+          "description": "客户端已连续应用的最后事件 seq（会话内）。省略或 null 等同于请求全量快照并返回 reset=true；sinceSeq 早于保留窗口起点或大于当前会话最新 seq 时返回 reset=true。sessionSeq 是否变化由客户端与本地保存值比对（响应返回 sessionSeq）；不一致时客户端须清空本地状态重建，即使 reset=false。"
+        },
+        "cursor": {
+          "type": ["string", "null"],
+          "description": "快照分页游标（不透明字符串，P1 保留字段；省略或 null 表示一次性返回快照，P1 引擎不返回分页游标）。"
+        }
+      }
+    },
+    "EventsResyncResult": {
+      "type": "object",
+      "required": ["sessionSeq", "seq", "tasks", "stats", "settingsRev", "reset"],
+      "properties": {
+        "sessionSeq": { "type": "integer", "minimum": 1, "maximum": 9007199254740991 },
+        "seq": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991,
+          "description": "快照基线 seq（当前会话最新事件序号）：seq 不大于该值的事件已被本快照覆盖，客户端只处理大于该值的事件；重置与差量场景同口径。"
+        },
+        "tasks": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/TaskSummary" }
+        },
+        "stats": { "$ref": "#/$defs/QueueStats" },
+        "settingsRev": { "type": "integer", "minimum": 0, "maximum": 9007199254740991 },
+        "reset": {
+          "type": "boolean",
+          "description": "true 表示客户端须清空本地任务表后按 tasks 全量重建；false 表示本地状态连续，可按 id+rev 将 tasks 归并到本地（tasks 始终是该基线时刻的全量任务快照）。"
+        }
+      }
+    },
+    "EngineStartParams": {
+      "type": "object",
+      "properties": {
+        "dataDir": { "type": "string", "minLength": 1 },
+        "workDir": { "type": "string", "minLength": 1 },
+        "logLevel": { "type": "string", "enum": ["debug", "info", "warn", "error"] },
+        "flags": { "type": "object" }
+      }
+    },
+    "EngineStartResult": {
+      "type": "object",
+      "required": ["state"],
+      "properties": {
+        "state": { "const": "running" }
+      }
+    },
+    "EngineInfoParams": {
+      "type": "object",
+      "properties": {}
+    },
+    "EngineInfoResult": {
+      "type": "object",
+      "required": ["version", "abi", "caps", "sessionSeq"],
+      "properties": {
+        "version": { "type": "string", "minLength": 1 },
+        "abi": { "type": "integer", "minimum": 1, "description": "C ABI 版本，对应 xd_abi_version()。v1 契约对应 1。" },
+        "caps": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "sessionSeq": { "type": "integer", "minimum": 1, "maximum": 9007199254740991 },
+        "contractVersion": { "type": "integer", "minimum": 1, "maximum": 9007199254740991 },
+        "minClientVersion": { "type": "integer", "minimum": 1, "maximum": 9007199254740991 }
+      }
+    },
+    "EngineStopParams": {
+      "type": "object",
+      "properties": {
+        "flush": { "type": "boolean", "default": true }
+      }
+    },
+    "EngineStopResult": {
+      "type": "object",
+      "required": ["state"],
+      "properties": {
+        "state": { "const": "stopped" }
+      }
+    },
+    "EngineStateEventData": {
+      "type": "object",
+      "required": ["state"],
+      "properties": {
+        "state": { "$ref": "#/$defs/EngineState" }
+      }
+    },
+    "TaskUpsertEventData": {
+      "type": "object",
+      "required": ["task", "changed"],
+      "properties": {
+        "task": { "$ref": "#/$defs/TaskSummary" },
+        "changed": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/TaskField" },
+          "uniqueItems": true,
+          "description": "相对上一次该任务快照发生变化的字段名。"
+        }
+      }
+    },
+    "TaskRemovedEventData": {
+      "type": "object",
+      "required": ["id"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 }
+      }
+    },
+    "TaskNotifyEventData": {
+      "type": "object",
+      "required": ["id", "kind"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "kind": { "type": "string", "enum": ["completed", "failed", "attention"] },
+        "code": {
+          "anyOf": [
+            { "$ref": "#/$defs/ErrorCode" },
+            { "type": "null" }
+          ]
+        }
+      }
+    },
+    "SettingsChangedEventData": {
+      "type": "object",
+      "required": ["rev", "changed"],
+      "properties": {
+        "rev": { "type": "integer", "minimum": 0, "maximum": 9007199254740991 },
+        "changed": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/SettingKey" },
+          "uniqueItems": true
+        }
+      }
+    },
+    "EngineWarningEventData": {
+      "type": "object",
+      "required": ["code"],
+      "properties": {
+        "code": { "$ref": "#/$defs/WarningCode" },
+        "detail": { "type": "string" }
+      }
+    },
+    "methods": {
+      "description": "P1 最小方法集：method -> {params, result} 的 schema 引用。P4 扩展方法见 README。",
+      "engine.start": {
+        "params": { "$ref": "#/$defs/EngineStartParams" },
+        "result": { "$ref": "#/$defs/EngineStartResult" }
+      },
+      "engine.info": {
+        "params": { "$ref": "#/$defs/EngineInfoParams" },
+        "result": { "$ref": "#/$defs/EngineInfoResult" }
+      },
+      "engine.stop": {
+        "params": { "$ref": "#/$defs/EngineStopParams" },
+        "result": { "$ref": "#/$defs/EngineStopResult" }
+      },
+      "task.add": {
+        "params": { "$ref": "#/$defs/TaskAddParams" },
+        "result": { "$ref": "#/$defs/TaskAddResult" }
+      },
+      "task.list": {
+        "params": { "$ref": "#/$defs/TaskListParams" },
+        "result": { "$ref": "#/$defs/TaskListResult" }
+      },
+      "task.get": {
+        "params": { "$ref": "#/$defs/TaskGetParams" },
+        "result": { "$ref": "#/$defs/TaskSummary" }
+      },
+      "task.action": {
+        "params": { "$ref": "#/$defs/TaskActionParams" },
+        "result": { "$ref": "#/$defs/TaskActionResult" }
+      },
+      "settings.get": {
+        "params": { "$ref": "#/$defs/SettingsGetParams" },
+        "result": { "$ref": "#/$defs/SettingsGetResult" }
+      },
+      "settings.patch": {
+        "params": { "$ref": "#/$defs/SettingsPatchParams" },
+        "result": { "$ref": "#/$defs/SettingsPatchResult" }
+      },
+      "queue.stats": {
+        "params": { "$ref": "#/$defs/QueueStatsParams" },
+        "result": { "$ref": "#/$defs/QueueStatsResult" }
+      },
+      "events.resync": {
+        "params": { "$ref": "#/$defs/EventsResyncParams" },
+        "result": { "$ref": "#/$defs/EventsResyncResult" }
+      }
+    },
+    "eventData": {
+      "description": "最小事件集：type -> data schema 引用。",
+      "engine.state": { "$ref": "#/$defs/EngineStateEventData" },
+      "queue.stats": { "$ref": "#/$defs/QueueStats" },
+      "task.upsert": { "$ref": "#/$defs/TaskUpsertEventData" },
+      "task.removed": { "$ref": "#/$defs/TaskRemovedEventData" },
+      "task.notify": { "$ref": "#/$defs/TaskNotifyEventData" },
+      "settings.changed": { "$ref": "#/$defs/SettingsChangedEventData" },
+      "engine.warning": { "$ref": "#/$defs/EngineWarningEventData" }
+    },
+    "Request": {
+      "type": "object",
+      "description": "请求信封。id 为调用方关联标识（可选）；timeoutMs 缺省 5000，上限 30000。params 为开放对象，按 method 绑定到 $defs.methods[method].params（P1 不引入 sealed 判别联合）；客户端按 method 生成模型序列化，引擎按同一绑定校验并在不合法时返回 E_INVALID。",
+      "required": ["v", "method", "params"],
+      "properties": {
+        "v": { "$ref": "#/$defs/ContractVersion" },
+        "method": {
+          "type": "string",
+          "enum": [
+            "engine.start",
+            "engine.info",
+            "engine.stop",
+            "task.add",
+            "task.list",
+            "task.get",
+            "task.action",
+            "settings.get",
+            "settings.patch",
+            "queue.stats",
+            "events.resync"
+          ]
+        },
+        "params": {
+          "type": "object",
+          "description": "方法参数开放对象；按 method 绑定到 $defs.methods[method].params 生成模型（无参数方法传 {}）。"
+        },
+        "id": { "type": "string", "minLength": 1 },
+        "timeoutMs": { "type": "integer", "minimum": 1, "maximum": 30000 }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "method": { "const": "engine.start" } }, "required": ["method"] },
+          "then": { "properties": { "params": { "$ref": "#/$defs/EngineStartParams" } } }
+        },
+        {
+          "if": { "properties": { "method": { "const": "engine.info" } }, "required": ["method"] },
+          "then": { "properties": { "params": { "$ref": "#/$defs/EngineInfoParams" } } }
+        },
+        {
+          "if": { "properties": { "method": { "const": "engine.stop" } }, "required": ["method"] },
+          "then": { "properties": { "params": { "$ref": "#/$defs/EngineStopParams" } } }
+        },
+        {
+          "if": { "properties": { "method": { "const": "task.add" } }, "required": ["method"] },
+          "then": { "properties": { "params": { "$ref": "#/$defs/TaskAddParams" } } }
+        },
+        {
+          "if": { "properties": { "method": { "const": "task.list" } }, "required": ["method"] },
+          "then": { "properties": { "params": { "$ref": "#/$defs/TaskListParams" } } }
+        },
+        {
+          "if": { "properties": { "method": { "const": "task.get" } }, "required": ["method"] },
+          "then": { "properties": { "params": { "$ref": "#/$defs/TaskGetParams" } } }
+        },
+        {
+          "if": { "properties": { "method": { "const": "task.action" } }, "required": ["method"] },
+          "then": { "properties": { "params": { "$ref": "#/$defs/TaskActionParams" } } }
+        },
+        {
+          "if": { "properties": { "method": { "const": "settings.get" } }, "required": ["method"] },
+          "then": { "properties": { "params": { "$ref": "#/$defs/SettingsGetParams" } } }
+        },
+        {
+          "if": { "properties": { "method": { "const": "settings.patch" } }, "required": ["method"] },
+          "then": { "properties": { "params": { "$ref": "#/$defs/SettingsPatchParams" } } }
+        },
+        {
+          "if": { "properties": { "method": { "const": "queue.stats" } }, "required": ["method"] },
+          "then": { "properties": { "params": { "$ref": "#/$defs/QueueStatsParams" } } }
+        },
+        {
+          "if": { "properties": { "method": { "const": "events.resync" } }, "required": ["method"] },
+          "then": { "properties": { "params": { "$ref": "#/$defs/EventsResyncParams" } } }
+        }
+      ]
+    },
+    "Response": {
+      "type": "object",
+      "description": "响应信封。ok=true 时携带 result（开放对象）；ok=false 时携带 error。成功响应不含 method 字段：客户端按发起调用时已知的 method（同步返回或桥接层挂起表）选择 $defs.methods[method].result 生成模型解析 result；失败响应固定按 Error 解析。",
+      "required": ["v", "ok"],
+      "properties": {
+        "v": { "$ref": "#/$defs/ContractVersion" },
+        "ok": { "type": "boolean" },
+        "result": {
+          "type": "object",
+          "description": "成功结果开放对象；按对应请求的 method 绑定到 $defs.methods[method].result 生成模型。"
+        },
+        "error": { "$ref": "#/$defs/Error" }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "ok": { "const": true } }, "required": ["ok"] },
+          "then": { "required": ["result"], "not": { "required": ["error"] } }
+        },
+        {
+          "if": { "properties": { "ok": { "const": false } }, "required": ["ok"] },
+          "then": { "required": ["error"], "not": { "required": ["result"] } }
+        }
+      ]
+    },
+    "Event": {
+      "type": "object",
+      "description": "事件信封。seq 为会话内全局单调递增序号（从 1 开始）；ts 为 epoch 秒；coalesced=true 表示该事件由背压合并产生。data 为开放对象，按 type 绑定到 $defs.eventData[type] 生成模型；未知 type 由客户端忽略并计数。",
+      "required": ["v", "seq", "ts", "type", "data"],
+      "properties": {
+        "v": { "$ref": "#/$defs/ContractVersion" },
+        "seq": { "type": "integer", "minimum": 1, "maximum": 9007199254740991 },
+        "ts": { "$ref": "#/$defs/EpochSec" },
+        "type": {
+          "type": "string",
+          "enum": [
+            "engine.state",
+            "queue.stats",
+            "task.upsert",
+            "task.removed",
+            "task.notify",
+            "settings.changed",
+            "engine.warning"
+          ]
+        },
+        "data": {
+          "type": "object",
+          "description": "事件载荷开放对象；按 type 绑定到 $defs.eventData[type] 生成模型。"
+        },
+        "coalesced": { "type": "boolean" }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "type": { "const": "engine.state" } }, "required": ["type"] },
+          "then": { "properties": { "data": { "$ref": "#/$defs/EngineStateEventData" } } }
+        },
+        {
+          "if": { "properties": { "type": { "const": "queue.stats" } }, "required": ["type"] },
+          "then": { "properties": { "data": { "$ref": "#/$defs/QueueStats" } } }
+        },
+        {
+          "if": { "properties": { "type": { "const": "task.upsert" } }, "required": ["type"] },
+          "then": { "properties": { "data": { "$ref": "#/$defs/TaskUpsertEventData" } } }
+        },
+        {
+          "if": { "properties": { "type": { "const": "task.removed" } }, "required": ["type"] },
+          "then": { "properties": { "data": { "$ref": "#/$defs/TaskRemovedEventData" } } }
+        },
+        {
+          "if": { "properties": { "type": { "const": "task.notify" } }, "required": ["type"] },
+          "then": { "properties": { "data": { "$ref": "#/$defs/TaskNotifyEventData" } } }
+        },
+        {
+          "if": { "properties": { "type": { "const": "settings.changed" } }, "required": ["type"] },
+          "then": { "properties": { "data": { "$ref": "#/$defs/SettingsChangedEventData" } } }
+        },
+        {
+          "if": { "properties": { "type": { "const": "engine.warning" } }, "required": ["type"] },
+          "then": { "properties": { "data": { "$ref": "#/$defs/EngineWarningEventData" } } }
+        }
+      ]
+    }
+  }
+}

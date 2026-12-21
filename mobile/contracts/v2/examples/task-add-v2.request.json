@@ -1,0 +1,22 @@
+{
+  "v": 2,
+  "id": "req-add-1",
+  "method": "task.add",
+  "params": {
+    "urls": [
+      {
+        "url": "magnet:?xt=urn:btih:0123456789abcdef0123456789abcdef01234567",
+        "kind": "magnet"
+      }
+    ],
+    "options": {
+      "targetRef": "mediastore:downloads",
+      "relDir": "XDownload",
+      "limitBps": 1048576,
+      "selectedFiles": [
+        0,
+        2
+      ]
+    }
+  }
+}

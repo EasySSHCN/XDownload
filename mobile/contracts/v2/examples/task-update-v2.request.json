@@ -1,0 +1,13 @@
+{
+  "v": 2,
+  "id": "req-upd-1",
+  "method": "task.update",
+  "params": {
+    "id": "task-1",
+    "rev": 3,
+    "patch": {
+      "limitBps": 512000,
+      "connections": 8
+    }
+  }
+}

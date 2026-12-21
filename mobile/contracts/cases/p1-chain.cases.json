@@ -1,0 +1,226 @@
+{
+  "name": "p1-chain",
+  "description": "P1 最小链路：engine.start → task.add（指向 fixture 占位 URL）→ task.upsert（state 变化）→ pause → resume → task.upsert completed → task.notify → engine.stop；事件 seq 单调（默认还要求连续 +1）。{placeholder} 由 adapter 变量提供（--fixture-url / --var）。",
+  "contractVersion": 1,
+  "seq": {
+    "first": 1,
+    "monotonic": true,
+    "contiguous": true
+  },
+  "fixtureUrl": "http://127.0.0.1:18080/files/sample.bin?size=65536&seed=7",
+  "steps": [
+    {
+      "id": "s01-start",
+      "kind": "call",
+      "method": "engine.start",
+      "params": {},
+      "schema": {
+        "request": "#/$defs/Request",
+        "response": "#/$defs/Response",
+        "result": "#/$defs/methods/engine.start/result"
+      },
+      "expect": {
+        "ok": true,
+        "result.state": "running"
+      }
+    },
+    {
+      "id": "s02-add",
+      "kind": "call",
+      "method": "task.add",
+      "params": {
+        "urls": [
+          {
+            "url": "{fixtureUrl}",
+            "kind": "http"
+          }
+        ],
+        "options": {
+          "targetRef": "mediastore:downloads",
+          "relDir": "XDownload",
+          "conflict": "rename",
+          "connections": 1
+        }
+      },
+      "schema": {
+        "request": "#/$defs/Request",
+        "response": "#/$defs/Response",
+        "result": "#/$defs/methods/task.add/result"
+      },
+      "expect": {
+        "ok": true,
+        "result.tasks[0].state": {
+          "in": ["waiting", "connecting", "downloading"]
+        }
+      },
+      "save": {
+        "taskId": "result.tasks[0].id"
+      }
+    },
+    {
+      "id": "s03-upsert-connecting",
+      "kind": "expectEvent",
+      "event": "task.upsert",
+      "match": {
+        "type": "task.upsert",
+        "data.task.id": "{taskId}",
+        "data.task.state": "connecting",
+        "data.changed": {
+          "includes": "state"
+        }
+      },
+      "schema": {
+        "event": "#/$defs/Event",
+        "data": "#/$defs/eventData/task.upsert"
+      }
+    },
+    {
+      "id": "s04-upsert-downloading",
+      "kind": "expectEvent",
+      "event": "task.upsert",
+      "match": {
+        "type": "task.upsert",
+        "data.task.id": "{taskId}",
+        "data.task.state": "downloading",
+        "data.changed": {
+          "includes": "state"
+        }
+      },
+      "schema": {
+        "event": "#/$defs/Event",
+        "data": "#/$defs/eventData/task.upsert"
+      }
+    },
+    {
+      "id": "s05-pause",
+      "kind": "call",
+      "method": "task.action",
+      "params": {
+        "ids": ["{taskId}"],
+        "action": "pause"
+      },
+      "schema": {
+        "request": "#/$defs/Request",
+        "response": "#/$defs/Response",
+        "result": "#/$defs/methods/task.action/result"
+      },
+      "expect": {
+        "ok": true,
+        "result.results[0].id": "{taskId}",
+        "result.results[0].ok": true
+      }
+    },
+    {
+      "id": "s06-upsert-paused",
+      "kind": "expectEvent",
+      "event": "task.upsert",
+      "match": {
+        "type": "task.upsert",
+        "data.task.id": "{taskId}",
+        "data.task.state": "paused",
+        "data.changed": {
+          "includes": "state"
+        }
+      },
+      "schema": {
+        "event": "#/$defs/Event",
+        "data": "#/$defs/eventData/task.upsert"
+      }
+    },
+    {
+      "id": "s07-resume",
+      "kind": "call",
+      "method": "task.action",
+      "params": {
+        "ids": ["{taskId}"],
+        "action": "resume"
+      },
+      "schema": {
+        "request": "#/$defs/Request",
+        "response": "#/$defs/Response",
+        "result": "#/$defs/methods/task.action/result"
+      },
+      "expect": {
+        "ok": true,
+        "result.results[0].id": "{taskId}",
+        "result.results[0].ok": true
+      }
+    },
+    {
+      "id": "s08-upsert-resumed-downloading",
+      "kind": "expectEvent",
+      "event": "task.upsert",
+      "match": {
+        "type": "task.upsert",
+        "data.task.id": "{taskId}",
+        "data.task.state": "downloading",
+        "data.changed": {
+          "includes": "state"
+        }
+      },
+      "schema": {
+        "event": "#/$defs/Event",
+        "data": "#/$defs/eventData/task.upsert"
+      }
+    },
+    {
+      "id": "s09-upsert-completed",
+      "kind": "expectEvent",
+      "event": "task.upsert",
+      "match": {
+        "type": "task.upsert",
+        "data.task.id": "{taskId}",
+        "data.task.state": "completed",
+        "data.task.error": null,
+        "data.task.speedBps": 0,
+        "data.task.completedBytes": {
+          "gte": 1
+        },
+        "data.task.completedAt": {
+          "exists": true
+        },
+        "data.task.rev": {
+          "gte": 2
+        },
+        "data.changed": {
+          "includes": "state"
+        }
+      },
+      "schema": {
+        "event": "#/$defs/Event",
+        "data": "#/$defs/eventData/task.upsert"
+      }
+    },
+    {
+      "id": "s10-notify-completed",
+      "kind": "expectEvent",
+      "event": "task.notify",
+      "match": {
+        "type": "task.notify",
+        "data.id": "{taskId}",
+        "data.kind": "completed"
+      },
+      "schema": {
+        "event": "#/$defs/Event",
+        "data": "#/$defs/eventData/task.notify"
+      }
+    },
+    {
+      "id": "s11-stop",
+      "kind": "call",
+      "method": "engine.stop",
+      "params": {
+        "flush": true
+      },
+      "schema": {
+        "request": "#/$defs/Request",
+        "response": "#/$defs/Response",
+        "result": "#/$defs/methods/engine.stop/result"
+      },
+      "expect": {
+        "ok": true,
+        "result.state": "stopped"
+      }
+    }
+  ]
+}

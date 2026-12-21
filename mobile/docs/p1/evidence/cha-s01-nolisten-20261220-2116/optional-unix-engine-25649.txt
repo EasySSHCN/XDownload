@@ -1,0 +1,1 @@
+cat: /proc/25649/net/unix: Permission denied

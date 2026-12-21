@@ -52,19 +52,25 @@ type Backend interface {
 // TaskRow mirrors the SQLite `task` table shape so a later SQLite backend
 // can be swapped in without touching callers (design §3.2 schema).
 type TaskRow struct {
-	ID         string              `json:"id"`
-	URIs       string              `json:"uris"` // json array of source urls
-	State      string              `json:"state"`
-	Dir        string              `json:"dir"`
-	Out        string              `json:"out"`
-	Total      int64               `json:"total"`
-	Done       int64               `json:"done"`
-	ETag       string              `json:"etag"`
-	LastMod    string              `json:"last_modified"`
-	CreatedAt  int64               `json:"created_at"`
-	UpdatedAt  int64               `json:"updated_at"`
-	FinishedAt int64               `json:"finished_at,omitempty"` // 终态/暂停冻结点（已用时长用）
-	Segments   []segmenter.Segment `json:"segments,omitempty"`
+	ID         string `json:"id"`
+	URIs       string `json:"uris"` // json array of source urls
+	State      string `json:"state"`
+	Dir        string `json:"dir"`
+	Out        string `json:"out"`
+	Total      int64  `json:"total"`
+	Done       int64  `json:"done"`
+	ETag       string `json:"etag"`
+	LastMod    string `json:"last_modified"`
+	CreatedAt  int64  `json:"created_at"`
+	UpdatedAt  int64  `json:"updated_at"`
+	FinishedAt int64  `json:"finished_at,omitempty"` // 终态/暂停冻结点（已用时长用）
+	// E-04：跨会话时间戳（epoch 秒）。nil = 未发生（旧档缺键/显式 null 均读回 nil）。
+	// 指针形态让"没有值"稳定落为显式 null 键，与 paused/done 的语义分离：
+	// started_at = 首次进入 running；completed_at = 首次进入终态（done/error），
+	// 离开终态（resume）清 nil，再次终态写新值；暂停时两值保持原样。
+	StartedAt   *int64              `json:"started_at"`
+	CompletedAt *int64              `json:"completed_at"`
+	Segments    []segmenter.Segment `json:"segments,omitempty"`
 	// R-20261205-007：任务类型标记（"" = 普通 HTTP；"hls" = HLS/M3U8 引擎任务）。
 	// 沿用现有行结构的最小扩展——旧 rows 无此字段反序列化为空串，语义不变。
 	Type string `json:"type,omitempty"`
@@ -81,6 +87,11 @@ type TaskRow struct {
 	// R-20261205-017：任务级代理（http/https/socks5 URL）。旧存档无此字段 →
 	// 反序列化为空串 = 走全局 net.proxy（与引入前零行为差异）。
 	Proxy string `json:"proxy,omitempty"`
+	// H-03（手机端重构）：headers/proxy 若来自宿主 resolve_secret 的 ref，
+	// 只落盘 ref（非密钥），解析后的 Headers/Proxy 明文零落盘；恢复时由上层
+	// 重新解析注入。桌面直接传值的任务这两个字段为空，落盘行为不变。
+	HeadersRef string `json:"headers_ref,omitempty"`
+	ProxyRef   string `json:"proxy_ref,omitempty"`
 	// BTFRAGSEL-20261211：BT/磁力任务的文件选择集合（文件索引，升序去重）。
 	// 三态语义与 Task.SelectedFiles 一致：
 	//   nil（字段缺失/old 存档/非 BT） = 全选，行为与引入前零差异；
@@ -96,6 +107,20 @@ type TaskRow struct {
 	//   &[]int{0,2} → 写集合。
 	// 旧存档无此字段 → nil = 全选，重启后与历史版本一致。
 	SelectedFiles *[]int `json:"selected_files,omitempty"`
+	// E-04：per-task 连接上限（1..64）。0/缺省 = 跟随 settings.connectionsPerTask
+	// 默认值；旧存档无此键反序列化为 0，行为与引入前一致（使用默认 32）。
+	Connections int `json:"connections,omitempty"`
+	// W-13：期望成品校验值（md5/sha1/sha256/sha512 + 小写 hex）。旧存档无此
+	// 两键 → 空串 = 不做期望校验，行为与引入前一致；均为非密钥元数据。
+	ChecksumAlgo     string `json:"checksum_algo,omitempty"`
+	ChecksumExpected string `json:"checksum_expected,omitempty"`
+	// v2 incremental internal keys (old rows default to empty/0; downgrading
+	// drops only v2 observability, not the task rows).
+	ChecksumStatus string `json:"checksum_status,omitempty"`
+	ChecksumActual string `json:"checksum_actual,omitempty"`
+	ChecksumReason string `json:"checksum_reason,omitempty"`
+	LimitBps       int64  `json:"limit_bps,omitempty"`
+	MetadataState  string `json:"metadata_state,omitempty"`
 }
 
 // SelectedFilesOf 读回文件选择集合的三态（REVIEW-P2-20261211）。
@@ -216,6 +241,58 @@ func (s *Store) load() error {
 		}
 	}
 	return nil
+}
+
+// PurgeBackups removes the tasks.json.bak1..bakN rotation chain. H-03 uses it
+// after migrating legacy plaintext out of the primary snapshot: the rotation
+// copies of the old primary would otherwise retain that plaintext.
+func (s *Store) PurgeBackups() {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	for i := 1; i <= backupKeep; i++ {
+		_ = os.Remove(s.backupFile(i))
+	}
+}
+
+// ScrubBackupSecretFields removes headers/proxy plaintext from the
+// tasks.json.bak rotation chain while keeping the rest of each snapshot for
+// crash recovery (H-03 migration for backups written by older versions).
+func (s *Store) ScrubBackupSecretFields() {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	for i := 1; i <= backupKeep; i++ {
+		p := s.backupFile(i)
+		b, err := os.ReadFile(p)
+		if err != nil {
+			continue
+		}
+		rows, _, derr := decodeSnapshot(b)
+		if derr != nil {
+			continue
+		}
+		changed := false
+		for _, r := range rows {
+			if r == nil {
+				continue
+			}
+			if r.Headers != nil {
+				r.Headers = nil
+				changed = true
+			}
+			if r.Proxy != "" {
+				r.Proxy = ""
+				changed = true
+			}
+		}
+		if !changed {
+			continue
+		}
+		out, merr := json.MarshalIndent(snapshotFile{SchemaVersion: SnapshotSchemaVersion, Rows: rows}, "", "  ")
+		if merr != nil {
+			continue
+		}
+		_ = atomicWriteFile(p, out, 0o644)
+	}
 }
 
 // LastError 返回最近一次读/写盘错误（无错为 nil），供启动日志与诊断输出。

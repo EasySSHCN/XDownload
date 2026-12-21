@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "channels": {
+    "stable": {
+      "android": {
+        "status": "pinned",
+        "certSha256": "6cc9197c865912a153ff074f3b09634e191b218006f79ddee8b75421a506183e",
+        "certType": "release",
+        "debugOnly": false,
+        "source": "apksigner verify --print-certs mobile/android/build/release-key-pin/apk-with-release-key.apk (internal pin-signed copy, not public release; APK sha256 6791e0978863d3ec9a1dfae24aaa6fc05b0dddade0d822afa62af41d10855b50; DN: CN=XDownload, O=XDownload; RSA 4096; v3 scheme)"
+      },
+      "harmony": {
+        "status": "pending-release-cert",
+        "certSha256": null,
+        "certType": "release",
+        "debugOnly": false,
+        "source": "pending: final HarmonyOS release profile certificate DER SHA-256 not yet supplied; stable verification is blocked until pinned"
+      }
+    },
+    "beta": {
+      "android": {
+        "status": "pinned",
+        "certSha256": "77948686fcedac944d9a76e50ede0b8e6a8d54aa9d0771ae9fe269f79792a8d0",
+        "certType": "debug",
+        "debugOnly": true,
+        "source": "apksigner verify --print-certs mobile/android/build/apk/XDownload-Mobile-P2-close-debug.apk (sha256 5a32a16730cce036...; DN C=US, O=Android, CN=Android Debug); same DER SHA-256 as XDownload-Mobile-P2-s01probe-debug.apk (1eb47aaddaaffc1f...)"
+      },
+      "harmony": {
+        "status": "pending-development-cert",
+        "certSha256": null,
+        "certType": "development",
+        "debugOnly": true,
+        "source": "pending: HarmonyOS development profile certificate DER SHA-256 not yet extracted from an actual HAP verify output; beta harmony verification is blocked until pinned"
+      }
+    }
+  }
+}

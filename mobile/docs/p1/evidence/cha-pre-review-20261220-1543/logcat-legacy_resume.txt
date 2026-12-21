@@ -1,0 +1,2 @@
+12-20 15:42:47.694  7205  7205 D AndroidRuntime: Leaving RuntimeInit!
+12-20 15:42:47.694  7205  7205 D AndroidRuntime: Shutting down VM

@@ -1,0 +1,1 @@
+- 2026-12-20 12:18 [XDownload重构+CH-A] 释放 CH-A（req-mxvc0ddc-1gt0xc）；coord_release=ok/status=released；释放后零设备动作。

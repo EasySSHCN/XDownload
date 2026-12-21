@@ -1,0 +1,19 @@
+manual_cleanup_start=2026-12-20 13:43:52
+fixture_node_remaining=0
+port18766_listening=0
+reverse_remove_exit=0 out=
+reverse_list_exit=0 out=
+force_stop_exit=0 out=
+home_exit=0 out=
+saf_doc_delete_run_as_exit=0 out=Error while accessing provider:com.android.externalstorage.documents java.lang.SecurityException: Permission Denial: Do not have permission in call getContentProviderExternal() from pid=25265, uid=10348 requires android.permission.ACCESS_CONTENT_PROVIDERS_EXTERNALLY at android.os.Parcel.createExceptionOrNull(Parcel.java:2465) at android.os.Parcel.createException(Parcel.java:2449) at android.os.Parcel.readException(Parcel.java:2432) at android.os.Parcel.readException(Parcel.java:2374) at android.app.IActivityManager$Stub$Proxy.getContentProviderExternal(IActivityManager.java:8654) at com.android.commands.content.Content$Command.execute(Content.java:516) at com.android.commands.content.Content.main(Content.java:735) at com.android.internal.os.RuntimeInit.nativeFinishInit(Native Method) at com.android.internal.os.RuntimeInit.main(RuntimeInit.java:392) Caused by: android.os.RemoteException: Remote stack trace: at com.android.server.am.ActivityManagerService.enforceCallingPermission(ActivityManagerService.java:6431) at com.android.server.am.ContentProviderHelper.getContentProviderExternal(ContentProviderHelper.java:138) at com.android.server.am.ActivityManagerService.getContentProviderExternal(ActivityManagerService.java:7051) at android.app.IActivityManager$Stub.onTransact(IActivityManager.java:4006) at com.android.server.am.ActivityManagerService.onTransact(ActivityManagerService.java:2933) callee: null 1809/3419 System.Management.Automation.RemoteException
+saf_physical_rm_exit=0 out=
+saf_doc_query_readback_exit=0 out=Error while accessing provider:com.android.externalstorage.documents java.lang.SecurityException: Permission Denial: Do not have permission in call getContentProviderExternal() from pid=25289, uid=10348 requires android.permission.ACCESS_CONTENT_PROVIDERS_EXTERNALLY at android.os.Parcel.createExceptionOrNull(Parcel.java:2465) at android.os.Parcel.createException(Parcel.java:2449) at android.os.Parcel.readException(Parcel.java:2432) at android.os.Parcel.readException(Parcel.java:2374) at android.app.IActivityManager$Stub$Proxy.getContentProviderExternal(IActivityManager.java:8654) at com.android.commands.content.Content$Command.execute(Content.java:516) at com.android.commands.content.Content.main(Content.java:735) at com.android.internal.os.RuntimeInit.nativeFinishInit(Native Method) at com.android.internal.os.RuntimeInit.main(RuntimeInit.java:392) Caused by: android.os.RemoteException: Remote stack trace: at com.android.server.am.ActivityManagerService.enforceCallingPermission(ActivityManagerService.java:6431) at com.android.server.am.ContentProviderHelper.getContentProviderExternal(ContentProviderHelper.java:138) at com.android.server.am.ActivityManagerService.getContentProviderExternal(ActivityManagerService.java:7051) at android.app.IActivityManager$Stub.onTransact(IActivityManager.java:4006) at com.android.server.am.ActivityManagerService.onTransact(ActivityManagerService.java:2933) callee: null 1809/5477 System.Management.Automation.RemoteException
+saf_physical_readback_exit=0 out=no
+saf_dir_ls_exit=0 out=total 0
+pm_clear_exit=0 out=Success
+uninstall_exit=0 out=Success
+pkgs_xdownload=package:cn.xdownload.mobile
+real_pkg_version=versionCode=1041700 minSdk=26 targetSdk=34 versionName=1.4.17
+focus_after=mCurrentFocus=Window{4f5d27e u0 com.huawei.android.launcher/com.huawei.android.launcher.unihome.UniHomeLauncher}
+reverse_list_final=
+manual_cleanup_end=2026-12-20 13:44:03

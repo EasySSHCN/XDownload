@@ -1,0 +1,9 @@
+{
+  "v": 1,
+  "id": "req-0003",
+  "method": "events.resync",
+  "params": {
+    "sinceSeq": 1042,
+    "cursor": null
+  }
+}

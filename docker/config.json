@@ -1,0 +1,13 @@
+{
+  "rpc": {
+    "listen": "0.0.0.0",
+    "port": 16800,
+    "token_auth": true
+  },
+  "bt": {
+    "listen_port": 21301
+  },
+  "download": {
+    "persist_interval_sec": 5
+  }
+}

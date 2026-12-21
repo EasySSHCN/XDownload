@@ -1,0 +1,13 @@
+﻿                "versionCode": 0,
+                "versionName": ""
+                "versionCode": 0,
+                "versionName": ""
+            "versionCode": 0,
+            "versionName": ""
+        "minCompatibleVersionCode": 1041900,
+        "versionCode": 1041900,
+        "versionName": "1.4.19"
+            "versionCode": 1041900,
+    "minCompatibleVersionCode": 1041900,
+    "versionCode": 1041900,
+    "versionName": "1.4.19"

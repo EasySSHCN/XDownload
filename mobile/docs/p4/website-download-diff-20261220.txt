@@ -1,0 +1,58 @@
+diff --git a/website/download.html b/website/download.html
+index bf0ddfd..9509643 100644
+--- a/website/download.html
++++ b/website/download.html
+@@ -111,6 +111,24 @@
+       <div class="sha-box"><code>SHA256: d8aa7a3affff6dfda809f912cd23fe55dadd25cf662e08b23d703472d4c2126c</code><button class="copy-btn" type="button" data-copy="d8aa7a3affff6dfda809f912cd23fe55dadd25cf662e08b23d703472d4c2126c">复制</button></div>
+     </div>
+   </div>
++    <!-- MOBILE20-20261220：XDownload 2.0 移动端下载入口（与 ota/mobile/manifest 同源 /ota/mobile/files/<platform>/<file>；旧 1.x /downloads 卡片保留不动） -->
++    <h3 style="margin:22px 0 10px;font-size:16px;">XDownload 2.0 移动端</h3>
++    <div class="dl-cards" id="dl-cards-mobile20">
++      <div class="dl-card" id="dl-card-android-2">
++        <div class="dl-icon">🤖</div>
++        <h3>Android 2.0 APK</h3>
++        <div class="dl-file">XDownload-2.0.0-android-arm64.apk</div>
++        <div class="dl-meta">2.0 移动端 · arm64-v8a · 正式 release 证书签名 · 官网 OTA 同源直链（待正式发布审批）</div>
++        <a class="btn btn-primary" href="https://xdownload.cn/ota/mobile/files/android/XDownload-2.0.0-android-arm64.apk">⬇ 官网下载</a>
++      </div>
++      <div class="dl-card" id="dl-card-harmony-2">
++        <div class="dl-icon">📱</div>
++        <h3>HarmonyOS 2.0 HAP</h3>
++        <div class="dl-file">XDownload-2.0.0-harmony.hap</div>
++        <div class="dl-meta">2.0 移动端 · release 证书待登记，当前未开放（pending），不作为对外可用渠道</div>
++        <a class="btn btn-primary" href="https://xdownload.cn/ota/mobile/files/harmony/XDownload-2.0.0-harmony.hap" aria-disabled="true" rel="nofollow">⬇ 官网下载（待开放）</a>
++      </div>
++    </div>
+     <p style="color:var(--text-dim);">🍎 macOS / 🐧 Linux 版本：规划中，当前暂未提供（发布节奏以本页与更新日志为准）。Windows 版可满足绝大多数下载场景。</p>
+   <div class="callout">🟢 <strong>绿色免安装</strong>：单文件双击即用——不写注册表、不装驱动、删掉文件即完全卸载，可放 U 盘随身携带。
+   </div>
+diff --git a/website/en/download.html b/website/en/download.html
+index 05ece74..ed6766f 100644
+--- a/website/en/download.html
++++ b/website/en/download.html
+@@ -110,6 +110,24 @@
+       <div class="sha-box"><code>SHA256: d8aa7a3affff6dfda809f912cd23fe55dadd25cf662e08b23d703472d4c2126c</code><button class="copy-btn" type="button" data-copy="d8aa7a3affff6dfda809f912cd23fe55dadd25cf662e08b23d703472d4c2126c">Copy</button></div>
+     </div>
+   </div>
++    <!-- MOBILE20-20261220: XDownload 2.0 mobile downloads (same origin as ota/mobile/manifest: /ota/mobile/files/<platform>/<file>; legacy 1.x /downloads cards kept unchanged) -->
++    <h3 style="margin:22px 0 10px;font-size:16px;">XDownload 2.0 Mobile</h3>
++    <div class="dl-cards" id="dl-cards-mobile20">
++      <div class="dl-card" id="dl-card-android-2">
++        <div class="dl-icon">🤖</div>
++        <h3>Android 2.0 APK</h3>
++        <div class="dl-file">XDownload-2.0.0-android-arm64.apk</div>
++        <div class="dl-meta">2.0 mobile · arm64-v8a · release-certificate signed · same-origin OTA link (pending release approval)</div>
++        <a class="btn btn-primary" href="https://xdownload.cn/ota/mobile/files/android/XDownload-2.0.0-android-arm64.apk">⬇ Download</a>
++      </div>
++      <div class="dl-card" id="dl-card-harmony-2">
++        <div class="dl-icon">📱</div>
++        <h3>HarmonyOS 2.0 HAP</h3>
++        <div class="dl-file">XDownload-2.0.0-harmony.hap</div>
++        <div class="dl-meta">2.0 mobile · release certificate pending, not open yet (pending); not an available public channel</div>
++        <a class="btn btn-primary" href="https://xdownload.cn/ota/mobile/files/harmony/XDownload-2.0.0-harmony.hap" aria-disabled="true" rel="nofollow">⬇ Download (pending)</a>
++      </div>
++    </div>
+     <p style="color:var(--text-dim);">🍎 macOS / 🐧 Linux builds: planned, not available yet (see this page and the changelog). The Windows build covers most download scenarios.</p>
+   <div class="callout">🟢 <strong>Portable, zero install</strong>: everything is a single file — no registry writes, no drivers, delete the file to uninstall completely.
+   </div>

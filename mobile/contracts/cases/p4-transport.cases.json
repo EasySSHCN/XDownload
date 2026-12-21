@@ -1,0 +1,399 @@
+{
+  "name": "p4-transport",
+  "description": "P4/W-13 真实 Go adapter：engine.info caps 含 hls；settings.globalLimitBps 下发（65536 B/s）并实际限速（262144B 下载 → 由 p4-regression 断言完成等待 ≥2500ms）后复位 0；429 失败（Retry-After 仅响应头，v1 引擎不消费）→ failed/E_INTERNAL/detail 含 429；stall 停顿后仍完成；redirect 301 两跳链完成；无 host ops 时 headersRef/proxyRef 返回 E_UNSUPPORTED（真实 adapter 限制，宿主 ops 解析不在本棒）。{base} 由 runner --var 提供。",
+  "contractVersion": 1,
+  "seq": {
+    "first": 1,
+    "monotonic": true,
+    "contiguous": true
+  },
+  "vars": {
+    "base": "http://127.0.0.1:18080"
+  },
+  "steps": [
+    {
+      "id": "s01-start",
+      "kind": "call",
+      "method": "engine.start",
+      "params": {},
+      "schema": {
+        "request": "#/$defs/Request",
+        "response": "#/$defs/Response",
+        "result": "#/$defs/methods/engine.start/result"
+      },
+      "expect": {
+        "ok": true,
+        "result.state": "running"
+      }
+    },
+    {
+      "id": "s02-info-caps-hls",
+      "kind": "call",
+      "method": "engine.info",
+      "params": {},
+      "schema": {
+        "request": "#/$defs/Request",
+        "response": "#/$defs/Response",
+        "result": "#/$defs/methods/engine.info/result"
+      },
+      "expect": {
+        "ok": true,
+        "result.caps": {
+          "includes": "hls"
+        },
+        "result.contractVersion": 1
+      }
+    },
+    {
+      "id": "s03-settings-get",
+      "kind": "call",
+      "method": "settings.get",
+      "params": {},
+      "schema": {
+        "request": "#/$defs/Request",
+        "response": "#/$defs/Response",
+        "result": "#/$defs/methods/settings.get/result"
+      },
+      "expect": {
+        "ok": true,
+        "result.rev": {
+          "gte": 0
+        },
+        "result.values.globalLimitBps": {
+          "gte": 0
+        }
+      },
+      "save": {
+        "settingsRev": "result.rev"
+      }
+    },
+    {
+      "id": "s04-settings-limit-65536",
+      "kind": "call",
+      "method": "settings.patch",
+      "params": {
+        "rev": "{settingsRev}",
+        "patch": {
+          "globalLimitBps": 65536
+        }
+      },
+      "schema": {
+        "request": "#/$defs/Request",
+        "response": "#/$defs/Response",
+        "result": "#/$defs/methods/settings.patch/result"
+      },
+      "expect": {
+        "ok": true,
+        "result.values.globalLimitBps": 65536
+      },
+      "save": {
+        "settingsRev2": "result.rev"
+      }
+    },
+    {
+      "id": "s05-add-limited",
+      "kind": "call",
+      "method": "task.add",
+      "params": {
+        "urls": [
+          {
+            "url": "{base}/files/sample.bin?size=262144&seed=7",
+            "kind": "http"
+          }
+        ],
+        "options": {
+          "relDir": "XDownload",
+          "fileName": "limit.bin",
+          "conflict": "rename"
+        }
+      },
+      "schema": {
+        "request": "#/$defs/Request",
+        "response": "#/$defs/Response",
+        "result": "#/$defs/methods/task.add/result"
+      },
+      "expect": {
+        "ok": true
+      },
+      "save": {
+        "taskIdLimit": "result.tasks[0].id"
+      }
+    },
+    {
+      "id": "s06-limit-completed",
+      "kind": "expectEvent",
+      "event": "task.upsert",
+      "timeoutMs": 30000,
+      "match": {
+        "type": "task.upsert",
+        "data.task.id": "{taskIdLimit}",
+        "data.task.state": "completed",
+        "data.task.error": null,
+        "data.task.completedBytes": 262144,
+        "data.changed": {
+          "includes": "state"
+        }
+      },
+      "schema": {
+        "event": "#/$defs/Event",
+        "data": "#/$defs/eventData/task.upsert"
+      }
+    },
+    {
+      "id": "s07-settings-limit-reset",
+      "kind": "call",
+      "method": "settings.patch",
+      "params": {
+        "rev": "{settingsRev2}",
+        "patch": {
+          "globalLimitBps": 0
+        }
+      },
+      "schema": {
+        "request": "#/$defs/Request",
+        "response": "#/$defs/Response",
+        "result": "#/$defs/methods/settings.patch/result"
+      },
+      "expect": {
+        "ok": true,
+        "result.values.globalLimitBps": 0
+      }
+    },
+    {
+      "id": "s08-add-429",
+      "kind": "call",
+      "method": "task.add",
+      "params": {
+        "urls": [
+          {
+            "url": "{base}/files/sample.bin?size=4096&seed=7&fault=429&retryAfter=1",
+            "kind": "http"
+          }
+        ],
+        "options": {
+          "relDir": "XDownload",
+          "fileName": "retry429.bin",
+          "conflict": "rename"
+        }
+      },
+      "schema": {
+        "request": "#/$defs/Request",
+        "response": "#/$defs/Response",
+        "result": "#/$defs/methods/task.add/result"
+      },
+      "expect": {
+        "ok": true
+      },
+      "save": {
+        "taskId429": "result.tasks[0].id"
+      }
+    },
+    {
+      "id": "s09-429-failed",
+      "kind": "expectEvent",
+      "event": "task.upsert",
+      "timeoutMs": 15000,
+      "match": {
+        "type": "task.upsert",
+        "data.task.id": "{taskId429}",
+        "data.task.state": "failed",
+        "data.task.error.code": "E_INTERNAL",
+        "data.task.error.retryable": true,
+        "data.task.error.detail": {
+          "matches": "429"
+        }
+      },
+      "schema": {
+        "event": "#/$defs/Event",
+        "data": "#/$defs/eventData/task.upsert"
+      }
+    },
+    {
+      "id": "s10-429-notify-failed",
+      "kind": "expectEvent",
+      "event": "task.notify",
+      "timeoutMs": 10000,
+      "match": {
+        "type": "task.notify",
+        "data.id": "{taskId429}",
+        "data.kind": "failed"
+      },
+      "schema": {
+        "event": "#/$defs/Event",
+        "data": "#/$defs/eventData/task.notify"
+      }
+    },
+    {
+      "id": "s11-add-stall",
+      "kind": "call",
+      "method": "task.add",
+      "params": {
+        "urls": [
+          {
+            "url": "{base}/files/sample.bin?size=4096&seed=3&stallAfter=1024&stallMs=600",
+            "kind": "http"
+          }
+        ],
+        "options": {
+          "relDir": "XDownload",
+          "fileName": "stall.bin",
+          "conflict": "rename"
+        }
+      },
+      "schema": {
+        "request": "#/$defs/Request",
+        "response": "#/$defs/Response",
+        "result": "#/$defs/methods/task.add/result"
+      },
+      "expect": {
+        "ok": true
+      },
+      "save": {
+        "taskIdStall": "result.tasks[0].id"
+      }
+    },
+    {
+      "id": "s12-stall-completed",
+      "kind": "expectEvent",
+      "event": "task.upsert",
+      "timeoutMs": 15000,
+      "match": {
+        "type": "task.upsert",
+        "data.task.id": "{taskIdStall}",
+        "data.task.state": "completed",
+        "data.task.error": null,
+        "data.task.completedBytes": 4096
+      },
+      "schema": {
+        "event": "#/$defs/Event",
+        "data": "#/$defs/eventData/task.upsert"
+      }
+    },
+    {
+      "id": "s13-add-redirect",
+      "kind": "call",
+      "method": "task.add",
+      "params": {
+        "urls": [
+          {
+            "url": "{base}/redirect?to=%2Ffiles%2Fsample.bin%3Fsize%3D2048%26seed%3D5&hops=2&code=301",
+            "kind": "http"
+          }
+        ],
+        "options": {
+          "relDir": "XDownload",
+          "fileName": "redirected.bin",
+          "conflict": "rename"
+        }
+      },
+      "schema": {
+        "request": "#/$defs/Request",
+        "response": "#/$defs/Response",
+        "result": "#/$defs/methods/task.add/result"
+      },
+      "expect": {
+        "ok": true,
+        "result.tasks[0].state": {
+          "in": ["waiting", "connecting", "downloading"]
+        }
+      },
+      "save": {
+        "taskIdRedirect": "result.tasks[0].id"
+      }
+    },
+    {
+      "id": "s14-redirect-completed",
+      "kind": "expectEvent",
+      "event": "task.upsert",
+      "timeoutMs": 15000,
+      "match": {
+        "type": "task.upsert",
+        "data.task.id": "{taskIdRedirect}",
+        "data.task.state": "completed",
+        "data.task.error": null,
+        "data.task.completedBytes": 2048
+      },
+      "schema": {
+        "event": "#/$defs/Event",
+        "data": "#/$defs/eventData/task.upsert"
+      }
+    },
+    {
+      "id": "s15-headersRef-without-hostops",
+      "kind": "call",
+      "method": "task.add",
+      "allowError": true,
+      "params": {
+        "urls": [
+          {
+            "url": "{base}/files/sample.bin?size=1024&seed=1",
+            "kind": "http"
+          }
+        ],
+        "options": {
+          "headersRef": "hdr-fixture",
+          "conflict": "rename"
+        }
+      },
+      "schema": {
+        "request": "#/$defs/Request",
+        "response": "#/$defs/Response",
+        "result": "#/$defs/methods/task.add/result"
+      },
+      "expect": {
+        "ok": false,
+        "error.code": "E_UNSUPPORTED",
+        "error.detail": {
+          "matches": "headersRef requires host resolve_secret"
+        }
+      }
+    },
+    {
+      "id": "s16-proxyRef-without-hostops",
+      "kind": "call",
+      "method": "task.add",
+      "allowError": true,
+      "params": {
+        "urls": [
+          {
+            "url": "{base}/files/sample.bin?size=1024&seed=1",
+            "kind": "http"
+          }
+        ],
+        "options": {
+          "proxyRef": "proxy-fixture",
+          "conflict": "rename"
+        }
+      },
+      "schema": {
+        "request": "#/$defs/Request",
+        "response": "#/$defs/Response",
+        "result": "#/$defs/methods/task.add/result"
+      },
+      "expect": {
+        "ok": false,
+        "error.code": "E_UNSUPPORTED",
+        "error.detail": {
+          "matches": "proxyRef requires host resolve_secret"
+        }
+      }
+    },
+    {
+      "id": "s17-stop",
+      "kind": "call",
+      "method": "engine.stop",
+      "params": {
+        "flush": true
+      },
+      "schema": {
+        "request": "#/$defs/Request",
+        "response": "#/$defs/Response",
+        "result": "#/$defs/methods/engine.stop/result"
+      },
+      "expect": {
+        "ok": true,
+        "result.state": "stopped"
+      }
+    }
+  ]
+}

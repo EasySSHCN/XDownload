@@ -1,0 +1,8 @@
+{
+  "v": 2,
+  "method": "url.probe",
+  "params": {
+    "url": "https://example.invalid/live/index"
+  },
+  "timeoutMs": 5001
+}

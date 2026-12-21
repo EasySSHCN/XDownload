@@ -1,0 +1,35 @@
+{
+  "v": 2,
+  "seq": 6,
+  "ts": 1790000001,
+  "type": "task.upsert",
+  "data": {
+    "task": {
+      "id": "task-1",
+      "rev": 7,
+      "kind": "http",
+      "state": "downloading",
+      "name": "example",
+      "totalBytes": 1048576,
+      "completedBytes": 524288,
+      "speedBps": 65536,
+      "etaSec": 8,
+      "connections": 4,
+      "targetRef": "mediastore:downloads",
+      "relPath": "XDownload/example",
+      "error": null,
+      "createdAt": 1790000000,
+      "startedAt": 1790000001,
+      "completedAt": null,
+      "checksum": {
+        "algo": "sha256",
+        "expected": "aa",
+        "actual": null,
+        "status": "skipped"
+      }
+    },
+    "changed": [
+      "checksum"
+    ]
+  }
+}

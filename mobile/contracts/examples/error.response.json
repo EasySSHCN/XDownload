@@ -1,0 +1,9 @@
+{
+  "v": 1,
+  "ok": false,
+  "error": {
+    "code": "E_STORAGE_PERMISSION",
+    "retryable": false,
+    "detail": "target-ref permission revoked"
+  }
+}

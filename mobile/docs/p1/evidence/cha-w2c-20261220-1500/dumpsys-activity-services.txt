@@ -1,0 +1,38 @@
+ACTIVITY MANAGER SERVICES (dumpsys activity services)
+  User 0 active services:
+  * ServiceRecord{40f8058 u0 cn.xdownload.mobile.dev/cn.xdownload.mobile.engine.EngineService}
+    intent={cmp=cn.xdownload.mobile.dev/cn.xdownload.mobile.engine.EngineService}
+    packageName=cn.xdownload.mobile.dev
+    processName=cn.xdownload.mobile.dev:engine
+    baseDir=/data/app/~~_BoIRqooPFuYZu-0N3YcMQ==/cn.xdownload.mobile.dev-G6RHdeSLN0Pm44Q7xJEojg==/base.apk
+    dataDir=/data/user/0/cn.xdownload.mobile.dev
+    app=ProcessRecord{f29c940 19805:cn.xdownload.mobile.dev:engine/u0a350}
+    allowWhileInUsePermissionInFgs=true
+    recentCallingPackage=cn.xdownload.mobile.dev
+    recentCallingUid=10350
+    allowStartForeground=12
+    startForegroundCount=1
+    infoAllowStartForeground=[callingPackage: cn.xdownload.mobile.dev; callingUid: 10350; uidState: TOP ; intent: Intent { cmp=cn.xdownload.mobile.dev/cn.xdownload.mobile.engine.EngineService }; code:PROC_STATE_TOP; tempAllowListReason:<null>; targetSdkVersion:35; callerTargetSdkVersion:35; startForegroundCount:0; bindFromPackage:null]
+    isForeground=true foregroundId=1480851457 foregroundNoti=Notification(channel=xd_engine shortcut=null contentView=null vibrate=null sound=null defaults=0x0 flags=0x6a color=0x00000000 groupKey=ranker_group1480851457 vis=PRIVATE)
+    createTime=-3s414ms startingBgTimeout=--
+    lastActivity=-3s363ms restartTime=-3s363ms createdFromFg=true
+    Bindings:
+    * IntentBindRecord{a4e5899 CREATE}:
+      intent={cmp=cn.xdownload.mobile.dev/cn.xdownload.mobile.engine.EngineService}
+      binder=android.os.BinderProxy@1b0875e
+      requested=true received=true hasBound=true doRebind=false
+      * Client AppBindRecord{21c773f ProcessRecord{44f0608 19759:cn.xdownload.mobile.dev/u0a350}}
+        Per-process Connections:
+          ConnectionRecord{2f1ccc3 u0 CR cn.xdownload.mobile.dev/cn.xdownload.mobile.engine.EngineService:@fbf7072}
+          ConnectionRecord{39a721f u0 CR cn.xdownload.mobile.dev/cn.xdownload.mobile.engine.EngineService:@99021be}
+    All Connections:
+      ConnectionRecord{39a721f u0 CR cn.xdownload.mobile.dev/cn.xdownload.mobile.engine.EngineService:@99021be}
+      ConnectionRecord{2f1ccc3 u0 CR cn.xdownload.mobile.dev/cn.xdownload.mobile.engine.EngineService:@fbf7072}
+
+  Connection bindings to services:
+  * ConnectionRecord{39a721f u0 CR cn.xdownload.mobile.dev/cn.xdownload.mobile.engine.EngineService:@99021be}
+    binding=AppBindRecord{21c773f cn.xdownload.mobile.dev/cn.xdownload.mobile.engine.EngineService:cn.xdownload.mobile.dev}
+    conn=android.os.BinderProxy@99021be flags=0x1
+  * ConnectionRecord{2f1ccc3 u0 CR cn.xdownload.mobile.dev/cn.xdownload.mobile.engine.EngineService:@fbf7072}
+    binding=AppBindRecord{21c773f cn.xdownload.mobile.dev/cn.xdownload.mobile.engine.EngineService:cn.xdownload.mobile.dev}
+    conn=android.os.BinderProxy@fbf7072 flags=0x1

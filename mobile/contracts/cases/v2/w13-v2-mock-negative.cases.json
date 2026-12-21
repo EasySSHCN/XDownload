@@ -1,0 +1,167 @@
+{
+  "name": "w13-v2-mock-negative",
+  "description": "W-13 schema v2 负例链（内置 MOCK，contractVersion=2）：task.update 未知键 E_INVALID / 空值域由 schema 拦截 / completed 改源 E_STATE / http 任务 selectFiles E_INVALID / 非 waiting reorder E_STATE / bt 专属 selectedFiles 加 http 任务 E_INVALID / url.probe 连接未监听 E_PROBE_FAILED / checksum 错值完成 → E_CHECKSUM_MISMATCH（checksum.status=mismatch + task.notify failed）。注意：patch 空对象/值域越界由请求侧 schema 校验拦截（runner 直接判失败），本文件只收语义负例。",
+  "contractVersion": 2,
+  "seq": {
+    "first": 1,
+    "monotonic": true,
+    "contiguous": true
+  },
+  "fixtureUrl": "http://127.0.0.1:18080/files/sample.bin?size=1024&seed=9",
+  "steps": [
+    {
+      "id": "s01-start",
+      "kind": "call",
+      "method": "engine.start",
+      "params": {},
+      "expect": { "ok": true }
+    },
+    {
+      "id": "s02-add-paused-http",
+      "kind": "call",
+      "method": "task.add",
+      "params": {
+        "urls": [{ "url": "{fixtureUrl}", "kind": "http" }],
+        "options": { "startPaused": true }
+      },
+      "expect": { "ok": true, "result.tasks[0].state": "paused" },
+      "save": { "taskIdPaused": "result.tasks[0].id" }
+    },
+    {
+      "id": "s03-update-unknown-key",
+      "kind": "call",
+      "method": "task.update",
+      "allowError": true,
+      "params": { "id": "{taskIdPaused}", "patch": { "bogusField": 1 } },
+      "expect": { "ok": false, "error.code": "E_INVALID", "error.retryable": false }
+    },
+    {
+      "id": "s04-selectfiles-http",
+      "kind": "call",
+      "method": "task.selectFiles",
+      "allowError": true,
+      "params": { "id": "{taskIdPaused}", "selected": [0] },
+      "expect": { "ok": false, "error.code": "E_INVALID", "error.retryable": false }
+    },
+    {
+      "id": "s05-reorder-non-waiting",
+      "kind": "call",
+      "method": "task.reorder",
+      "allowError": true,
+      "params": { "id": "{taskIdPaused}", "toIndex": 0 },
+      "expect": { "ok": false, "error.code": "E_STATE", "error.retryable": false }
+    },
+    {
+      "id": "s06-add-selectedfiles-http",
+      "kind": "call",
+      "method": "task.add",
+      "allowError": true,
+      "params": {
+        "urls": [{ "url": "{fixtureUrl}", "kind": "http" }],
+        "options": { "startPaused": true, "selectedFiles": [0] }
+      },
+      "expect": { "ok": false, "error.code": "E_INVALID", "error.retryable": false }
+    },
+    {
+      "id": "s07-add-running-http",
+      "kind": "call",
+      "method": "task.add",
+      "params": {
+        "urls": [{ "url": "{fixtureUrl}", "kind": "http" }],
+        "options": { "relDir": "XDownload", "conflict": "rename" }
+      },
+      "expect": { "ok": true, "result.tasks[0].state": { "in": ["connecting", "downloading"] } },
+      "save": { "taskIdRun": "result.tasks[0].id" }
+    },
+    {
+      "id": "s08-run-completed",
+      "kind": "expectEvent",
+      "event": "task.upsert",
+      "timeoutMs": 10000,
+      "match": {
+        "type": "task.upsert",
+        "data.task.id": "{taskIdRun}",
+        "data.task.state": "completed"
+      }
+    },
+    {
+      "id": "s09-update-completed-source",
+      "kind": "call",
+      "method": "task.update",
+      "allowError": true,
+      "params": {
+        "id": "{taskIdRun}",
+        "patch": { "sourceUrls": ["http://127.0.0.1:1/replacement.bin"] }
+      },
+      "expect": { "ok": false, "error.code": "E_STATE", "error.retryable": false }
+    },
+    {
+      "id": "s10-probe-refused",
+      "kind": "call",
+      "method": "url.probe",
+      "allowError": true,
+      "params": { "url": "http://127.0.0.1:1/refused.bin" },
+      "expect": { "ok": false, "error.code": "E_PROBE_FAILED", "error.retryable": true }
+    },
+    {
+      "id": "s11-probe-non-http",
+      "kind": "call",
+      "method": "url.probe",
+      "allowError": true,
+      "params": { "url": "ftp://127.0.0.1:18080/files/sample.bin" },
+      "expect": { "ok": false, "error.code": "E_INVALID", "error.retryable": false }
+    },
+    {
+      "id": "s12-add-checksum-zero",
+      "kind": "call",
+      "method": "task.add",
+      "params": {
+        "urls": [{ "url": "{fixtureUrl}", "kind": "http" }],
+        "options": {
+          "relDir": "XDownload",
+          "conflict": "rename",
+          "checksum": {
+            "algo": "sha256",
+            "expected": "0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        }
+      },
+      "expect": { "ok": true },
+      "save": { "taskIdBad": "result.tasks[0].id" }
+    },
+    {
+      "id": "s13-upsert-checksum-mismatch-failed",
+      "kind": "expectEvent",
+      "event": "task.upsert",
+      "timeoutMs": 10000,
+      "match": {
+        "type": "task.upsert",
+        "data.task.id": "{taskIdBad}",
+        "data.task.state": "failed",
+        "data.task.error.code": "E_CHECKSUM_MISMATCH",
+        "data.task.error.retryable": false,
+        "data.task.checksum.status": "mismatch",
+        "data.task.checksum.actual": { "exists": true }
+      }
+    },
+    {
+      "id": "s14-notify-failed",
+      "kind": "expectEvent",
+      "event": "task.notify",
+      "timeoutMs": 10000,
+      "match": {
+        "type": "task.notify",
+        "data.id": "{taskIdBad}",
+        "data.kind": "failed",
+        "data.code": "E_CHECKSUM_MISMATCH"
+      }
+    },
+    {
+      "id": "s15-stop",
+      "kind": "call",
+      "method": "engine.stop",
+      "params": { "flush": true },
+      "expect": { "ok": true, "result.state": "stopped" }
+    }
+  ]
+}

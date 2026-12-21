@@ -4,7 +4,7 @@
 import { webview } from '@kit.ArkWeb';
 import { preferences } from '@kit.ArkData';
 import { http } from '@kit.NetworkKit';
-import { abilityAccessCtrl, common, PermissionRequestResult, Permissions, Want } from '@kit.AbilityKit';
+import { abilityAccessCtrl, bundleManager, common, PermissionRequestResult, Permissions, Want } from '@kit.AbilityKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { mediaquery, display } from '@kit.ArkUI';
 // F8-haptic-20261212：触觉反馈——@ohos.vibrator（@kit.SensorServiceKit 再导出）
@@ -12,6 +12,10 @@ import { vibrator } from '@kit.SensorServiceKit';
 // API 19 兼容：该 SDK @kit.CoreFileKit 导出名为 fileIo（fs 别名自更高 SDK 版本引入）
 import { fileIo as fs } from '@kit.CoreFileKit';
 import { getSecure, setSecure, auditPrefsKeys } from '../common/securestore';
+// W-19（1.4.21 热修）：旧壳导出映射/构造（xdownload-legacy-export@1 / manifest@1）
+import {
+  SCHEMA_TASKS, LegacyTask, ManifestFile, mapDetailToTask, buildTasksJson, buildManifestJson, hostOnly
+} from '../common/legacyexport';
 // I18N-20261203：UI 文案四语言化（跟随系统语言）；MOBUI-20261210 扩为 zh-CN/zh-TW/en/ko 四套
 import { t, tf } from '../common/i18n';
 // MOBUI-20261210 F2：系统分享接收（want 解析 + WebUI 桥 JS 常量；
@@ -73,6 +77,32 @@ const JS_XDSHELL_INJECT: string =
   "window.XdShell=s;return true;" +
   "}catch(e){return false;}})();";
 
+// W-19（方案 B，LEAD 2026-12-20 22:56 裁定②）：壳注入小 JS——网关 WebUI 不改，任务页注入
+// 「导出任务(JSON)」浮动按钮 + 一次性说明条；点击经 nxd.exportLegacy 走壳侧导出链路。
+// 幂等（按钮已存在即 return true），nxd.exportLegacy 未就绪返回 false 由壳侧 200ms 重试一次。
+const JS_MIGRATE_INJECT: string =
+  "(function(){try{var b=window.nxd;" +
+  "if(!b||typeof b.exportLegacy!=='function'){return false;}" +
+  "if(document.getElementById('nxd-legacy-export-btn')){return true;}" +
+  "var mk=function(txt){var e=document.createElement('button');e.textContent=txt;" +
+  "e.style.cssText='position:fixed;left:12px;bottom:calc(76px + env(safe-area-inset-bottom));" +
+  "z-index:2147483000;padding:10px 16px;border-radius:24px;border:none;background:#8b5cf6;" +
+  "color:#fff;font-size:13px;box-shadow:0 2px 8px rgba(0,0,0,.35);';return e;};" +
+  "var btn=mk('\\u5bfc\\u51fa\\u4efb\\u52a1(JSON)');" +
+  "btn.id='nxd-legacy-export-btn';" +
+  "btn.onclick=function(){try{b.exportLegacy('{}');}catch(e){}};" +
+  "(document.body||document.documentElement).appendChild(btn);" +
+  "var tip=document.createElement('div');" +
+  "tip.id='nxd-legacy-export-tip';" +
+  "tip.style.cssText='position:fixed;left:12px;bottom:calc(124px + env(safe-area-inset-bottom));" +
+  "z-index:2147483000;max-width:300px;padding:8px 12px;border-radius:10px;background:rgba(0,0,0,.78);" +
+  "color:#e5e7eb;font-size:11px;line-height:1.5;';" +
+  "tip.textContent='\\u51ed\\u636e\\u4e0d\\u5bfc\\u51fa\\uff1b\\u5c06\\u5bfc\\u51fa\\u4efb\\u52a1\\u5217\\u8868 JSON \\u4f9b\\u65b0\\u7248\\u201c\\u4ece\\u65e7\\u7248\\u5bfc\\u5165\\u201d\\u4f7f\\u7528';" +
+  "(document.body||document.documentElement).appendChild(tip);" +
+  "setTimeout(function(){try{var t=document.getElementById('nxd-legacy-export-tip');" +
+  "if(t){t.remove();}}catch(e){}},6000);" +
+  "return true;}catch(e){return false;}})();";
+
 // MOBUI-20261210：品牌 token 对齐设计方案 §4.1（暗色主题列），替换原硬编码色板
 const THEME_BG: string = '#0f1115';        // --xd-bg（暗色）
 const THEME_CARD: string = '#171a20';      // --xd-surface（暗色；原 #171a21 修正为方案表值）
@@ -86,12 +116,14 @@ const THEME_ERR: string = '#e05a5a';       // 语义色·错误（§4.1 收编�
 const THEME_OK: string = '#58c07a';        // 语义色·成功（§4.1 收编，沿用）
 
 /** FILEDL-20261203：window.nxd 桥接口（API 19 javaScriptProxy 对象注册用）
- *  F8-haptic-20261212：新增 vibrate/getHaptic/setHaptic，经 window.XdShell 转发给 WebUI */
+ *  F8-haptic-20261212：新增 vibrate/getHaptic/setHaptic，经 window.XdShell 转发给 WebUI
+ *  W-19：新增 exportLegacy(optionsJson)——旧壳导出链路（壳侧写盘，回调经 runJavaScript 回推） */
 interface NxdBridge {
   downloadTask: (taskId: string, fileName: string) => string;
   vibrate: (kind: string) => void;
   getHaptic: () => boolean;
   setHaptic: (enabled: boolean) => boolean;
+  exportLegacy: (optionsJson: string) => string;
 }
 
 /**
@@ -133,6 +165,9 @@ function cardPayloadOf(snap: EngineSnapshot): CardPayload {
 @Component
 struct GatewayWebView {
   @Prop webUrl: string = '';
+
+  /** W-19：导出单飞标志（进行中重复触发回 E_BUSY）。 */
+  private exportBusy: boolean = false;
   @Prop gatewayHost: string = '';
   // FILEDL-20261203：回传链 B/C 段——nxd.downloadTask 下载 URL 基址与鉴权 token
   @Prop gwBase: string = '';
@@ -140,6 +175,8 @@ struct GatewayWebView {
   @Link webError: boolean;
   @Link webErrMsg: string;
   onReconfigure: () => void = () => { };
+  // P3-R1-20261220：R1 迁移说明入口（由 Index 弹出内置迁移说明面板）
+  onShowMigrate: () => void = () => { };
   private controller: webview.WebviewController = new webview.WebviewController();
   // MOBUI-20261210：系统深浅色跟随（EntryAbility onConfigurationUpdate 经 AppStorage 同步）
   @StorageProp('xd_sys_theme') @Watch('onSysThemeChange') sysTheme: string = '';
@@ -426,6 +463,8 @@ struct GatewayWebView {
       // 供 WebUI 触觉设置行与关键操作轻震（与 Android 壳同名同语义）
       // v1.4.17 nit 2：nxd 注册可能晚于 onPageEnd → 注入返回 false 时 200ms 后补一次重试（最多一次）
       this.injectXdShell(0);
+      // W-19（方案 B）：迁移导出入口注入（同款 200ms 重试一次）
+      this.injectMigrate(0);
     } catch (e) {
     }
     this.syncTheme(this.sysTheme);
@@ -460,6 +499,257 @@ struct GatewayWebView {
       });
     } catch (e) {
       // controller 未附着 → 由下一次 onPageEnd 再试
+    }
+  }
+
+  /** W-19（方案 B）：注入迁移导出浮动入口；失败（nxd.exportLegacy 未就绪）200ms 后补一次重试。 */
+  private injectMigrate(attempt: number): void {
+    try {
+      this.controller.runJavaScript(JS_MIGRATE_INJECT).then((r: string) => {
+        if (String(r || '').trim() === 'true') {
+          return;
+        }
+        if (attempt < 1) {
+          setTimeout(() => this.injectMigrate(attempt + 1), 200);
+        } else {
+          hilog.warn(0, TAG, 'migrate inject skipped: nxd.exportLegacy not ready');
+        }
+      }).catch(() => {
+        if (attempt < 1) {
+          setTimeout(() => this.injectMigrate(attempt + 1), 200);
+        }
+      });
+    } catch (e) {
+      // controller 未附着 → 由下一次 onPageEnd 再试
+    }
+  }
+
+  /** W-19：导出进度/结果回推 WebUI（页面已注入回调则生效；guard 防旧页无回调报错）。 */
+  private pushExportJs(js: string): void {
+    try {
+      this.controller.runJavaScript(js).catch(() => {
+      });
+    } catch (e) {
+    }
+  }
+
+  private pushExportProgress(phase: string, done: number, total: number): void {
+    this.pushExportJs(`window.nxdOnExportProgress && window.nxdOnExportProgress(${JSON.stringify({
+      phase: phase, done: done, total: total
+    })});`);
+  }
+
+  private pushExportResult(ok: boolean, code: string, detail: string, dir: string,
+    taskCount: number, fileCount: number, warnings: string[]): void {
+    this.pushExportJs(`window.nxdOnExportResult && window.nxdOnExportResult(${JSON.stringify({
+      ok: ok, code: code, detail: detail, dir: dir,
+      taskCount: taskCount, fileCount: fileCount, warnings: warnings
+    })});`);
+  }
+
+  /**
+   * W-19：旧壳导出链路（网关模式；单飞，重复触发回 E_BUSY）。
+   * ① 网关 RPC 取任务（aria2.tell* 取 gid → xdownload.getTaskDetail 逐条映射，白名单重建）；
+   * ② picker.DocumentViewPicker 选目录（FOLDER_SELECT），失败/取消回退私有 filesDir/downloads/；
+   * ③ 写 <base>/XDownload-export-<ts>/{tasks.json,manifest.json}（fs 流式，先 .part 后转正）；
+   * ④ 结果回推 window.nxdOnExportResult（含 dir/taskCount/warnings）。
+   * 凭据不导出：仅白名单重建；token 只用于本机 RPC 请求头，不落任何导出文件。
+   */
+  private async startLegacyExport(optionsJson: string): Promise<void> {
+    if (this.exportBusy) {
+      this.pushExportResult(false, 'E_BUSY', 'export in progress', '', 0, 0, []);
+      return;
+    }
+    this.exportBusy = true;
+    try {
+      const ctx = this.getUIContext().getHostContext() as common.UIAbilityContext;
+      // 凭据兜底读取（与 startDownload 同款，仅用于本机 RPC，不落盘）
+      let base: string = this.gwBase;
+      let token: string = this.rpcToken;
+      if (base.length === 0 || token.length === 0) {
+        try {
+          const p = preferences.getPreferencesSync(ctx, { name: PREFS_NAME });
+          if (base.length === 0) {
+            base = p.getSync(KEY_URL, '') as string;
+          }
+          if (token.length === 0) {
+            token = getSecure(ctx, KEY_TOKEN);
+          }
+        } catch (e) {
+        }
+      }
+      base = this.normalizeGwBase(base);
+      if (base.length === 0 || token.length === 0) {
+        this.pushExportResult(false, 'E_NO_GATEWAY', 'gateway not configured', '', 0, 0, []);
+        return;
+      }
+      // ① 取 gid（active/waiting/stopped）
+      const gids: string[] = [];
+      const keysFilter: Array<string> = ['gid'];
+      for (const m of ['aria2.tellActive', 'aria2.tellWaiting', 'aria2.tellStopped']) {
+        const params: Array<Object> = (m === 'aria2.tellStopped')
+          ? [0 as Object, 500 as Object, keysFilter as Object]
+          : [0 as Object, 500 as Object, keysFilter as Object];
+        const r = await this.rpcCall(base, token, m, params);
+        if (r === null) {
+          continue;
+        }
+        const rows = r as Array<Object> as Object;
+        if (rows instanceof Array) {
+          for (const row of (rows as Array<Object>)) {
+            const rec = row as Record<string, string>;
+            if (rec && rec['gid']) {
+              gids.push(rec['gid']);
+            }
+          }
+        }
+      }
+      if (gids.length === 0) {
+        this.pushExportResult(false, 'E_EMPTY', 'no tasks from gateway', '', 0, 0, []);
+        return;
+      }
+      // ② 逐条映射（白名单重建；敏感/不支持条目记 warnings）
+      const tasks: LegacyTask[] = [];
+      const warnings: string[] = [];
+      let idx = 0;
+      for (const gid of gids) {
+        const detail = await this.rpcCall(base, token, 'xdownload.getTaskDetail', [gid as Object]);
+        if (detail === null) {
+          warnings.push(`task[${idx}] rpc-failed`);
+          idx++;
+          this.pushExportProgress('collect', idx, gids.length);
+          continue;
+        }
+        const rec = detail as Record<string, Object>;
+        const t = mapDetailToTask(rec, (w: string) => {
+          warnings.push(`task[${idx}] ${w}`);
+        });
+        if (t !== null) {
+          tasks.push(t);
+        }
+        idx++;
+        this.pushExportProgress('collect', idx, gids.length);
+      }
+      if (tasks.length === 0) {
+        this.pushExportResult(false, 'E_EMPTY', 'no exportable tasks', '', 0, warnings.length, warnings);
+        return;
+      }
+      // ③ 目标目录：本 SDK DocumentSelectMode 无 FOLDER_SELECT（编译实证），picker 选目录列
+      //    NOT_RUN（LEAD 裁定④：Harmony 导出能力并入 2.0）；本 inc 回退私有 filesDir/downloads/
+      //    （导出文件随应用卸载清除，在结果回执中如实回报 dir）。
+      const ts: string = this.exportTimestamp();
+      let baseDir: string = `${ctx.filesDir}/downloads`;
+      if (!baseDir.endsWith('/')) {
+        baseDir += '/';
+      }
+      const exportDir: string = `${baseDir}XDownload-export-${ts}`;
+      try {
+        fs.mkdirSync(exportDir, true);
+      } catch (e) {
+      }
+      // ④ 写三件套之两件（tasks.json + manifest.json；文件复制（files/）本轮不做——网关文件在远端，
+      //    仅导出任务 JSON；manifest.files 恒空并在 warnings 记 files-not-exported）
+      const now: number = Math.floor(Date.now() / 1000);
+      const versionName: string = this.selfVersionName();
+      const tasksJson: string = buildTasksJson(tasks, now, versionName, 'gateway');
+      const manifest: string = buildManifestJson(now, versionName, 'gateway', hostOnly(base),
+        [], warnings.concat(['files-not-exported']));
+      const w1: boolean = await this.writeTextFile(`${exportDir}/tasks.json`, tasksJson);
+      const w2: boolean = await this.writeTextFile(`${exportDir}/manifest.json`, manifest);
+      if (!w1 || !w2) {
+        this.pushExportResult(false, 'E_WRITE', `write failed dir=${exportDir}`, exportDir, 0, 0, warnings);
+        return;
+      }
+      hilog.info(0, TAG, 'legacy export done: %{public}s tasks=%{public}d', exportDir, tasks.length);
+      this.pushExportResult(true, 'OK', '', exportDir, tasks.length, 0, warnings);
+    } catch (e) {
+      hilog.error(0, TAG, 'legacy export fail: %{public}s', (e as Error).message);
+      this.pushExportResult(false, 'E_INTERNAL', (e as Error).message, '', 0, 0, []);
+    } finally {
+      this.exportBusy = false;
+    }
+  }
+
+  /** 网关 RPC 单次调用（token 仅入请求 URL，不落导出文件；失败返回 null）。 */
+  private async rpcCall(gwBase: string, token: string, method: string,
+    params: Array<Object>): Promise<Object | null> {
+    const req = http.createHttp();
+    try {
+      const url: string = `${gwBase}jsonrpc?token=${encodeURIComponent(token)}`;
+      const body: string = JSON.stringify({ jsonrpc: '2.0', id: 'legacy-export', method: method, params: params });
+      const resp = await req.request(url, {
+        method: http.RequestMethod.POST,
+        header: { 'Content-Type': 'application/json' },
+        extraData: body,
+        connectTimeout: 8000,
+        readTimeout: 15000
+      });
+      const text: string = String(resp.result);
+      const parsed = JSON.parse(text) as Record<string, Object>;
+      if (parsed && parsed['result'] !== undefined) {
+        return parsed['result'];
+      }
+      return null;
+    } catch (e) {
+      hilog.warn(0, TAG, 'rpc %{public}s failed: %{public}s', method, (e as Error).message);
+      return null;
+    } finally {
+      try {
+        req.destroy();
+      } catch (e) {
+      }
+    }
+  }
+
+  /** 文本文件写入（先 .part 后 fs.renameSync 转正：中断不留半成品正式名）。 */
+  private async writeTextFile(path: string, text: string): Promise<boolean> {
+    let file: fs.File | null = null;
+    try {
+      file = fs.openSync(`${path}.part`, fs.OpenMode.READ_WRITE | fs.OpenMode.CREATE | fs.OpenMode.TRUNC);
+      fs.writeSync(file.fd, text);
+      fs.closeSync(file);
+      file = null;
+      try {
+        fs.renameSync(`${path}.part`, path);
+      } catch (e) {
+        // 已存在同名正式件：新时间戳目录下不应发生；保底覆盖式删除后重命名
+        try {
+          fs.unlinkSync(path);
+        } catch (e2) {
+        }
+        fs.renameSync(`${path}.part`, path);
+      }
+      return true;
+    } catch (e) {
+      hilog.warn(0, TAG, 'write %{public}s failed: %{public}s', path, (e as Error).message);
+      if (file !== null) {
+        try {
+          fs.closeSync(file);
+        } catch (e2) {
+        }
+      }
+      try {
+        fs.unlinkSync(`${path}.part`);
+      } catch (e2) {
+      }
+      return false;
+    }
+  }
+
+  private exportTimestamp(): string {
+    const d = new Date();
+    const p = (n: number): string => (n < 10 ? `0${n}` : `${n}`);
+    return `${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}`;
+  }
+
+  /** 本应用 versionName（manifest 导出 appVersion 字段；bundleManager 同步读取，失败回退空串）。 */
+  private selfVersionName(): string {
+    try {
+      const info = bundleManager.getBundleInfoForSelfSync(
+        bundleManager.BundleFlag.GET_BUNDLE_INFO_DEFAULT);
+      return info.versionName ?? '';
+    } catch (e) {
+      return '';
     }
   }
 
@@ -782,7 +1072,11 @@ struct GatewayWebView {
         this.vibrateFor(kind);
       },
       getHaptic: (): boolean => this.hapticEnabled(),
-      setHaptic: (enabled: boolean): boolean => this.setHapticPref(enabled)
+      setHaptic: (enabled: boolean): boolean => this.setHapticPref(enabled),
+      exportLegacy: (optionsJson: string): string => {
+        this.startLegacyExport(optionsJson);
+        return 'accepted';
+      }
     };
     return bridge;
   }
@@ -882,8 +1176,61 @@ struct GatewayWebView {
     }
   }
 
+  /** P3-R1-20261220：R1 网关模式常驻提示条（任务页顶部；离线/加载失败改为离线提示）
+   *  只读展示网关主机 + 连接状态，不透出 RPC Token；网关配置/迁移说明入口常驻可见。 */
+  @Builder
+  modeBanner() {
+    Column({ space: 4 }) {
+      Row({ space: 6 }) {
+        Text('●')
+          .fontSize(10)
+          .fontColor(this.webError ? THEME_WARN : THEME_OK)
+        Text(this.webError ? t('m.gateway.mode_offline') : t('m.gateway.mode_notice'))
+          .fontSize(11)
+          .fontColor(THEME_TEXT)
+          .layoutWeight(1)
+          .maxLines(2)
+          .textOverflow({ overflow: TextOverflow.Ellipsis })
+      }
+        .width('100%')
+        .alignItems(VerticalAlign.Center)
+      Row({ space: 8 }) {
+        Text(tf('m.gateway.mode_server', [this.gatewayHost,
+          this.webError ? t('m.gateway.status_offline') : t('m.gateway.status_online')]))
+          .fontSize(10)
+          .fontColor(THEME_SUB)
+          .layoutWeight(1)
+          .maxLines(1)
+          .textOverflow({ overflow: TextOverflow.Ellipsis })
+        Button(t('m.gateway.entry_config'))
+          .fontSize(10)
+          .fontColor(THEME_TEXT)
+          .backgroundColor(THEME_BG)
+          .borderRadius(8)
+          .height(24)
+          .padding({ left: 8, right: 8 })
+          .onClick(() => this.onReconfigure())
+        Button(t('m.gateway.migrate_title'))
+          .fontSize(10)
+          .fontColor(THEME_TEXT)
+          .backgroundColor(THEME_BG)
+          .borderRadius(8)
+          .height(24)
+          .padding({ left: 8, right: 8 })
+          .onClick(() => this.onShowMigrate())
+      }
+        .width('100%')
+        .alignItems(VerticalAlign.Center)
+    }
+      .width('100%')
+      .padding({ left: 12, right: 12, top: 6, bottom: 6 })
+      .backgroundColor(THEME_CARD)
+  }
+
   build() {
-    Stack() {
+    Column() {
+      this.modeBanner()
+      Stack() {
       Web({ src: this.webUrl, controller: this.controller })
         .width('100%')
         .height('100%')
@@ -900,7 +1247,7 @@ struct GatewayWebView {
         .javaScriptProxy({
           object: this.nxdProxy(),
           name: 'nxd',
-          methodList: ['downloadTask', 'vibrate', 'getHaptic', 'setHaptic'],
+          methodList: ['downloadTask', 'vibrate', 'getHaptic', 'setHaptic', 'exportLegacy'],
           controller: this.controller,
         })
         .onControllerAttached(() => {
@@ -972,6 +1319,9 @@ struct GatewayWebView {
           .justifyContent(FlexAlign.Center)
           .backgroundColor(THEME_BG)
       }
+      }
+        .width('100%')
+        .layoutWeight(1)
     }
       .width('100%')
       .height('100%')
@@ -990,9 +1340,14 @@ struct Index {
   @State testOk: boolean = false;
   @State testing: boolean = false;
   @State webUrl: string = '';
+
+  /** W-19：导出单飞标志（进行中重复触发回 E_BUSY）。 */
+  private exportBusy: boolean = false;
   @State gatewayHost: string = '';
   @State webError: boolean = false;
   @State webErrMsg: string = '';
+  // P3-R1-20261220：R1 迁移说明面板开关（配置页/任务页顶部提示条入口共用）
+  @State showMigrate: boolean = false;
   // 横竖屏断点：min-width 600vp → isWide；配置卡片/错误页用 constraintSize 限宽自动居中
   @State isWide: boolean = false;
   // MOBUI-20261210：输入框聚焦态（品牌紫描边，§6.6）
@@ -1059,6 +1414,83 @@ struct Index {
       this.mqListener.off('change');
       this.mqListener = null;
     }
+  }
+
+  private openMigrate(): void {
+    this.showMigrate = true;
+  }
+
+  private closeMigrate(): void {
+    this.showMigrate = false;
+  }
+
+  /** P3-R1-20261220：R1 迁移说明面板（旧壳内最小实现；配置页与任务页顶部提示条均可打开） */
+  @Builder
+  migrateGuide() {
+    Column() {
+      Column({ space: 10 }) {
+        Row({ space: 8 }) {
+          Text(t('m.gateway.migrate_title'))
+            .fontSize(17)
+            .fontWeight(FontWeight.Bold)
+            .fontColor(THEME_TEXT)
+            .layoutWeight(1)
+          Button(t('m.gateway.close'))
+            .fontSize(12)
+            .fontColor(THEME_TEXT)
+            .backgroundColor(THEME_BG)
+            .borderRadius(8)
+            .height(28)
+            .padding({ left: 10, right: 10 })
+            .onClick(() => this.closeMigrate())
+        }
+          .width('100%')
+          .alignItems(VerticalAlign.Center)
+        Scroll() {
+          Column({ space: 8 }) {
+            Text(t('m.gateway.migrate_body_1'))
+              .fontSize(12)
+              .fontColor(THEME_TEXT)
+              .lineHeight(18)
+              .width('100%')
+            Text(t('m.gateway.migrate_body_2'))
+              .fontSize(12)
+              .fontColor(THEME_TEXT)
+              .lineHeight(18)
+              .width('100%')
+            Text(t('m.gateway.migrate_body_3'))
+              .fontSize(12)
+              .fontColor(THEME_TEXT)
+              .lineHeight(18)
+              .width('100%')
+            Text(t('m.gateway.migrate_body_4'))
+              .fontSize(12)
+              .fontColor(THEME_TEXT)
+              .lineHeight(18)
+              .width('100%')
+            Text(t('m.gateway.migrate_body_5'))
+              .fontSize(12)
+              .fontColor(THEME_TEXT)
+              .lineHeight(18)
+              .width('100%')
+          }
+            .width('100%')
+            .alignItems(HorizontalAlign.Start)
+        }
+          .width('100%')
+          .constraintSize({ maxHeight: 420 })
+      }
+        .padding(18)
+        .backgroundColor(THEME_CARD)
+        .borderRadius(14)
+        .constraintSize({ maxWidth: 520 })
+        .width('100%')
+    }
+      .width('100%')
+      .height('100%')
+      .padding({ left: 20, right: 20 })
+      .justifyContent(FlexAlign.Center)
+      .backgroundColor('rgba(0,0,0,0.62)')
   }
 
   private hostOf(raw: string): string {
@@ -1216,6 +1648,11 @@ struct Index {
    *  配置态 → 交系统默认（退出 Ability）；错误页 → 回网关配置；
    *  Web 态 → 通知 GatewayWebView 执行 WebUI 返回栈（无层可关时由子组件退出）。 */
   onBackPress(): boolean {
+    // P3-R1-20261220：迁移说明面板打开时返回键先关闭面板
+    if (this.showMigrate) {
+      this.showMigrate = false;
+      return true;
+    }
     if (this.mode !== 'web') {
       return false;
     }
@@ -1237,7 +1674,8 @@ struct Index {
           rpcToken: this.cfgToken,
           webError: this.webError,
           webErrMsg: this.webErrMsg,
-          onReconfigure: (): void => this.goConfig()
+          onReconfigure: (): void => this.goConfig(),
+          onShowMigrate: (): void => this.openMigrate()
         })
       } else {
         // BP-20261203：配置页包 Scroll——横屏/矮窗口下卡片按钮（保存并进入）不再被裁剪
@@ -1262,7 +1700,36 @@ struct Index {
           Text(t('app.subtitle'))
             .fontSize(13)
             .fontColor(THEME_SUB)
-            .margin({ top: 6, bottom: 24 })
+            .margin({ top: 6, bottom: 12 })
+
+          // P3-R1-20261220：R1 网关模式提示（启动/配置页即可见；未填网关地址时显示离线提示）
+          Column({ space: 4 }) {
+            Row({ space: 6 }) {
+              Text('●')
+                .fontSize(10)
+                .fontColor(this.cfgUrl.trim().length > 0 ? THEME_OK : THEME_WARN)
+              Text(this.cfgUrl.trim().length > 0 ? t('m.gateway.mode_notice') : t('m.gateway.mode_offline'))
+                .fontSize(11)
+                .fontColor(THEME_TEXT)
+                .layoutWeight(1)
+            }
+              .width('100%')
+              .alignItems(VerticalAlign.Center)
+            if (this.cfgUrl.trim().length > 0) {
+              Text(tf('m.gateway.mode_server', [this.hostOf(this.cfgUrl), t('m.gateway.status_offline')]))
+                .fontSize(10)
+                .fontColor(THEME_SUB)
+                .width('100%')
+                .maxLines(1)
+                .textOverflow({ overflow: TextOverflow.Ellipsis })
+            }
+          }
+            .padding(10)
+            .backgroundColor(THEME_CARD)
+            .borderRadius(10)
+            .constraintSize({ maxWidth: 640 })
+            .width('100%')
+            .margin({ bottom: 12 })
 
           // 配置卡片
           Column({ space: 12 }) {
@@ -1388,6 +1855,34 @@ struct Index {
             .constraintSize({ maxWidth: 640 })
             .width('100%')
 
+          // P3-R1-20261220：迁移说明入口（常驻可见；旧壳无独立设置/关于页，落在配置页）
+          Row({ space: 8 }) {
+            Text(t('m.gateway.migrate_title'))
+              .fontSize(13)
+              .fontWeight(FontWeight.Medium)
+              .fontColor(THEME_ACCENT)
+              .layoutWeight(1)
+            Text('›')
+              .fontSize(16)
+              .fontColor(THEME_ACCENT)
+          }
+            .width('100%')
+            .constraintSize({ maxWidth: 640 })
+            .padding({ left: 14, right: 14, top: 10, bottom: 10 })
+            .margin({ top: 12 })
+            .backgroundColor(THEME_CARD)
+            .borderRadius(10)
+            .alignItems(VerticalAlign.Center)
+            .onClick(() => this.openMigrate())
+          Text(t('m.gateway.migrate_hint'))
+            .fontSize(11)
+            .fontColor(THEME_DIM)
+            .lineHeight(16)
+            .padding({ left: 4, right: 4 })
+            .width('100%')
+            .constraintSize({ maxWidth: 640 })
+            .margin({ top: 6 })
+
           Blank().layoutWeight(1)
 
           Text(t('cfg.footNote'))
@@ -1407,6 +1902,10 @@ struct Index {
           .backgroundColor(THEME_BG)
           // MOBUI-20261210：底部延伸到手势条区，内容经 footer 下边距避让（§6.6 安全区）
           .expandSafeArea([SafeAreaType.SYSTEM], [SafeAreaEdge.BOTTOM])
+      }
+      // P3-R1-20261220：迁移说明面板（覆盖配置态与 Web 态）
+      if (this.showMigrate) {
+        this.migrateGuide()
       }
     }
       .width('100%')

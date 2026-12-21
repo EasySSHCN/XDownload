@@ -1,0 +1,60 @@
+﻿SUBJECT: libxdnapi.so (clang++ --target=aarch64-linux-ohos -fPIC -shared)
+COMMAND: llvm-readelf -h libxdnapi.so
+
+ELF Header:
+  Magic:   7f 45 4c 46 02 01 01 00 00 00 00 00 00 00 00 00
+  Class:                             ELF64
+  Data:                              2's complement, little endian
+  Version:                           1 (current)
+  OS/ABI:                            UNIX - System V
+  ABI Version:                       0
+  Type:                              DYN (Shared object file)
+  Machine:                           AArch64
+  Version:                           0x1
+  Entry point address:               0x0
+  Start of program headers:          64 (bytes into file)
+  Start of section headers:          10952 (bytes into file)
+  Flags:                             0x0
+  Size of this header:               64 (bytes)
+  Size of program headers:           56 (bytes)
+  Number of program headers:         10
+  Size of section headers:           64 (bytes)
+  Number of section headers:         37
+  Section header string table index: 35
+
+COMMAND: llvm-readelf -d libxdnapi.so
+
+Dynamic section at offset 0xb60 contains 25 entries:
+  Tag                Type           Name/Value
+  0x0000000000000001 (NEEDED)       Shared library: [libc++_shared.so]
+  0x0000000000000001 (NEEDED)       Shared library: [libc.so]
+  0x000000000000001e (FLAGS)        BIND_NOW 
+  0x000000006ffffffb (FLAGS_1)      NOW 
+  0x0000000000000007 (RELA)         0x508
+  0x0000000000000008 (RELASZ)       312 (bytes)
+  0x0000000000000009 (RELAENT)      24 (bytes)
+  0x000000006ffffff9 (RELACOUNT)    8
+  0x0000000000000017 (JMPREL)       0x640
+  0x0000000000000002 (PLTRELSZ)     192 (bytes)
+  0x0000000000000003 (PLTGOT)       0x2d10
+  0x0000000000000014 (PLTREL)       RELA
+  0x0000000000000006 (SYMTAB)       0x290
+  0x000000000000000b (SYMENT)       24 (bytes)
+  0x0000000000000005 (STRTAB)       0x440
+  0x000000000000000a (STRSZ)        199 (bytes)
+  0x000000006ffffef5 (GNU_HASH)     0x3b0
+  0x0000000000000004 (HASH)         0x3d8
+  0x0000000000000019 (INIT_ARRAY)   0x2b00
+  0x000000000000001b (INIT_ARRAYSZ) 16 (bytes)
+  0x000000000000001a (FINI_ARRAY)   0x2b10
+  0x000000000000001c (FINI_ARRAYSZ) 16 (bytes)
+  0x000000000000000c (INIT)         0x1a2c
+  0x000000000000000d (FINI)         0x1a40
+  0x0000000000000000 (NULL)         0x0
+
+COMMAND: llvm-nm -D libxdnapi.so | grep -E 'napi_|Xd'
+
+000000000000195c T XdNapiRegister
+                 U napi_create_string_utf8
+                 U napi_define_properties
+                 U napi_module_register

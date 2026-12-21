@@ -1,0 +1,6 @@
+foreground_package=cn.xdownload.mobile.dev
+source=window
+mCurrentFocus=Window{88bd792 u0 Application Not Responding: com.dshmobile.app}
+mFocusedApp=ActivityRecord{1876b40 u0 com.dshmobile.app/.MainActivity t419}
+mCurrentFocus=Window{1476073 u0 cn.xdownload.mobile.dev/cn.xdownload.mobile.MainActivity}
+mFocusedApp=ActivityRecord{82ba905 u0 cn.xdownload.mobile.dev/cn.xdownload.mobile.MainActivity t427}

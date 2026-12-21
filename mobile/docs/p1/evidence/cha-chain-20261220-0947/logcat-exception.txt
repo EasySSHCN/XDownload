@@ -1,0 +1,15 @@
+12-20 09:46:58.989 17850 17850 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-20 09:46:58.996 17850 17850 I AndroidRuntime: Using default boot image
+12-20 09:46:58.996 17850 17850 I AndroidRuntime: Leaving lock profiling enabled
+12-20 09:46:58.996 17850 17850 W libc    : Access denied finding property "odsign.verification.success"
+12-20 09:46:59.098 17850 17850 W libc    : Access denied finding property "ro.config.hw_curved_side_disp"
+12-20 09:46:59.108 17850 17850 W libc    : Access denied finding property "ro.config.vol_steps"
+12-20 09:46:59.110 17850 17850 D AndroidRuntime: Entered preForkInit.
+12-20 09:46:59.110 17850 17850 D AndroidRuntime: RuntimeInit: Starting tool
+12-20 09:46:59.110 17850 17850 D AndroidRuntime: Entered RuntimeInit!
+12-20 09:46:59.116 17850 17850 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-20 09:46:59.117 17850 17850 W libc    : Access denied finding property "persist.arkinit.disable"
+12-20 09:47:01.188 17850 17850 W libc    : Access denied finding property "ro.config.hw_curved_side_disp"
+12-20 09:47:01.189 17850 17850 W libc    : Access denied finding property "ro.config.hw_curved_side_disp"
+12-20 09:47:01.296 17850 17850 D AndroidRuntime: Leaving RuntimeInit!
+12-20 09:47:01.296 17850 17850 D AndroidRuntime: Shutting down VM

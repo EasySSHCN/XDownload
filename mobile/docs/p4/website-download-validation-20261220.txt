@@ -1,0 +1,29 @@
+PASS website/download.html has doctype
+PASS website/download.html has exactly one </html>
+PASS website/download.html has 2.0 mobile section
+PASS website/download.html has exactly one canonical android 2.0 link -> https://xdownload.cn/ota/mobile/files/android/XDownload-2.0.0-android-arm64.apk
+PASS website/download.html has exactly one canonical harmony 2.0 link -> https://xdownload.cn/ota/mobile/files/harmony/XDownload-2.0.0-harmony.hap
+PASS website/download.html legacy 1.x Android /downloads link preserved (count=1)
+PASS website/download.html legacy 1.x Harmony /downloads link preserved (count=1)
+PASS website/download.html 2.0 mobile section bounds located
+PASS website/download.html 2.0 section has no http://xdownload.cn link
+PASS website/download.html 2.0 section has no www host link
+PASS website/download.html 2.0 section does not use /downloads/ path
+PASS website/download.html 2.0 links have no query/fragment
+PASS website/download.html 2.0 file names mapped to platforms
+PASS website/download.html harmony 2.0 card marked not-open (aria-disabled)
+PASS website/en/download.html has doctype
+PASS website/en/download.html has exactly one </html>
+PASS website/en/download.html has 2.0 mobile section
+PASS website/en/download.html has exactly one canonical android 2.0 link -> https://xdownload.cn/ota/mobile/files/android/XDownload-2.0.0-android-arm64.apk
+PASS website/en/download.html has exactly one canonical harmony 2.0 link -> https://xdownload.cn/ota/mobile/files/harmony/XDownload-2.0.0-harmony.hap
+PASS website/en/download.html legacy 1.x Android /downloads link preserved (count=1)
+PASS website/en/download.html legacy 1.x Harmony /downloads link preserved (count=1)
+PASS website/en/download.html 2.0 mobile section bounds located
+PASS website/en/download.html 2.0 section has no http://xdownload.cn link
+PASS website/en/download.html 2.0 section has no www host link
+PASS website/en/download.html 2.0 section does not use /downloads/ path
+PASS website/en/download.html 2.0 links have no query/fragment
+PASS website/en/download.html 2.0 file names mapped to platforms
+PASS website/en/download.html harmony 2.0 card marked not-open (aria-disabled)
+WEBSITE-DOWNLOAD-VALIDATION=PASS checks_failed=0 pages=2

@@ -1,0 +1,50 @@
+CHA W1 post-run independent verification (2026-12-20 12:16:57 +08:00)
+
+Window: req-mxvc0ddc-1gt0xc (CH-A, approved active; 20min)
+Serial: PQY0221128016894 (USB, NOH-AN00, sdk31)
+Script: cha-w1-test.ps1 (3039 lines / 202052 bytes / sha256 5BEADD97D097AAB1FD8289DC8940B18C72E88F673022A8803B4B702A7376D7A3)
+APK: XDownload-Mobile-P1-W10-hostops-fixed-debug.apk (68617323 bytes / sha256 8B7AB2572A744806C34055F96A4E5AC197A356F4B471E9D63D5ED940B5A79734)
+Result: FAIL exit=1; reason=criteria_failed: same_name_renamed_sha256_missing; same_name_renamed_path_missing
+
+First run:
+- p1-chain.log 19 lines, 8 columns monotonic, terminal PASS adfbb37b57c3c437 completed 6291456 6291456 0 all_checks_ok
+- sequence add -> downloading -> paused-frozen(stableMs=2016) -> resumed(delta=980414) -> completed
+- public row _id=1581 p1-chain.bin is_pending=0 _size=6291456 sha256=D65B2C1DF3CB7C8B5AAB9C61646E781A0EC1C80EF6762D3C9D793C7C6BF8B7BB (equals host expected)
+- permission dialog allowed, attempts=1 (x=828 y=2220)
+- completion notification PASS (posted=8, blocked=2, blocked_evidence=False)
+- fixture range206_seen=True
+
+R5 progress notification (non-hard):
+- attempt 1: progress_notification=miss capture_exit=0 attempt=1 dev_records=0 keyword=False
+- attempt 2: progress_notification=miss capture_exit=0 attempt=2 dev_records=0 keyword=False
+- attempt 3: progress_notification=hit capture_exit=0 attempt=3 dev_records=1 keyword=True
+- record_id=1480851457, channel=xd_engine, title=XDownload 下载器, text=下载中 · 1 个任务 · 0 B/s, when=1797740137179
+- hit evidence: dumpsys-notification-progress-hit.txt (NotificationRecord block at line 3250)
+
+R6a pending visibility during download (non-hard, actual observation):
+- observedAt=2026-12-20T12:15:31.2588532+08:00
+- status=no_p1_chain_row queryOk=True queryExit=0 failure=
+- projection=_id:_display_name:relative_path:_size:_data:is_pending
+- rows=12 p1ChainRows=0 pendingSeen=False visible=False
+- lsExit=0; ls output: total 0 (empty directory at that moment)
+- evidence: pending-visibility-during-download.txt
+
+R6b same-name conflict second run:
+- force-stop only (no data clear); process_after_force_stop pids empty; chain_log_reset=True
+- second run terminal PASS; p1-chain-second.log 19 lines; last line PASS 04c341a0aca69380 completed 6291456 6291456 0 all_checks_ok
+- rowsBefore=1 rowsAfter=2 names=p1-chain.bin, p1-chain (1).bin
+- row 1: _id=1581 _display_name=p1-chain.bin is_pending=0 _size=6291456 _data=/storage/emulated/0/Download/XDownload/p1-chain.bin path present sha256=D65B2C1D...BF8B7BB (equals expected)
+- row 2: _id=1582 _display_name=p1-chain (1).bin is_pending=0 _size=6291456 _data=/storage/emulated/0/Download/XDownload/p1-chain (1).bin; path/sha empty in result
+- script reason: same_name_renamed_sha256_missing; same_name_renamed_path_missing
+- root cause (evidence same-name-public.txt lines 19-20): unquoted parenthesis path in shell ls/sha256sum commands -> /system/bin/sh: syntax error: unexpected '(' ; repeated for /sdcard path. So renamed row path/sha collection failed inside the script; second download chain itself PASS and MediaStore shows both rows published (is_pending=0, size 6291456). No manual re-run performed; file removed during cleanup as designed.
+
+Cleanup verification (script + independent recheck):
+- fixture_server_stopped pid=16428 verified_cmdline=true; node.exe fixture-server --port 18766 count=0; TCP listen 18766 count=0
+- adb reverse --remove tcp:18766 exit=0; adb reverse --list output empty (no --remove-all used)
+- am force-stop dev exit=0; KEYCODE_HOME exit=0; pm clear dev Success; adb uninstall cn.xdownload.mobile.dev Success; package_present_after_uninstall=False
+- pm list packages | grep xdownload: only package:cn.xdownload.mobile
+- real package read-only: versionName=1.4.17 versionCode=1041700 (zero operations)
+- public cleanup: content delete id=1581 exit=0, id=1582 exit=0; rm for variant path exit=1 due same parenthesis shell syntax; readback MediaStore p1-chain rows=0; ls -la /sdcard/Download/XDownload/ = total 0; ls -la /storage/emulated/0/Download/XDownload/ = total 0; p1-chain hits=0 in both
+- dev pid check empty; mCurrentFocus=com.huawei.android.launcher/.unihome.UniHomeLauncher
+- cleanupIssues=[]
+- Test-only package cn.xdownload.mobile.dev uninstalled and not present on device.

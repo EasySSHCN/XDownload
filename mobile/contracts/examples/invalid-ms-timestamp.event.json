@@ -1,0 +1,9 @@
+{
+  "v": 1,
+  "seq": 1043,
+  "ts": 1766112345000,
+  "type": "engine.state",
+  "data": {
+    "state": "running"
+  }
+}

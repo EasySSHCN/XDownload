@@ -1,0 +1,6 @@
+foreground_package=com.android.permissioncontroller
+source=window
+mCurrentFocus=Window{88bd792 u0 Application Not Responding: com.dshmobile.app}
+mFocusedApp=ActivityRecord{1876b40 u0 com.dshmobile.app/.MainActivity t419}
+mCurrentFocus=Window{ffac703 u0 com.android.permissioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity}
+mFocusedApp=ActivityRecord{2943b53 u0 com.android.permissioncontroller/.permission.ui.GrantPermissionsActivity t431}

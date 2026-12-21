@@ -1,0 +1,7 @@
+Starting: Intent { cmp=cn.xdownload.mobile.dev/cn.xdownload.mobile.MainActivity (has extras) }
+Status: ok
+LaunchState: COLD
+Activity: com.android.documentsui/.picker.PickActivity
+TotalTime: 876
+WaitTime: 884
+Complete

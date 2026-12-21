@@ -1,0 +1,3 @@
+﻿get-state: device
+sdk=31 model=NOH-AN00
+initial_focus=com.huawei.android.launcher

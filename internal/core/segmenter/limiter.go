@@ -48,9 +48,9 @@ func WithPool(p *multiuri.Pool) DownloadOption {
 	return func(o *downloadOpts) { o.pool = p }
 }
 
-// WithConnCeiling 注入并发硬上限（P1-CLIMB-20261203）。爬山器在该上限内
-// 小步爬升；0/缺省 = MaxConns（32）。供后续把 config.max_conns_per_task
-// 接进引擎（P3 常量单一权威点）。
+// WithConnCeiling 注入并发硬上限（P1-CLIMB-20261203；E-04 起可用范围
+// 1..MaxConfigurableConns=64）。爬山器与初始在飞数都在该上限内；0/缺省 =
+// MaxConns（32），>64 按 64 夹取（connCeiling 统一归一）。
 func WithConnCeiling(n int) DownloadOption {
 	return func(o *downloadOpts) { o.maxConns = n }
 }

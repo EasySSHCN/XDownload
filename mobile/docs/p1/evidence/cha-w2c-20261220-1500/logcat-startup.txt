@@ -1,0 +1,2016 @@
+--------- beginning of main
+12-20 15:00:48.415   896  1856 D surfaceflinger: getRefreshRateFromFps: get target refresh rate fps 60
+12-20 15:00:48.415   896  1856 I SurfaceFlinger: changeRefreshRate: new mode 2, fps 60, active display 0
+12-20 15:00:48.415   896  1856 D DisplayDevice: setDesiredActiveMode({id=2, hwcId=0, width=1344, height=2772, refreshRate=60.00fps, dpiX=461.32, dpiY=457.20, group=-1}) on display 0
+12-20 15:00:48.416   896   896 I DisplayDevice: initiateModeChange: change to mode 2(60fps) on display 0
+12-20 15:00:48.416  1332  1376 I AGPService: FrameRateManager: set active config - fps 60 pkgName  isSurface 1
+12-20 15:00:48.416  1332  1376 I AGPService: FrameRefreshThread: [CheckRefreshRateSuccess]: fps 60
+12-20 15:00:48.416   866   866 D HW_DISPLAY_TEST: display_set_fps: display_set_fps:3
+12-20 15:00:48.416   866   866 D HW_DISPLAY_TEST: get_oled_type: panel info is blmax:10000,blmin:1,blmax_nit_actual:0,blmax_nit_standard:0,lcdtype:AMOLED,bl_type: ,oled_type:LTPS
+12-20 15:00:48.416   866   866 D HW_DISPLAY_TEST: get_oled_type: lcd type is LTPS
+12-20 15:00:48.416  1332  1376 D AGPService: Bp<- displayGetFps
+12-20 15:00:48.416   866   866 D HW_DISPLAY_TEST: display_get_fps: Get FPS successful
+12-20 15:00:48.416   866   866 D HW_DISPLAY_TEST: display_get_fps: open file /sys/class/graphics/fb0/lcd_fps_scence:current_fps:90;default_fps:60;support_fps_list:60,90;product_panel_num:1;current_panel_id:0;panel_id:0;panel_type:LTPS;support_fps:60,90
+12-20 15:00:48.416   866   866 D HW_DISPLAY_TEST:  success
+12-20 15:00:48.417  1332  1376 I AGPService: display get fps - current_fps:90;default_fps:60;support_fps_list:60,90;product_panel_num:1;current_panel_id:0;panel_id:0;panel_type:LTPS;support_fps:60,90
+12-20 15:00:48.418   604   604 I TEEKeyMaster: out_params_buffer_len = 32
+12-20 15:00:48.418   604   604 I TEEKeyMaster: BeginKm success
+12-20 15:00:48.418   602 14779 I keystore2: beginkeystore KeyMintDevice begin end
+12-20 15:00:48.418   602 14779 I keystore2: updatekeystore KeyMintDevice update
+12-20 15:00:48.418   604   604 I TEEKeyMaster: UpdateKm start
+12-20 15:00:48.418   604   604 I TEEKeyMaster: Disable the enhanced crypto!
+12-20 15:00:48.419  1809  2247 E AwareLog: CpuProcessInherit: files null 
+12-20 15:00:48.419  1809  2247 W AwareLog: SchedLevelBoost: onFgActivitiesChanged config not set!
+12-20 15:00:48.418 10886 19559 I FormalHASDK: SendTask==> send event type: oper, tag: QoES, resultCode: 200, reqID: 13c1d1b3ac488e2a4b124ee18ec5de40
+12-20 15:00:48.420   604   604 I TEEKeyMaster: UpdateKm success
+12-20 15:00:48.420   602 14779 I keystore2: updatekeystore KeyMintDevice update end
+12-20 15:00:48.420  1332  7869 D ITouchService: itouch currentPackageName = com.android.documentsui
+12-20 15:00:48.420  1332  7869 D ITouchService: itouch appType=15 appState=0 gameMode=2
+12-20 15:00:48.420  1332  7869 D ITouchService: itouchReaderMonitor empty
+12-20 15:00:48.420  1332  7869 D ITouchService: g_itouch_reader_monitor Monitor::IsReaderMonitorEnable()=0
+12-20 15:00:48.420  1332  7869 D ITouchService: itouch getCurrentParmID tempPkg=com.android.xxx
+12-20 15:00:48.420  1332  7869 D ITouchService: itouch:app com.android.documentsui is  not game app
+12-20 15:00:48.420  1332  7869 D ITouchService: itouch:app com.android.documentsui is  not in StylusPenList
+12-20 15:00:48.420  1332  7869 D ITouchService: itouch:styluspen_switch is disable
+12-20 15:00:48.420  1332  7869 D ITouchService: itouch:currentAppTypeName =|TOOL|
+12-20 15:00:48.421   602 13933 I keystore2: finishkeystore KeyMintDevice finish
+12-20 15:00:48.421   604   604 I TEEKeyMaster: FinishKm start
+12-20 15:00:48.421   604   604 I TEEKeyMaster: Disable the enhanced crypto!
+12-20 15:00:48.421  2797  2807 W System  : A resource failed to call close. 
+12-20 15:00:48.421  2797  2807 W System  : A resource failed to call close. 
+12-20 15:00:48.421  2797  2807 W System  : A resource failed to call close. 
+12-20 15:00:48.421  2797  2807 W System  : A resource failed to call close. 
+12-20 15:00:48.421  2797  2807 W System  : A resource failed to call close. 
+12-20 15:00:48.421  2797  2807 W System  : A resource failed to call close. 
+12-20 15:00:48.421  2797  2807 W System  : A resource failed to call close. 
+12-20 15:00:48.421  2797  2807 W System  : A resource failed to call close. 
+12-20 15:00:48.421  2797  2807 W System  : A resource failed to call close. 
+12-20 15:00:48.421  2797  2807 W System  : A resource failed to call close. 
+12-20 15:00:48.421  2797  2807 W System  : A resource failed to call close. 
+12-20 15:00:48.421  2797  2807 W System  : A resource failed to call close. 
+12-20 15:00:48.421 10886 19559 I FormalHASDK: HAImpl==> onEvent. tag:ha_default_collection, type:1, eventId:$request_ha_config
+12-20 15:00:48.421  2797  2807 W System  : A resource failed to call close. 
+12-20 15:00:48.421  2797  2807 W System  : A resource failed to call close. 
+12-20 15:00:48.421  2797  2807 W System  : A resource failed to call close. 
+12-20 15:00:48.421  2797  2807 W System  : A resource failed to call close. 
+12-20 15:00:48.421  2797  2807 W System  : A resource failed to call close. 
+12-20 15:00:48.421  2797  2807 W System  : A resource failed to call close. 
+12-20 15:00:48.421  2797  2807 W System  : A resource failed to call close. 
+12-20 15:00:48.421  2797  2807 W System  : A resource failed to call close. 
+12-20 15:00:48.421  1809  2374 I HuaweiWifiWatchdogStateMachine: PTcp RTT:348, rtt pkt=48, tcp_rx=68, tcp_tx=77, tcp_reTran=1, rtRate=0.01
+12-20 15:00:48.421  2797  2807 W System  : A resource failed to call close. 
+12-20 15:00:48.421  2797  2807 W System  : A resource failed to call close. 
+12-20 15:00:48.422  1809  2374 I HuaweiWifiWatchdogStateMachine: start computeQosLevel tcpRtt = 348 ,rssi = -43 ,mBestSpeedInPeriod = 9556
+12-20 15:00:48.422  2797  2807 W System  : A resource failed to call close. 
+12-20 15:00:48.422  2797  2807 W System  : A resource failed to call close. 
+12-20 15:00:48.422  1809  2374 I HuaweiWifiWatchdogStateMachine: smoothConsecutiveQosResults, currentQosLevel = 3
+12-20 15:00:48.422  2797  2807 W System  : A resource failed to call close. 
+12-20 15:00:48.422  1809  2373 I QosMonitor: resetRtt: rttType = 3
+12-20 15:00:48.422  1809  2373 I QosMonitor: call ctrlHwWifiNetwork
+12-20 15:00:48.423  1809  9752 I MQoS    : QOS_level:0(0),wifi-link;SIM error;use level-0
+12-20 15:00:48.423  1809  9752 I MQoS    : skip-low-Level:0(0),wifi-link;SIM error;use level-0
+12-20 15:00:48.423   604   604 I TEEKeyMaster: output data size=16
+12-20 15:00:48.423   604   604 I TEEKeyMaster: FinishKm success
+12-20 15:00:48.423   602 13933 I keystore2: finishkeystore KeyMintDevice finish end
+12-20 15:00:48.423   602 13933 I keystore2: keystore2::security_level: keystore security_level create_operation caller_uid:10106
+12-20 15:00:48.424  2797  2807 W System  : A resource failed to call close. 
+12-20 15:00:48.424  2797  2807 W System  : A resource failed to call close. 
+12-20 15:00:48.424  2797  2807 W System  : A resource failed to call close. 
+12-20 15:00:48.424  2797  2807 W System  : A resource failed to call close. 
+12-20 15:00:48.424  2797  2807 W System  : A resource failed to call close. 
+12-20 15:00:48.424 10886 19559 I NK_PolicyService: HASDK-OnReport-21|httpclient.excutor.ProcessPolicyNetworkService|19|options = {"metric_policy":1}
+12-20 15:00:48.425   602 13933 I keystore2: beginkeystore KeyMintDevice begin
+12-20 15:00:48.425   604   604 I TEEKeyMaster: BeginKm start
+12-20 15:00:48.425   604   604 I TEEKeyMaster: Disable the enhanced crypto!
+12-20 15:00:48.426   896  1014 I VSyncReactor: still confirming period
+12-20 15:00:48.428   604   604 I TEEKeyMaster: out_params_buffer_len = 32
+12-20 15:00:48.428   604   604 I TEEKeyMaster: BeginKm success
+12-20 15:00:48.428   602 13933 I keystore2: beginkeystore KeyMintDevice begin end
+12-20 15:00:48.428   602 13933 I keystore2: updatekeystore KeyMintDevice update
+12-20 15:00:48.428   604   604 I TEEKeyMaster: UpdateKm start
+12-20 15:00:48.428   604   604 I TEEKeyMaster: Disable the enhanced crypto!
+12-20 15:00:48.430   604   604 I TEEKeyMaster: UpdateKm success
+12-20 15:00:48.430   602 13933 I keystore2: updatekeystore KeyMintDevice update end
+12-20 15:00:48.430   602 13933 I keystore2: finishkeystore KeyMintDevice finish
+12-20 15:00:48.430   604   604 I TEEKeyMaster: FinishKm start
+12-20 15:00:48.430   604   604 I TEEKeyMaster: Disable the enhanced crypto!
+12-20 15:00:48.432   604   604 I TEEKeyMaster: output data size=16
+12-20 15:00:48.432   604   604 I TEEKeyMaster: FinishKm success
+12-20 15:00:48.432   602 13933 I keystore2: finishkeystore KeyMintDevice finish end
+12-20 15:00:48.432  2779  2978 I ZAppActionService: mOptCardInfos:[]pkgList:[com.huawei.localBackup, com.huawei.appmarket, com.huawei.hwid]
+12-20 15:00:48.433   602 13933 I keystore2: keystore2::security_level: keystore security_level create_operation caller_uid:10106
+12-20 15:00:48.433  1332  1376 D AGPService: Bp<- displayGetFps
+12-20 15:00:48.433   866   866 D HW_DISPLAY_TEST: display_get_fps: Get FPS successful
+12-20 15:00:48.433   602 13933 I keystore2: beginkeystore KeyMintDevice begin
+12-20 15:00:48.433   896   896 D DisplayDevice: setActiveMode: new mode 2, old mode 4, on display 0
+12-20 15:00:48.433   896   896 D SurfaceFlinger: performSetActiveMode: already at the requested mode 2 on display 0
+12-20 15:00:48.434  1809  1864 D CutoutSpecification: pathAndDisplayCutoutFromSpec ,displayWidth=1344,realWidth =1344,displayWidth =2772,realHeight =2772,scale1 1.0,scale2 1.0
+12-20 15:00:48.434  1809  1864 D CutoutSpecification: pathAndDisplayCutoutFromSpec ,displayWidth=1152,realWidth =1344,displayWidth =2376,realHeight =2772,scale1 0.85714287,scale2 0.85714287
+--------- beginning of system
+12-20 15:00:48.434  1809  1864 V LocalDisplayAdapter: getDisplayDeviceInfoLocked called,1152x2376, 1344x2772displayCutout DisplayCutout{insets=Rect(0, 120 - 0, 0) waterfall=Insets{left=0, top=0, right=0, bottom=0} boundingRect={Bounds=[Rect(0, 0 - 0, 0), Rect(0, 0 - 370, 120), Rect(0, 0 - 0, 0), Rect(0, 0 - 0, 0)]} cutoutPathParserInfo={CutoutPathParserInfo{displayWidth=1152 displayHeight=2376 density={3.0} cutoutSpec={M-240,140l-432,0l0,-140l432,0z} rotation={0} scale={1.0}}}}
+12-20 15:00:48.434   604   604 I TEEKeyMaster: BeginKm start
+12-20 15:00:48.435 10886 19559 I NK_RealHttpClient: HASDK-OnReport-21|httpclient.g|93|request: ConnectTimeout:, ConcurrentConnectDelay:，request firstIpv6ClientConcurrentConnectDelay：httpclient: ConnectTimeout:15000, ConcurrentConnectDelay:，httpclient firstIpv6ClientConcurrentConnectDelay：
+12-20 15:00:48.435   604   604 I TEEKeyMaster: Disable the enhanced crypto!
+12-20 15:00:48.435  1809  1864 I DisplayDeviceRepository: changed: ddi{内置屏幕,1344x2772,1,1,0,[0, 7, 9],HC{[2, 3],500.0,102.0,1.0},false,false,2000000,15666666,{(0,120-0,0){0,0,0,0}{[(0,0-0,0),(0,0-370,120),(0,0-0,0),(0,0-0,0)]}{{1152,2376,{3.0},{M-240,140l-432,0l0,-140l432,0z},{0},{1.0}}}},1,0,1,2,0.0,1.0,0.4,1,2,4,8}
+12-20 15:00:48.435   866   866 D HW_DISPLAY_TEST: display_get_fps: open file /sys/class/graphics/fb0/lcd_fps_scence:current_fps:90;default_fps:60;support_fps_list:60,90;product_panel_num:1;current_panel_id:0;panel_id:0;panel_type:LTPS;support_fps:60,90
+12-20 15:00:48.435   866   866 D HW_DISPLAY_TEST:  success
+12-20 15:00:48.435  1332  1376 I AGPService: display get fps - current_fps:90;default_fps:60;support_fps_list:60,90;product_panel_num:1;current_panel_id:0;panel_id:0;panel_type:LTPS;support_fps:60,90
+12-20 15:00:48.435 10886 19559 I NK_CountryCodeBean: HASDK-OnReport-21|network.grs.local.model.CountryCodeBean|15|get issue_country code from VENDOR_COUNTRY
+12-20 15:00:48.436  1809  1864 I DisplayInfo: diff:131072
+12-20 15:00:48.436  1809  1864 I DisplayManagerService: add only fps displayId:0
+12-20 15:00:48.436  1809  1884 I HwMediaSessionServiceEx: MediaDisplayEventReceiver onDisplayChanged: 0
+12-20 15:00:48.436   896  1014 I VSyncReactor: still confirming period
+12-20 15:00:48.437  1809  2627 I NetworkTimeUpdateService: Display displayState:2
+12-20 15:00:48.437 24796 24796 I ActivityThread: Remove activity client record, r= ActivityRecord{803112e token=android.os.BinderProxy@2011940 {com.android.documentsui/com.android.documentsui.picker.PickActivity}} token= android.os.BinderProxy@2011940
+12-20 15:00:48.438  2454  2454 I HwDisplayInfo: get display Info: display Id: 0, RealSize: Point(1152, 2376), mRotation: 0, mFoldMode: 0, WidthPixels: 1152, HeightPixels: 2376
+12-20 15:00:48.438  1809  1809 I HwMultiDisplayManager: onDisplayChanged: 0
+12-20 15:00:48.439 10886 19559 I NK_OkReqTsk: HASDK-OnReport-21|httpclient.okhttp.g|295|the request has used the okhttp! 
+12-20 15:00:48.439 24796 24796 I InputMethodManager: setNextServedViewLocked in view is null
+12-20 15:00:48.439  2588  2588 I WallpaperService: onDisplayChanged(0), state = 2
+12-20 15:00:48.440 24796 24796 I InputMethodManager: FINISH INPUT: mServedView = :DecorView@db6a109[PickActivity],focus=false,windowFocus=false,autofillUiShowing=false,window=android.view.ViewRootImpl$W@1c97f0e,displayId=0,temporaryDetach=false,hasImeFocus=true
+12-20 15:00:48.440 24796 24796 I InputMethodManager: getServedView is DecorView@db6a109[PickActivity]
+12-20 15:00:48.440 24796 24796 I InputMethodManager: setServedViewLocked in view is null
+12-20 15:00:48.440 24796 24796 I InputMethodManager: set currentRootView to : null
+12-20 15:00:48.441   604   604 I TEEKeyMaster: out_params_buffer_len = 32
+12-20 15:00:48.441   604   604 I TEEKeyMaster: BeginKm success
+12-20 15:00:48.441   602 13933 I keystore2: beginkeystore KeyMintDevice begin end
+12-20 15:00:48.441   602 13933 I keystore2: updatekeystore KeyMintDevice update
+12-20 15:00:48.442   604   604 I TEEKeyMaster: UpdateKm start
+12-20 15:00:48.442   604   604 I TEEKeyMaster: Disable the enhanced crypto!
+12-20 15:00:48.442  1809  1862 I HwActivityTaskSupervisorEx: handleVrDisplayChanged displayId = 0
+12-20 15:00:48.442  1809  1862 W HwActivityTaskSupervisorEx: handleVrDisplayChanged other vr mode displayId: 0
+12-20 15:00:48.443  1809  1865 D LogicalDisplay: configureDisplayLocked mTempLayerStackRect=Rect(0, 0 - 1152, 2376) mTempDisplayRect=Rect(0, 0 - 1344, 2772) orientation = 0
+12-20 15:00:48.443  1809  1865 I DisplayDevice: setProjectionLocked displayId 0 isDefaultDisplay true orientation(0->0) LayerStackRect(Rect(0, 0 - 1152, 2376)->Rect(0, 0 - 1152, 2376)) DisplayRect(Rect(0, 0 - 1344, 2772)->Rect(0, 0 - 1344, 2772))
+12-20 15:00:48.443  1809  1865 I DisplayDevice: isNeedRefreshOrientaion orientation 0
+12-20 15:00:48.443   604   604 I TEEKeyMaster: UpdateKm success
+12-20 15:00:48.443   602 13933 I keystore2: updatekeystore KeyMintDevice update end
+12-20 15:00:48.443   602 13933 I keystore2: finishkeystore KeyMintDevice finish
+12-20 15:00:48.444   604   604 I TEEKeyMaster: FinishKm start
+12-20 15:00:48.444   604   604 I TEEKeyMaster: Disable the enhanced crypto!
+12-20 15:00:48.446  1809  5473 I WindowManager: removeIfPossible: Window{e41ad34 u0 com.android.documentsui/com.android.documentsui.picker.PickActivity} callers=com.android.server.wm.WindowState.removeIfPossible:3345 com.android.server.wm.WindowManagerService.removeWindow:2819 com.android.server.wm.Session.remove:228 android.view.IWindowSession$Stub.onTransact:896 com.android.server.wm.Session.onTransact:179 
+12-20 15:00:48.446  1809  5473 W InputManager-JNI: Input channel object 'e41ad34 com.android.documentsui/com.android.documentsui.picker.PickActivity (client)' was disposed without first being removed with the input manager!
+12-20 15:00:48.446 11640 11640 I HwApsImpl: scaleDisplayModeInRog, return new display mode = {id=1, width=1152, height=2376, fps=60.000004, alternativeRefreshRates=[]}
+12-20 15:00:48.446   604   604 I TEEKeyMaster: output data size=16
+12-20 15:00:48.446   604   604 I TEEKeyMaster: FinishKm success
+12-20 15:00:48.446   602 13933 I keystore2: finishkeystore KeyMintDevice finish end
+12-20 15:00:48.446  1809  5473 I WindowManager: Removing Window{e41ad34 u0 com.android.documentsui/com.android.documentsui.picker.PickActivity} from ActivityRecord{b5df67b u0 com.android.documentsui/.picker.PickActivity t450 f}}
+12-20 15:00:48.446   602 13933 I keystore2: keystore2::security_level: keystore security_level create_operation caller_uid:10106
+12-20 15:00:48.447   602 13933 I keystore2: beginkeystore KeyMintDevice begin
+12-20 15:00:48.447   604   604 I TEEKeyMaster: BeginKm start
+12-20 15:00:48.447   604   604 I TEEKeyMaster: Disable the enhanced crypto!
+12-20 15:00:48.447   896  1014 I VSyncReactor: still confirming period
+12-20 15:00:48.449   604   604 I TEEKeyMaster: out_params_buffer_len = 32
+12-20 15:00:48.449   604   604 I TEEKeyMaster: BeginKm success
+12-20 15:00:48.449   602 13933 I keystore2: beginkeystore KeyMintDevice begin end
+12-20 15:00:48.450   602 13933 I keystore2: updatekeystore KeyMintDevice update
+12-20 15:00:48.450   604   604 I TEEKeyMaster: UpdateKm start
+12-20 15:00:48.450   604   604 I TEEKeyMaster: Disable the enhanced crypto!
+12-20 15:00:48.450  1809  2283 I TrafficMonitor: update:rxPkts:153,txPkts:155,rxBytes:53342,txBytes:31089
+12-20 15:00:48.450  1809  2283 I TrafficMonitor: no expired. level:3
+12-20 15:00:48.450  1809  2283 I TrafficMonitor: gettimer:interval=2000
+12-20 15:00:48.450  1809  2283 I TrafficMonitor: during_ms:2002,period_ms:2000
+12-20 15:00:48.450  1809  2283 I TrafficMonitor: count:321,rx_sum:153,tx_sum:155,rxBytes:53342,during_ms:2002,rx_speed:26644.355644355648,tx_speed:15528.971028971031,rto:0.9870967741935484
+12-20 15:00:48.450  1809  2283 I HuaweiWifiWatchdogStateMachine: Get speed information rx_speed = 26644 ,tx_speed = 15528 ,isSpeedOk = true ,mBestSpeedInPeriod = 26644
+12-20 15:00:48.450 11640 11640 I HwApsImpl: scaleDisplayModeInRog, return new display mode = {id=1, width=1152, height=2376, fps=60.000004, alternativeRefreshRates=[]}
+12-20 15:00:48.451  1332  1376 D AGPService: Bp<- displayGetFps
+12-20 15:00:48.451   866   866 D HW_DISPLAY_TEST: display_get_fps: Get FPS successful
+12-20 15:00:48.451   604   604 I TEEKeyMaster: UpdateKm success
+12-20 15:00:48.451  1809  5473 I WindowManager: removeWindowToken: displayid:0 binder:Token{2afce0a ActivityRecord{b5df67b u0 com.android.documentsui/.picker.PickActivity t450 f}}} token:ActivityRecord{b5df67b u0 com.android.documentsui/.picker.PickActivity t450 f}}
+12-20 15:00:48.451   602 13933 I keystore2: updatekeystore KeyMintDevice update end
+12-20 15:00:48.452   866   866 D HW_DISPLAY_TEST: display_get_fps: open file /sys/class/graphics/fb0/lcd_fps_scence:current_fps:90;default_fps:60;support_fps_list:60,90;product_panel_num:1;current_panel_id:0;panel_id:0;panel_type:LTPS;support_fps:60,90
+12-20 15:00:48.452   866   866 D HW_DISPLAY_TEST:  success
+12-20 15:00:48.452   602 13933 I keystore2: finishkeystore KeyMintDevice finish
+12-20 15:00:48.452  1809  5473 I WindowManager: removeWindowToken: displayid:0 binder:Token{2afce0a ActivityRecord{b5df67b u0 com.android.documentsui/.picker.PickActivity t450 f}}} token:null
+12-20 15:00:48.452   604   604 I TEEKeyMaster: FinishKm start
+12-20 15:00:48.452   604   604 I TEEKeyMaster: Disable the enhanced crypto!
+12-20 15:00:48.452  1332  1376 I AGPService: display get fps - current_fps:90;default_fps:60;support_fps_list:60,90;product_panel_num:1;current_panel_id:0;panel_id:0;panel_type:LTPS;support_fps:60,90
+12-20 15:00:48.452  1809  5473 I WindowManager: removeChild: child=ActivityRecord{b5df67b u0 com.android.documentsui/.picker.PickActivity t450 f}} reason=removeChild
+12-20 15:00:48.452  1809  5473 W ActivityTaskManager: stopFreezingScreen return caused by mFreezingScreen false.
+12-20 15:00:48.452  1809  5473 V HwActivityTaskManagerServiceEx: no need to start app lock
+12-20 15:00:48.453   604   604 I TEEKeyMaster: output data size=16
+12-20 15:00:48.453   604   604 I TEEKeyMaster: FinishKm success
+12-20 15:00:48.453   602 13933 I keystore2: finishkeystore KeyMintDevice finish end
+12-20 15:00:48.454   602 13933 I keystore2: keystore2::security_level: keystore security_level create_operation caller_uid:10106
+12-20 15:00:48.454   602 13933 I keystore2: beginkeystore KeyMintDevice begin
+12-20 15:00:48.454   604   604 I TEEKeyMaster: BeginKm start
+12-20 15:00:48.454   604   604 I TEEKeyMaster: Disable the enhanced crypto!
+12-20 15:00:48.456   604   604 I TEEKeyMaster: out_params_buffer_len = 32
+12-20 15:00:48.456   604   604 I TEEKeyMaster: BeginKm success
+12-20 15:00:48.457   602 13933 I keystore2: beginkeystore KeyMintDevice begin end
+12-20 15:00:48.457   602 13933 I keystore2: updatekeystore KeyMintDevice update
+12-20 15:00:48.457   604   604 I TEEKeyMaster: UpdateKm start
+12-20 15:00:48.457   604   604 I TEEKeyMaster: Disable the enhanced crypto!
+12-20 15:00:48.458   850  1020 I hwcomposer: SetPrimaryPanelDfrInfo:3381: SetPrimaryPanelFps 60Hz
+12-20 15:00:48.458   850  1020 I hwcomposer: UpdateFps:586: UpdateFps=60, mPorchRatio=3!
+12-20 15:00:48.458   604   604 I TEEKeyMaster: UpdateKm success
+12-20 15:00:48.458   602 13933 I keystore2: updatekeystore KeyMintDevice update end
+12-20 15:00:48.458   896  1014 I VSyncReactor: still confirming period
+12-20 15:00:48.459   602 13933 I keystore2: finishkeystore KeyMintDevice finish
+12-20 15:00:48.459   604   604 I TEEKeyMaster: FinishKm start
+12-20 15:00:48.459   604   604 I TEEKeyMaster: Disable the enhanced crypto!
+12-20 15:00:48.460   604   604 I TEEKeyMaster: output data size=16
+12-20 15:00:48.460   604   604 I TEEKeyMaster: FinishKm success
+12-20 15:00:48.460   602 13933 I keystore2: finishkeystore KeyMintDevice finish end
+12-20 15:00:48.461   896   896 I Layer   : [*#23878] reparent null
+12-20 15:00:48.461   896   896 I Layer   : [*#23877] reparent null
+12-20 15:00:48.461   896   896 I Layer   : *#23877: destroyed
+12-20 15:00:48.461   896   896 I Layer   : *#23878: destroyed
+12-20 15:00:48.465  2797  8494 I FormalHASDK: HAImpl==> onEvent. tag:Analytics_Kit_Tag, type:0, eventId:ak_309
+12-20 15:00:48.466  2797  8494 I HiAnalyticsKit: AssetManager=> refresh start
+12-20 15:00:48.468  1332  1376 D AGPService: Bp<- displayGetFps
+12-20 15:00:48.468   866   866 D HW_DISPLAY_TEST: display_get_fps: Get FPS successful
+12-20 15:00:48.468   866   866 D HW_DISPLAY_TEST: display_get_fps: open file /sys/class/graphics/fb0/lcd_fps_scence:current_fps:60;default_fps:60;support_fps_list:60,90;product_panel_num:1;current_panel_id:0;panel_id:0;panel_type:LTPS;support_fps:60,90
+12-20 15:00:48.468   866   866 D HW_DISPLAY_TEST:  success
+12-20 15:00:48.469  1332  1376 I AGPService: display get fps - current_fps:60;default_fps:60;support_fps_list:60,90;product_panel_num:1;current_panel_id:0;panel_id:0;panel_type:LTPS;support_fps:60,90
+12-20 15:00:48.469  1332  1376 I AGPService: FrameRefreshThread: set refreshrate finished, tryRefreshCount = 3, lcdFps = 60
+12-20 15:00:48.469  1332  1376 I AGPService: ScheduleProxy:[SendSlideRefreshRate] refreshrate - 60
+12-20 15:00:48.469   869   869 I Sched hal: SlideResMng receive currentFps = 60
+12-20 15:00:48.469   869   869 I vendor.huawei.hardware.hwsched@1.0-service: [SlidResMng]: lastFpsAGP is 90: current is 60
+12-20 15:00:48.469   869   869 I vendor.huawei.hardware.hwsched@1.0-service: [SlidResMng]: Ioctl SetPara!
+12-20 15:00:48.469  1332  1376 E AGPService: FrameRateManager: iaware strange app type: -1
+12-20 15:00:48.470  1332  1376 D AGPService: FrameRateManager: NotifyPackageUpdatedToITouch: currPkgName - cn.xdownload.mobile.dev, type - -1, lcdFps - 60
+12-20 15:00:48.470   896  1014 I VSyncReactor: still confirming period
+12-20 15:00:48.470  1332  1376 D ITouchService: itouch OneFrameInfo check OneFrameSence in RefreshRateConfig 1
+12-20 15:00:48.470  2797  8494 I SecurityComp20000302: BaseKeyUtil: exportRootKey: sha256
+12-20 15:00:48.470  1332  1376 E ITouchService: itouch OneFrameDetect instance is nullptr or oneFrameSwitch is not change
+12-20 15:00:48.471   896   896 I Layer   : [*#23875] reparent null
+12-20 15:00:48.472   896   896 I Layer   : *#23875: destroyed
+12-20 15:00:48.486   896  1014 I VSyncPredictor: setPeriod: 16666666
+12-20 15:00:48.503 10886 19665 I NK_Netdiag: HASDK-OnReport-21 ->NK_netdiag_0|netdiag.tools.NetDetectAndPolicy|50|the time count will reset!
+12-20 15:00:48.503 10886 19559 I NK_InterceptorExecutor: HASDK-OnReport-21|httpclient.excutor.a|424|response code:200
+12-20 15:00:48.504 10886 19559 I FormalHASDK: SendTask==> send event type: maint, tag: QoES, resultCode: 200, reqID: d9467df9e54e415cf86f61875d4e531f
+12-20 15:00:48.506  2797  8494 I HiAnalyticsKit: AssetManager=> parseSCfgFile parse finish
+12-20 15:00:48.509  2797  8494 I SecurityComp20000302: BaseKeyUtil: exportRootKey: sha256
+12-20 15:00:48.536  2797  8494 I HiAnalyticsKit: AssetManager=> parseECfgFile parse finish
+12-20 15:00:48.537   602 13933 I keystore2: keystore2::security_level: keystore security_level create_operation caller_uid:10106
+12-20 15:00:48.537   602 13933 I keystore2: beginkeystore KeyMintDevice begin
+12-20 15:00:48.537   604   604 I TEEKeyMaster: BeginKm start
+12-20 15:00:48.537   604   604 I TEEKeyMaster: Disable the enhanced crypto!
+12-20 15:00:48.540   604   604 I TEEKeyMaster: out_params_buffer_len = 4096
+12-20 15:00:48.540   604   604 I TEEKeyMaster: BeginKm success
+12-20 15:00:48.540   602 13933 I keystore2: beginkeystore KeyMintDevice begin end
+12-20 15:00:48.540   602 13933 I keystore2: updatekeystore KeyMintDevice update
+12-20 15:00:48.540   604   604 I TEEKeyMaster: UpdateKm start
+12-20 15:00:48.540   604   604 I TEEKeyMaster: Disable the enhanced crypto!
+12-20 15:00:48.542   604   604 I TEEKeyMaster: UpdateKm success
+12-20 15:00:48.542   602 13933 I keystore2: updatekeystore KeyMintDevice update end
+12-20 15:00:48.542   602 13933 I keystore2: finishkeystore KeyMintDevice finish
+12-20 15:00:48.542   604   604 I TEEKeyMaster: FinishKm start
+12-20 15:00:48.542   604   604 I TEEKeyMaster: Disable the enhanced crypto!
+12-20 15:00:48.543   604   604 I TEEKeyMaster: output data size=0
+12-20 15:00:48.543   604   604 I TEEKeyMaster: FinishKm success
+12-20 15:00:48.543   602 13933 I keystore2: finishkeystore KeyMintDevice finish end
+12-20 15:00:48.544   602 13933 I keystore2: keystore2::security_level: keystore security_level create_operation caller_uid:10106
+12-20 15:00:48.544   602 13933 I keystore2: beginkeystore KeyMintDevice begin
+12-20 15:00:48.544   604   604 I TEEKeyMaster: BeginKm start
+12-20 15:00:48.544   604   604 I TEEKeyMaster: Disable the enhanced crypto!
+12-20 15:00:48.547   604   604 I TEEKeyMaster: out_params_buffer_len = 4096
+12-20 15:00:48.547   604   604 I TEEKeyMaster: BeginKm success
+12-20 15:00:48.547   602 13933 I keystore2: beginkeystore KeyMintDevice begin end
+12-20 15:00:48.547   602 13933 I keystore2: updatekeystore KeyMintDevice update
+12-20 15:00:48.547   604   604 I TEEKeyMaster: UpdateKm start
+12-20 15:00:48.547   604   604 I TEEKeyMaster: Disable the enhanced crypto!
+12-20 15:00:48.548   604   604 I TEEKeyMaster: UpdateKm success
+12-20 15:00:48.549   602 13933 I keystore2: updatekeystore KeyMintDevice update end
+12-20 15:00:48.549   602 13933 I keystore2: finishkeystore KeyMintDevice finish
+12-20 15:00:48.549   604   604 I TEEKeyMaster: FinishKm start
+12-20 15:00:48.549   604   604 I TEEKeyMaster: Disable the enhanced crypto!
+12-20 15:00:48.550   604   604 I TEEKeyMaster: output data size=0
+12-20 15:00:48.550   604   604 I TEEKeyMaster: FinishKm success
+12-20 15:00:48.550   602 13933 I keystore2: finishkeystore KeyMintDevice finish end
+12-20 15:00:48.551   602 13933 I keystore2: keystore2::security_level: keystore security_level create_operation caller_uid:10106
+12-20 15:00:48.551   602 13933 I keystore2: beginkeystore KeyMintDevice begin
+12-20 15:00:48.551   604   604 I TEEKeyMaster: BeginKm start
+12-20 15:00:48.551   604   604 I TEEKeyMaster: Disable the enhanced crypto!
+12-20 15:00:48.554   604   604 I TEEKeyMaster: out_params_buffer_len = 4096
+12-20 15:00:48.554   604   604 I TEEKeyMaster: BeginKm success
+12-20 15:00:48.554   602 13933 I keystore2: beginkeystore KeyMintDevice begin end
+12-20 15:00:48.554   602 13933 I keystore2: updatekeystore KeyMintDevice update
+12-20 15:00:48.554   604   604 I TEEKeyMaster: UpdateKm start
+12-20 15:00:48.554   604   604 I TEEKeyMaster: Disable the enhanced crypto!
+12-20 15:00:48.555   604   604 I TEEKeyMaster: UpdateKm success
+12-20 15:00:48.555   602 13933 I keystore2: updatekeystore KeyMintDevice update end
+12-20 15:00:48.556   602 13933 I keystore2: finishkeystore KeyMintDevice finish
+12-20 15:00:48.556   604   604 I TEEKeyMaster: FinishKm start
+12-20 15:00:48.556   604   604 I TEEKeyMaster: Disable the enhanced crypto!
+12-20 15:00:48.557   604   604 I TEEKeyMaster: output data size=0
+12-20 15:00:48.557   604   604 I TEEKeyMaster: FinishKm success
+12-20 15:00:48.557   602 13933 I keystore2: finishkeystore KeyMintDevice finish end
+12-20 15:00:48.558   602 13933 I keystore2: keystore2::security_level: keystore security_level create_operation caller_uid:10106
+12-20 15:00:48.558   602 13933 I keystore2: beginkeystore KeyMintDevice begin
+12-20 15:00:48.558   604   604 I TEEKeyMaster: BeginKm start
+12-20 15:00:48.558   604   604 I TEEKeyMaster: Disable the enhanced crypto!
+12-20 15:00:48.560   604   604 I TEEKeyMaster: out_params_buffer_len = 4096
+12-20 15:00:48.560   604   604 I TEEKeyMaster: BeginKm success
+12-20 15:00:48.560   602 13933 I keystore2: beginkeystore KeyMintDevice begin end
+12-20 15:00:48.561   602 13933 I keystore2: updatekeystore KeyMintDevice update
+12-20 15:00:48.561   604   604 I TEEKeyMaster: UpdateKm start
+12-20 15:00:48.561   604   604 I TEEKeyMaster: Disable the enhanced crypto!
+12-20 15:00:48.562   604   604 I TEEKeyMaster: UpdateKm success
+12-20 15:00:48.562   602 13933 I keystore2: updatekeystore KeyMintDevice update end
+12-20 15:00:48.562   602 13933 I keystore2: finishkeystore KeyMintDevice finish
+12-20 15:00:48.562   604   604 I TEEKeyMaster: FinishKm start
+12-20 15:00:48.562   604   604 I TEEKeyMaster: Disable the enhanced crypto!
+12-20 15:00:48.564   604   604 I TEEKeyMaster: output data size=0
+12-20 15:00:48.564   604   604 I TEEKeyMaster: FinishKm success
+12-20 15:00:48.564   602 13933 I keystore2: finishkeystore KeyMintDevice finish end
+12-20 15:00:48.564   602 13933 I keystore2: keystore2::security_level: keystore security_level create_operation caller_uid:10106
+12-20 15:00:48.565   602 13933 I keystore2: beginkeystore KeyMintDevice begin
+12-20 15:00:48.565   604   604 I TEEKeyMaster: BeginKm start
+12-20 15:00:48.565   604   604 I TEEKeyMaster: Disable the enhanced crypto!
+12-20 15:00:48.567   604   604 I TEEKeyMaster: out_params_buffer_len = 4096
+12-20 15:00:48.567   604   604 I TEEKeyMaster: BeginKm success
+12-20 15:00:48.567   602 13933 I keystore2: beginkeystore KeyMintDevice begin end
+12-20 15:00:48.567   602 13933 I keystore2: updatekeystore KeyMintDevice update
+12-20 15:00:48.567   604   604 I TEEKeyMaster: UpdateKm start
+12-20 15:00:48.567   604   604 I TEEKeyMaster: Disable the enhanced crypto!
+12-20 15:00:48.569   604   604 I TEEKeyMaster: UpdateKm success
+12-20 15:00:48.569   602 13933 I keystore2: updatekeystore KeyMintDevice update end
+12-20 15:00:48.569   602 13933 I keystore2: finishkeystore KeyMintDevice finish
+12-20 15:00:48.569   604   604 I TEEKeyMaster: FinishKm start
+12-20 15:00:48.569   604   604 I TEEKeyMaster: Disable the enhanced crypto!
+12-20 15:00:48.570   604   604 I TEEKeyMaster: output data size=0
+12-20 15:00:48.570   604   604 I TEEKeyMaster: FinishKm success
+12-20 15:00:48.571   602 13933 I keystore2: finishkeystore KeyMintDevice finish end
+12-20 15:00:48.571   602 13933 I keystore2: keystore2::security_level: keystore security_level create_operation caller_uid:10106
+12-20 15:00:48.571   602 13933 I keystore2: beginkeystore KeyMintDevice begin
+12-20 15:00:48.572   604   604 I TEEKeyMaster: BeginKm start
+12-20 15:00:48.572   604   604 I TEEKeyMaster: Disable the enhanced crypto!
+12-20 15:00:48.572 24796 24796 I WindowManager: trimMemory level: 40
+12-20 15:00:48.574   604   604 I TEEKeyMaster: out_params_buffer_len = 4096
+12-20 15:00:48.574   604   604 I TEEKeyMaster: BeginKm success
+12-20 15:00:48.574   602 13933 I keystore2: beginkeystore KeyMintDevice begin end
+12-20 15:00:48.574   602 13933 I keystore2: updatekeystore KeyMintDevice update
+12-20 15:00:48.574   604   604 I TEEKeyMaster: UpdateKm start
+12-20 15:00:48.574   604   604 I TEEKeyMaster: Disable the enhanced crypto!
+12-20 15:00:48.576   604   604 I TEEKeyMaster: UpdateKm success
+12-20 15:00:48.576   602 13933 I keystore2: updatekeystore KeyMintDevice update end
+12-20 15:00:48.576   602 13933 I keystore2: finishkeystore KeyMintDevice finish
+12-20 15:00:48.576   604   604 I TEEKeyMaster: FinishKm start
+12-20 15:00:48.576   604   604 I TEEKeyMaster: Disable the enhanced crypto!
+12-20 15:00:48.578   604   604 I TEEKeyMaster: output data size=0
+12-20 15:00:48.578   604   604 I TEEKeyMaster: FinishKm success
+12-20 15:00:48.578   602 13933 I keystore2: finishkeystore KeyMintDevice finish end
+12-20 15:00:48.578   602 13933 I keystore2: keystore2::security_level: keystore security_level create_operation caller_uid:10106
+12-20 15:00:48.579   602 13933 I keystore2: beginkeystore KeyMintDevice begin
+12-20 15:00:48.579   604   604 I TEEKeyMaster: BeginKm start
+12-20 15:00:48.579   604   604 I TEEKeyMaster: Disable the enhanced crypto!
+12-20 15:00:48.581   604   604 I TEEKeyMaster: out_params_buffer_len = 4096
+12-20 15:00:48.581   604   604 I TEEKeyMaster: BeginKm success
+12-20 15:00:48.581   602 13933 I keystore2: beginkeystore KeyMintDevice begin end
+12-20 15:00:48.582   602 13933 I keystore2: updatekeystore KeyMintDevice update
+12-20 15:00:48.582   604   604 I TEEKeyMaster: UpdateKm start
+12-20 15:00:48.582   604   604 I TEEKeyMaster: Disable the enhanced crypto!
+12-20 15:00:48.583   604   604 I TEEKeyMaster: UpdateKm success
+12-20 15:00:48.583   602 13933 I keystore2: updatekeystore KeyMintDevice update end
+12-20 15:00:48.583   602 13933 I keystore2: finishkeystore KeyMintDevice finish
+12-20 15:00:48.583   604   604 I TEEKeyMaster: FinishKm start
+12-20 15:00:48.583   604   604 I TEEKeyMaster: Disable the enhanced crypto!
+12-20 15:00:48.585   604   604 I TEEKeyMaster: output data size=0
+12-20 15:00:48.585   604   604 I TEEKeyMaster: FinishKm success
+12-20 15:00:48.585   602 13933 I keystore2: finishkeystore KeyMintDevice finish end
+12-20 15:00:48.586   602 13933 I keystore2: keystore2::security_level: keystore security_level create_operation caller_uid:10106
+12-20 15:00:48.586   602 13933 I keystore2: beginkeystore KeyMintDevice begin
+12-20 15:00:48.586   604   604 I TEEKeyMaster: BeginKm start
+12-20 15:00:48.586   604   604 I TEEKeyMaster: Disable the enhanced crypto!
+12-20 15:00:48.589   604   604 I TEEKeyMaster: out_params_buffer_len = 4096
+12-20 15:00:48.589   604   604 I TEEKeyMaster: BeginKm success
+12-20 15:00:48.589   602 13933 I keystore2: beginkeystore KeyMintDevice begin end
+12-20 15:00:48.589   602 13933 I keystore2: updatekeystore KeyMintDevice update
+12-20 15:00:48.589   604   604 I TEEKeyMaster: UpdateKm start
+12-20 15:00:48.589   604   604 I TEEKeyMaster: Disable the enhanced crypto!
+12-20 15:00:48.591   604   604 I TEEKeyMaster: UpdateKm success
+12-20 15:00:48.591   602 13933 I keystore2: updatekeystore KeyMintDevice update end
+12-20 15:00:48.591   602 13933 I keystore2: finishkeystore KeyMintDevice finish
+12-20 15:00:48.591   604   604 I TEEKeyMaster: FinishKm start
+12-20 15:00:48.591   604   604 I TEEKeyMaster: Disable the enhanced crypto!
+12-20 15:00:48.593   604   604 I TEEKeyMaster: output data size=0
+12-20 15:00:48.593   604   604 I TEEKeyMaster: FinishKm success
+12-20 15:00:48.593   602 13933 I keystore2: finishkeystore KeyMintDevice finish end
+12-20 15:00:48.593  1336  1425 D dubaid  : [BufferedLogServer.cpp] ReceiveMessage# Received buffered log from dubai_driver-0
+12-20 15:00:48.593  1336  1425 D dubaid  : [BufferedLogServer.cpp] ReceiveMessage# Received buffered log from dubai_driver-0
+12-20 15:00:48.593   602 13933 I keystore2: keystore2::security_level: keystore security_level create_operation caller_uid:10106
+12-20 15:00:48.594   602 13933 I keystore2: beginkeystore KeyMintDevice begin
+12-20 15:00:48.594   604   604 I TEEKeyMaster: BeginKm start
+12-20 15:00:48.594   604   604 I TEEKeyMaster: Disable the enhanced crypto!
+12-20 15:00:48.596   604   604 I TEEKeyMaster: out_params_buffer_len = 4096
+12-20 15:00:48.596   604   604 I TEEKeyMaster: BeginKm success
+12-20 15:00:48.596   602 13933 I keystore2: beginkeystore KeyMintDevice begin end
+12-20 15:00:48.597   602 13933 I keystore2: updatekeystore KeyMintDevice update
+12-20 15:00:48.597   604   604 I TEEKeyMaster: UpdateKm start
+12-20 15:00:48.597   604   604 I TEEKeyMaster: Disable the enhanced crypto!
+12-20 15:00:48.598   604   604 I TEEKeyMaster: UpdateKm success
+12-20 15:00:48.599   602 13933 I keystore2: updatekeystore KeyMintDevice update end
+12-20 15:00:48.599   602 13933 I keystore2: finishkeystore KeyMintDevice finish
+12-20 15:00:48.599   604   604 I TEEKeyMaster: FinishKm start
+12-20 15:00:48.599   604   604 I TEEKeyMaster: Disable the enhanced crypto!
+12-20 15:00:48.600   604   604 I TEEKeyMaster: output data size=0
+12-20 15:00:48.600   604   604 I TEEKeyMaster: FinishKm success
+12-20 15:00:48.600   602 13933 I keystore2: finishkeystore KeyMintDevice finish end
+12-20 15:00:48.601   602 13933 I keystore2: keystore2::security_level: keystore security_level create_operation caller_uid:10106
+12-20 15:00:48.601   602 13933 I keystore2: beginkeystore KeyMintDevice begin
+12-20 15:00:48.601   604   604 I TEEKeyMaster: BeginKm start
+12-20 15:00:48.601   604   604 I TEEKeyMaster: Disable the enhanced crypto!
+12-20 15:00:48.604   604   604 I TEEKeyMaster: out_params_buffer_len = 4096
+12-20 15:00:48.604   604   604 I TEEKeyMaster: BeginKm success
+12-20 15:00:48.604   602 13933 I keystore2: beginkeystore KeyMintDevice begin end
+12-20 15:00:48.604   602 13933 I keystore2: updatekeystore KeyMintDevice update
+12-20 15:00:48.604   604   604 I TEEKeyMaster: UpdateKm start
+12-20 15:00:48.604   604   604 I TEEKeyMaster: Disable the enhanced crypto!
+12-20 15:00:48.605   604   604 I TEEKeyMaster: UpdateKm success
+12-20 15:00:48.605   602 13933 I keystore2: updatekeystore KeyMintDevice update end
+12-20 15:00:48.606   602 13933 I keystore2: finishkeystore KeyMintDevice finish
+12-20 15:00:48.606   604   604 I TEEKeyMaster: FinishKm start
+12-20 15:00:48.606   604   604 I TEEKeyMaster: Disable the enhanced crypto!
+12-20 15:00:48.607   604   604 I TEEKeyMaster: output data size=0
+12-20 15:00:48.607   604   604 I TEEKeyMaster: FinishKm success
+12-20 15:00:48.607   602 13933 I keystore2: finishkeystore KeyMintDevice finish end
+12-20 15:00:48.608   602 13933 I keystore2: keystore2::security_level: keystore security_level create_operation caller_uid:10106
+12-20 15:00:48.608   602 13933 I keystore2: beginkeystore KeyMintDevice begin
+12-20 15:00:48.608   604   604 I TEEKeyMaster: BeginKm start
+12-20 15:00:48.608   604   604 I TEEKeyMaster: Disable the enhanced crypto!
+12-20 15:00:48.611   604   604 I TEEKeyMaster: out_params_buffer_len = 4096
+12-20 15:00:48.611   604   604 I TEEKeyMaster: BeginKm success
+12-20 15:00:48.611   602 13933 I keystore2: beginkeystore KeyMintDevice begin end
+12-20 15:00:48.611   602 13933 I keystore2: updatekeystore KeyMintDevice update
+12-20 15:00:48.611   604   604 I TEEKeyMaster: UpdateKm start
+12-20 15:00:48.611   604   604 I TEEKeyMaster: Disable the enhanced crypto!
+12-20 15:00:48.613   604   604 I TEEKeyMaster: UpdateKm success
+12-20 15:00:48.613   602 13933 I keystore2: updatekeystore KeyMintDevice update end
+12-20 15:00:48.613   602 13933 I keystore2: finishkeystore KeyMintDevice finish
+12-20 15:00:48.613   604   604 I TEEKeyMaster: FinishKm start
+12-20 15:00:48.613   604   604 I TEEKeyMaster: Disable the enhanced crypto!
+12-20 15:00:48.615   604   604 I TEEKeyMaster: output data size=0
+12-20 15:00:48.615   604   604 I TEEKeyMaster: FinishKm success
+12-20 15:00:48.615   602 13933 I keystore2: finishkeystore KeyMintDevice finish end
+12-20 15:00:48.616   602 13933 I keystore2: keystore2::security_level: keystore security_level create_operation caller_uid:10106
+12-20 15:00:48.616   602 13933 I keystore2: beginkeystore KeyMintDevice begin
+12-20 15:00:48.616   604   604 I TEEKeyMaster: BeginKm start
+12-20 15:00:48.616   604   604 I TEEKeyMaster: Disable the enhanced crypto!
+12-20 15:00:48.619   604   604 I TEEKeyMaster: out_params_buffer_len = 4096
+12-20 15:00:48.619   604   604 I TEEKeyMaster: BeginKm success
+12-20 15:00:48.619   602 13933 I keystore2: beginkeystore KeyMintDevice begin end
+12-20 15:00:48.619   602 13933 I keystore2: updatekeystore KeyMintDevice update
+12-20 15:00:48.619   604   604 I TEEKeyMaster: UpdateKm start
+12-20 15:00:48.619   604   604 I TEEKeyMaster: Disable the enhanced crypto!
+12-20 15:00:48.621   604   604 I TEEKeyMaster: UpdateKm success
+12-20 15:00:48.621   602 13933 I keystore2: updatekeystore KeyMintDevice update end
+12-20 15:00:48.621   602 13933 I keystore2: finishkeystore KeyMintDevice finish
+12-20 15:00:48.622   604   604 I TEEKeyMaster: FinishKm start
+12-20 15:00:48.622   604   604 I TEEKeyMaster: Disable the enhanced crypto!
+12-20 15:00:48.624   604   604 I TEEKeyMaster: output data size=0
+12-20 15:00:48.624   604   604 I TEEKeyMaster: FinishKm success
+12-20 15:00:48.624   602 13933 I keystore2: finishkeystore KeyMintDevice finish end
+12-20 15:00:48.625   602 13933 I keystore2: keystore2::security_level: keystore security_level create_operation caller_uid:10106
+12-20 15:00:48.625   602 13933 I keystore2: beginkeystore KeyMintDevice begin
+12-20 15:00:48.625   604   604 I TEEKeyMaster: BeginKm start
+12-20 15:00:48.625   604   604 I TEEKeyMaster: Disable the enhanced crypto!
+12-20 15:00:48.628   604   604 I TEEKeyMaster: out_params_buffer_len = 4096
+12-20 15:00:48.628   604   604 I TEEKeyMaster: BeginKm success
+12-20 15:00:48.628   602 13933 I keystore2: beginkeystore KeyMintDevice begin end
+12-20 15:00:48.628   602 13933 I keystore2: updatekeystore KeyMintDevice update
+12-20 15:00:48.628   604   604 I TEEKeyMaster: UpdateKm start
+12-20 15:00:48.628   604   604 I TEEKeyMaster: Disable the enhanced crypto!
+12-20 15:00:48.630   604   604 I TEEKeyMaster: UpdateKm success
+12-20 15:00:48.630   602 13933 I keystore2: updatekeystore KeyMintDevice update end
+12-20 15:00:48.630   602 13933 I keystore2: finishkeystore KeyMintDevice finish
+12-20 15:00:48.630   604   604 I TEEKeyMaster: FinishKm start
+12-20 15:00:48.630   604   604 I TEEKeyMaster: Disable the enhanced crypto!
+12-20 15:00:48.632   604   604 I TEEKeyMaster: output data size=0
+12-20 15:00:48.632   604   604 I TEEKeyMaster: FinishKm success
+12-20 15:00:48.632   602 13933 I keystore2: finishkeystore KeyMintDevice finish end
+12-20 15:00:48.633   602 13933 I keystore2: keystore2::security_level: keystore security_level create_operation caller_uid:10106
+12-20 15:00:48.633   602 13933 I keystore2: beginkeystore KeyMintDevice begin
+12-20 15:00:48.633   604   604 I TEEKeyMaster: BeginKm start
+12-20 15:00:48.633   604   604 I TEEKeyMaster: Disable the enhanced crypto!
+12-20 15:00:48.636   604   604 I TEEKeyMaster: out_params_buffer_len = 4096
+12-20 15:00:48.636   604   604 I TEEKeyMaster: BeginKm success
+12-20 15:00:48.636   602 13933 I keystore2: beginkeystore KeyMintDevice begin end
+12-20 15:00:48.636   602 13933 I keystore2: updatekeystore KeyMintDevice update
+12-20 15:00:48.636   604   604 I TEEKeyMaster: UpdateKm start
+12-20 15:00:48.636   604   604 I TEEKeyMaster: Disable the enhanced crypto!
+12-20 15:00:48.638   604   604 I TEEKeyMaster: UpdateKm success
+12-20 15:00:48.638   602 13933 I keystore2: updatekeystore KeyMintDevice update end
+12-20 15:00:48.638   602 13933 I keystore2: finishkeystore KeyMintDevice finish
+12-20 15:00:48.638   604   604 I TEEKeyMaster: FinishKm start
+12-20 15:00:48.638   604   604 I TEEKeyMaster: Disable the enhanced crypto!
+12-20 15:00:48.640   604   604 I TEEKeyMaster: output data size=0
+12-20 15:00:48.640   604   604 I TEEKeyMaster: FinishKm success
+12-20 15:00:48.640   602 13933 I keystore2: finishkeystore KeyMintDevice finish end
+12-20 15:00:48.641   602 13933 I keystore2: keystore2::security_level: keystore security_level create_operation caller_uid:10106
+12-20 15:00:48.641   602 13933 I keystore2: beginkeystore KeyMintDevice begin
+12-20 15:00:48.641   604   604 I TEEKeyMaster: BeginKm start
+12-20 15:00:48.641   604   604 I TEEKeyMaster: Disable the enhanced crypto!
+12-20 15:00:48.644   604   604 I TEEKeyMaster: out_params_buffer_len = 4096
+12-20 15:00:48.644   604   604 I TEEKeyMaster: BeginKm success
+12-20 15:00:48.644   602 13933 I keystore2: beginkeystore KeyMintDevice begin end
+12-20 15:00:48.644   602 13933 I keystore2: updatekeystore KeyMintDevice update
+12-20 15:00:48.645   604   604 I TEEKeyMaster: UpdateKm start
+12-20 15:00:48.645   604   604 I TEEKeyMaster: Disable the enhanced crypto!
+12-20 15:00:48.646   604   604 I TEEKeyMaster: UpdateKm success
+12-20 15:00:48.646   602 13933 I keystore2: updatekeystore KeyMintDevice update end
+12-20 15:00:48.646   602 13933 I keystore2: finishkeystore KeyMintDevice finish
+12-20 15:00:48.647   604   604 I TEEKeyMaster: FinishKm start
+12-20 15:00:48.647   604   604 I TEEKeyMaster: Disable the enhanced crypto!
+12-20 15:00:48.648   604   604 I TEEKeyMaster: output data size=0
+12-20 15:00:48.648   604   604 I TEEKeyMaster: FinishKm success
+12-20 15:00:48.648   602 13933 I keystore2: finishkeystore KeyMintDevice finish end
+12-20 15:00:48.649   602 13933 I keystore2: keystore2::security_level: keystore security_level create_operation caller_uid:10106
+12-20 15:00:48.650   602 13933 I keystore2: beginkeystore KeyMintDevice begin
+12-20 15:00:48.650   604   604 I TEEKeyMaster: BeginKm start
+12-20 15:00:48.650   604   604 I TEEKeyMaster: Disable the enhanced crypto!
+12-20 15:00:48.653   604   604 I TEEKeyMaster: out_params_buffer_len = 4096
+12-20 15:00:48.653   604   604 I TEEKeyMaster: BeginKm success
+12-20 15:00:48.653   602 13933 I keystore2: beginkeystore KeyMintDevice begin end
+12-20 15:00:48.653   602 13933 I keystore2: updatekeystore KeyMintDevice update
+12-20 15:00:48.653   604   604 I TEEKeyMaster: UpdateKm start
+12-20 15:00:48.653   604   604 I TEEKeyMaster: Disable the enhanced crypto!
+12-20 15:00:48.655   604   604 I TEEKeyMaster: UpdateKm success
+12-20 15:00:48.655   602 13933 I keystore2: updatekeystore KeyMintDevice update end
+12-20 15:00:48.655   602 13933 I keystore2: finishkeystore KeyMintDevice finish
+12-20 15:00:48.655   604   604 I TEEKeyMaster: FinishKm start
+12-20 15:00:48.655   604   604 I TEEKeyMaster: Disable the enhanced crypto!
+12-20 15:00:48.657   604   604 I TEEKeyMaster: output data size=0
+12-20 15:00:48.657   604   604 I TEEKeyMaster: FinishKm success
+12-20 15:00:48.657   602 13933 I keystore2: finishkeystore KeyMintDevice finish end
+12-20 15:00:48.658   602 13933 I keystore2: keystore2::security_level: keystore security_level create_operation caller_uid:10106
+12-20 15:00:48.658   602 13933 I keystore2: beginkeystore KeyMintDevice begin
+12-20 15:00:48.659   604   604 I TEEKeyMaster: BeginKm start
+12-20 15:00:48.659   604   604 I TEEKeyMaster: Disable the enhanced crypto!
+12-20 15:00:48.662   604   604 I TEEKeyMaster: out_params_buffer_len = 4096
+12-20 15:00:48.662   604   604 I TEEKeyMaster: BeginKm success
+12-20 15:00:48.662   602 13933 I keystore2: beginkeystore KeyMintDevice begin end
+12-20 15:00:48.662   602 13933 I keystore2: updatekeystore KeyMintDevice update
+12-20 15:00:48.662   604   604 I TEEKeyMaster: UpdateKm start
+12-20 15:00:48.662   604   604 I TEEKeyMaster: Disable the enhanced crypto!
+12-20 15:00:48.664   604   604 I TEEKeyMaster: UpdateKm success
+12-20 15:00:48.664   602 13933 I keystore2: updatekeystore KeyMintDevice update end
+12-20 15:00:48.664   602 13933 I keystore2: finishkeystore KeyMintDevice finish
+12-20 15:00:48.664   604   604 I TEEKeyMaster: FinishKm start
+12-20 15:00:48.664   604   604 I TEEKeyMaster: Disable the enhanced crypto!
+12-20 15:00:48.666   604   604 I TEEKeyMaster: output data size=0
+12-20 15:00:48.666   604   604 I TEEKeyMaster: FinishKm success
+12-20 15:00:48.666   602 13933 I keystore2: finishkeystore KeyMintDevice finish end
+12-20 15:00:48.667   602 13933 I keystore2: keystore2::security_level: keystore security_level create_operation caller_uid:10106
+12-20 15:00:48.667   602 13933 I keystore2: beginkeystore KeyMintDevice begin
+12-20 15:00:48.667   604   604 I TEEKeyMaster: BeginKm start
+12-20 15:00:48.667   604   604 I TEEKeyMaster: Disable the enhanced crypto!
+12-20 15:00:48.671   604   604 I TEEKeyMaster: out_params_buffer_len = 4096
+12-20 15:00:48.671   604   604 I TEEKeyMaster: BeginKm success
+12-20 15:00:48.671   602 13933 I keystore2: beginkeystore KeyMintDevice begin end
+12-20 15:00:48.671   602 13933 I keystore2: updatekeystore KeyMintDevice update
+12-20 15:00:48.671   604   604 I TEEKeyMaster: UpdateKm start
+12-20 15:00:48.671   604   604 I TEEKeyMaster: Disable the enhanced crypto!
+12-20 15:00:48.673   604   604 I TEEKeyMaster: UpdateKm success
+12-20 15:00:48.673   602 13933 I keystore2: updatekeystore KeyMintDevice update end
+12-20 15:00:48.673   602 13933 I keystore2: finishkeystore KeyMintDevice finish
+12-20 15:00:48.673   604   604 I TEEKeyMaster: FinishKm start
+12-20 15:00:48.673   604   604 I TEEKeyMaster: Disable the enhanced crypto!
+12-20 15:00:48.675   604   604 I TEEKeyMaster: output data size=0
+12-20 15:00:48.675   604   604 I TEEKeyMaster: FinishKm success
+12-20 15:00:48.675   602 13933 I keystore2: finishkeystore KeyMintDevice finish end
+12-20 15:00:48.676   602 13933 I keystore2: keystore2::security_level: keystore security_level create_operation caller_uid:10106
+12-20 15:00:48.676   602 13933 I keystore2: beginkeystore KeyMintDevice begin
+12-20 15:00:48.676   604   604 I TEEKeyMaster: BeginKm start
+12-20 15:00:48.676   604   604 I TEEKeyMaster: Disable the enhanced crypto!
+12-20 15:00:48.679   604   604 I TEEKeyMaster: out_params_buffer_len = 4096
+12-20 15:00:48.679   604   604 I TEEKeyMaster: BeginKm success
+12-20 15:00:48.679   602 13933 I keystore2: beginkeystore KeyMintDevice begin end
+12-20 15:00:48.679   602 13933 I keystore2: updatekeystore KeyMintDevice update
+12-20 15:00:48.679   604   604 I TEEKeyMaster: UpdateKm start
+12-20 15:00:48.679   604   604 I TEEKeyMaster: Disable the enhanced crypto!
+12-20 15:00:48.681   604   604 I TEEKeyMaster: UpdateKm success
+12-20 15:00:48.681   602 13933 I keystore2: updatekeystore KeyMintDevice update end
+12-20 15:00:48.681   602 13933 I keystore2: finishkeystore KeyMintDevice finish
+12-20 15:00:48.681   604   604 I TEEKeyMaster: FinishKm start
+12-20 15:00:48.681   604   604 I TEEKeyMaster: Disable the enhanced crypto!
+12-20 15:00:48.683   604   604 I TEEKeyMaster: output data size=0
+12-20 15:00:48.683   604   604 I TEEKeyMaster: FinishKm success
+12-20 15:00:48.683   602 13933 I keystore2: finishkeystore KeyMintDevice finish end
+12-20 15:00:48.684   602 13933 I keystore2: keystore2::security_level: keystore security_level create_operation caller_uid:10106
+12-20 15:00:48.684   602 13933 I keystore2: beginkeystore KeyMintDevice begin
+12-20 15:00:48.685   604   604 I TEEKeyMaster: BeginKm start
+12-20 15:00:48.685   604   604 I TEEKeyMaster: Disable the enhanced crypto!
+12-20 15:00:48.687   604   604 I TEEKeyMaster: out_params_buffer_len = 4096
+12-20 15:00:48.687   604   604 I TEEKeyMaster: BeginKm success
+12-20 15:00:48.687   602 13933 I keystore2: beginkeystore KeyMintDevice begin end
+12-20 15:00:48.688   602 13933 I keystore2: updatekeystore KeyMintDevice update
+12-20 15:00:48.688   604   604 I TEEKeyMaster: UpdateKm start
+12-20 15:00:48.688   604   604 I TEEKeyMaster: Disable the enhanced crypto!
+12-20 15:00:48.689   604   604 I TEEKeyMaster: UpdateKm success
+12-20 15:00:48.689   602 13933 I keystore2: updatekeystore KeyMintDevice update end
+12-20 15:00:48.689   602 13933 I keystore2: finishkeystore KeyMintDevice finish
+12-20 15:00:48.690   604   604 I TEEKeyMaster: FinishKm start
+12-20 15:00:48.690   604   604 I TEEKeyMaster: Disable the enhanced crypto!
+12-20 15:00:48.691   604   604 I TEEKeyMaster: output data size=0
+12-20 15:00:48.691   604   604 I TEEKeyMaster: FinishKm success
+12-20 15:00:48.691   602 13933 I keystore2: finishkeystore KeyMintDevice finish end
+12-20 15:00:48.692   602 13933 I keystore2: keystore2::security_level: keystore security_level create_operation caller_uid:10106
+12-20 15:00:48.692   602 13933 I keystore2: beginkeystore KeyMintDevice begin
+12-20 15:00:48.692   604   604 I TEEKeyMaster: BeginKm start
+12-20 15:00:48.693   604   604 I TEEKeyMaster: Disable the enhanced crypto!
+12-20 15:00:48.695   604   604 I TEEKeyMaster: out_params_buffer_len = 4096
+12-20 15:00:48.695   604   604 I TEEKeyMaster: BeginKm success
+12-20 15:00:48.695   602 13933 I keystore2: beginkeystore KeyMintDevice begin end
+12-20 15:00:48.695   602 13933 I keystore2: updatekeystore KeyMintDevice update
+12-20 15:00:48.696   604   604 I TEEKeyMaster: UpdateKm start
+12-20 15:00:48.696   604   604 I TEEKeyMaster: Disable the enhanced crypto!
+12-20 15:00:48.697   604   604 I TEEKeyMaster: UpdateKm success
+12-20 15:00:48.697   602 13933 I keystore2: updatekeystore KeyMintDevice update end
+12-20 15:00:48.697   602 13933 I keystore2: finishkeystore KeyMintDevice finish
+12-20 15:00:48.697   604   604 I TEEKeyMaster: FinishKm start
+12-20 15:00:48.697   604   604 I TEEKeyMaster: Disable the enhanced crypto!
+12-20 15:00:48.699   604   604 I TEEKeyMaster: output data size=0
+12-20 15:00:48.699   604   604 I TEEKeyMaster: FinishKm success
+12-20 15:00:48.699   602 13933 I keystore2: finishkeystore KeyMintDevice finish end
+12-20 15:00:48.700   602 13933 I keystore2: keystore2::security_level: keystore security_level create_operation caller_uid:10106
+12-20 15:00:48.700   602 13933 I keystore2: beginkeystore KeyMintDevice begin
+12-20 15:00:48.700   604   604 I TEEKeyMaster: BeginKm start
+12-20 15:00:48.700   604   604 I TEEKeyMaster: Disable the enhanced crypto!
+12-20 15:00:48.703   604   604 I TEEKeyMaster: out_params_buffer_len = 4096
+12-20 15:00:48.703   604   604 I TEEKeyMaster: BeginKm success
+12-20 15:00:48.703   602 13933 I keystore2: beginkeystore KeyMintDevice begin end
+12-20 15:00:48.703   602 13933 I keystore2: updatekeystore KeyMintDevice update
+12-20 15:00:48.703   604   604 I TEEKeyMaster: UpdateKm start
+12-20 15:00:48.704   604   604 I TEEKeyMaster: Disable the enhanced crypto!
+12-20 15:00:48.705   604   604 I TEEKeyMaster: UpdateKm success
+12-20 15:00:48.705   602 13933 I keystore2: updatekeystore KeyMintDevice update end
+12-20 15:00:48.705   602 13933 I keystore2: finishkeystore KeyMintDevice finish
+12-20 15:00:48.706   604   604 I TEEKeyMaster: FinishKm start
+12-20 15:00:48.706   604   604 I TEEKeyMaster: Disable the enhanced crypto!
+12-20 15:00:48.707   604   604 I TEEKeyMaster: output data size=0
+12-20 15:00:48.707   604   604 I TEEKeyMaster: FinishKm success
+12-20 15:00:48.707   602 13933 I keystore2: finishkeystore KeyMintDevice finish end
+12-20 15:00:48.708  2797  8494 I HiAnalyticsKit: CEPEngine=> start to update nfa, size: 26
+12-20 15:00:48.805 31096 31190 I uni::fml::log: [INFO:unisus_cloud_service.cc(1053)] Cloud request execute timed check task
+12-20 15:00:48.809 31096 31190 I uni::fml::log: [INFO:unisus_cloud_service.cc(451)] Cloud request cancel, interval limit: 3600, from: timedCheck
+12-20 15:00:48.809 31096 31190 I uni::fml::log: [INFO:unisus_cloud_service.cc(143)] Cloud get sdk config key: bdp_cloud_config
+12-20 15:00:48.810 31096 31190 I uni::fml::log: [INFO:unisus_cloud_service.cc(1048)] Cloud request setup timed check task, interval: 10
+12-20 15:00:48.884  2734  3833 D HwCommBoosterService: reportBoosterPara enter
+12-20 15:00:48.885  2734  3833 D HwCommBoosterManager: reportBoosterPara enter
+12-20 15:00:48.885  2734  3833 D HwCommBoosterManager: pluginId: 2
+12-20 15:00:48.885  2734  3084 D HwCommBoosterManager: handleBoosterMessageSendModuleDataToPlugin enter
+12-20 15:00:48.906 16198 16198 I DEVMGR_KillPhoneServiceManager: 1700011300|R|I|Try to kill health enter
+12-20 15:00:48.906 16198 16198 I DEVMGR_KillPhoneServiceManager: 1700011300|R|I|Try to kill health after 10 seconds
+12-20 15:00:48.916  4654  4839 I ContentSensor_13.11.3.203_PackageUtil: pkgName : com.android.documentsui
+12-20 15:00:48.919  2717 23158 I HwNaturalBase: [Binder:2717_9]: executeInsertDirect callingUid: 5514 callingPid: 4654
+12-20 15:00:48.924  2734  3084 I HwPacketFilterBypass: isBypassAllowed not allowed reason: DATA_OFF
+12-20 15:00:48.924  2734  3084 I HwPacketFilterBypass: kernelAddTrackUid uid:10350 allowed:false
+12-20 15:00:48.927  4840 19670 I CAWARENESS_34472_AbilityContext: [1797750164115] deliver {dataId=1001000011, mode=0} to 2 receivers
+12-20 15:00:48.936  4654  4839 W ContentSensor_13.11.3.203_ContentSensorService: mEventListener is null 
+12-20 15:00:48.937  4654  4839 W ContentSensor_13.11.3.203_AppUsageStatusHandler: appInfo or appInfo.metaData is null
+12-20 15:00:48.937  4654  4839 I ContentSensor_13.11.3.203_PackageUtil: pkgName : cn.xdownload.mobile.dev
+12-20 15:00:48.939  2717 23158 I HwNaturalBase: [Binder:2717_9]: executeInsertDirect callingUid: 5514 callingPid: 4654
+12-20 15:00:48.945  2734  3084 I OllieMsgCenter: publishEvt=2135097353
+12-20 15:00:48.950  1360  1374 W AwareLog: iawared: ChangePropertyContent open /proc/2454/task/19621/static_vip fail errno(2)!
+12-20 15:00:49.021  1360  1374 W AwareLog: iawared: ChangePropertyContent open /proc/19177/task/19644/static_vip fail errno(2)!
+12-20 15:00:49.064  2734  4777 I Booster_Qoe: Ada,index:8,NisPsSlow:0,NProba:312,rsrp(rssi):-43,rsrq(noise):-82,rtt(chload):216,BFH(uldelay):0,BFC(rtt):0 Real:0,0,0,0,0
+12-20 15:00:49.065  2734  4777 I Booster_Qoe: Ada,index:2,NisPsSlow:0,NProba:312,rsrp(rssi):-43,rsrq(noise):-82,rtt(chload):216,BFH(uldelay):0,BFC(rtt):32 Real:0,0,32,0,0
+12-20 15:00:49.065  2734  3084 D BoosterUtil: convertSubIdToSlotId, subId invalid: -1
+12-20 15:00:49.065  2734  3084 D BoosterUtil: getDefaultDataSlotId failed, invalid slotId:-1, subId:-1
+12-20 15:00:49.067  2734  3084 E Booster_BroadcastProxy: [isDebugModemEnabled]get package info fail.
+12-20 15:00:49.068  1809  2372 I WiFi_PRO_WifiProStateMachine: APP_SERVICE_QOE_NOTIFY Qoe info 10350,4,0,312,1,2,4,0,312,1921500,2401900,10,10,0,135,194,0 CID 2 mMasterWifiRssi -43 mMasterCardAmbr 1048576 mSlaveCardAmbr 1048576
+12-20 15:00:49.069  1809  2372 V HwWifiServiceFactory: get AllImpl object = com.android.server.wifi.HwWifiServiceFactoryImpl@3d1cff3
+12-20 15:00:49.069  1809  2372 I HwWifiProServiceProxy: ctrlHwWifiNetwork pkgName: WIFIPRO_SERVICE interfaceId: 9
+12-20 15:00:49.069  1809  2372 I WiFi_PRO_WifiProStateMachine: isWifi2WifiProcess = false, mIsNeedIgnoreQoeUpdate = false, mIsAppInBlacklist = false, mIsAppInBlacklistFullScreen = false, mIsWiFiNoInternet false, screen on = true, full screen = false, isLandscapeMode = false, mNotifyWifiLinkPoorReason = -1
+12-20 15:00:49.069  1809  2372 I WiFi_PRO_WifiProStateMachine: mChannelQoeBadCnt = 0, mAppQoeBadCnt = 0, mNetworkSlowReason = 0, mNetworkSlowChannelBadCnt = 0
+12-20 15:00:49.070  1809  2372 V HwWifiServiceFactory: get AllImpl object = com.android.server.wifi.HwWifiServiceFactoryImpl@3d1cff3
+12-20 15:00:49.070  1809  2372 E WiFi_PROHumanFactorRecommend: isEconomicTrafficUser, invalid slotId=-1
+12-20 15:00:49.072  1809  5473 I HwConnectivityServiceEx: set 10226, metered: false, value: false
+12-20 15:00:49.162 10508 27667 E TLSDeployUtil:  subPackage isValided . subPkgPath is :/data/user/0/com.baidu.input_huawei/files/talos/dpmbundles/huawei.rnplugin.goodscircle/goodsshop/100.0.2.113/ subPkgInfo is exist:false successMark:false
+12-20 15:00:49.163 10508 27667 E TLSDeployUtil:  subPackage isValided . subPkgPath is :/data/user/0/com.baidu.input_huawei/files/talos/dpmbundles/huawei.rnplugin.goodscircle/goodsshop/100.0.2.113/ subPkgInfo is exist:false successMark:false
+12-20 15:00:49.291 10886 19214 I QoES.ConfigManager: [QoES SourceFile:1] parseTaskCfgFile parse finish
+12-20 15:00:49.297 10886 19214 I QoES    : [QoES SourceFile:105] parseCfgFile finish file type:task
+12-20 15:00:49.298 10886 19214 I QoES    : [QoES SourceFile:19] start to preprocess data
+12-20 15:00:49.298 10886 19214 I QoES.baseProcessor: [QoES SourceFile:34] start to data preprocess, startTime: 1797737409523, endTime: 1797750039487
+12-20 15:00:49.299 10886 19214 I QoES    : [QoES SourceFile:96] startTime: 1797737409523, endTime: 1797750039487, limit: 2000, batchSize: 100
+12-20 15:00:49.300 10886 19214 I QoES.baseProcessor: [QoES SourceFile:331] finish to process data, value size: 0
+12-20 15:00:49.300 10886 19214 I QoES.baseProcessor: [QoES SourceFile:34] start to data preprocess, startTime: 1797737409523, endTime: 1797750039487
+12-20 15:00:49.300 10886 19214 I QoES    : [QoES SourceFile:96] startTime: 1797737409523, endTime: 1797750039487, limit: 2000, batchSize: 100
+12-20 15:00:49.301 10886 19214 I FormalHASDK: HAImpl==> onEvent. tag:QoES, type:0, eventId:qoes_118
+12-20 15:00:49.301 10886 19214 I QoES.baseProcessor: [QoES SourceFile:331] finish to process data, value size: 0
+12-20 15:00:49.301 10886 19214 I QoES.baseProcessor: [QoES SourceFile:34] start to data preprocess, startTime: 1797737409523, endTime: 1797750039487
+12-20 15:00:49.302 10886 19214 I QoES    : [QoES SourceFile:96] startTime: 1797737409523, endTime: 1797750039487, limit: 2000, batchSize: 100
+12-20 15:00:49.302 10886 19214 I QoES.baseProcessor: [QoES SourceFile:331] finish to process data, value size: 0
+12-20 15:00:49.302 10886 19214 I QoES.baseProcessor: [QoES SourceFile:34] start to data preprocess, startTime: 1797737409523, endTime: 1797750039487
+12-20 15:00:49.302 10886 19214 I QoES    : [QoES SourceFile:96] startTime: 1797737409523, endTime: 1797750039487, limit: 2000, batchSize: 100
+12-20 15:00:49.303 10886 19214 I QoES.baseProcessor: [QoES SourceFile:331] finish to process data, value size: 0
+12-20 15:00:49.303 10886 19214 I QoES.baseProcessor: [QoES SourceFile:34] start to data preprocess, startTime: 1797737409523, endTime: 1797750039487
+12-20 15:00:49.303 10886 19214 I QoES    : [QoES SourceFile:96] startTime: 1797737409523, endTime: 1797750039487, limit: 2000, batchSize: 100
+12-20 15:00:49.304 10886 19214 I QoES.baseProcessor: [QoES SourceFile:331] finish to process data, value size: 0
+12-20 15:00:49.304 10886 19214 I QoES.baseProcessor: [QoES SourceFile:34] start to data preprocess, startTime: 1797737409523, endTime: 1797750039487
+12-20 15:00:49.305 10886 19214 I QoES    : [QoES SourceFile:96] startTime: 1797737409523, endTime: 1797750039487, limit: 2000, batchSize: 100
+12-20 15:00:49.306 10886 19214 I QoES.baseProcessor: [QoES SourceFile:331] finish to process data, value size: 0
+12-20 15:00:49.306 10886 19214 I QoES.baseProcessor: [QoES SourceFile:34] start to data preprocess, startTime: 1797737409523, endTime: 1797750039487
+12-20 15:00:49.306 10886 19214 I QoES    : [QoES SourceFile:96] startTime: 1797737409523, endTime: 1797750039487, limit: 2000, batchSize: 100
+12-20 15:00:49.307 10886 19214 I QoES.baseProcessor: [QoES SourceFile:331] finish to process data, value size: 0
+12-20 15:00:49.307 10886 19214 I QoES.baseProcessor: [QoES SourceFile:34] start to data preprocess, startTime: 1797737409523, endTime: 1797750039487
+12-20 15:00:49.307 10886 19214 I QoES    : [QoES SourceFile:96] startTime: 1797737409523, endTime: 1797750039487, limit: 2000, batchSize: 100
+12-20 15:00:49.308 10886 19214 I QoES.baseProcessor: [QoES SourceFile:331] finish to process data, value size: 0
+12-20 15:00:49.308 10886 19214 I QoES.baseProcessor: [QoES SourceFile:34] start to data preprocess, startTime: 1797737409523, endTime: 1797750039487
+12-20 15:00:49.308 10886 19214 I QoES    : [QoES SourceFile:96] startTime: 1797737409523, endTime: 1797750039487, limit: 2000, batchSize: 100
+12-20 15:00:49.308 10886 19214 I QoES.baseProcessor: [QoES SourceFile:331] finish to process data, value size: 0
+12-20 15:00:49.308 10886 19214 I QoES.baseProcessor: [QoES SourceFile:34] start to data preprocess, startTime: 1797737409523, endTime: 1797750039487
+12-20 15:00:49.309 10886 19214 I QoES    : [QoES SourceFile:96] startTime: 1797737409523, endTime: 1797750039487, limit: 2000, batchSize: 100
+12-20 15:00:49.309   602 13933 I keystore2: keystore2::security_level: keystore security_level create_operation caller_uid:10106
+12-20 15:00:49.311   602 13933 I keystore2: beginkeystore KeyMintDevice begin
+12-20 15:00:49.312   604   604 I TEEKeyMaster: BeginKm start
+12-20 15:00:49.312   604   604 I TEEKeyMaster: Disable the enhanced crypto!
+12-20 15:00:49.316   604   604 I TEEKeyMaster: out_params_buffer_len = 4096
+12-20 15:00:49.316   604   604 I TEEKeyMaster: BeginKm success
+12-20 15:00:49.316   602 13933 I keystore2: beginkeystore KeyMintDevice begin end
+12-20 15:00:49.316 19675 19675 D HiTraceC: entered HiTraceInit, Log Registered: 1
+12-20 15:00:49.316   602 13933 I keystore2: updatekeystore KeyMintDevice update
+12-20 15:00:49.316   604   604 I TEEKeyMaster: UpdateKm start
+12-20 15:00:49.316   604   604 I TEEKeyMaster: Disable the enhanced crypto!
+12-20 15:00:49.318   604   604 I TEEKeyMaster: UpdateKm success
+12-20 15:00:49.318   602 13933 I keystore2: updatekeystore KeyMintDevice update end
+12-20 15:00:49.318   602 13933 I keystore2: finishkeystore KeyMintDevice finish
+12-20 15:00:49.318   604   604 I TEEKeyMaster: FinishKm start
+12-20 15:00:49.318   604   604 I TEEKeyMaster: Disable the enhanced crypto!
+12-20 15:00:49.320   604   604 I TEEKeyMaster: output data size=0
+12-20 15:00:49.320   604   604 I TEEKeyMaster: FinishKm success
+12-20 15:00:49.320   602 13933 I keystore2: finishkeystore KeyMintDevice finish end
+12-20 15:00:49.321   602 13933 I keystore2: keystore2::security_level: keystore security_level create_operation caller_uid:10106
+12-20 15:00:49.321   602 13933 I keystore2: beginkeystore KeyMintDevice begin
+12-20 15:00:49.321   604   604 I TEEKeyMaster: BeginKm start
+12-20 15:00:49.321   604   604 I TEEKeyMaster: Disable the enhanced crypto!
+12-20 15:00:49.324   604   604 I TEEKeyMaster: out_params_buffer_len = 4096
+12-20 15:00:49.324   604   604 I TEEKeyMaster: BeginKm success
+12-20 15:00:49.324   602 13933 I keystore2: beginkeystore KeyMintDevice begin end
+12-20 15:00:49.324 19675 19675 D appproc : Runtime type: ark runtime = 0
+12-20 15:00:49.324 19675 19675 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-20 15:00:49.324   602 13933 I keystore2: updatekeystore KeyMintDevice update
+12-20 15:00:49.324   604   604 I TEEKeyMaster: UpdateKm start
+12-20 15:00:49.324   604   604 I TEEKeyMaster: Disable the enhanced crypto!
+12-20 15:00:49.324 19675 19675 D JniInvocation: ARK_RUNTIME (null)
+12-20 15:00:49.326   604   604 I TEEKeyMaster: UpdateKm success
+12-20 15:00:49.326   602 13933 I keystore2: updatekeystore KeyMintDevice update end
+12-20 15:00:49.326   602 13933 I keystore2: finishkeystore KeyMintDevice finish
+12-20 15:00:49.326   604   604 I TEEKeyMaster: FinishKm start
+12-20 15:00:49.326   604   604 I TEEKeyMaster: Disable the enhanced crypto!
+12-20 15:00:49.329   604   604 I TEEKeyMaster: output data size=0
+12-20 15:00:49.329   604   604 I TEEKeyMaster: FinishKm success
+12-20 15:00:49.329   602 13933 I keystore2: finishkeystore KeyMintDevice finish end
+12-20 15:00:49.329   602 13933 I keystore2: keystore2::security_level: keystore security_level create_operation caller_uid:10106
+12-20 15:00:49.330   602 13933 I keystore2: beginkeystore KeyMintDevice begin
+12-20 15:00:49.330   604   604 I TEEKeyMaster: BeginKm start
+12-20 15:00:49.330   604   604 I TEEKeyMaster: Disable the enhanced crypto!
+12-20 15:00:49.330 19675 19675 D HiTraceC: entered HiTraceInit, Log Registered: 1
+12-20 15:00:49.332 19675 19675 I app_process: HwDexFileLoaderInit mt_dexfile_loader_fn_ hw_mc.art.mt_dex_loader=1
+12-20 15:00:49.332 19675 19675 I app_process: HwDexFileLoaderInit mt_dexfile_loader_fn_ g_numThreads=4
+12-20 15:00:49.332 19675 19675 W app_process: [MemLeak.JavaTrack]: failed to dlopen libmemleak_tracker.so
+12-20 15:00:49.332   604   604 I TEEKeyMaster: out_params_buffer_len = 4096
+12-20 15:00:49.332   604   604 I TEEKeyMaster: BeginKm success
+12-20 15:00:49.332   602 13933 I keystore2: beginkeystore KeyMintDevice begin end
+12-20 15:00:49.332 19675 19675 I AndroidRuntime: Using default boot image
+12-20 15:00:49.332 19675 19675 I AndroidRuntime: Leaving lock profiling enabled
+12-20 15:00:49.333 19675 19675 W libc    : Access denied finding property "odsign.verification.success"
+12-20 15:00:49.333   602 13933 I keystore2: updatekeystore KeyMintDevice update
+12-20 15:00:49.333   604   604 I TEEKeyMaster: UpdateKm start
+12-20 15:00:49.333   604   604 I TEEKeyMaster: Disable the enhanced crypto!
+12-20 15:00:49.327 19675 19675 W app_process: type=1400 audit(0.0:117568): avc: denied { read } for name="u:object_r:odsign_prop:s0" dev="tmpfs" ino=455 scontext=u:r:shell:s0 tcontext=u:object_r:odsign_prop:s0 tclass=file permissive=0
+12-20 15:00:49.334   604   604 I TEEKeyMaster: UpdateKm success
+12-20 15:00:49.334   602 13933 I keystore2: updatekeystore KeyMintDevice update end
+12-20 15:00:49.334   602 13933 I keystore2: finishkeystore KeyMintDevice finish
+12-20 15:00:49.335   604   604 I TEEKeyMaster: FinishKm start
+12-20 15:00:49.335   604   604 I TEEKeyMaster: Disable the enhanced crypto!
+12-20 15:00:49.335 19675 19675 I app_process: HwCustType is 0
+12-20 15:00:49.335 19675 19675 E app_process: open file error
+12-20 15:00:49.335 19675 19675 I app_process: no cota live update cust policy found
+12-20 15:00:49.335 19675 19675 I app_process: GetCfgDirRealPolicyValue: custPolicyDirs: /system/emui/base:/system/emui/china:/vendor/etc:/odm/cust/all/cn:/odm/etc:/odm/hw_odm/NOH-AN00:/hw_product/etc:/hw_product/region_comm/china:/preas/china:/hw_product/hw_oem/NOH-AN00:/preload/NOH-AN00/all/cn:/cust/global:/cust/hw/cn:/version/cust/all/cn:/hw_product/special_cust/NOH-AN00/all/cn:/version/special_cust/NOH-AN00/all/cn:/cust/cotalite:/cust/ecota
+12-20 15:00:49.336 19675 19675 W app_process: ART APEX data files are untrusted.
+12-20 15:00:49.336 19675 19675 I app_process: Opt gc perf enable = 1
+12-20 15:00:49.336 19675 19675 I app_process: ScopedPromotePriority logging = 0
+12-20 15:00:49.338   604   604 I TEEKeyMaster: output data size=0
+12-20 15:00:49.338   604   604 I TEEKeyMaster: FinishKm success
+12-20 15:00:49.338   602 13933 I keystore2: finishkeystore KeyMintDevice finish end
+12-20 15:00:49.347 10886 19214 I QoES.baseProcessor: [QoES SourceFile:331] finish to process data, value size: 3
+12-20 15:00:49.347 10886 19214 I QoES.baseProcessor: [QoES SourceFile:34] start to data preprocess, startTime: 1797737409523, endTime: 1797750039487
+12-20 15:00:49.348 10886 19214 I QoES    : [QoES SourceFile:96] startTime: 1797737409523, endTime: 1797750039487, limit: 2000, batchSize: 100
+12-20 15:00:49.348 10886 19214 I QoES    : [QoES SourceFile:1] start to request cloud understand
+12-20 15:00:49.349 10886 19214 I QoES    : [QoES SourceFile:54] understand response size: 0
+12-20 15:00:49.349 10886 19214 I FormalHASDK: HAImpl==> onEvent. tag:QoES, type:0, eventId:qoes_118
+12-20 15:00:49.349 10886 19214 I QoES.baseProcessor: [QoES SourceFile:331] finish to process data, value size: 0
+12-20 15:00:49.349 10886 19214 I QoES.baseProcessor: [QoES SourceFile:34] start to data preprocess, startTime: 1797737409523, endTime: 1797750039487
+12-20 15:00:49.349 10886 19214 I QoES    : [QoES SourceFile:96] startTime: 1797737409523, endTime: 1797750039487, limit: 2000, batchSize: 100
+12-20 15:00:49.350   602 13933 I keystore2: keystore2::security_level: keystore security_level create_operation caller_uid:10106
+12-20 15:00:49.351   602 13933 I keystore2: beginkeystore KeyMintDevice begin
+12-20 15:00:49.351   604   604 I TEEKeyMaster: BeginKm start
+12-20 15:00:49.351   604   604 I TEEKeyMaster: Disable the enhanced crypto!
+12-20 15:00:49.354   604   604 I TEEKeyMaster: out_params_buffer_len = 4096
+12-20 15:00:49.354   604   604 I TEEKeyMaster: BeginKm success
+12-20 15:00:49.354   602 13933 I keystore2: beginkeystore KeyMintDevice begin end
+12-20 15:00:49.355   602 13933 I keystore2: updatekeystore KeyMintDevice update
+12-20 15:00:49.355   604   604 I TEEKeyMaster: UpdateKm start
+12-20 15:00:49.355   604   604 I TEEKeyMaster: Disable the enhanced crypto!
+12-20 15:00:49.357   604   604 I TEEKeyMaster: UpdateKm success
+12-20 15:00:49.357   602 13933 I keystore2: updatekeystore KeyMintDevice update end
+12-20 15:00:49.357   602 13933 I keystore2: finishkeystore KeyMintDevice finish
+12-20 15:00:49.357   604   604 I TEEKeyMaster: FinishKm start
+12-20 15:00:49.357   604   604 I TEEKeyMaster: Disable the enhanced crypto!
+12-20 15:00:49.358   604   604 I TEEKeyMaster: output data size=0
+12-20 15:00:49.358   604   604 I TEEKeyMaster: FinishKm success
+12-20 15:00:49.358   602 13933 I keystore2: finishkeystore KeyMintDevice finish end
+12-20 15:00:49.359   602 13933 I keystore2: keystore2::security_level: keystore security_level create_operation caller_uid:10106
+12-20 15:00:49.359   602 13933 I keystore2: beginkeystore KeyMintDevice begin
+12-20 15:00:49.360   604   604 I TEEKeyMaster: BeginKm start
+12-20 15:00:49.360   604   604 I TEEKeyMaster: Disable the enhanced crypto!
+12-20 15:00:49.362   604   604 I TEEKeyMaster: out_params_buffer_len = 4096
+12-20 15:00:49.362   604   604 I TEEKeyMaster: BeginKm success
+12-20 15:00:49.362   602 13933 I keystore2: beginkeystore KeyMintDevice begin end
+12-20 15:00:49.362   602 13933 I keystore2: updatekeystore KeyMintDevice update
+12-20 15:00:49.362   604   604 I TEEKeyMaster: UpdateKm start
+12-20 15:00:49.362   604   604 I TEEKeyMaster: Disable the enhanced crypto!
+12-20 15:00:49.364   604   604 I TEEKeyMaster: UpdateKm success
+12-20 15:00:49.364   602 13933 I keystore2: updatekeystore KeyMintDevice update end
+12-20 15:00:49.364   602 13933 I keystore2: finishkeystore KeyMintDevice finish
+12-20 15:00:49.364   604   604 I TEEKeyMaster: FinishKm start
+12-20 15:00:49.364   604   604 I TEEKeyMaster: Disable the enhanced crypto!
+12-20 15:00:49.366   604   604 I TEEKeyMaster: output data size=0
+12-20 15:00:49.366   604   604 I TEEKeyMaster: FinishKm success
+12-20 15:00:49.366   602 13933 I keystore2: finishkeystore KeyMintDevice finish end
+12-20 15:00:49.367   602 13933 I keystore2: keystore2::security_level: keystore security_level create_operation caller_uid:10106
+12-20 15:00:49.367   602 13933 I keystore2: beginkeystore KeyMintDevice begin
+12-20 15:00:49.367   604   604 I TEEKeyMaster: BeginKm start
+12-20 15:00:49.367   604   604 I TEEKeyMaster: Disable the enhanced crypto!
+12-20 15:00:49.370   604   604 I TEEKeyMaster: out_params_buffer_len = 4096
+12-20 15:00:49.370   604   604 I TEEKeyMaster: BeginKm success
+12-20 15:00:49.370   602 13933 I keystore2: beginkeystore KeyMintDevice begin end
+12-20 15:00:49.370   602 13933 I keystore2: updatekeystore KeyMintDevice update
+12-20 15:00:49.370   604   604 I TEEKeyMaster: UpdateKm start
+12-20 15:00:49.370   604   604 I TEEKeyMaster: Disable the enhanced crypto!
+12-20 15:00:49.372   604   604 I TEEKeyMaster: UpdateKm success
+12-20 15:00:49.372   602 13933 I keystore2: updatekeystore KeyMintDevice update end
+12-20 15:00:49.372   602 13933 I keystore2: finishkeystore KeyMintDevice finish
+12-20 15:00:49.372   604   604 I TEEKeyMaster: FinishKm start
+12-20 15:00:49.372   604   604 I TEEKeyMaster: Disable the enhanced crypto!
+12-20 15:00:49.375   604   604 I TEEKeyMaster: output data size=0
+12-20 15:00:49.375   604   604 I TEEKeyMaster: FinishKm success
+12-20 15:00:49.375   602 13933 I keystore2: finishkeystore KeyMintDevice finish end
+12-20 15:00:49.375   602 13933 I keystore2: keystore2::security_level: keystore security_level create_operation caller_uid:10106
+12-20 15:00:49.376  2779 30909 I PowerKit_Impl: unapply pkg: com.huawei.appmarket resource:65535 timeout:-1 reason:user-openservice-com.huawei.systemmanager
+12-20 15:00:49.376  2779 30909 I AppResManager: App end request interaction: {com.huawei.appmarket app: com.huawei.appmarket resType: 65535 time: 874889194 startTime: 873089194 group: user applyReason: user-openservice-com.huawei.systemmanager usageStartTime: 873089194 usageEndTime: 873100951}
+12-20 15:00:49.377  2779 30909 I AppResManager: pkgAndGroup remaining: com.huawei.appmarket_user , remainingCount: 10, remainingTime: 1800000
+12-20 15:00:49.377  2779 30909 I PowerKit_Impl: onPowerBaseLineUsing callingPkg:com.huawei.appmarket appAndGroup:com.huawei.appmarket_user usage duration:1800000 usage count:10 extend:
+12-20 15:00:49.377   602 13933 I keystore2: beginkeystore KeyMintDevice begin
+12-20 15:00:49.377  2779 30909 I AppResManager: cancel Request interaction : {com.huawei.appmarket app: com.huawei.appmarket resType: 65535 time: 874889194 startTime: 873089194 group: user applyReason: user-openservice-com.huawei.systemmanager usageStartTime: 873089194 usageEndTime: 873100951}
+12-20 15:00:49.377  2779  3066 I PGServer: report state:12 event type:2 pid:-1 uid:0 pkg:com.huawei.appmarket#874889194 to pid: 1809
+12-20 15:00:49.377   604   604 I TEEKeyMaster: BeginKm start
+12-20 15:00:49.377   604   604 I TEEKeyMaster: Disable the enhanced crypto!
+12-20 15:00:49.381   604   604 I TEEKeyMaster: out_params_buffer_len = 4096
+12-20 15:00:49.381   604   604 I TEEKeyMaster: BeginKm success
+12-20 15:00:49.381   602 13933 I keystore2: beginkeystore KeyMintDevice begin end
+12-20 15:00:49.381   602 13933 I keystore2: updatekeystore KeyMintDevice update
+12-20 15:00:49.381   604   604 I TEEKeyMaster: UpdateKm start
+12-20 15:00:49.381   604   604 I TEEKeyMaster: Disable the enhanced crypto!
+12-20 15:00:49.383   604   604 I TEEKeyMaster: UpdateKm success
+12-20 15:00:49.383   602 13933 I keystore2: updatekeystore KeyMintDevice update end
+12-20 15:00:49.383   602 13933 I keystore2: finishkeystore KeyMintDevice finish
+12-20 15:00:49.383   604   604 I TEEKeyMaster: FinishKm start
+12-20 15:00:49.383   604   604 I TEEKeyMaster: Disable the enhanced crypto!
+12-20 15:00:49.383   896  1014 I VSyncReactor: still confirming period
+12-20 15:00:49.384  2779  3323 I Network_Firewall: background mode and task, list:[cn.xdownload.mobile.dev]
+12-20 15:00:49.384  2779  3323 I Network_Policy: com.huawei.appmarket already in white pkg
+12-20 15:00:49.385   604   604 I TEEKeyMaster: output data size=0
+12-20 15:00:49.385   604   604 I TEEKeyMaster: FinishKm success
+12-20 15:00:49.385   602 13933 I keystore2: finishkeystore KeyMintDevice finish end
+12-20 15:00:49.386   602 13933 I keystore2: keystore2::security_level: keystore security_level create_operation caller_uid:10106
+12-20 15:00:49.386   602 13933 I keystore2: beginkeystore KeyMintDevice begin
+12-20 15:00:49.386   604   604 I TEEKeyMaster: BeginKm start
+12-20 15:00:49.386   604   604 I TEEKeyMaster: Disable the enhanced crypto!
+12-20 15:00:49.389   604   604 I TEEKeyMaster: out_params_buffer_len = 4096
+12-20 15:00:49.389   604   604 I TEEKeyMaster: BeginKm success
+12-20 15:00:49.389   602 13933 I keystore2: beginkeystore KeyMintDevice begin end
+12-20 15:00:49.389   602 13933 I keystore2: updatekeystore KeyMintDevice update
+12-20 15:00:49.389   604   604 I TEEKeyMaster: UpdateKm start
+12-20 15:00:49.389   604   604 I TEEKeyMaster: Disable the enhanced crypto!
+12-20 15:00:49.391   604   604 I TEEKeyMaster: UpdateKm success
+12-20 15:00:49.391   602 13933 I keystore2: updatekeystore KeyMintDevice update end
+12-20 15:00:49.391   602 13933 I keystore2: finishkeystore KeyMintDevice finish
+12-20 15:00:49.391   604   604 I TEEKeyMaster: FinishKm start
+12-20 15:00:49.391   604   604 I TEEKeyMaster: Disable the enhanced crypto!
+12-20 15:00:49.393   604   604 I TEEKeyMaster: output data size=0
+12-20 15:00:49.393   604   604 I TEEKeyMaster: FinishKm success
+12-20 15:00:49.393   602 13933 I keystore2: finishkeystore KeyMintDevice finish end
+12-20 15:00:49.387 10508 10508 W pool-40-thread-: type=1400 audit(0.0:117569): avc: denied { read } for name="dev" dev="proc" ino=4026532236 scontext=u:r:untrusted_app:s0:c180,c256,c512,c768 tcontext=u:object_r:proc_net:s0 tclass=file permissive=0 app=com.baidu.input_huawei
+12-20 15:00:49.393   602 13933 I keystore2: keystore2::security_level: keystore security_level create_operation caller_uid:10106
+12-20 15:00:49.394   602 13933 I keystore2: beginkeystore KeyMintDevice begin
+12-20 15:00:49.394   604   604 I TEEKeyMaster: BeginKm start
+12-20 15:00:49.394   604   604 I TEEKeyMaster: Disable the enhanced crypto!
+12-20 15:00:49.400   896  1014 I VSyncPredictor: setPeriod: 16666666
+12-20 15:00:49.407   604   604 I TEEKeyMaster: out_params_buffer_len = 4096
+12-20 15:00:49.407   604   604 I TEEKeyMaster: BeginKm success
+12-20 15:00:49.407   602 13933 I keystore2: beginkeystore KeyMintDevice begin end
+12-20 15:00:49.408   602 13933 I keystore2: updatekeystore KeyMintDevice update
+12-20 15:00:49.408   604   604 I TEEKeyMaster: UpdateKm start
+12-20 15:00:49.408   604   604 I TEEKeyMaster: Disable the enhanced crypto!
+12-20 15:00:49.409   604   604 I TEEKeyMaster: UpdateKm success
+12-20 15:00:49.409   602 13933 I keystore2: updatekeystore KeyMintDevice update end
+12-20 15:00:49.410   602 13933 I keystore2: finishkeystore KeyMintDevice finish
+12-20 15:00:49.410   604   604 I TEEKeyMaster: FinishKm start
+12-20 15:00:49.410   604   604 I TEEKeyMaster: Disable the enhanced crypto!
+12-20 15:00:49.411   604   604 I TEEKeyMaster: output data size=0
+12-20 15:00:49.411   604   604 I TEEKeyMaster: FinishKm success
+12-20 15:00:49.411   602 13933 I keystore2: finishkeystore KeyMintDevice finish end
+12-20 15:00:49.412   602 13933 I keystore2: keystore2::security_level: keystore security_level create_operation caller_uid:10106
+12-20 15:00:49.412   602 13933 I keystore2: beginkeystore KeyMintDevice begin
+12-20 15:00:49.412   604   604 I TEEKeyMaster: BeginKm start
+12-20 15:00:49.412   604   604 I TEEKeyMaster: Disable the enhanced crypto!
+12-20 15:00:49.415   604   604 I TEEKeyMaster: out_params_buffer_len = 4096
+12-20 15:00:49.415   604   604 I TEEKeyMaster: BeginKm success
+12-20 15:00:49.415   602 13933 I keystore2: beginkeystore KeyMintDevice begin end
+12-20 15:00:49.415   602 13933 I keystore2: updatekeystore KeyMintDevice update
+12-20 15:00:49.415   604   604 I TEEKeyMaster: UpdateKm start
+12-20 15:00:49.415   604   604 I TEEKeyMaster: Disable the enhanced crypto!
+12-20 15:00:49.417   604   604 I TEEKeyMaster: UpdateKm success
+12-20 15:00:49.417   602 13933 I keystore2: updatekeystore KeyMintDevice update end
+12-20 15:00:49.417   602 13933 I keystore2: finishkeystore KeyMintDevice finish
+12-20 15:00:49.417   604   604 I TEEKeyMaster: FinishKm start
+12-20 15:00:49.417   604   604 I TEEKeyMaster: Disable the enhanced crypto!
+12-20 15:00:49.418   604   604 I TEEKeyMaster: output data size=0
+12-20 15:00:49.418   604   604 I TEEKeyMaster: FinishKm success
+12-20 15:00:49.418   602 13933 I keystore2: finishkeystore KeyMintDevice finish end
+12-20 15:00:49.419   602 13933 I keystore2: keystore2::security_level: keystore security_level create_operation caller_uid:10106
+12-20 15:00:49.419   602 13933 I keystore2: beginkeystore KeyMintDevice begin
+12-20 15:00:49.419   604   604 I TEEKeyMaster: BeginKm start
+12-20 15:00:49.419   604   604 I TEEKeyMaster: Disable the enhanced crypto!
+12-20 15:00:49.423   604   604 I TEEKeyMaster: out_params_buffer_len = 4096
+12-20 15:00:49.423   604   604 I TEEKeyMaster: BeginKm success
+12-20 15:00:49.423   602 13933 I keystore2: beginkeystore KeyMintDevice begin end
+12-20 15:00:49.423   602 13933 I keystore2: updatekeystore KeyMintDevice update
+12-20 15:00:49.423   604   604 I TEEKeyMaster: UpdateKm start
+12-20 15:00:49.423   604   604 I TEEKeyMaster: Disable the enhanced crypto!
+12-20 15:00:49.425   604   604 I TEEKeyMaster: UpdateKm success
+12-20 15:00:49.425   602 13933 I keystore2: updatekeystore KeyMintDevice update end
+12-20 15:00:49.425   602 13933 I keystore2: finishkeystore KeyMintDevice finish
+12-20 15:00:49.425   604   604 I TEEKeyMaster: FinishKm start
+12-20 15:00:49.425   604   604 I TEEKeyMaster: Disable the enhanced crypto!
+12-20 15:00:49.427   604   604 I TEEKeyMaster: output data size=0
+12-20 15:00:49.427   604   604 I TEEKeyMaster: FinishKm success
+12-20 15:00:49.427   602 13933 I keystore2: finishkeystore KeyMintDevice finish end
+12-20 15:00:49.427   602 13933 I keystore2: keystore2::security_level: keystore security_level create_operation caller_uid:10106
+12-20 15:00:49.427   602 13933 I keystore2: beginkeystore KeyMintDevice begin
+12-20 15:00:49.427   604   604 I TEEKeyMaster: BeginKm start
+12-20 15:00:49.427   604   604 I TEEKeyMaster: Disable the enhanced crypto!
+12-20 15:00:49.429 19675 19675 W app_process: DexFile /hw_product/etc/jar/Mdm/hw_mdm_framework.jar is in boot class path but is not in a known location
+12-20 15:00:49.429 19675 19675 E app_process: GcSupervisor: libimonitor.so not found!!
+12-20 15:00:49.430   604   604 I TEEKeyMaster: out_params_buffer_len = 4096
+12-20 15:00:49.430   604   604 I TEEKeyMaster: BeginKm success
+12-20 15:00:49.430   602 13933 I keystore2: beginkeystore KeyMintDevice begin end
+12-20 15:00:49.430   602 13933 I keystore2: updatekeystore KeyMintDevice update
+12-20 15:00:49.430   604   604 I TEEKeyMaster: UpdateKm start
+12-20 15:00:49.430   604   604 I TEEKeyMaster: Disable the enhanced crypto!
+12-20 15:00:49.432   604   604 I TEEKeyMaster: UpdateKm success
+12-20 15:00:49.432   602 13933 I keystore2: updatekeystore KeyMintDevice update end
+12-20 15:00:49.432   602 13933 I keystore2: finishkeystore KeyMintDevice finish
+12-20 15:00:49.432   604   604 I TEEKeyMaster: FinishKm start
+12-20 15:00:49.432   604   604 I TEEKeyMaster: Disable the enhanced crypto!
+12-20 15:00:49.433   604   604 I TEEKeyMaster: output data size=0
+12-20 15:00:49.433   604   604 I TEEKeyMaster: FinishKm success
+12-20 15:00:49.434   602 13933 I keystore2: finishkeystore KeyMintDevice finish end
+12-20 15:00:49.434   602 13933 I keystore2: keystore2::security_level: keystore security_level create_operation caller_uid:10106
+12-20 15:00:49.435   602 13933 I keystore2: beginkeystore KeyMintDevice begin
+12-20 15:00:49.435   604   604 I TEEKeyMaster: BeginKm start
+12-20 15:00:49.435   604   604 I TEEKeyMaster: Disable the enhanced crypto!
+12-20 15:00:49.438   604   604 I TEEKeyMaster: out_params_buffer_len = 4096
+12-20 15:00:49.438   604   604 I TEEKeyMaster: BeginKm success
+12-20 15:00:49.438   602 13933 I keystore2: beginkeystore KeyMintDevice begin end
+12-20 15:00:49.438   602 13933 I keystore2: updatekeystore KeyMintDevice update
+12-20 15:00:49.438   604   604 I TEEKeyMaster: UpdateKm start
+12-20 15:00:49.438   604   604 I TEEKeyMaster: Disable the enhanced crypto!
+12-20 15:00:49.439   604   604 I TEEKeyMaster: UpdateKm success
+12-20 15:00:49.439   602 13933 I keystore2: updatekeystore KeyMintDevice update end
+12-20 15:00:49.440   602 13933 I keystore2: finishkeystore KeyMintDevice finish
+12-20 15:00:49.440   604   604 I TEEKeyMaster: FinishKm start
+12-20 15:00:49.440   604   604 I TEEKeyMaster: Disable the enhanced crypto!
+12-20 15:00:49.441 19675 19675 D app_process: Time zone APEX ICU file found: /apex/com.android.tzdata/etc/icu/icu_tzdata.dat
+12-20 15:00:49.441 19675 19675 D app_process: I18n APEX ICU file found: /system/usr/icu/icudt68l.dat
+12-20 15:00:49.442   604   604 I TEEKeyMaster: output data size=0
+12-20 15:00:49.442   604   604 I TEEKeyMaster: FinishKm success
+12-20 15:00:49.442   602 13933 I keystore2: finishkeystore KeyMintDevice finish end
+12-20 15:00:49.442   602 13933 I keystore2: keystore2::security_level: keystore security_level create_operation caller_uid:10106
+12-20 15:00:49.443   602 13933 I keystore2: beginkeystore KeyMintDevice begin
+12-20 15:00:49.443   604   604 I TEEKeyMaster: BeginKm start
+12-20 15:00:49.443   604   604 I TEEKeyMaster: Disable the enhanced crypto!
+12-20 15:00:49.445   604   604 I TEEKeyMaster: out_params_buffer_len = 4096
+12-20 15:00:49.445   604   604 I TEEKeyMaster: BeginKm success
+12-20 15:00:49.445   602 13933 I keystore2: beginkeystore KeyMintDevice begin end
+12-20 15:00:49.445   602 13933 I keystore2: updatekeystore KeyMintDevice update
+12-20 15:00:49.445   604   604 I TEEKeyMaster: UpdateKm start
+12-20 15:00:49.445   604   604 I TEEKeyMaster: Disable the enhanced crypto!
+12-20 15:00:49.447   604   604 I TEEKeyMaster: UpdateKm success
+12-20 15:00:49.447   602 13933 I keystore2: updatekeystore KeyMintDevice update end
+12-20 15:00:49.447   602 13933 I keystore2: finishkeystore KeyMintDevice finish
+12-20 15:00:49.447   604   604 I TEEKeyMaster: FinishKm start
+12-20 15:00:49.447   604   604 I TEEKeyMaster: Disable the enhanced crypto!
+12-20 15:00:49.449 19675 19675 W app_process: ClassLoaderContext classpath size mismatch. expected=0, found=1 (PCL[] | PCL[/system/framework/android.test.runner.jar*1585996318])
+12-20 15:00:49.449   604   604 I TEEKeyMaster: output data size=0
+12-20 15:00:49.449   604   604 I TEEKeyMaster: FinishKm success
+12-20 15:00:49.449   602 13933 I keystore2: finishkeystore KeyMintDevice finish end
+12-20 15:00:49.449 19675 19675 I app_process: Reinit property: dalvik.vm.checkjni= false
+12-20 15:00:49.449 19675 19675 I app_process: ReInitProperties: persist.vm.debug.dumpapi= false
+12-20 15:00:49.450   602 13933 I keystore2: keystore2::security_level: keystore security_level create_operation caller_uid:10106
+12-20 15:00:49.450   602 13933 I keystore2: beginkeystore KeyMintDevice begin
+12-20 15:00:49.450   604   604 I TEEKeyMaster: BeginKm start
+12-20 15:00:49.450   604   604 I TEEKeyMaster: Disable the enhanced crypto!
+12-20 15:00:49.451 19675 19675 I HwPartBasicPlatformFactory: add android.common.HwPartBasicPlatformFactoryImpl to memory.
+12-20 15:00:49.452   604   604 I TEEKeyMaster: out_params_buffer_len = 4096
+12-20 15:00:49.452   604   604 I TEEKeyMaster: BeginKm success
+12-20 15:00:49.452   602 13933 I keystore2: beginkeystore KeyMintDevice begin end
+12-20 15:00:49.453   602 13933 I keystore2: updatekeystore KeyMintDevice update
+12-20 15:00:49.453   604   604 I TEEKeyMaster: UpdateKm start
+12-20 15:00:49.453   604   604 I TEEKeyMaster: Disable the enhanced crypto!
+12-20 15:00:49.447 19675 19675 W main    : type=1400 audit(0.0:117570): avc: denied { read } for name="u:object_r:curved_side_prop:s0" dev="tmpfs" ino=274 scontext=u:r:shell:s0 tcontext=u:object_r:curved_side_prop:s0 tclass=file permissive=0
+12-20 15:00:49.453 19675 19675 W libc    : Access denied finding property "ro.config.hw_curved_side_disp"
+12-20 15:00:49.454   604   604 I TEEKeyMaster: UpdateKm success
+12-20 15:00:49.454   602 13933 I keystore2: updatekeystore KeyMintDevice update end
+12-20 15:00:49.454   602 13933 I keystore2: finishkeystore KeyMintDevice finish
+12-20 15:00:49.454   604   604 I TEEKeyMaster: FinishKm start
+12-20 15:00:49.454   604   604 I TEEKeyMaster: Disable the enhanced crypto!
+12-20 15:00:49.456 19675 19675 I HWSERVICES: hwnative_get_component_register:libdrmbitmap,JNI
+12-20 15:00:49.456   604   604 I TEEKeyMaster: output data size=0
+12-20 15:00:49.456   604   604 I TEEKeyMaster: FinishKm success
+12-20 15:00:49.456   602 13933 I keystore2: finishkeystore KeyMintDevice finish end
+12-20 15:00:49.456   602 13933 I keystore2: keystore2::security_level: keystore security_level create_operation caller_uid:10106
+12-20 15:00:49.457   602 13933 I keystore2: beginkeystore KeyMintDevice begin
+12-20 15:00:49.457   604   604 I TEEKeyMaster: BeginKm start
+12-20 15:00:49.457   604   604 I TEEKeyMaster: Disable the enhanced crypto!
+12-20 15:00:49.459   604   604 I TEEKeyMaster: out_params_buffer_len = 4096
+12-20 15:00:49.459   604   604 I TEEKeyMaster: BeginKm success
+12-20 15:00:49.459   602 13933 I keystore2: beginkeystore KeyMintDevice begin end
+12-20 15:00:49.459   602 13933 I keystore2: updatekeystore KeyMintDevice update
+12-20 15:00:49.459   604   604 I TEEKeyMaster: UpdateKm start
+12-20 15:00:49.459   604   604 I TEEKeyMaster: Disable the enhanced crypto!
+12-20 15:00:49.461   604   604 I TEEKeyMaster: UpdateKm success
+12-20 15:00:49.461   602 13933 I keystore2: updatekeystore KeyMintDevice update end
+12-20 15:00:49.461   602 13933 I keystore2: finishkeystore KeyMintDevice finish
+12-20 15:00:49.461   604   604 I TEEKeyMaster: FinishKm start
+12-20 15:00:49.461   604   604 I TEEKeyMaster: Disable the enhanced crypto!
+12-20 15:00:49.462 19675 19675 V HwFrameworkFactory: successes to get AllImpl object and return....
+12-20 15:00:49.462 19675 19675 E Zygote  : register_com_android_internal_os_Zygote result = 0
+12-20 15:00:49.462 19675 19675 I app_process: power log dlsym ok
+12-20 15:00:49.463   604   604 I TEEKeyMaster: output data size=0
+12-20 15:00:49.463   604   604 I TEEKeyMaster: FinishKm success
+12-20 15:00:49.463   602 13933 I keystore2: finishkeystore KeyMintDevice finish end
+12-20 15:00:49.463 19675 19675 W libc    : Access denied finding property "ro.config.vol_steps"
+12-20 15:00:49.463   602 13933 I keystore2: keystore2::security_level: keystore security_level create_operation caller_uid:10106
+12-20 15:00:49.459 19675 19675 W main    : type=1400 audit(0.0:117571): avc: denied { read } for name="u:object_r:huawei_audio_public_read_prop:s0" dev="tmpfs" ino=364 scontext=u:r:shell:s0 tcontext=u:object_r:huawei_audio_public_read_prop:s0 tclass=file permissive=0
+12-20 15:00:49.463   602 13933 I keystore2: beginkeystore KeyMintDevice begin
+12-20 15:00:49.463   604   604 I TEEKeyMaster: BeginKm start
+12-20 15:00:49.463   604   604 I TEEKeyMaster: Disable the enhanced crypto!
+12-20 15:00:49.465 19675 19675 D AndroidRuntime: Entered preForkInit.
+12-20 15:00:49.465 19675 19675 D AndroidRuntime: RuntimeInit: Starting tool
+12-20 15:00:49.465 19675 19675 D AndroidRuntime: Entered RuntimeInit!
+12-20 15:00:49.466   604   604 I TEEKeyMaster: out_params_buffer_len = 4096
+12-20 15:00:49.466   604   604 I TEEKeyMaster: BeginKm success
+12-20 15:00:49.466   602 13933 I keystore2: beginkeystore KeyMintDevice begin end
+12-20 15:00:49.466   602 13933 I keystore2: updatekeystore KeyMintDevice update
+12-20 15:00:49.466   604   604 I TEEKeyMaster: UpdateKm start
+12-20 15:00:49.466   604   604 I TEEKeyMaster: Disable the enhanced crypto!
+12-20 15:00:49.467   604   604 I TEEKeyMaster: UpdateKm success
+12-20 15:00:49.468   602 13933 I keystore2: updatekeystore KeyMintDevice update end
+12-20 15:00:49.468   602 13933 I keystore2: finishkeystore KeyMintDevice finish
+12-20 15:00:49.468   604   604 I TEEKeyMaster: FinishKm start
+12-20 15:00:49.468   604   604 I TEEKeyMaster: Disable the enhanced crypto!
+12-20 15:00:49.469   604   604 I TEEKeyMaster: output data size=0
+12-20 15:00:49.469   604   604 I TEEKeyMaster: FinishKm success
+12-20 15:00:49.469   602 13933 I keystore2: finishkeystore KeyMintDevice finish end
+12-20 15:00:49.470   602 13933 I keystore2: keystore2::security_level: keystore security_level create_operation caller_uid:10106
+12-20 15:00:49.470   602 13933 I keystore2: beginkeystore KeyMintDevice begin
+12-20 15:00:49.470   604   604 I TEEKeyMaster: BeginKm start
+12-20 15:00:49.470   604   604 I TEEKeyMaster: Disable the enhanced crypto!
+12-20 15:00:49.471 19675 19675 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-20 15:00:49.472 19675 19675 W libc    : Access denied finding property "persist.arkinit.disable"
+12-20 15:00:49.472   604   604 I TEEKeyMaster: out_params_buffer_len = 4096
+12-20 15:00:49.472   604   604 I TEEKeyMaster: BeginKm success
+12-20 15:00:49.472   602 13933 I keystore2: beginkeystore KeyMintDevice begin end
+12-20 15:00:49.467 19675 19675 W main    : type=1400 audit(0.0:117572): avc: denied { read } for name="u:object_r:arkinit_prop:s0" dev="tmpfs" ino=200 scontext=u:r:shell:s0 tcontext=u:object_r:arkinit_prop:s0 tclass=file permissive=0
+12-20 15:00:49.473   602 13933 I keystore2: updatekeystore KeyMintDevice update
+12-20 15:00:49.473   604   604 I TEEKeyMaster: UpdateKm start
+12-20 15:00:49.473   604   604 I TEEKeyMaster: Disable the enhanced crypto!
+12-20 15:00:49.474   604   604 I TEEKeyMaster: UpdateKm success
+12-20 15:00:49.474   602 13933 I keystore2: updatekeystore KeyMintDevice update end
+12-20 15:00:49.475   602 13933 I keystore2: finishkeystore KeyMintDevice finish
+12-20 15:00:49.475   604   604 I TEEKeyMaster: FinishKm start
+12-20 15:00:49.475   604   604 I TEEKeyMaster: Disable the enhanced crypto!
+12-20 15:00:49.478   604   604 I TEEKeyMaster: output data size=0
+12-20 15:00:49.478   604   604 I TEEKeyMaster: FinishKm success
+12-20 15:00:49.478   602 13933 I keystore2: finishkeystore KeyMintDevice finish end
+12-20 15:00:49.479   602 13933 I keystore2: keystore2::security_level: keystore security_level create_operation caller_uid:10106
+12-20 15:00:49.479   602 13933 I keystore2: beginkeystore KeyMintDevice begin
+12-20 15:00:49.479   604   604 I TEEKeyMaster: BeginKm start
+12-20 15:00:49.479   604   604 I TEEKeyMaster: Disable the enhanced crypto!
+12-20 15:00:49.480  1809  5473 I WindowManager: addWindowToken: displayid:0 binder:android.os.Binder@b2f9717 token:WindowToken{6168704 android.os.Binder@b2f9717}
+12-20 15:00:49.481   896  1856 I Layer   : WindowToken{6168704 android.os.Binder@b2f9717}#23905: created
+12-20 15:00:49.481   604   604 I TEEKeyMaster: out_params_buffer_len = 4096
+12-20 15:00:49.481   604   604 I TEEKeyMaster: BeginKm success
+12-20 15:00:49.481   602 13933 I keystore2: beginkeystore KeyMintDevice begin end
+12-20 15:00:49.481   602 13933 I keystore2: updatekeystore KeyMintDevice update
+12-20 15:00:49.481   604   604 I TEEKeyMaster: UpdateKm start
+12-20 15:00:49.481   604   604 I TEEKeyMaster: Disable the enhanced crypto!
+12-20 15:00:49.482  1809  5473 I [SPMN]  : insert SECURE -- name = accessibility_enabled, package = android, user = 0, value = 1
+12-20 15:00:49.482  1809  5473 I AccessibilityManagerService: AMS updateAccessibilityButtonTargetsLocked 
+12-20 15:00:49.483   604   604 I TEEKeyMaster: UpdateKm success
+12-20 15:00:49.483   602 13933 I keystore2: updatekeystore KeyMintDevice update end
+12-20 15:00:49.483   602 13933 I keystore2: finishkeystore KeyMintDevice finish
+12-20 15:00:49.483   604   604 I TEEKeyMaster: FinishKm start
+12-20 15:00:49.483   604   604 I TEEKeyMaster: Disable the enhanced crypto!
+12-20 15:00:49.484   604   604 I TEEKeyMaster: output data size=0
+12-20 15:00:49.485   604   604 I TEEKeyMaster: FinishKm success
+12-20 15:00:49.485   602 13933 I keystore2: finishkeystore KeyMintDevice finish end
+12-20 15:00:49.485   602 13933 I keystore2: keystore2::security_level: keystore security_level create_operation caller_uid:10106
+12-20 15:00:49.485   602 13933 I keystore2: beginkeystore KeyMintDevice begin
+12-20 15:00:49.485   604   604 I TEEKeyMaster: BeginKm start
+12-20 15:00:49.485   604   604 I TEEKeyMaster: Disable the enhanced crypto!
+12-20 15:00:49.487  1809  5473 I [SPMN]  : insert SECURE -- name = accessibility_enabled, package = android, user = 0, value = 1
+12-20 15:00:49.487  1809  5473 I AccessibilityManagerService: AMS updateAccessibilityButtonTargetsLocked 
+12-20 15:00:49.488   604   604 I TEEKeyMaster: out_params_buffer_len = 4096
+12-20 15:00:49.488   604   604 I TEEKeyMaster: BeginKm success
+12-20 15:00:49.488   602 13933 I keystore2: beginkeystore KeyMintDevice begin end
+12-20 15:00:49.488   602 13933 I keystore2: updatekeystore KeyMintDevice update
+12-20 15:00:49.488   604   604 I TEEKeyMaster: UpdateKm start
+12-20 15:00:49.488   604   604 I TEEKeyMaster: Disable the enhanced crypto!
+12-20 15:00:49.490   604   604 I TEEKeyMaster: UpdateKm success
+12-20 15:00:49.490   602 13933 I keystore2: updatekeystore KeyMintDevice update end
+12-20 15:00:49.490   602 13933 I keystore2: finishkeystore KeyMintDevice finish
+12-20 15:00:49.490   604   604 I TEEKeyMaster: FinishKm start
+12-20 15:00:49.490   604   604 I TEEKeyMaster: Disable the enhanced crypto!
+12-20 15:00:49.491   604   604 I TEEKeyMaster: output data size=0
+12-20 15:00:49.491   604   604 I TEEKeyMaster: FinishKm success
+12-20 15:00:49.492   602 13933 I keystore2: finishkeystore KeyMintDevice finish end
+12-20 15:00:49.492   602 13933 I keystore2: keystore2::security_level: keystore security_level create_operation caller_uid:10106
+12-20 15:00:49.492   602 13933 I keystore2: beginkeystore KeyMintDevice begin
+12-20 15:00:49.492   604   604 I TEEKeyMaster: BeginKm start
+12-20 15:00:49.492   604   604 I TEEKeyMaster: Disable the enhanced crypto!
+12-20 15:00:49.495   604   604 I TEEKeyMaster: out_params_buffer_len = 4096
+12-20 15:00:49.495   604   604 I TEEKeyMaster: BeginKm success
+12-20 15:00:49.495   602 13933 I keystore2: beginkeystore KeyMintDevice begin end
+12-20 15:00:49.495   602 13933 I keystore2: updatekeystore KeyMintDevice update
+12-20 15:00:49.495   604   604 I TEEKeyMaster: UpdateKm start
+12-20 15:00:49.495   604   604 I TEEKeyMaster: Disable the enhanced crypto!
+12-20 15:00:49.497   604   604 I TEEKeyMaster: UpdateKm success
+12-20 15:00:49.497   602 13933 I keystore2: updatekeystore KeyMintDevice update end
+12-20 15:00:49.497   602 13933 I keystore2: finishkeystore KeyMintDevice finish
+12-20 15:00:49.497   604   604 I TEEKeyMaster: FinishKm start
+12-20 15:00:49.497   604   604 I TEEKeyMaster: Disable the enhanced crypto!
+12-20 15:00:49.498   604   604 I TEEKeyMaster: output data size=0
+12-20 15:00:49.498   604   604 I TEEKeyMaster: FinishKm success
+12-20 15:00:49.498   602 13933 I keystore2: finishkeystore KeyMintDevice finish end
+12-20 15:00:49.499   602 13933 I keystore2: keystore2::security_level: keystore security_level create_operation caller_uid:10106
+12-20 15:00:49.499   602 13933 I keystore2: beginkeystore KeyMintDevice begin
+12-20 15:00:49.499   604   604 I TEEKeyMaster: BeginKm start
+12-20 15:00:49.499   604   604 I TEEKeyMaster: Disable the enhanced crypto!
+12-20 15:00:49.502   604   604 I TEEKeyMaster: out_params_buffer_len = 4096
+12-20 15:00:49.502   604   604 I TEEKeyMaster: BeginKm success
+12-20 15:00:49.502   602 13933 I keystore2: beginkeystore KeyMintDevice begin end
+12-20 15:00:49.502   602 13933 I keystore2: updatekeystore KeyMintDevice update
+12-20 15:00:49.502   604   604 I TEEKeyMaster: UpdateKm start
+12-20 15:00:49.502   604   604 I TEEKeyMaster: Disable the enhanced crypto!
+12-20 15:00:49.503   604   604 I TEEKeyMaster: UpdateKm success
+12-20 15:00:49.503   602 13933 I keystore2: updatekeystore KeyMintDevice update end
+12-20 15:00:49.503   602 13933 I keystore2: finishkeystore KeyMintDevice finish
+12-20 15:00:49.503   604   604 I TEEKeyMaster: FinishKm start
+12-20 15:00:49.503   604   604 I TEEKeyMaster: Disable the enhanced crypto!
+12-20 15:00:49.505   604   604 I TEEKeyMaster: output data size=0
+12-20 15:00:49.505   604   604 I TEEKeyMaster: FinishKm success
+12-20 15:00:49.505   602 13933 I keystore2: finishkeystore KeyMintDevice finish end
+12-20 15:00:49.505   602 13933 I keystore2: keystore2::security_level: keystore security_level create_operation caller_uid:10106
+12-20 15:00:49.506   602 13933 I keystore2: beginkeystore KeyMintDevice begin
+12-20 15:00:49.506   604   604 I TEEKeyMaster: BeginKm start
+12-20 15:00:49.506   604   604 I TEEKeyMaster: Disable the enhanced crypto!
+12-20 15:00:49.506  1809  1809 I AS.AudioService: Accessibility volume enabled = false
+12-20 15:00:49.506  1809  1809 D BatterySaverPolicy: accessibility changed to true, updating policy.
+12-20 15:00:49.508   604   604 I TEEKeyMaster: out_params_buffer_len = 4096
+12-20 15:00:49.508   604   604 I TEEKeyMaster: BeginKm success
+12-20 15:00:49.508   602 13933 I keystore2: beginkeystore KeyMintDevice begin end
+12-20 15:00:49.508   602 13933 I keystore2: updatekeystore KeyMintDevice update
+12-20 15:00:49.508   604   604 I TEEKeyMaster: UpdateKm start
+12-20 15:00:49.508   604   604 I TEEKeyMaster: Disable the enhanced crypto!
+12-20 15:00:49.510   604   604 I TEEKeyMaster: UpdateKm success
+12-20 15:00:49.510   602 13933 I keystore2: updatekeystore KeyMintDevice update end
+12-20 15:00:49.510   602 13933 I keystore2: finishkeystore KeyMintDevice finish
+12-20 15:00:49.510   604   604 I TEEKeyMaster: FinishKm start
+12-20 15:00:49.510   604   604 I TEEKeyMaster: Disable the enhanced crypto!
+12-20 15:00:49.512   604   604 I TEEKeyMaster: output data size=0
+12-20 15:00:49.512   604   604 I TEEKeyMaster: FinishKm success
+12-20 15:00:49.512   602 13933 I keystore2: finishkeystore KeyMintDevice finish end
+12-20 15:00:49.513   602 13933 I keystore2: keystore2::security_level: keystore security_level create_operation caller_uid:10106
+12-20 15:00:49.514   602 13933 I keystore2: beginkeystore KeyMintDevice begin
+12-20 15:00:49.514   604   604 I TEEKeyMaster: BeginKm start
+12-20 15:00:49.514   604   604 I TEEKeyMaster: Disable the enhanced crypto!
+12-20 15:00:49.516   604   604 I TEEKeyMaster: out_params_buffer_len = 4096
+12-20 15:00:49.516   604   604 I TEEKeyMaster: BeginKm success
+12-20 15:00:49.516   602 13933 I keystore2: beginkeystore KeyMintDevice begin end
+12-20 15:00:49.517   602 29071 I keystore2: updatekeystore KeyMintDevice update
+12-20 15:00:49.517   604   604 I TEEKeyMaster: UpdateKm start
+12-20 15:00:49.517   604   604 I TEEKeyMaster: Disable the enhanced crypto!
+12-20 15:00:49.518   604   604 I TEEKeyMaster: UpdateKm success
+12-20 15:00:49.518   602 29071 I keystore2: updatekeystore KeyMintDevice update end
+12-20 15:00:49.519   602 29071 I keystore2: finishkeystore KeyMintDevice finish
+12-20 15:00:49.519   604   604 I TEEKeyMaster: FinishKm start
+12-20 15:00:49.519   604   604 I TEEKeyMaster: Disable the enhanced crypto!
+12-20 15:00:49.520   604   604 I TEEKeyMaster: output data size=0
+12-20 15:00:49.520   604   604 I TEEKeyMaster: FinishKm success
+12-20 15:00:49.520   602 29071 I keystore2: finishkeystore KeyMintDevice finish end
+12-20 15:00:49.521   602 29071 I keystore2: keystore2::security_level: keystore security_level create_operation caller_uid:10106
+12-20 15:00:49.523   602 29071 I keystore2: beginkeystore KeyMintDevice begin
+12-20 15:00:49.524   604   604 I TEEKeyMaster: BeginKm start
+12-20 15:00:49.524   604   604 I TEEKeyMaster: Disable the enhanced crypto!
+12-20 15:00:49.526   604   604 I TEEKeyMaster: out_params_buffer_len = 4096
+12-20 15:00:49.526   604   604 I TEEKeyMaster: BeginKm success
+12-20 15:00:49.526   602 29071 I keystore2: beginkeystore KeyMintDevice begin end
+12-20 15:00:49.526   602 29071 I keystore2: updatekeystore KeyMintDevice update
+12-20 15:00:49.526   604   604 I TEEKeyMaster: UpdateKm start
+12-20 15:00:49.526   604   604 I TEEKeyMaster: Disable the enhanced crypto!
+12-20 15:00:49.527   604   604 I TEEKeyMaster: UpdateKm success
+12-20 15:00:49.528   602 29071 I keystore2: updatekeystore KeyMintDevice update end
+12-20 15:00:49.528   602 29071 I keystore2: finishkeystore KeyMintDevice finish
+12-20 15:00:49.528   604   604 I TEEKeyMaster: FinishKm start
+12-20 15:00:49.528   604   604 I TEEKeyMaster: Disable the enhanced crypto!
+12-20 15:00:49.529   604   604 I TEEKeyMaster: output data size=0
+12-20 15:00:49.529   604   604 I TEEKeyMaster: FinishKm success
+12-20 15:00:49.529   602 29071 I keystore2: finishkeystore KeyMintDevice finish end
+12-20 15:00:49.530   602 29071 I keystore2: keystore2::security_level: keystore security_level create_operation caller_uid:10106
+12-20 15:00:49.530   602 29071 I keystore2: beginkeystore KeyMintDevice begin
+12-20 15:00:49.530   604   604 I TEEKeyMaster: BeginKm start
+12-20 15:00:49.530   604   604 I TEEKeyMaster: Disable the enhanced crypto!
+12-20 15:00:49.532   604   604 I TEEKeyMaster: out_params_buffer_len = 4096
+12-20 15:00:49.532   604   604 I TEEKeyMaster: BeginKm success
+12-20 15:00:49.532   602 29071 I keystore2: beginkeystore KeyMintDevice begin end
+12-20 15:00:49.532   602 29071 I keystore2: updatekeystore KeyMintDevice update
+12-20 15:00:49.532   604   604 I TEEKeyMaster: UpdateKm start
+12-20 15:00:49.532   604   604 I TEEKeyMaster: Disable the enhanced crypto!
+12-20 15:00:49.534   604   604 I TEEKeyMaster: UpdateKm success
+12-20 15:00:49.534   602 29071 I keystore2: updatekeystore KeyMintDevice update end
+12-20 15:00:49.534   602 29071 I keystore2: finishkeystore KeyMintDevice finish
+12-20 15:00:49.534   604   604 I TEEKeyMaster: FinishKm start
+12-20 15:00:49.534   604   604 I TEEKeyMaster: Disable the enhanced crypto!
+12-20 15:00:49.535   604   604 I TEEKeyMaster: output data size=0
+12-20 15:00:49.536   604   604 I TEEKeyMaster: FinishKm success
+12-20 15:00:49.536   602 29071 I keystore2: finishkeystore KeyMintDevice finish end
+12-20 15:00:49.536   602 29071 I keystore2: keystore2::security_level: keystore security_level create_operation caller_uid:10106
+12-20 15:00:49.536   602 29071 I keystore2: beginkeystore KeyMintDevice begin
+12-20 15:00:49.536   604   604 I TEEKeyMaster: BeginKm start
+12-20 15:00:49.536   604   604 I TEEKeyMaster: Disable the enhanced crypto!
+12-20 15:00:49.539   604   604 I TEEKeyMaster: out_params_buffer_len = 4096
+12-20 15:00:49.539   604   604 I TEEKeyMaster: BeginKm success
+12-20 15:00:49.539   602 29071 I keystore2: beginkeystore KeyMintDevice begin end
+12-20 15:00:49.539   602 29071 I keystore2: updatekeystore KeyMintDevice update
+12-20 15:00:49.539   604   604 I TEEKeyMaster: UpdateKm start
+12-20 15:00:49.539   604   604 I TEEKeyMaster: Disable the enhanced crypto!
+12-20 15:00:49.541   604   604 I TEEKeyMaster: UpdateKm success
+12-20 15:00:49.541   602 29071 I keystore2: updatekeystore KeyMintDevice update end
+12-20 15:00:49.541   602 29071 I keystore2: finishkeystore KeyMintDevice finish
+12-20 15:00:49.541   604   604 I TEEKeyMaster: FinishKm start
+12-20 15:00:49.541   604   604 I TEEKeyMaster: Disable the enhanced crypto!
+12-20 15:00:49.543   604   604 I TEEKeyMaster: output data size=0
+12-20 15:00:49.543   604   604 I TEEKeyMaster: FinishKm success
+12-20 15:00:49.543   602 29071 I keystore2: finishkeystore KeyMintDevice finish end
+12-20 15:00:49.543   602 29071 I keystore2: keystore2::security_level: keystore security_level create_operation caller_uid:10106
+12-20 15:00:49.543   602 29071 I keystore2: beginkeystore KeyMintDevice begin
+12-20 15:00:49.544   604   604 I TEEKeyMaster: BeginKm start
+12-20 15:00:49.544   604   604 I TEEKeyMaster: Disable the enhanced crypto!
+12-20 15:00:49.546   604   604 I TEEKeyMaster: out_params_buffer_len = 4096
+12-20 15:00:49.546   604   604 I TEEKeyMaster: BeginKm success
+12-20 15:00:49.546   602 29071 I keystore2: beginkeystore KeyMintDevice begin end
+12-20 15:00:49.546   602 29071 I keystore2: updatekeystore KeyMintDevice update
+12-20 15:00:49.547   604   604 I TEEKeyMaster: UpdateKm start
+12-20 15:00:49.547   604   604 I TEEKeyMaster: Disable the enhanced crypto!
+12-20 15:00:49.548   604   604 I TEEKeyMaster: UpdateKm success
+12-20 15:00:49.548   602 29071 I keystore2: updatekeystore KeyMintDevice update end
+12-20 15:00:49.548   602 29071 I keystore2: finishkeystore KeyMintDevice finish
+12-20 15:00:49.549   604   604 I TEEKeyMaster: FinishKm start
+12-20 15:00:49.549   604   604 I TEEKeyMaster: Disable the enhanced crypto!
+12-20 15:00:49.550   604   604 I TEEKeyMaster: output data size=0
+12-20 15:00:49.550   604   604 I TEEKeyMaster: FinishKm success
+12-20 15:00:49.550   602 29071 I keystore2: finishkeystore KeyMintDevice finish end
+12-20 15:00:49.554   602 29071 I keystore2: keystore2::security_level: keystore security_level create_operation caller_uid:10106
+12-20 15:00:49.555   602 29071 I keystore2: beginkeystore KeyMintDevice begin
+12-20 15:00:49.556   604   604 I TEEKeyMaster: BeginKm start
+12-20 15:00:49.556   604   604 I TEEKeyMaster: Disable the enhanced crypto!
+12-20 15:00:49.558   604   604 I TEEKeyMaster: out_params_buffer_len = 4096
+12-20 15:00:49.558   604   604 I TEEKeyMaster: BeginKm success
+12-20 15:00:49.558   602 29071 I keystore2: beginkeystore KeyMintDevice begin end
+12-20 15:00:49.559   602 29071 I keystore2: updatekeystore KeyMintDevice update
+12-20 15:00:49.559   604   604 I TEEKeyMaster: UpdateKm start
+12-20 15:00:49.559   604   604 I TEEKeyMaster: Disable the enhanced crypto!
+12-20 15:00:49.561   604   604 I TEEKeyMaster: UpdateKm success
+12-20 15:00:49.561   602 29071 I keystore2: updatekeystore KeyMintDevice update end
+12-20 15:00:49.562   602 29071 I keystore2: finishkeystore KeyMintDevice finish
+12-20 15:00:49.562   604   604 I TEEKeyMaster: FinishKm start
+12-20 15:00:49.562   604   604 I TEEKeyMaster: Disable the enhanced crypto!
+12-20 15:00:49.563   604   604 I TEEKeyMaster: output data size=0
+12-20 15:00:49.563   604   604 I TEEKeyMaster: FinishKm success
+12-20 15:00:49.563   602 29071 I keystore2: finishkeystore KeyMintDevice finish end
+12-20 15:00:49.566   602 29071 I keystore2: keystore2::security_level: keystore security_level create_operation caller_uid:10106
+12-20 15:00:49.567   602 29071 I keystore2: beginkeystore KeyMintDevice begin
+12-20 15:00:49.568   604   604 I TEEKeyMaster: BeginKm start
+12-20 15:00:49.568   604   604 I TEEKeyMaster: Disable the enhanced crypto!
+12-20 15:00:49.571   604   604 I TEEKeyMaster: out_params_buffer_len = 4096
+12-20 15:00:49.571   604   604 I TEEKeyMaster: BeginKm success
+12-20 15:00:49.571   602 29071 I keystore2: beginkeystore KeyMintDevice begin end
+12-20 15:00:49.572   602 29071 I keystore2: updatekeystore KeyMintDevice update
+12-20 15:00:49.572   604   604 I TEEKeyMaster: UpdateKm start
+12-20 15:00:49.572   604   604 I TEEKeyMaster: Disable the enhanced crypto!
+12-20 15:00:49.574   604   604 I TEEKeyMaster: UpdateKm success
+12-20 15:00:49.574   602 29071 I keystore2: updatekeystore KeyMintDevice update end
+12-20 15:00:49.574   602 29071 I keystore2: finishkeystore KeyMintDevice finish
+12-20 15:00:49.574   604   604 I TEEKeyMaster: FinishKm start
+12-20 15:00:49.574   604   604 I TEEKeyMaster: Disable the enhanced crypto!
+12-20 15:00:49.576   604   604 I TEEKeyMaster: output data size=0
+12-20 15:00:49.576   604   604 I TEEKeyMaster: FinishKm success
+12-20 15:00:49.576   602 29071 I keystore2: finishkeystore KeyMintDevice finish end
+12-20 15:00:49.578   602 29071 I keystore2: keystore2::security_level: keystore security_level create_operation caller_uid:10106
+12-20 15:00:49.578   602 29071 I keystore2: beginkeystore KeyMintDevice begin
+12-20 15:00:49.578   604   604 I TEEKeyMaster: BeginKm start
+12-20 15:00:49.578   604   604 I TEEKeyMaster: Disable the enhanced crypto!
+12-20 15:00:49.581   604   604 I TEEKeyMaster: out_params_buffer_len = 4096
+12-20 15:00:49.581   604   604 I TEEKeyMaster: BeginKm success
+12-20 15:00:49.581   602 29071 I keystore2: beginkeystore KeyMintDevice begin end
+12-20 15:00:49.582   602 29071 I keystore2: updatekeystore KeyMintDevice update
+12-20 15:00:49.582   604   604 I TEEKeyMaster: UpdateKm start
+12-20 15:00:49.582   604   604 I TEEKeyMaster: Disable the enhanced crypto!
+12-20 15:00:49.584   604   604 I TEEKeyMaster: UpdateKm success
+12-20 15:00:49.584   602 29071 I keystore2: updatekeystore KeyMintDevice update end
+12-20 15:00:49.585   602 29071 I keystore2: finishkeystore KeyMintDevice finish
+12-20 15:00:49.585   604   604 I TEEKeyMaster: FinishKm start
+12-20 15:00:49.585   604   604 I TEEKeyMaster: Disable the enhanced crypto!
+12-20 15:00:49.587   604   604 I TEEKeyMaster: output data size=0
+12-20 15:00:49.587   604   604 I TEEKeyMaster: FinishKm success
+12-20 15:00:49.587   602 29071 I keystore2: finishkeystore KeyMintDevice finish end
+12-20 15:00:49.588   602 29071 I keystore2: keystore2::security_level: keystore security_level create_operation caller_uid:10106
+12-20 15:00:49.589   602 29071 I keystore2: beginkeystore KeyMintDevice begin
+12-20 15:00:49.589   604   604 I TEEKeyMaster: BeginKm start
+12-20 15:00:49.589   604   604 I TEEKeyMaster: Disable the enhanced crypto!
+12-20 15:00:49.592   604   604 I TEEKeyMaster: out_params_buffer_len = 4096
+12-20 15:00:49.593   604   604 I TEEKeyMaster: BeginKm success
+12-20 15:00:49.593   602 29071 I keystore2: beginkeystore KeyMintDevice begin end
+12-20 15:00:49.593   602 29071 I keystore2: updatekeystore KeyMintDevice update
+12-20 15:00:49.593   604   604 I TEEKeyMaster: UpdateKm start
+12-20 15:00:49.593   604   604 I TEEKeyMaster: Disable the enhanced crypto!
+12-20 15:00:49.595   604   604 I TEEKeyMaster: UpdateKm success
+12-20 15:00:49.595   602 29071 I keystore2: updatekeystore KeyMintDevice update end
+12-20 15:00:49.595   602 29071 I keystore2: finishkeystore KeyMintDevice finish
+12-20 15:00:49.595   604   604 I TEEKeyMaster: FinishKm start
+12-20 15:00:49.596   604   604 I TEEKeyMaster: Disable the enhanced crypto!
+12-20 15:00:49.598   604   604 I TEEKeyMaster: output data size=0
+12-20 15:00:49.598   604   604 I TEEKeyMaster: FinishKm success
+12-20 15:00:49.598   602 29071 I keystore2: finishkeystore KeyMintDevice finish end
+12-20 15:00:49.599   602 29071 I keystore2: keystore2::security_level: keystore security_level create_operation caller_uid:10106
+12-20 15:00:49.600   602 29071 I keystore2: beginkeystore KeyMintDevice begin
+12-20 15:00:49.600   604   604 I TEEKeyMaster: BeginKm start
+12-20 15:00:49.600   604   604 I TEEKeyMaster: Disable the enhanced crypto!
+12-20 15:00:49.603   604   604 I TEEKeyMaster: out_params_buffer_len = 4096
+12-20 15:00:49.603   604   604 I TEEKeyMaster: BeginKm success
+12-20 15:00:49.603   602 29071 I keystore2: beginkeystore KeyMintDevice begin end
+12-20 15:00:49.604   602 29071 I keystore2: updatekeystore KeyMintDevice update
+12-20 15:00:49.604   604   604 I TEEKeyMaster: UpdateKm start
+12-20 15:00:49.604   604   604 I TEEKeyMaster: Disable the enhanced crypto!
+12-20 15:00:49.606   604   604 I TEEKeyMaster: UpdateKm success
+12-20 15:00:49.606   602 29071 I keystore2: updatekeystore KeyMintDevice update end
+12-20 15:00:49.606   602 29071 I keystore2: finishkeystore KeyMintDevice finish
+12-20 15:00:49.606   604   604 I TEEKeyMaster: FinishKm start
+12-20 15:00:49.606   604   604 I TEEKeyMaster: Disable the enhanced crypto!
+12-20 15:00:49.608   604   604 I TEEKeyMaster: output data size=0
+12-20 15:00:49.608   604   604 I TEEKeyMaster: FinishKm success
+12-20 15:00:49.608   602 29071 I keystore2: finishkeystore KeyMintDevice finish end
+12-20 15:00:49.609  1809  1863 D HwPermissionRegistry: persist to permission_request_ext.xml
+12-20 15:00:49.610   602 29071 I keystore2: keystore2::security_level: keystore security_level create_operation caller_uid:10106
+12-20 15:00:49.611   602 29071 I keystore2: beginkeystore KeyMintDevice begin
+12-20 15:00:49.612  1809  1863 E AtomicFile: Failed to sync file output stream
+12-20 15:00:49.612   604   604 I TEEKeyMaster: BeginKm start
+12-20 15:00:49.612   604   604 I TEEKeyMaster: Disable the enhanced crypto!
+12-20 15:00:49.612  1809  1863 E AtomicFile: Failed to rename /data/system/permission_request_ext.xml.new to /data/system/permission_request_ext.xml
+12-20 15:00:49.615   604   604 I TEEKeyMaster: out_params_buffer_len = 4096
+12-20 15:00:49.615   604   604 I TEEKeyMaster: BeginKm success
+12-20 15:00:49.615   602 29071 I keystore2: beginkeystore KeyMintDevice begin end
+12-20 15:00:49.616   602 29071 I keystore2: updatekeystore KeyMintDevice update
+12-20 15:00:49.616   604   604 I TEEKeyMaster: UpdateKm start
+12-20 15:00:49.616   604   604 I TEEKeyMaster: Disable the enhanced crypto!
+12-20 15:00:49.618   604   604 I TEEKeyMaster: UpdateKm success
+12-20 15:00:49.618   602 29071 I keystore2: updatekeystore KeyMintDevice update end
+12-20 15:00:49.618   602 29071 I keystore2: finishkeystore KeyMintDevice finish
+12-20 15:00:49.618   604   604 I TEEKeyMaster: FinishKm start
+12-20 15:00:49.618   604   604 I TEEKeyMaster: Disable the enhanced crypto!
+12-20 15:00:49.620   604   604 I TEEKeyMaster: output data size=0
+12-20 15:00:49.620   604   604 I TEEKeyMaster: FinishKm success
+12-20 15:00:49.620   602 29071 I keystore2: finishkeystore KeyMintDevice finish end
+12-20 15:00:49.634 10886 19214 I QoES.baseProcessor: [QoES SourceFile:331] finish to process data, value size: 1
+12-20 15:00:49.636 10886 19214 I QoES.baseProcessor: [QoES SourceFile:34] start to data preprocess, startTime: 1797737409523, endTime: 1797750039487
+12-20 15:00:49.638 10886 19214 I QoES    : [QoES SourceFile:96] startTime: 1797737409523, endTime: 1797750039487, limit: 2000, batchSize: 100
+12-20 15:00:49.639 10886 19214 I QoES.baseProcessor: [QoES SourceFile:331] finish to process data, value size: 0
+12-20 15:00:49.641 10886 19214 I QoES.baseProcessor: [QoES SourceFile:34] start to data preprocess, startTime: 1797737409523, endTime: 1797750039487
+12-20 15:00:49.642 10886 19214 I QoES    : [QoES SourceFile:96] startTime: 1797737409523, endTime: 1797750039487, limit: 2000, batchSize: 100
+12-20 15:00:49.643 10886 19214 I QoES.baseProcessor: [QoES SourceFile:331] finish to process data, value size: 0
+12-20 15:00:49.644 10886 19214 I QoES.baseProcessor: [QoES SourceFile:34] start to data preprocess, startTime: 1797737409523, endTime: 1797750039487
+12-20 15:00:49.651 10886 19214 I QoES    : [QoES SourceFile:96] startTime: 1797737409523, endTime: 1797750039487, limit: 2000, batchSize: 100
+12-20 15:00:49.653   602 29071 I keystore2: keystore2::security_level: keystore security_level create_operation caller_uid:10106
+12-20 15:00:49.654   602 29071 I keystore2: beginkeystore KeyMintDevice begin
+12-20 15:00:49.655   604   604 I TEEKeyMaster: BeginKm start
+12-20 15:00:49.655   604   604 I TEEKeyMaster: Disable the enhanced crypto!
+12-20 15:00:49.660   604   604 I TEEKeyMaster: out_params_buffer_len = 4096
+12-20 15:00:49.660   604   604 I TEEKeyMaster: BeginKm success
+12-20 15:00:49.660   602 29071 I keystore2: beginkeystore KeyMintDevice begin end
+12-20 15:00:49.661   602 29071 I keystore2: updatekeystore KeyMintDevice update
+12-20 15:00:49.661   604   604 I TEEKeyMaster: UpdateKm start
+12-20 15:00:49.661   604   604 I TEEKeyMaster: Disable the enhanced crypto!
+12-20 15:00:49.664   604   604 I TEEKeyMaster: UpdateKm success
+12-20 15:00:49.664   602 29071 I keystore2: updatekeystore KeyMintDevice update end
+12-20 15:00:49.664   602 29071 I keystore2: finishkeystore KeyMintDevice finish
+12-20 15:00:49.665   604   604 I TEEKeyMaster: FinishKm start
+12-20 15:00:49.665   604   604 I TEEKeyMaster: Disable the enhanced crypto!
+12-20 15:00:49.668   604   604 I TEEKeyMaster: output data size=0
+12-20 15:00:49.668   604   604 I TEEKeyMaster: FinishKm success
+12-20 15:00:49.668   602 29071 I keystore2: finishkeystore KeyMintDevice finish end
+12-20 15:00:49.670 10886 19214 I FormalHASDK: HAImpl==> onEvent. tag:QoES, type:0, eventId:qoes_118
+12-20 15:00:49.672 10886 19214 I QoES.baseProcessor: [QoES SourceFile:331] finish to process data, value size: 1
+12-20 15:00:49.674 10886 19214 I QoES.baseProcessor: [QoES SourceFile:34] start to data preprocess, startTime: 1797737409523, endTime: 1797750039487
+12-20 15:00:49.676 10886 19214 I QoES    : [QoES SourceFile:96] startTime: 1797737409523, endTime: 1797750039487, limit: 2000, batchSize: 100
+12-20 15:00:49.676 10886 19214 I QoES.baseProcessor: [QoES SourceFile:331] finish to process data, value size: 0
+12-20 15:00:49.678 10886 19214 I QoES.baseProcessor: [QoES SourceFile:34] start to data preprocess, startTime: 1797737409523, endTime: 1797750039487
+12-20 15:00:49.680 10886 19214 I QoES    : [QoES SourceFile:96] startTime: 1797737409523, endTime: 1797750039487, limit: 2000, batchSize: 100
+12-20 15:00:49.680 10886 19214 I QoES.baseProcessor: [QoES SourceFile:331] finish to process data, value size: 0
+12-20 15:00:49.685 10886 19214 I QoES    : [QoES SourceFile:96] startTime: 1797737409523, endTime: 1797750039487, limit: 2000, batchSize: 100
+12-20 15:00:49.685  2734  3084 I OllieMsgCenter: publishEvt=2135097345
+12-20 15:00:49.686  2734  3084 E SpeedLimitTestNotifier: mIsTopActivity false
+12-20 15:00:49.689 10886 19214 I QoES    : [QoES SourceFile:96] startTime: 1797737409523, endTime: 1797750039487, limit: 2000, batchSize: 100
+12-20 15:00:49.693 10886 19214 I QoES    : [QoES SourceFile:96] startTime: 1797737409523, endTime: 1797750039487, limit: 2000, batchSize: 100
+12-20 15:00:49.695 10886 19214 I QoES    : [QoES SourceFile:96] startTime: 1797737409523, endTime: 1797750039487, limit: 2000, batchSize: 100
+12-20 15:00:49.695  2815  2815 I ViewRootImpl[UniHomeLauncher]: ViewUI_traversal handle MSG_DELAY_RELEASE_BUFFER
+12-20 15:00:49.695  2815  2815 I ViewRootImpl[UniHomeLauncher]: ViewUI_traversal mBlastBufferQueue.destroy
+12-20 15:00:49.695  2815  2815 I ViewRootImpl[UniHomeLauncher]: ViewUI_traversal mThreadedRenderer.destroy
+12-20 15:00:49.701 10886 19214 I QoES    : [QoES SourceFile:96] startTime: 1797737409523, endTime: 1797750039487, limit: 2000, batchSize: 100
+12-20 15:00:49.702   896   896 I Layer   : *#23859: destroyed
+12-20 15:00:49.709 10886 19214 I QoES    : [QoES SourceFile:96] startTime: 1797737409523, endTime: 1797750039487, limit: 2000, batchSize: 100
+12-20 15:00:49.711 10886 19214 I QoES    : [QoES SourceFile:96] startTime: 1797737409523, endTime: 1797750039487, limit: 2000, batchSize: 100
+12-20 15:00:49.713 10886 19214 I QoES    : [QoES SourceFile:96] startTime: 1797737409523, endTime: 1797750039487, limit: 2000, batchSize: 100
+12-20 15:00:49.716 10886 19214 I QoES    : [QoES SourceFile:96] startTime: 1797737409523, endTime: 1797750039487, limit: 2000, batchSize: 100
+12-20 15:00:49.719 10886 19214 I QoES    : [QoES SourceFile:96] startTime: 1797737409523, endTime: 1797750039487, limit: 2000, batchSize: 100
+12-20 15:00:49.722 10886 19214 I QoES    : [QoES SourceFile:96] startTime: 1797737409523, endTime: 1797750039487, limit: 2000, batchSize: 100
+12-20 15:00:49.724 10886 19214 I QoES    : [QoES SourceFile:96] startTime: 1797737409523, endTime: 1797750039487, limit: 2000, batchSize: 100
+12-20 15:00:49.728 10886 19214 I QoES    : [QoES SourceFile:96] startTime: 1797737409523, endTime: 1797750039487, limit: 2000, batchSize: 100
+12-20 15:00:49.735 10886 19214 I QoES    : [QoES SourceFile:96] startTime: 1797737409523, endTime: 1797750039487, limit: 2000, batchSize: 100
+12-20 15:00:49.737 10886 19214 I QoES    : [QoES SourceFile:96] startTime: 1797737409523, endTime: 1797750039487, limit: 2000, batchSize: 100
+12-20 15:00:49.744 10886 19214 I QoES    : [QoES SourceFile:96] startTime: 1797737409523, endTime: 1797750039487, limit: 2000, batchSize: 100
+12-20 15:00:49.747 10886 19214 I QoES    : [QoES SourceFile:96] startTime: 1797737409523, endTime: 1797750039487, limit: 2000, batchSize: 100
+12-20 15:00:49.748 10886 19214 I QoES    : [QoES SourceFile:96] startTime: 1797737409523, endTime: 1797750039487, limit: 2000, batchSize: 100
+12-20 15:00:49.749 10886 19214 I QoES    : [QoES SourceFile:96] startTime: 1797737409523, endTime: 1797750039487, limit: 2000, batchSize: 100
+12-20 15:00:49.751 10886 19214 I QoES    : [QoES SourceFile:96] startTime: 1797737409523, endTime: 1797750039487, limit: 2000, batchSize: 100
+12-20 15:00:49.753 10886 19214 I QoES    : [QoES SourceFile:96] startTime: 1797737409523, endTime: 1797750039487, limit: 2000, batchSize: 100
+12-20 15:00:49.755 10886 19214 I QoES    : [QoES SourceFile:96] startTime: 1797737409523, endTime: 1797750039487, limit: 2000, batchSize: 100
+12-20 15:00:49.756 10886 19214 I QoES    : [QoES SourceFile:96] startTime: 1797737409523, endTime: 1797750039487, limit: 2000, batchSize: 100
+12-20 15:00:49.758 10886 19214 I QoES    : [QoES SourceFile:96] startTime: 1797737409523, endTime: 1797750039487, limit: 2000, batchSize: 100
+12-20 15:00:49.760 10886 19214 I QoES    : [QoES SourceFile:96] startTime: 1797737409523, endTime: 1797750039487, limit: 2000, batchSize: 100
+12-20 15:00:49.762 10886 19214 I QoES    : [QoES SourceFile:96] startTime: 1797737409523, endTime: 1797750039487, limit: 2000, batchSize: 100
+12-20 15:00:49.764 10886 19214 I QoES    : [QoES SourceFile:96] startTime: 1797737409523, endTime: 1797750039487, limit: 2000, batchSize: 100
+12-20 15:00:49.765 10886 19214 I QoES    : [QoES SourceFile:96] startTime: 1797737409523, endTime: 1797750039487, limit: 2000, batchSize: 100
+12-20 15:00:49.767 10886 19214 I QoES    : [QoES SourceFile:96] startTime: 1797737409523, endTime: 1797750039487, limit: 2000, batchSize: 100
+12-20 15:00:49.769 10886 19214 I QoES    : [QoES SourceFile:14] start to submit understand task
+12-20 15:00:49.770 10886 19214 I FormalHASDK: HAImpl==> onEvent. tag:QoES, type:0, eventId:qoes_146
+12-20 15:00:49.770 10886 19214 I FormalHASDK: HAImpl==> onEvent. tag:QoES, type:0, eventId:qoes_146
+12-20 15:00:49.770 10886 19214 I FormalHASDK: HAImpl==> onEvent. tag:QoES, type:0, eventId:qoes_146
+12-20 15:00:49.770 10886 19214 I FormalHASDK: HAImpl==> onEvent. tag:QoES, type:0, eventId:qoes_146
+12-20 15:00:49.771 10886 19214 I SecurityComp20000302: BaseKeyUtil: exportRootKey: sha256
+12-20 15:00:49.815 10886 19214 I NK_PolicyService: QoES-job-pool-14|httpclient.excutor.ProcessPolicyNetworkService|19|options = {"metric_policy":1}
+12-20 15:00:49.818 10886 19214 I NK_RealHttpClient: QoES-job-pool-14|httpclient.g|93|request: ConnectTimeout:, ConcurrentConnectDelay:，request firstIpv6ClientConcurrentConnectDelay：httpclient: ConnectTimeout:15000, ConcurrentConnectDelay:，httpclient firstIpv6ClientConcurrentConnectDelay：
+12-20 15:00:49.820 10886 19214 I NK_CountryCodeBean: QoES-job-pool-14|network.grs.local.model.CountryCodeBean|15|get issue_country code from VENDOR_COUNTRY
+12-20 15:00:49.821 10886 19214 I NK_OkReqTsk: QoES-job-pool-14|httpclient.okhttp.g|295|the request has used the okhttp! 
+12-20 15:00:49.868  2734  3084 I OllieMsgCenter: publishEvt=2135097345
+12-20 15:00:49.869  2734  3084 E SpeedLimitTestNotifier: mIsTopActivity false
+12-20 15:00:49.887  2734  3833 D HwCommBoosterService: reportBoosterPara enter
+12-20 15:00:49.887  2734  3833 D HwCommBoosterManager: reportBoosterPara enter
+12-20 15:00:49.887  2734  3833 D HwCommBoosterManager: pluginId: 2
+12-20 15:00:49.887  2734  3084 D HwCommBoosterManager: handleBoosterMessageSendModuleDataToPlugin enter
+12-20 15:00:49.897 10886 19665 I NK_Netdiag: QoES-job-pool-14 ->NK_netdiag_0|netdiag.tools.NetDetectAndPolicy|50|the time count will reset!
+12-20 15:00:49.898 10886 19214 I NK_InterceptorExecutor: QoES-job-pool-14|httpclient.excutor.a|424|response code:200
+12-20 15:00:49.898  1809  3810 I HwConnectivityServiceEx: set 10106, metered: false, value: false
+12-20 15:00:49.899 10886 19214 I QoES    : [QoES SourceFile:59] submit response code: 0, requestId: 539a0e32-7277-42e9-ada0-8716e0e47b6d
+12-20 15:00:49.899 10886 19214 I FormalHASDK: HAImpl==> onEvent. tag:QoES, type:0, eventId:qoes_145
+12-20 15:00:49.904 10886 19214 I QoES    : [QoES SourceFile:63] understand task size: 1
+12-20 15:00:49.904 10886 19214 I QoES    : [QoES SourceFile:44] understand task size: 1
+12-20 15:00:49.904 10886 19214 I QoES    : [QoES SourceFile:3] start to query understand task
+12-20 15:00:49.905 10886 19214 I NK_PolicyService: QoES-job-pool-14|httpclient.excutor.ProcessPolicyNetworkService|19|options = {"metric_policy":1}
+12-20 15:00:49.911 10886 19214 I NK_RealHttpClient: QoES-job-pool-14|httpclient.g|93|request: ConnectTimeout:, ConcurrentConnectDelay:，request firstIpv6ClientConcurrentConnectDelay：httpclient: ConnectTimeout:15000, ConcurrentConnectDelay:，httpclient firstIpv6ClientConcurrentConnectDelay：
+12-20 15:00:49.914 10886 19214 I NK_CountryCodeBean: QoES-job-pool-14|network.grs.local.model.CountryCodeBean|15|get issue_country code from VENDOR_COUNTRY
+12-20 15:00:49.916 10886 19214 I NK_OkReqTsk: QoES-job-pool-14|httpclient.okhttp.g|295|the request has used the okhttp! 
+12-20 15:00:49.923  2734  3084 I ConnCureStateMonitor: handleMessage: msg[4]
+12-20 15:00:49.924  2734  3084 I ConnCureStateMonitor: canPerformConnCure: network is not in service.
+12-20 15:00:49.925  2734  3084 D ConnCureConfigUtil: isCaredApp: input = cn.xdownload.mobile.dev
+12-20 15:00:49.925  2734  3084 I ConnCureStateMonitor: isCaredApp:false,isAllowed:true,isDataEnabled:true
+12-20 15:00:49.988 10886 19665 I NK_Netdiag: QoES-job-pool-14 ->NK_netdiag_0|netdiag.tools.NetDetectAndPolicy|50|the time count will reset!
+12-20 15:00:49.989 10886 19214 I NK_InterceptorExecutor: QoES-job-pool-14|httpclient.excutor.a|424|response code:200
+12-20 15:00:49.991 10886 19214 I QoES    : [QoES SourceFile:1] query response code: 0
+12-20 15:00:49.991 10886 19214 I SecurityComp20000302: BaseKeyUtil: exportRootKey: sha256
+12-20 15:00:50.047 10886 19214 I QoES    : [QoES SourceFile:1] query result, requestId: 09329269-b04a-413b-9593-8c577bdc869e, size: 6
+12-20 15:00:50.048 10886 19214 I FormalHASDK: HAImpl==> onEvent. tag:QoES, type:0, eventId:qoes_146
+12-20 15:00:50.049 10886 19214 I QoES    : [QoES SourceFile:72] query result size: 1
+12-20 15:00:50.051 10886 19214 I QoES    : [QoES SourceFile:96] startTime: 1797701180241, endTime: 1797723827177, limit: 2000, batchSize: 100
+12-20 15:00:50.054 10886 19214 I QoES    : [QoES SourceFile:96] startTime: 1797701180241, endTime: 1797723827177, limit: 2000, batchSize: 100
+12-20 15:00:50.055 10886 19214 I QoES    : [QoES SourceFile:96] startTime: 1797701180241, endTime: 1797723827177, limit: 2000, batchSize: 100
+12-20 15:00:50.056 10886 19214 I QoES    : [QoES SourceFile:96] startTime: 1797701180241, endTime: 1797723827177, limit: 2000, batchSize: 100
+12-20 15:00:50.059 10886 19214 I QoES    : [QoES SourceFile:96] startTime: 1797701180241, endTime: 1797723827177, limit: 2000, batchSize: 100
+12-20 15:00:50.062 10886 19214 I QoES    : [QoES SourceFile:96] startTime: 1797701180241, endTime: 1797723827177, limit: 2000, batchSize: 100
+12-20 15:00:50.063 10886 19214 I QoES    : [QoES SourceFile:96] startTime: 1797701180241, endTime: 1797723827177, limit: 2000, batchSize: 100
+12-20 15:00:50.064 10886 19214 I QoES    : [QoES SourceFile:96] startTime: 1797701180241, endTime: 1797723827177, limit: 2000, batchSize: 100
+12-20 15:00:50.065   602  8311 I keystore2: keystore2::security_level: keystore security_level create_operation caller_uid:10106
+12-20 15:00:50.065   602  8311 I keystore2: beginkeystore KeyMintDevice begin
+12-20 15:00:50.066   604   604 I TEEKeyMaster: BeginKm start
+12-20 15:00:50.066   604   604 I TEEKeyMaster: Disable the enhanced crypto!
+12-20 15:00:50.069   604   604 I TEEKeyMaster: out_params_buffer_len = 4096
+12-20 15:00:50.069   604   604 I TEEKeyMaster: BeginKm success
+12-20 15:00:50.069   602  8311 I keystore2: beginkeystore KeyMintDevice begin end
+12-20 15:00:50.069   602  8311 I keystore2: updatekeystore KeyMintDevice update
+12-20 15:00:50.070   604   604 I TEEKeyMaster: UpdateKm start
+12-20 15:00:50.070   604   604 I TEEKeyMaster: Disable the enhanced crypto!
+12-20 15:00:50.072   604   604 I TEEKeyMaster: UpdateKm success
+12-20 15:00:50.072   602  8311 I keystore2: updatekeystore KeyMintDevice update end
+12-20 15:00:50.072   602  8311 I keystore2: finishkeystore KeyMintDevice finish
+12-20 15:00:50.072   604   604 I TEEKeyMaster: FinishKm start
+12-20 15:00:50.072   604   604 I TEEKeyMaster: Disable the enhanced crypto!
+12-20 15:00:50.074   604   604 I TEEKeyMaster: output data size=0
+12-20 15:00:50.074   604   604 I TEEKeyMaster: FinishKm success
+12-20 15:00:50.074   602  8311 I keystore2: finishkeystore KeyMintDevice finish end
+12-20 15:00:50.075   602  8311 I keystore2: keystore2::security_level: keystore security_level create_operation caller_uid:10106
+12-20 15:00:50.075   602  8311 I keystore2: beginkeystore KeyMintDevice begin
+12-20 15:00:50.075   604   604 I TEEKeyMaster: BeginKm start
+12-20 15:00:50.075   604   604 I TEEKeyMaster: Disable the enhanced crypto!
+12-20 15:00:50.078   604   604 I TEEKeyMaster: out_params_buffer_len = 4096
+12-20 15:00:50.078   604   604 I TEEKeyMaster: BeginKm success
+12-20 15:00:50.078   602  8311 I keystore2: beginkeystore KeyMintDevice begin end
+12-20 15:00:50.078   602  8311 I keystore2: updatekeystore KeyMintDevice update
+12-20 15:00:50.078   604   604 I TEEKeyMaster: UpdateKm start
+12-20 15:00:50.078   604   604 I TEEKeyMaster: Disable the enhanced crypto!
+12-20 15:00:50.080   604   604 I TEEKeyMaster: UpdateKm success
+12-20 15:00:50.080   602  8311 I keystore2: updatekeystore KeyMintDevice update end
+12-20 15:00:50.080   602  8311 I keystore2: finishkeystore KeyMintDevice finish
+12-20 15:00:50.080   604   604 I TEEKeyMaster: FinishKm start
+12-20 15:00:50.080   604   604 I TEEKeyMaster: Disable the enhanced crypto!
+12-20 15:00:50.082   604   604 I TEEKeyMaster: output data size=0
+12-20 15:00:50.082   604   604 I TEEKeyMaster: FinishKm success
+12-20 15:00:50.082   602  8311 I keystore2: finishkeystore KeyMintDevice finish end
+12-20 15:00:50.083   602  8311 I keystore2: keystore2::security_level: keystore security_level create_operation caller_uid:10106
+12-20 15:00:50.083   602  8311 I keystore2: beginkeystore KeyMintDevice begin
+12-20 15:00:50.083   604   604 I TEEKeyMaster: BeginKm start
+12-20 15:00:50.083   604   604 I TEEKeyMaster: Disable the enhanced crypto!
+12-20 15:00:50.087   604   604 I TEEKeyMaster: out_params_buffer_len = 4096
+12-20 15:00:50.087   604   604 I TEEKeyMaster: BeginKm success
+12-20 15:00:50.087   602  8311 I keystore2: beginkeystore KeyMintDevice begin end
+12-20 15:00:50.087   602  8311 I keystore2: updatekeystore KeyMintDevice update
+12-20 15:00:50.087   604   604 I TEEKeyMaster: UpdateKm start
+12-20 15:00:50.087   604   604 I TEEKeyMaster: Disable the enhanced crypto!
+12-20 15:00:50.088  2734  4777 I Booster_Qoe: Ada,index:8,NisPsSlow:0,NProba:350,rsrp(rssi):-43,rsrq(noise):-85,rtt(chload):188,BFH(uldelay):0,BFC(rtt):0 Real:0,0,0,0,0
+12-20 15:00:50.088  2734  4777 I Booster_Qoe: Ada,index:2,NisPsSlow:0,NProba:312,rsrp(rssi):-43,rsrq(noise):-85,rtt(chload):188,BFH(uldelay):0,BFC(rtt):34 Real:0,0,34,0,0
+12-20 15:00:50.089  2734  3084 D BoosterUtil: convertSubIdToSlotId, subId invalid: -1
+12-20 15:00:50.089  2734  3084 D BoosterUtil: getDefaultDataSlotId failed, invalid slotId:-1, subId:-1
+12-20 15:00:50.089   604   604 I TEEKeyMaster: UpdateKm success
+12-20 15:00:50.089   602  8311 I keystore2: updatekeystore KeyMintDevice update end
+12-20 15:00:50.090   602  8311 I keystore2: finishkeystore KeyMintDevice finish
+12-20 15:00:50.090   604   604 I TEEKeyMaster: FinishKm start
+12-20 15:00:50.090   604   604 I TEEKeyMaster: Disable the enhanced crypto!
+12-20 15:00:50.090  2734  3084 E Booster_BroadcastProxy: [isDebugModemEnabled]get package info fail.
+12-20 15:00:50.091  1809  2372 I WiFi_PRO_WifiProStateMachine: APP_SERVICE_QOE_NOTIFY Qoe info 10350,4,0,350,1,2,4,0,312,1921500,2401900,10,10,0,150,240,0 CID 2 mMasterWifiRssi -43 mMasterCardAmbr 1048576 mSlaveCardAmbr 1048576
+12-20 15:00:50.091  1809  2372 V HwWifiServiceFactory: get AllImpl object = com.android.server.wifi.HwWifiServiceFactoryImpl@3d1cff3
+12-20 15:00:50.092  1809  2372 I HwWifiProServiceProxy: ctrlHwWifiNetwork pkgName: WIFIPRO_SERVICE interfaceId: 9
+12-20 15:00:50.092   604   604 I TEEKeyMaster: output data size=0
+12-20 15:00:50.092   604   604 I TEEKeyMaster: FinishKm success
+12-20 15:00:50.092  1809  2372 I WiFi_PRO_WifiProStateMachine: isWifi2WifiProcess = false, mIsNeedIgnoreQoeUpdate = false, mIsAppInBlacklist = false, mIsAppInBlacklistFullScreen = false, mIsWiFiNoInternet false, screen on = true, full screen = false, isLandscapeMode = false, mNotifyWifiLinkPoorReason = -1
+12-20 15:00:50.092   602  8311 I keystore2: finishkeystore KeyMintDevice finish end
+12-20 15:00:50.092  1809  2372 I WiFi_PRO_WifiProStateMachine: mChannelQoeBadCnt = 0, mAppQoeBadCnt = 0, mNetworkSlowReason = 0, mNetworkSlowChannelBadCnt = 0
+12-20 15:00:50.092  1809  2372 V HwWifiServiceFactory: get AllImpl object = com.android.server.wifi.HwWifiServiceFactoryImpl@3d1cff3
+12-20 15:00:50.092  1809  2372 E WiFi_PROHumanFactorRecommend: isEconomicTrafficUser, invalid slotId=-1
+12-20 15:00:50.093   602  8311 I keystore2: keystore2::security_level: keystore security_level create_operation caller_uid:10106
+12-20 15:00:50.093   602  8311 I keystore2: beginkeystore KeyMintDevice begin
+12-20 15:00:50.093   604   604 I TEEKeyMaster: BeginKm start
+12-20 15:00:50.093   604   604 I TEEKeyMaster: Disable the enhanced crypto!
+12-20 15:00:50.097   604   604 I TEEKeyMaster: out_params_buffer_len = 4096
+12-20 15:00:50.097   604   604 I TEEKeyMaster: BeginKm success
+12-20 15:00:50.097   602  8311 I keystore2: beginkeystore KeyMintDevice begin end
+12-20 15:00:50.097   602  8311 I keystore2: updatekeystore KeyMintDevice update
+12-20 15:00:50.097   604   604 I TEEKeyMaster: UpdateKm start
+12-20 15:00:50.097   604   604 I TEEKeyMaster: Disable the enhanced crypto!
+12-20 15:00:50.099   604   604 I TEEKeyMaster: UpdateKm success
+12-20 15:00:50.099   602  8311 I keystore2: updatekeystore KeyMintDevice update end
+12-20 15:00:50.099   602  8311 I keystore2: finishkeystore KeyMintDevice finish
+12-20 15:00:50.099   604   604 I TEEKeyMaster: FinishKm start
+12-20 15:00:50.099   604   604 I TEEKeyMaster: Disable the enhanced crypto!
+12-20 15:00:50.101   604   604 I TEEKeyMaster: output data size=0
+12-20 15:00:50.101   604   604 I TEEKeyMaster: FinishKm success
+12-20 15:00:50.102   602  8311 I keystore2: finishkeystore KeyMintDevice finish end
+12-20 15:00:50.103   602  8311 I keystore2: keystore2::security_level: keystore security_level create_operation caller_uid:10106
+12-20 15:00:50.103   602  8311 I keystore2: beginkeystore KeyMintDevice begin
+12-20 15:00:50.103   604   604 I TEEKeyMaster: BeginKm start
+12-20 15:00:50.103   604   604 I TEEKeyMaster: Disable the enhanced crypto!
+12-20 15:00:50.106   604   604 I TEEKeyMaster: out_params_buffer_len = 4096
+12-20 15:00:50.106   604   604 I TEEKeyMaster: BeginKm success
+12-20 15:00:50.106   602  8311 I keystore2: beginkeystore KeyMintDevice begin end
+12-20 15:00:50.107   602  8311 I keystore2: updatekeystore KeyMintDevice update
+12-20 15:00:50.107   604   604 I TEEKeyMaster: UpdateKm start
+12-20 15:00:50.107   604   604 I TEEKeyMaster: Disable the enhanced crypto!
+12-20 15:00:50.109   604   604 I TEEKeyMaster: UpdateKm success
+12-20 15:00:50.109   602  8311 I keystore2: updatekeystore KeyMintDevice update end
+12-20 15:00:50.109   602  8311 I keystore2: finishkeystore KeyMintDevice finish
+12-20 15:00:50.109   604   604 I TEEKeyMaster: FinishKm start
+12-20 15:00:50.109   604   604 I TEEKeyMaster: Disable the enhanced crypto!
+12-20 15:00:50.110 13256 21809 E 2043002325|HiCallApplication: gentle notification status is changed! 
+12-20 15:00:50.111   604   604 I TEEKeyMaster: output data size=0
+12-20 15:00:50.111   604   604 I TEEKeyMaster: FinishKm success
+12-20 15:00:50.111   602  8311 I keystore2: finishkeystore KeyMintDevice finish end
+12-20 15:00:50.111  1809  3810 E UserInfoExt: setUserInfo: userInfo is null!
+12-20 15:00:50.111  1809  3810 E UserInfoExt: isClonedProfile: mUserInfo is null!
+12-20 15:00:50.111  1809  3810 E UserInfoExt: setUserInfo: userInfo is null!
+12-20 15:00:50.111  1809  3810 I HwNotificationService_Vibrate: Channel vibrate is null, get global vibrator : follow_system_ringtone
+12-20 15:00:50.112   874   874 E hwvibrator@1.1-service: CheckHaptics: get main effect fail
+12-20 15:00:50.112  1809  3810 E VibratorHalWrapper: checkHwVibrator, the type follow_system_ringtone is not supported
+12-20 15:00:50.112  1809  3810 I HwInnerVibratorService: isSupportHwVibrator, type is follow_system_ringtone, isSupport is -1
+12-20 15:00:50.112  1809  3810 I HwNotificationService_Vibrate: Don't support this vibrate type:follow_system_ringtone, change to ticking
+12-20 15:00:50.112  1809  3810 I HwNotificationService_Vibrate: getHwVibratorType pkg=com.huawei.meetime, channelId=com.huawei.himessage.newmsg, userId=10210, vibratorType=haptic.pattern.type4
+12-20 15:00:50.113 13256 21809 D 2043002325|MessageNotificationHelper: isOpenSilentNotificationById importance = 4
+12-20 15:00:50.113 13256 21809 I 2043002325|HiCallApplication: isSilentNotificationEnable: false isLastEnable: false
+12-20 15:00:50.114 13256 21809 E 2043002325|HiCallApplication: gentle notification status is changed! 
+12-20 15:00:50.114  1809  3810 E UserInfoExt: setUserInfo: userInfo is null!
+12-20 15:00:50.114  1809  3810 E UserInfoExt: isClonedProfile: mUserInfo is null!
+12-20 15:00:50.114  1809  3810 E UserInfoExt: setUserInfo: userInfo is null!
+12-20 15:00:50.115  1809  3810 I HwNotificationService_Vibrate: Channel vibrate is null, get global vibrator : follow_system_ringtone
+12-20 15:00:50.115   874   874 E hwvibrator@1.1-service: CheckHaptics: get main effect fail
+12-20 15:00:50.115  1809  3810 E VibratorHalWrapper: checkHwVibrator, the type follow_system_ringtone is not supported
+12-20 15:00:50.115  1809  3810 I HwInnerVibratorService: isSupportHwVibrator, type is follow_system_ringtone, isSupport is -1
+12-20 15:00:50.115  1809  3810 I HwNotificationService_Vibrate: Don't support this vibrate type:follow_system_ringtone, change to ticking
+12-20 15:00:50.115  1809  3810 I HwNotificationService_Vibrate: getHwVibratorType pkg=com.huawei.meetime, channelId=com.huawei.himessage.newmsg, userId=10210, vibratorType=haptic.pattern.type4
+12-20 15:00:50.116 13256 21809 D 2043002325|MessageNotificationHelper: isOpenSilentNotificationById importance = 4
+12-20 15:00:50.116 13256 21809 I 2043002325|HiCallApplication: isSilentNotificationEnable: false isLastEnable: false
+12-20 15:00:50.116  1809  1886 I NotificationService: enqueueNotificationInternal: pkg=cn.xdownload.mobile.dev id=1480851457 notification=Notification(channel=xd_engine shortcut=null contentView=null vibrate=null sound=null defaults=0x0 flags=0x4a color=0x00000000 vis=PRIVATE), enqueue time: 873091685
+12-20 15:00:50.116  1809  1886 W HwNotificationManagerServiceEx: isBanNotification control information formats is invalid !
+12-20 15:00:50.116  1809  1886 I [SECURITY]: [HPS][gtoken_log][SeAppPolicyCoreDecorator]: QUERY_POLICY_TYPE
+12-20 15:00:50.117  1809  1886 E SEAPP_C_SeAppPolicyManagerImpl: getPolicyType: ResponseParcel{code=400, message='cannot find seapp policy for policyName=unobtrusive-notification', result={}}
+12-20 15:00:50.117  1809  1886 I [SECURITY]: [HPS][gtoken_log][SeAppPolicyCoreDecorator]: QUERY_POLICY_TYPE
+12-20 15:00:50.118  1809  1886 I [SECURITY]: [HPS][gtoken_log][SeAppPolicyCoreDecorator]: QUERY_STRATEGY
+12-20 15:00:50.119 10886 19214 I QoES    : [QoES SourceFile:41] us_result delete time: 1795158050119
+12-20 15:00:50.120 10886 19214 I QoES    : [QoES SourceFile:96] startTime: 1797701180241, endTime: 1797723827177, limit: 2000, batchSize: 100
+12-20 15:00:50.120  1809  1886 I ActivityManager: setForegroundNotification enqueue time low: 873091685, 873091685
+12-20 15:00:50.121  1809  1886 I NotificationService: enqueueNotificationInternal Channel Info : pkg=cn.xdownload.mobile.dev id=1480851457 importance =2, notification= Notification(channel=xd_engine shortcut=null contentView=null vibrate=null sound=null defaults=0x0 flags=0x4a color=0x00000000 vis=PRIVATE)
+12-20 15:00:50.121  1809  1886 I HwNotificationService: shouldBlockByMediaController : pkgName =cn.xdownload.mobile.dev,isCustomNotification =false,isMediaNotification =false
+12-20 15:00:50.121 10886 19214 I FormalHASDK: HAImpl==> onEvent. tag:QoES, type:0, eventId:qoes_118
+12-20 15:00:50.122  1809  1886 I HwNotificationService: isNeedInterceptStart true, interceptionState:BACKGROUND, callerPkg:cn.xdownload.mobile.dev, uid:10350
+12-20 15:00:50.122 10886 19214 I QoES    : [QoES SourceFile:96] startTime: 1797701180241, endTime: 1797723827177, limit: 2000, batchSize: 100
+12-20 15:00:50.122  1809  1886 I ActivityManager: setForegroundNotification enqueue time low: 873091685, 873091685
+12-20 15:00:50.123  1809  1809 E NotificationService: post notification snooze, pkg is cn.xdownload.mobile.dev snooze time 0
+12-20 15:00:50.123  1809  1809 E NotificationService: post notification snooze, pkg is cn.xdownload.mobile.dev contextId null
+12-20 15:00:50.123 10886 19214 I QoES    : [QoES SourceFile:96] startTime: 1797701180241, endTime: 1797723827177, limit: 2000, batchSize: 100
+12-20 15:00:50.123 10886 19214 I QoES    : [QoES SourceFile:96] startTime: 1797701180241, endTime: 1797723827177, limit: 2000, batchSize: 100
+12-20 15:00:50.123  5554 22030 I PushLog110125300: [Binder:5554_8-3098]begin to check notification
+12-20 15:00:50.124 10886 19214 I QoES    : [QoES SourceFile:96] startTime: 1797701180241, endTime: 1797723827177, limit: 2000, batchSize: 100
+12-20 15:00:50.127 10886 19214 I QoES    : [QoES SourceFile:96] startTime: 1797701180241, endTime: 1797723827177, limit: 2000, batchSize: 100
+12-20 15:00:50.128 10886 19214 I QoES    : [QoES SourceFile:96] startTime: 1797701180241, endTime: 1797723827177, limit: 2000, batchSize: 100
+12-20 15:00:50.128  5554  5928 I PushLog110125300: [AsyncSeqTask-37]send broadcast to push nc extension, pkg is cn.xdownload.mobile.dev, size is 1
+12-20 15:00:50.128  5554 22030 I PushLog110125300: [Binder:5554_8-3098]config not exist, category is 1
+12-20 15:00:50.129  1809  1884 I HwNotificationManagerServiceEx: isPushControl push check result: config not exist, 0, 0|cn.xdownload.mobile.dev|1480851457|null|10350
+12-20 15:00:50.129  1809  1884 I HwNotificationManagerServiceEx: isPushControl update channelType: 1, key: 0|cn.xdownload.mobile.dev|1480851457|null|10350
+12-20 15:00:50.129  1809  1809 I HwNotificationManagerServiceEx: isPushControl is control interrupt: false, time: 6, 0|cn.xdownload.mobile.dev|1480851457|null|10350
+12-20 15:00:50.129  1809  1809 I NotificationService: show notification prompt because of notification.
+12-20 15:00:50.130  1809  1809 I PermissionPolicyService: should force show notification permission flag is truetruefalsefalse
+12-20 15:00:50.130  1809  1809 W PermissionPolicyService: showNotificationPromptIfNeeded verify failed, do not launch dialog taskId is 450
+12-20 15:00:50.130  1809  1809 I NotificationService: This notification is not used CallStyle
+12-20 15:00:50.130  1809  1809 I NotificationService: blockNotificationByPermission: appBanned=false,isSpecialNotification=false,isGroup=false
+12-20 15:00:50.131 10886 19214 I QoES    : [QoES SourceFile:96] startTime: 1797701180241, endTime: 1797723827177, limit: 2000, batchSize: 100
+12-20 15:00:50.132 10886 19214 I QoES    : [QoES SourceFile:96] startTime: 1797701180241, endTime: 1797723827177, limit: 2000, batchSize: 100
+12-20 15:00:50.133 10886 19214 I FormalHASDK: HAImpl==> onEvent. tag:QoES, type:0, eventId:qoes_118
+12-20 15:00:50.133  1809  1809 I HwNotificationDecisionCenter: getRemindDevice, isPhoneUsing=true, isHeadphoneAvailbale=false, isWatchAvailable=false, decision result=phone,record key=0|cn.xdownload.mobile.dev|1480851457|null|10350
+12-20 15:00:50.133 10886 19214 I QoES    : [QoES SourceFile:96] startTime: 1797701180241, endTime: 1797723827177, limit: 2000, batchSize: 100
+12-20 15:00:50.134  1809  1886 D CompatibilityChangeReporter: Compat change id reported: 168419799; UID 10054; state: DISABLED
+12-20 15:00:50.134   892 15562 D AudioPolicyService: getUidState(10054) !cacheIter->second.first, return PROCESS_STATE_UNKNOWN
+12-20 15:00:50.134 10886 19214 I QoES    : [QoES SourceFile:96] startTime: 1797701180241, endTime: 1797723827177, limit: 2000, batchSize: 100
+12-20 15:00:50.134  1809  1809 I HwNotificationService: sbn is from push: false
+12-20 15:00:50.135 10886 19214 I QoES    : [QoES SourceFile:96] startTime: 1797701180241, endTime: 1797723827177, limit: 2000, batchSize: 100
+12-20 15:00:50.136 18320 18320 I PushLogNC110125301: [main-1]nc extension receiver is called
+12-20 15:00:50.136  2717 11101 I HwSearchService: [IndexServiceGuarderHandler]: IndexRAMMonitor: 42MB ram is used, in which summary.code=6MB, summary.stack=1MB, summary.graphics=0MB, summary.java-heap=8MB, summary.native-heap=8MB, summary.system=12MB, summary.total-pss=42MB, summary.private-other=4MB, summary.total-swap=33MB, 
+12-20 15:00:50.136 10886 19214 I QoES    : [QoES SourceFile:96] startTime: 1797701180241, endTime: 1797723827177, limit: 2000, batchSize: 100
+12-20 15:00:50.136  1809  1809 I HwNotificationService: specialType is:floating_window_notification ,topFullscreen is:false,isRequestSingleLine :false,HWMULTIWIN_ENABLED is:true
+12-20 15:00:50.136  1809  1809 D HwNotificationService: mGameDndStatus is:false ,isGameDndSwitchOn is:false,isDeferLaunchActivity is:false
+12-20 15:00:50.137  1809  3810 V BroadcastQueue: Finished with ordered broadcast BroadcastRecord{ab8520f u0 com.huawei.android.push.intent.NC_EXTENSION}
+12-20 15:00:50.137 18320 19699 I PushLogNC110125301: [SeqIO-pool-2-346]start to update app config
+12-20 15:00:50.138  1809  1809 I SWAP_Scene: Entering notifySceneData notifySceneData. EventType:NOTIFICATION_RECEIVED pkg:cn.xdownload.mobile.dev uid:10350 pid:1480851457 proc: activity:null
+12-20 15:00:50.139  1809  1809 W NotificationHistory: Attempted to add notif for locked/gone/disabled user 0
+12-20 15:00:50.139   892 15562 D AudioPolicyService: getUidState(10054) !cacheIter->second.first, return PROCESS_STATE_UNKNOWN
+12-20 15:00:50.139  2779  2978 I AppManager: app:cn.xdownload.mobile.dev Notification update time:873101714
+12-20 15:00:50.139  2779  2978 I AppManager: app : cn.xdownload.mobile.dev add Notification persist:true now Ids:{1480851457}
+12-20 15:00:50.140 10886 19214 I QoES    : [QoES SourceFile:96] startTime: 1797701180241, endTime: 1797723827177, limit: 2000, batchSize: 100
+12-20 15:00:50.140  2779 30909 I PowerKit_Impl: apply pkg: com.huawei.android.pushagent resource:512 timeout:10000 reason:user-NETWORK
+12-20 15:00:50.140  2779 30909 I AppResManager: update Usage, nowTime : 873101714, powerkit usage StartTime : 864014018
+12-20 15:00:50.140  2779 30909 I AppResManager: App request interaction: {com.huawei.android.pushagent app: com.huawei.android.pushagent resType: 512 time: 873111714 startTime: 873101714 group: user applyReason: user-NETWORK usageStartTime: 873101714 usageEndTime: 0}
+12-20 15:00:50.140  2779  3562 I PGServer: report state:10040 event type:1 pid:0 uid:0 pkg:cn.xdownload.mobile.dev to pid: 1809
+12-20 15:00:50.140  2779 30909 I AppResManager: powerkit apply success Request interaction :{com.huawei.android.pushagent app: com.huawei.android.pushagent resType: 512 time: 873111714 startTime: 873101714 group: user applyReason: user-NETWORK usageStartTime: 873101714 usageEndTime: 0}
+12-20 15:00:50.140 10886 19214 I QoES    : [QoES SourceFile:96] startTime: 1797701180241, endTime: 1797723827177, limit: 2000, batchSize: 100
+12-20 15:00:50.140  2779  3323 I AbnormalCtrlPolicy: Request interaction app: com.huawei.android.pushagent
+12-20 15:00:50.140  2779  3066 I PGServer: report state:12 event type:1 pid:-1 uid:0 pkg:com.huawei.android.pushagent#873111714 to pid: 1809
+12-20 15:00:50.141 10886 19214 I QoES    : [QoES SourceFile:96] startTime: 1797701180241, endTime: 1797723827177, limit: 2000, batchSize: 100
+12-20 15:00:50.142 10886 19214 I QoES    : [QoES SourceFile:96] startTime: 1797701180241, endTime: 1797723827177, limit: 2000, batchSize: 100
+12-20 15:00:50.143  2454  2454 I NotificationListener: onNotificationPosted: StatusBarNotification(pkg=cn.xdownload.mobile.dev user=UserHandle{0} id=1480851457 tag=null key=0|cn.xdownload.mobile.dev|1480851457|null|10350: Notification(channel=xd_engine shortcut=null contentView=null vibrate=null sound=null defaults=0x0 flags=0x6a color=0x00000000 groupKey=ranker_group1480851457 vis=PRIVATE)) important=2, post=1797750050120, when=1797750040104,showWhen=true, vis=0, userid=0, hasFullScreenIntent=false,style=null, liveType: 0, channelType: 1, isUseSmallIcon: false, isFSWithoutSmallIcon:false
+12-20 15:00:50.143  1809  1809 I ActivityManager: setForegroundNotification enqueue time low: 873091685, 873091685
+12-20 15:00:50.144 18320 19699 I PushLogNC110125301: [SeqIO-pool-2-346]use powerkit to apply network success.
+12-20 15:00:50.144  4840  4840 I CAWARENESS_34472_AwarenessNotificationListenerService: getNotificationContent: get EXTRA_TEXT
+12-20 15:00:50.146  4840 19700 W CAWARENESS_34472_AwarenessNotificationListenerService: not this packageName
+12-20 15:00:50.147  4840 19700 I CAWARENESS_34472_NotificationHelper: publishNotificationContent: has content
+12-20 15:00:50.147 10886 19214 I QoES    : [QoES SourceFile:41] us_result delete time: 1795158050147
+12-20 15:00:50.148 10886 19214 I QoES    : [QoES SourceFile:96] startTime: 1797701180241, endTime: 1797723827177, limit: 2000, batchSize: 100
+12-20 15:00:50.148 10886 19214 I QoES    : [QoES SourceFile:96] startTime: 1797701180241, endTime: 1797723827177, limit: 2000, batchSize: 100
+12-20 15:00:50.149 10886 19214 I FormalHASDK: HAImpl==> onEvent. tag:QoES, type:0, eventId:qoes_118
+12-20 15:00:50.149 10886 19214 I QoES    : [QoES SourceFile:96] startTime: 1797701180241, endTime: 1797723827177, limit: 2000, batchSize: 100
+12-20 15:00:50.150 10886 19214 I QoES    : [QoES SourceFile:96] startTime: 1797701180241, endTime: 1797723827177, limit: 2000, batchSize: 100
+12-20 15:00:50.151 10886 19214 I QoES    : [QoES SourceFile:13] finish to preprocess data
+12-20 15:00:50.152 10886 19214 I QoES    : [QoES SourceFile:52] start to data process, lastJobExecute: 1797737409523, last day timestamp: 1797609600000
+12-20 15:00:50.155 18320 19699 I KFS     : [KFS]--[INFO] jni init OK
+12-20 15:00:50.156 18320 19699 I UCS-UcsLib: load lib ucs-credential success
+12-20 15:00:50.159 18320 19699 I UCS     : [Credential]--[INFO] enter getSoVersion
+12-20 15:00:50.160 18320 19699 I UCS-KeyComponentLocalHandler: Start init data =  component through local file
+12-20 15:00:50.164 18320 19699 I UCS-CertVerifier: Start verify cert chain using root ca: CN=Huawei CBG Root CA,OU=Huawei CBG,O=Huawei,C=CN
+12-20 15:00:50.164 18320 19699 I UCS-CertVerifier: verify cert CN=Huawei CBG TSMS Service,OU=Huawei CBG Cloud Security Signer,O=Huawei,C=CN
+12-20 15:00:50.164 18320 19699 I UCS-CertVerifier: using CN=Huawei CBG Application Integration CA,OU=Huawei CBG,O=Huawei,C=CN
+12-20 15:00:50.168 18320 19699 I UCS     : [Credential]--[INFO] enter 1
+12-20 15:00:50.168 18320 19699 I UCS     : [Credential]--[INFO] enter 101
+12-20 15:00:50.168 18320 19699 I UCS     : [Credential]--[INFO] 101 ret = 0
+12-20 15:00:50.168 18320 19699 I UCS     : [Credential]--[INFO] enter 102
+12-20 15:00:50.168 18320 19699 I UCS     : [Credential]--[INFO] 102 ret = 0
+12-20 15:00:50.168 18320 19699 I UCS     : [Credential]--[INFO] resultCode is success ,do not need to collectLog
+12-20 15:00:50.168 18320 19699 I UCS     : [Credential]--[INFO] 1 ret = 0
+12-20 15:00:50.170 18320 19699 I UCS     : [Credential]--[INFO] enter 5
+12-20 15:00:50.170 18320 19699 I UCS     : [Credential]--[INFO] enter 12
+12-20 15:00:50.171 18320 19699 I UCS     : [Credential]--[INFO] 12 ret = 0
+12-20 15:00:50.171 18320 19699 I UCS     : [Credential]--[INFO] 6 ret = 0
+12-20 15:00:50.171 18320 19699 I UCS     : [Credential]--[INFO] resultCode is success ,do not need to collectLog
+12-20 15:00:50.171 18320 19699 I UCS     : [Credential]--[INFO] 5 ret = 0
+12-20 15:00:50.172  2454  2454 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|cn.xdownload.mobile.dev|1480851457|null|10350
+12-20 15:00:50.172  2454  2454 I NotificationClickHandler: onPendingEntryAdded , key = 0|cn.xdownload.mobile.dev|1480851457|null|10350, hasFullScreenIntent = false
+12-20 15:00:50.172 18320 19699 I UCS     : [Credential]--[INFO] enter 2
+12-20 15:00:50.172 18320 19699 I UCS     : [Credential]--[INFO] resultCode is success ,do not need to collectLog
+12-20 15:00:50.172 18320 19699 I UCS     : [Credential]--[INFO] 2 ret = 0
+12-20 15:00:50.172 18320 19699 I PushLogNC110125301: [SeqIO-pool-2-346]succeed to generate credential
+12-20 15:00:50.172  2454  2454 D InterruptionStateProvider: No heads up: unimportant notification: 0|cn.xdownload.mobile.dev|1480851457|null|10350
+12-20 15:00:50.180  1809  3162 D HwActivityTaskManagerServiceEx: getVisibleTasks() beginning running, callingPid = 2454 , callingUid = 10080
+12-20 15:00:50.182  1809  3162 D HwActivityTaskManagerServiceEx: getVisibleTasks add visible task to list, topActivity : ActivityRecord{ccb94eb u0 cn.xdownload.mobile.dev/cn.xdownload.mobile.MainActivity t450}
+12-20 15:00:50.183  2454  2454 E NotificationContentView: updateSingleLinePinnedState: new=false;old=false, entry:0|cn.xdownload.mobile.dev|1480851457|null|10350
+12-20 15:00:50.183  2454  2454 I NotifContentInflater: cancelContentViewFrees, key : 0|cn.xdownload.mobile.dev|1480851457|null|10350, contentViews : 3
+12-20 15:00:50.183  2454  5045 I HwNotificationEntry: loadLargeIcon: true
+12-20 15:00:50.187 18320 19699 I SecurityComp20000302: SX509TM: loadBksCA
+12-20 15:00:50.188 18320 19699 I SecurityComp20000302: SX509TM:  get bks from assets 
+12-20 15:00:50.210   785 19704 I resolv  : resolv_getaddrinfo: explore_fqdn(): ai_family=0 ai_socktype=1 ai_protocol=6
+12-20 15:00:50.211   785 19705 I resolv  : doQuery: netid: 104 pid: 18320 uid: 10054 type: AAAA
+12-20 15:00:50.211   785 19706 I resolv  : doQuery: netid: 104 pid: 18320 uid: 10054 type: A
+12-20 15:00:50.213   785 19706 I resolv  : res_stats_usable_server: NS stats: S 1 + E 0 + T 0 + I 0 = 1, rtt = 7, ns = 1
+12-20 15:00:50.231  1809  2298 D HwConnectivityManagerImpl: getNetworkPolicyFlag flagStr null
+12-20 15:00:50.238 10886 19214 I FormalHASDK: HAImpl==> onEvent. tag:QoES, type:0, eventId:qoes_120
+12-20 15:00:50.240  1809  3810 I DeviceIdentifiers: udid has been read success, return!
+12-20 15:00:50.240 10886 19214 I FormalHASDK: HAImpl==> onEvent. tag:QoES, type:0, eventId:qoes_301
+12-20 15:00:50.240 10886 19214 I FormalHASDK: HAImpl==> onReport. tag:QoES, type:0
+12-20 15:00:50.241 10886 19214 I FormalHASDK: HAImpl==> onReport. tag:QoES, type:1
+12-20 15:00:50.242 10886 19214 I QoES    : [QoES SourceFile:3] sendProcessResult start
+12-20 15:00:50.243 10886 19214 I QoES    : [QoES SourceFile:32] dataIdMap is empty
+12-20 15:00:50.243 10886 19212 I QoES.ShortJobCmd: [QoES SourceFile:45] short job: 200
+12-20 15:00:50.244 10886 19559 I FormalHASDK: HAImpl==> onEvent. tag:ha_default_collection, type:1, eventId:$request_ha_config
+12-20 15:00:50.247  2454  5045 I Bitmap  : source bitmap colorspace: sRGB IEC61966-2.1
+12-20 15:00:50.255  2454  5045 I Bitmap  : source bitmap colorspace: sRGB IEC61966-2.1
+12-20 15:00:50.255  2454  5045 I HwNotificationEntry: loadAodIcon source:appIcon, key:0|cn.xdownload.mobile.dev|1480851457|null|10350
+12-20 15:00:50.263  2454  2454 I HwNotificationActionList: refreshActionType: 0
+12-20 15:00:50.263 10886 19559 I NK_PolicyService: HASDK-OnReport-21|httpclient.excutor.ProcessPolicyNetworkService|19|options = {"metric_policy":1}
+12-20 15:00:50.266  2454  2454 D HwEntryBindHelper: setCustomBackground start.
+12-20 15:00:50.266  2454  2454 D HwEntryBindHelper: setCustomBackground end.
+12-20 15:00:50.267  2454  2454 W HwActivetableNotificationViewImpl: isHeadsup=false, headsupAndPanelshrink=false, 0|cn.xdownload.mobile.dev|1480851457|null|10350, false
+12-20 15:00:50.267  2454  2454 I HwNotificationContentInflater: startInflateViews entry inflate finish: 0|cn.xdownload.mobile.dev|1480851457|null|10350, 3, false
+12-20 15:00:50.268  2454  2454 I NotificationEntryMgr: getBucketForEntry :packageName:cn.xdownload.mobile.devtype:1
+12-20 15:00:50.268 10886 19559 I NK_RealHttpClient: HASDK-OnReport-21|httpclient.g|93|request: ConnectTimeout:, ConcurrentConnectDelay:，request firstIpv6ClientConcurrentConnectDelay：httpclient: ConnectTimeout:15000, ConcurrentConnectDelay:，httpclient firstIpv6ClientConcurrentConnectDelay：
+12-20 15:00:50.269 10886 19559 I NK_CountryCodeBean: HASDK-OnReport-21|network.grs.local.model.CountryCodeBean|15|get issue_country code from VENDOR_COUNTRY
+12-20 15:00:50.270 10886 19559 I NK_OkReqTsk: HASDK-OnReport-21|httpclient.okhttp.g|295|the request has used the okhttp! 
+12-20 15:00:50.286 18320 19699 I SecurityComp20000302: a: createSocket: s , host , port , autoClose
+12-20 15:00:50.287 18320 19699 I SecurityComp20000302: a: set default protocols
+12-20 15:00:50.287 18320 19699 I SecurityComp20000302: a: set default cipher suites
+12-20 15:00:50.298  2454  2454 D PluginInstanceManager: startListening
+12-20 15:00:50.298  2454  2781 D PluginInstanceManager: queryAll com.android.systemui.action.PLUGIN_NOTIFICATION_MENU_ROW
+12-20 15:00:50.299  2454  2781 D PluginInstanceManager: Found 0 plugins
+12-20 15:00:50.299  2454  2454 I ScrollLayout2: addContainerView 
+12-20 15:00:50.299  2454  2454 D PluginInstanceManager: stopListening
+12-20 15:00:50.299  2454  2454 D PluginInstanceManager: startListening
+12-20 15:00:50.300  2454  2781 D PluginInstanceManager: queryAll com.android.systemui.action.PLUGIN_NOTIFICATION_MENU_ROW
+12-20 15:00:50.300  2454  2781 D PluginInstanceManager: Found 0 plugins
+12-20 15:00:50.304  2454  2454 D HwColumnSystem: normal mode, mWidthPixel: 1104
+12-20 15:00:50.306  2454  2454 D HwNotificationContentView: layoutChild childType[1], child == null
+12-20 15:00:50.306  2454  2454 D HwNotificationContentView: layoutChild childType[3], child == null
+12-20 15:00:50.306  2454  2454 D HwNotificationContentView: layoutChild childType[2], child == null
+12-20 15:00:50.306  2454  2454 D HwNotificationContentView: layoutChild childType[0], child == null
+12-20 15:00:50.306  2454  2454 D HwNotificationContentView: layoutChild childType[1], child == null
+12-20 15:00:50.306  2454  2454 D HwNotificationContentView: layoutChild childType[3], child == null
+12-20 15:00:50.306  2454  2454 D HwNotificationContentView: layoutChild childType[2], child == null
+12-20 15:00:50.306  2454  2454 D HwNotificationContentView: layoutChild childType[3], child == null
+12-20 15:00:50.306  2454  2454 D HwNotificationContentView: layoutChild childType[2], child == null
+12-20 15:00:50.307  2454  2454 I NotifSectionsManager: updateFirstAndLastViewsForAllSections, changed:true
+12-20 15:00:50.309  2454  2454 D StackScrollAlgorithm: liveRowList is empty
+12-20 15:00:50.316  2454  2454 D HwColumnSystem: normal mode, mWidthPixel: 1104
+12-20 15:00:50.316  2454  2454 D HwNotificationContentView: layoutChild childType[1], child == null
+12-20 15:00:50.316  2454  2454 D HwNotificationContentView: layoutChild childType[3], child == null
+12-20 15:00:50.316  2454  2454 D HwNotificationContentView: layoutChild childType[2], child == null
+12-20 15:00:50.316  2454  2454 D HwNotificationContentView: layoutChild childType[0], child == null
+12-20 15:00:50.316  2454  2454 D HwNotificationContentView: layoutChild childType[1], child == null
+12-20 15:00:50.317  2454  2454 D HwNotificationContentView: layoutChild childType[3], child == null
+12-20 15:00:50.317  2454  2454 D HwNotificationContentView: layoutChild childType[2], child == null
+12-20 15:00:50.317  2454  2454 D HwNotificationContentView: layoutChild childType[3], child == null
+12-20 15:00:50.317  2454  2454 D HwNotificationContentView: layoutChild childType[2], child == null
+12-20 15:00:50.317  2454  2454 D HwNotificationContentView: layoutChild childType[0], child == null
+12-20 15:00:50.317  2454  2454 D HwNotificationContentView: layoutChild childType[1], child == null
+12-20 15:00:50.317  2454  2454 D HwNotificationContentView: layoutChild childType[3], child == null
+12-20 15:00:50.317  2454  2454 D HwNotificationContentView: layoutChild childType[2], child == null
+12-20 15:00:50.317  2454  2454 I NotifSectionsManager: updateFirstAndLastViewsForAllSections, changed:false
+12-20 15:00:50.319  2454  2454 D StackScrollAlgorithm: liveRowList is empty
+12-20 15:00:50.366 18320 19699 I SecurityComp20000302: SX509TM: checkServerTrusted begin,size=2,authType=ECDHE_ECDSA
+12-20 15:00:50.366 18320 19699 I SecurityComp20000302: SX509TM: check server i=0
+12-20 15:00:50.366 18320 19699 I SecurityComp20000302: SX509TM: client root ca size=33
+12-20 15:00:50.369 10886 19559 I NK_InterceptorExecutor: HASDK-OnReport-21|httpclient.excutor.a|424|response code:200
+12-20 15:00:50.369 10886 19665 I NK_Netdiag: HASDK-OnReport-21 ->NK_netdiag_0|netdiag.tools.NetDetectAndPolicy|50|the time count will reset!
+12-20 15:00:50.370 10886 19559 I FormalHASDK: SendTask==> send event type: oper, tag: QoES, resultCode: 200, reqID: 4fe9a0e2ed3a6a9235e958839c8cf0ab
+12-20 15:00:50.371 10886 19559 W FormalHASDK: ReportTask==> events size is empty, tag: QoES
+12-20 15:00:50.392 18320 19699 I SecurityComp20000302: SX509TM: checkServerTrusted end, CN=GlobalSign, O=GlobalSign, OU=GlobalSign Root CA - R3
+12-20 15:00:50.444 18320 19699 I SecurityComp20000302: : verify: certificate is : CN=bugbounty.huawei.com.cn,O=Huawei Software Technologies Co.\, Ltd.,L=Nanjing,ST=Jiangsu,C=CN
+12-20 15:00:50.453  1809  2283 I TrafficMonitor: update:rxPkts:32,txPkts:33,rxBytes:9489,txBytes:7918
+12-20 15:00:50.454  1809  2283 I TrafficMonitor: gettimer:interval=2000
+12-20 15:00:50.518  5554  5554 I PushLog110125300: [main-1]action is com.huawei.push.action.NC_RESPONSE_INFO
+12-20 15:00:50.528  5554  5911 I PushLog110125300: [ReceiverDispatcher-36]succeed to update app config
+12-20 15:00:50.889  2734  3833 D HwCommBoosterService: reportBoosterPara enter
+12-20 15:00:50.890  2734  3833 D HwCommBoosterManager: reportBoosterPara enter
+12-20 15:00:50.890  2734  3833 D HwCommBoosterManager: pluginId: 2
+12-20 15:00:50.890  2734  3084 D HwCommBoosterManager: handleBoosterMessageSendModuleDataToPlugin enter
+12-20 15:00:50.945  2734  3084 I OllieMsgCenter: publishEvt=2135097353
+12-20 15:00:50.959  1353  1353 I Thermal-daemon:hw_thermal: [shell_back] tempNew :28  tempOld :27
+12-20 15:00:50.961  1353  1353 I Thermal-daemon:hw_thermal: Report temperature: [shell_back] temp :28  reportThreshold:1
+12-20 15:00:50.961  1353  1353 I Thermal-daemon:hw_thermal: [shell_front] tempNew :26  tempOld :25
+12-20 15:00:50.962  1353  1353 I Thermal-daemon:hw_thermal: Report temperature: [shell_front] temp :26  reportThreshold:1
+12-20 15:00:50.962  1353  1353 I Thermal-daemon:hw_thermal: [shell_frame] tempNew :28  tempOld :27
+12-20 15:00:50.962  1353  1353 I Thermal-daemon:hw_thermal: Report temperature: [shell_frame] temp :28  reportThreshold:1
+12-20 15:00:50.964  1353  1353 I Thermal-daemon:hw_thermal: [ap] tempNew :32  tempOld :31
+12-20 15:00:50.965  1353  1353 I Thermal-daemon:hw_thermal: Report temperature: [ap] temp :32  reportThreshold:1
+12-20 15:00:51.007  1809  2283 I WifiNl80211Manager: Noise: -85, Snr: 39, Chload: 183, rssi: -43, txBitrate: 1921, rxBitrate: 2401, frequency: 5180, UlDelay: 0, currentTxBytes: 99752637, currentTxPackets: 267515, currentTxFailed: 0, currentRxBytes: 505203995, currentRxPackets: 378146
+12-20 15:00:51.009  1809  2283 V HwWifiServiceFactory: get AllImpl object = com.android.server.wifi.HwWifiServiceFactoryImpl@3d1cff3
+12-20 15:00:51.112  2734  4777 I Booster_Qoe: Ada,index:8,NisPsSlow:0,NProba:350,rsrp(rssi):-43,rsrq(noise):-85,rtt(chload):183,BFH(uldelay):0,BFC(rtt):0 Real:0,0,0,0,0
+12-20 15:00:51.112  2734  4777 I Booster_Qoe: Ada,index:2,NisPsSlow:0,NProba:312,rsrp(rssi):-43,rsrq(noise):-85,rtt(chload):183,BFH(uldelay):0,BFC(rtt):43 Real:0,0,43,0,0
+12-20 15:00:51.112  2734  3084 D BoosterUtil: convertSubIdToSlotId, subId invalid: -1
+12-20 15:00:51.113  2734  3084 D BoosterUtil: getDefaultDataSlotId failed, invalid slotId:-1, subId:-1
+12-20 15:00:51.114  2734  3084 E Booster_BroadcastProxy: [isDebugModemEnabled]get package info fail.
+12-20 15:00:51.115  1809  2372 I WiFi_PRO_WifiProStateMachine: APP_SERVICE_QOE_NOTIFY Qoe info 10350,4,0,350,1,2,4,0,312,1921500,2401900,10,10,0,32,39,0 CID 2 mMasterWifiRssi -43 mMasterCardAmbr 1048576 mSlaveCardAmbr 1048576
+12-20 15:00:51.116  1809  2372 V HwWifiServiceFactory: get AllImpl object = com.android.server.wifi.HwWifiServiceFactoryImpl@3d1cff3
+12-20 15:00:51.116  1809  2372 I HwWifiProServiceProxy: ctrlHwWifiNetwork pkgName: WIFIPRO_SERVICE interfaceId: 9
+12-20 15:00:51.116  1809  2372 I WiFi_PRO_WifiProStateMachine: isWifi2WifiProcess = false, mIsNeedIgnoreQoeUpdate = false, mIsAppInBlacklist = false, mIsAppInBlacklistFullScreen = false, mIsWiFiNoInternet false, screen on = true, full screen = false, isLandscapeMode = false, mNotifyWifiLinkPoorReason = -1
+12-20 15:00:51.116  1809  2372 I WiFi_PRO_WifiProStateMachine: mChannelQoeBadCnt = 0, mAppQoeBadCnt = 0, mNetworkSlowReason = 0, mNetworkSlowChannelBadCnt = 0
+12-20 15:00:51.117  1809  2372 V HwWifiServiceFactory: get AllImpl object = com.android.server.wifi.HwWifiServiceFactoryImpl@3d1cff3
+12-20 15:00:51.117  1809  2372 E WiFi_PROHumanFactorRecommend: isEconomicTrafficUser, invalid slotId=-1
+12-20 15:00:51.158 19675 19675 I HwPartIawareFactory: add android.common.HwPartIawareFactoryImpl to memory.
+12-20 15:00:51.160  1809  3810 I HwConnectivityServiceEx: set 10226, metered: false, value: false
+12-20 15:00:51.160 19675 19675 I HwApsImpl: APS: new HwApsImpl created
+12-20 15:00:51.159 19675 19675 W uiautomator: type=1400 audit(0.0:117573): avc: denied { read } for name="u:object_r:curved_side_prop:s0" dev="tmpfs" ino=274 scontext=u:r:shell:s0 tcontext=u:object_r:curved_side_prop:s0 tclass=file permissive=0
+12-20 15:00:51.159 19675 19675 W uiautomator: type=1400 audit(0.0:117574): avc: denied { read } for name="u:object_r:curved_side_prop:s0" dev="tmpfs" ino=274 scontext=u:r:shell:s0 tcontext=u:object_r:curved_side_prop:s0 tclass=file permissive=0
+12-20 15:00:51.162 19675 19675 W libc    : Access denied finding property "ro.config.hw_curved_side_disp"
+12-20 15:00:51.163 19675 19675 W libc    : Access denied finding property "ro.config.hw_curved_side_disp"
+12-20 15:00:51.228   896  1014 I VSyncReactor: still confirming period
+12-20 15:00:51.244   896  1014 I VSyncPredictor: setPeriod: 16666666
+12-20 15:00:51.320 19675 19675 W AccessibilityNodeInfoDumper: Fetch time: 148ms
+12-20 15:00:51.322  1809  3810 I WindowManager: removeWindowToken: displayid:0 binder:android.os.Binder@b2f9717 token:WindowToken{6168704 android.os.Binder@b2f9717}
+12-20 15:00:51.323  1809  3810 I WindowManager: removeWindowToken: displayid:0 binder:android.os.Binder@b2f9717 token:null
+12-20 15:00:51.323  1809  3810 W WindowManager: removeWindowToken: Attempted to remove non-existing token: android.os.Binder@b2f9717
+12-20 15:00:51.324  1809  3810 I [SPMN]  : insert SECURE -- name = accessibility_enabled, package = android, user = 0, value = 0
+12-20 15:00:51.325  1809  3810 I AccessibilityManagerService: AMS updateAccessibilityButtonTargetsLocked 
+12-20 15:00:51.326  1809  3810 I [SPMN]  : insert SYSTEM -- name = accelerometer_rotation, package = android, user = 0, value = 1
+12-20 15:00:51.327  1809  3810 I HwDisplayRotationEx: swingRotationForSensor desireRotation 0 swingRotation -2 sensorRotation 0 lastRotation 0
+12-20 15:00:51.327  1809  3810 I WindowManager: Deferring rotation, rotation not changed, rotation=0
+12-20 15:00:51.345   896   896 I Layer   : [*#23905] reparent null
+12-20 15:00:51.346   896   896 I Layer   : *#23905: destroyed
+12-20 15:00:51.357  1809  1809 D BatterySaverPolicy: accessibility changed to false, updating policy.
+12-20 15:00:51.387 19675 19675 D AndroidRuntime: Leaving RuntimeInit!
+12-20 15:00:51.387 19675 19675 D AndroidRuntime: Shutting down VM
+12-20 15:00:51.697  1809  1809 I NotificationToast: HandleDurationReached timeout pkg=cn.xdownload.mobile.dev
+12-20 15:00:51.698  1809  1809 I NotificationToast: cancelToastLocked remove toast pkg=cn.xdownload.mobile.dev,windowToken=android.os.Binder@860536d,displayId=0
+12-20 15:00:51.698  1809  1809 I WindowManager: removeWindowToken: displayid:0 binder:android.os.Binder@860536d token:WindowToken{dbceba2 android.os.Binder@860536d}
+12-20 15:00:51.699  2454  2454 I ToastUI : hideToast packageName:cn.xdownload.mobile.dev,token:android.os.BinderProxy@74b9552,mPresenter:android.widget.ToastPresenter@d2fc96e
+12-20 15:00:51.700  2454  2454 I ImeFocusController: ViewUI imeDisplayId:0 contextDisplayId:0
+12-20 15:00:51.702  2779  3323 I PG_ash  : view remove pid:2454 uid:10080
+12-20 15:00:51.704   896   995 I Layer   : Surface(name=64c609e Toast)/@0xc6ff47b - animation-leash of window_animation#23906: created
+12-20 15:00:51.721  1809  2512 I WindowManager: removeIfPossible: Window{64c609e u0 Toast} callers=com.android.server.wm.WindowState.removeIfPossible:3345 com.android.server.wm.WindowManagerService.removeWindow:2819 com.android.server.wm.Session.remove:228 android.view.IWindowSession$Stub.onTransact:896 com.android.server.wm.Session.onTransact:179 
+12-20 15:00:51.722  1809  2512 W InputManager-JNI: Input channel object '64c609e Toast (client)' was disposed without first being removed with the input manager!
+12-20 15:00:51.722  1809  2512 I WindowManager: Not removing Window{64c609e u0 Toast EXITING} due to exit animation 
+12-20 15:00:51.730  1809  3162 W NotificationService: Toast already killed. pkg=cn.xdownload.mobile.dev token=android.os.BinderProxy@462c197
+12-20 15:00:51.828  1809  1865 I WindowManager: Exit animation finished in Window{64c609e u0 Toast EXITING}: remove=true
+12-20 15:00:51.851  1809  1865 I WindowManager: setHoldScreenLocked newHoldScreen:null currentHoldScreen:Session{c95ec04 2454:u0a10080} wakeLockState:true
+12-20 15:00:51.855  1809  1865 I WindowManager: Removing Window{64c609e u0 Toast} from WindowToken{dbceba2 android.os.Binder@860536d}
+12-20 15:00:51.855  1809  1865 I WindowManager: removeWindowToken: displayid:0 binder:android.os.Binder@860536d token:null
+12-20 15:00:51.860   896   896 I Layer   : [*#23906] reparent null
+12-20 15:00:51.861   896   896 I Layer   : setFlags: *#23896 hide
+12-20 15:00:51.861   896   896 I Layer   : [*#23896] reparent null
+12-20 15:00:51.862   896   896 I Layer   : *#23896: destroyed
+12-20 15:00:51.862   896   896 I Layer   : *#23906: destroyed
+12-20 15:00:51.877   896   896 I Layer   : [*#23895] reparent null
+12-20 15:00:51.877   896   896 I Layer   : [*#23894] reparent null
+12-20 15:00:51.878   896   896 I Layer   : *#23894: destroyed
+12-20 15:00:51.878   896   896 I Layer   : *#23895: destroyed
+12-20 15:00:51.892  2734  3833 D HwCommBoosterService: reportBoosterPara enter
+12-20 15:00:51.892  2734  3833 D HwCommBoosterManager: reportBoosterPara enter
+12-20 15:00:51.892  2734  3833 D HwCommBoosterManager: pluginId: 2
+12-20 15:00:51.892  2734  3084 D HwCommBoosterManager: handleBoosterMessageSendModuleDataToPlugin enter
+12-20 15:00:51.984  1809  1864 W WindowManager: Unable to start animation, surface is null or no children.
+12-20 15:00:51.985  1809  1864 I WindowManager: Policy visibility false: Window{64c609e u0 Toast}
+12-20 15:00:52.144  2734  4777 I Booster_Qoe: Ada,index:8,NisPsSlow:0,NProba:350,rsrp(rssi):-42,rsrq(noise):-86,rtt(chload):70,BFH(uldelay):0,BFC(rtt):0 Real:0,0,0,0,0
+12-20 15:00:52.144  2734  4777 I Booster_Qoe: Ada,index:2,NisPsSlow:0,NProba:303,rsrp(rssi):-42,rsrq(noise):-86,rtt(chload):70,BFH(uldelay):0,BFC(rtt):43 Real:0,0,43,0,0
+12-20 15:00:52.145  2734  3084 D BoosterUtil: convertSubIdToSlotId, subId invalid: -1
+12-20 15:00:52.145  2734  3084 D BoosterUtil: getDefaultDataSlotId failed, invalid slotId:-1, subId:-1
+12-20 15:00:52.146  2734  3084 E Booster_BroadcastProxy: [isDebugModemEnabled]get package info fail.
+12-20 15:00:52.147  1809  2372 I WiFi_PRO_WifiProStateMachine: APP_SERVICE_QOE_NOTIFY Qoe info 10350,4,0,350,1,2,4,0,303,1921500,2401900,10,10,0,48,45,0 CID 2 mMasterWifiRssi -42 mMasterCardAmbr 1048576 mSlaveCardAmbr 1048576
+12-20 15:00:52.148  1809  2372 V HwWifiServiceFactory: get AllImpl object = com.android.server.wifi.HwWifiServiceFactoryImpl@3d1cff3
+12-20 15:00:52.148  1809  2372 I HwWifiProServiceProxy: ctrlHwWifiNetwork pkgName: WIFIPRO_SERVICE interfaceId: 9
+12-20 15:00:52.148  1809  2372 I WiFi_PRO_WifiProStateMachine: isWifi2WifiProcess = false, mIsNeedIgnoreQoeUpdate = false, mIsAppInBlacklist = false, mIsAppInBlacklistFullScreen = false, mIsWiFiNoInternet false, screen on = true, full screen = false, isLandscapeMode = false, mNotifyWifiLinkPoorReason = -1
+12-20 15:00:52.148  1809  2372 I WiFi_PRO_WifiProStateMachine: mChannelQoeBadCnt = 0, mAppQoeBadCnt = 0, mNetworkSlowReason = 0, mNetworkSlowChannelBadCnt = 0
+12-20 15:00:52.148  1809  2372 V HwWifiServiceFactory: get AllImpl object = com.android.server.wifi.HwWifiServiceFactoryImpl@3d1cff3
+12-20 15:00:52.149  1809  2372 E WiFi_PROHumanFactorRecommend: isEconomicTrafficUser, invalid slotId=-1
+12-20 15:00:52.154  1353  1380 I Thermal-daemon:ambient: UpdateTimeStamp: is first history!!
+12-20 15:00:52.158  1353  1380 I Thermal-daemon:ambient: AmbientSample: write temp 21383 to ambient node
+12-20 15:00:52.402  1809  3162 E ActivityManager: Try to startService, serviceRecord:processName: com.huawei.systemmanager; pkgName: com.huawei.systemmanager
+12-20 15:00:52.406  1809  1891 W libprocessgroup: Failed to open /dev/stune/foreground/cgroup.procs: No such file or directory
+12-20 15:00:52.407  1809  1891 W libprocessgroup: ExecuteForProcess failed for aggregate profile: No such file or directory
+12-20 15:00:52.419  1809  1891 W libprocessgroup: Failed to open /dev/stune/background/cgroup.procs: No such file or directory
+12-20 15:00:52.419  1809  1891 W libprocessgroup: ExecuteForProcess failed for aggregate profile: No such file or directory
+12-20 15:00:52.420  1809  2512 I HwActivityManagerServiceEx: provider is prevented for not-prevent
+12-20 15:00:52.420  1809  2512 I ContentProviderHelper: Successfully start provider ContentProviderRecord{a1286f8 u0 com.huawei.systemmanager/com.huawei.library.valueprefer.ValueContentProvider} launchingApp=ProcessRecord{fdaaf89 2892:com.huawei.systemmanager:service/1000} caller pid= 29757
+12-20 15:00:52.426 29757 19714 D AdBlock_AbsAdRequest: doRequest
+12-20 15:00:52.427  2779  2978 I AppFasManager: set fas when optimze changed : 
+12-20 15:00:52.428  1809  2512 I HwActivityManagerServiceEx: provider is prevented for not-prevent
+12-20 15:00:52.428  1809  2374 I WifiNl80211Manager: Noise: -86, Snr: 26, Chload: 123, rssi: -43, txBitrate: 1921, rxBitrate: 2268, frequency: 5180, UlDelay: 0, currentTxBytes: 99759498, currentTxPackets: 267543, currentTxFailed: 0, currentRxBytes: 505210529, currentRxPackets: 378183
+12-20 15:00:52.428  1809  2512 I ContentProviderHelper: Successfully start provider ContentProviderRecord{289ddd u0 com.huawei.systemmanager/.optimize.smcs.SMCSProvider} launchingApp=null caller pid= 29757
+12-20 15:00:52.428  1809  2373 I WiFi_PRO: MSG_RETURN_AP_CURRY_RSSI rssi = -43
+12-20 15:00:52.428  1809  2374 I HuaweiWifiWatchdogStateMachine: POta txb txg rxg:0, 106, 0. Lr =0% Totpkt=106
+12-20 15:00:52.428  1809  2373 I QosMonitor: queryRtt: rttType = 3
+12-20 15:00:52.429  1809  2373 I QosMonitor: call ctrlHwWifiNetwork
+12-20 15:00:52.429  1809  2372 I HwDualBandManager: handle2gApStrongWifiRssiChange
+12-20 15:00:52.429  1809  2372 V HwWifiServiceFactory: get AllImpl object = com.android.server.wifi.HwWifiServiceFactoryImpl@3d1cff3
+12-20 15:00:52.429  1809  2373 I QosMonitor: postEventFromNative: msg=100,arg1=4,arg2=10
+12-20 15:00:52.430  1809  2373 I QosMonitor: call ctrlHwWifiNetwork
+12-20 15:00:52.430  1809  2373 I QosMonitor: postEventFromNative: msg=100,arg1=0,arg2=10
+12-20 15:00:52.430  1809  2373 I MQoS    : rtt=356,tcpTxPkts=1113455,tcpRxPkts=1242036
+12-20 15:00:52.431  1809  9752 I HwConnectivityServiceEx: set 1000, metered: false, value: false
+12-20 15:00:52.431  1809  2374 I HuaweiWifiWatchdogStateMachine: PTcp RTT:356, rtt pkt=39, tcp_rx=21, tcp_tx=32, tcp_reTran=4, rtRate=0.12
+12-20 15:00:52.431  1809  2374 I HuaweiWifiWatchdogStateMachine: start computeQosLevel tcpRtt = 356 ,rssi = -43 ,mBestSpeedInPeriod = 26644
+12-20 15:00:52.431  1809  2374 I HuaweiWifiWatchdogStateMachine: smoothConsecutiveQosResults, currentQosLevel = 3
+12-20 15:00:52.431  1809  2373 I QosMonitor: resetRtt: rttType = 3
+12-20 15:00:52.431  1809  2373 I QosMonitor: call ctrlHwWifiNetwork
+12-20 15:00:52.433  1809  9752 I MQoS    : QOS_level:0(0),wifi-link;SIM error;use level-0
+12-20 15:00:52.435 29757 19714 D AdBlock_AbsAdRequest: getPostRequestParam param: apps=%5B%7B%22pkgName%22%3A%22cn.xdownload.mobile.dev%22%2C%22versionCode%22%3A2000000%2C%22version%22%3A%222.0.0-dev%22%7D%5D&buildNumber=NOH-AN00+4.2.0.198%28C00E182R7P6%29&clientPackage=com.huawei.systemmanager&emuiVer=EmotionUI_14.2.0&firmwareVersion=12&locale=zh_CN&method=store.getControlStrategy&phoneType=NOH-AN00&resolution=1152x2376&sysBits=2&ts=1797750052427&version=14.0.0.800
+12-20 15:00:52.436 29757 19714 D HsmJoinRequest: http request.
+12-20 15:00:52.448 29757 19714 D HsmGzipRequest: setRequestProperty jsonObject already!
+12-20 15:00:52.450   785 19715 I resolv  : resolv_getaddrinfo: explore_fqdn(): ai_family=2 ai_socktype=1 ai_protocol=6
+12-20 15:00:52.451   785 19716 I resolv  : doQuery: netid: 104 pid: 29757 uid: 1000 type: A
+12-20 15:00:52.456  1809  2283 I TrafficMonitor: update:rxPkts:27,txPkts:44,rxBytes:2111,txBytes:17619
+12-20 15:00:52.456  1809  2283 I TrafficMonitor: gettimer:interval=2000
+12-20 15:00:52.461  1809  2298 D HwConnectivityManagerImpl: getNetworkPolicyFlag flagStr null
+12-20 15:00:52.462   785   841 I libnetd_resolv: ApiCount[0, 0, 0, 186, 0, 0, 0, 6, 0, 0, 7318, 1997, 0, 32, 28, 0, 71, 0, 29039, 69747, 35]
+12-20 15:00:52.495 19411 19411 I HMSSDK_AnalyticsCacheManager: Timeout execCacheBi.
+12-20 15:00:52.495 19411 19411 I HMSSDK_AnalyticsCacheManager: execCacheBi: cache size: 0
+12-20 15:00:52.504 29757 19714 I SecurityComp10201302: SecureSSLSocketFactory: createSocket s host port autoClose
+12-20 15:00:52.504 29757 19714 I SecurityComp10201302: SecureSSLSocketFactory: set default protocols
+12-20 15:00:52.505 29757 19714 I SecurityComp10201302: SecureSSLSocketFactory: set default cipher suites
+12-20 15:00:52.562 29757 19714 I SecurityComp10201302: SX509TM: checkServerTrusted begin,size=2,authType=GENERIC
+12-20 15:00:52.562 29757 19714 I SecurityComp10201302: SX509TM: check server i=0
+12-20 15:00:52.572 29757 19714 I SecurityComp10201302: SX509TM: client root ca size=31
+12-20 15:00:52.582 29757 19714 I SecurityComp10201302: SX509TM: checkServerTrusted end, CN=GlobalSign, O=GlobalSign, OU=GlobalSign Root CA - R3
+12-20 15:00:52.684 29757 19714 D HsmGzipRequest: Release connection
+12-20 15:00:52.684 29757 19714 W HSM_UI-14.0.0.800: AdBlockResultHandle:handleAdView array is empty
+12-20 15:00:52.694  1809  3162 E ActivityManager: Try to startService, serviceRecord:processName: com.huawei.systemmanager:service; pkgName: com.huawei.systemmanager
+12-20 15:00:52.699  1809  3162 V ActivityManager: Bringing down ServiceRecord{dc52901 u0 com.huawei.systemmanager/.adblock.ui.model.AdIntentService} android.content.Intent$FilterComparison@58c34660
+12-20 15:00:52.699  1809  3162 V ActivityManager: java.lang.RuntimeException
+12-20 15:00:52.699  1809  3162 V ActivityManager: 	at com.android.server.am.ActiveServices.bringDownServiceLocked(ActiveServices.java:4740)
+12-20 15:00:52.699  1809  3162 V ActivityManager: 	at com.android.server.am.ActiveServices.bringDownServiceIfNeededLocked(ActiveServices.java:4625)
+12-20 15:00:52.699  1809  3162 V ActivityManager: 	at com.android.server.am.ActiveServices.stopServiceTokenLocked(ActiveServices.java:1510)
+12-20 15:00:52.699  1809  3162 V ActivityManager: 	at com.android.server.am.ActivityManagerService.stopServiceToken(ActivityManagerService.java:13631)
+12-20 15:00:52.699  1809  3162 V ActivityManager: 	at android.app.IActivityManager$Stub.onTransact(IActivityManager.java:2963)
+12-20 15:00:52.699  1809  3162 V ActivityManager: 	at com.android.server.am.ActivityManagerService.onTransact(ActivityManagerService.java:2933)
+12-20 15:00:52.699  1809  3162 V ActivityManager: 	at com.android.server.am.HwActivityManagerService.onTransact(HwActivityManagerService.java:410)
+12-20 15:00:52.699  1809  3162 V ActivityManager: 	at android.os.Binder.execTransactInternal(Binder.java:1192)
+12-20 15:00:52.699  1809  3162 V ActivityManager: 	at android.os.Binder.execTransact(Binder.java:1156)
+12-20 15:00:52.705  1809  1809 I AlarmManager: remove Alarm{7af5583 type 1 origWhen 1797771527039 whenElapsed 894578613 PendingIntent{c234594: PendingIntentRecord{eafe83d com.huawei.systemmanager broadcastIntent}} com.huawei.systemmanager procName com.huawei.systemmanager:service} according to PendingIntent: dcea432 by reason: 4
+12-20 15:00:52.706  1809  3162 I AlarmManager: set(PendingIntent{8078300: PendingIntentRecord{71cf739 com.huawei.systemmanager broadcastIntent}}) : type=1 triggerAtTime=1797766912704 win=64800000 tElapsed=889964278 maxElapsed=954764278 interval=86400000 flags=0x8 at=+16859998ms uid=1000 count=46 callingClass=<bottom of call stack> 
+12-20 15:00:52.707 18461 18474 W r:security_sca: Reducing the number of considered missed Gc histogram windows from 271 to 100
+12-20 15:00:52.710 18461 18476 W r:security_sca: ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~_BoIRqooPFuYZu-0N3YcMQ==/cn.xdownload.mobile.dev-G6RHdeSLN0Pm44Q7xJEojg==/base.apk' with 1 weak references
+12-20 15:00:52.800  2779  2978 I AppManager: remove dependency: EventID=167 Pkg=com.android.permissioncontroller Value1=1809 Value2=8416 Value3=service Pid=1809
+12-20 15:00:52.802   892 15562 D AudioPolicyService: getUidState(10072) cacheIter->second.first, return cacheIter->second.second(6)
+12-20 15:00:52.803  1809  1891 W libprocessgroup: Failed to open /dev/stune/background/cgroup.procs: No such file or directory
+12-20 15:00:52.803  1809  1891 W libprocessgroup: ExecuteForProcess failed for aggregate profile: No such file or directory
+12-20 15:00:52.806   892 15562 D AudioPolicyService: getUidState(10072) cacheIter->second.first, return cacheIter->second.second(10)
+12-20 15:00:52.894  2734  3833 D HwCommBoosterService: reportBoosterPara enter
+12-20 15:00:52.894  2734  3833 D HwCommBoosterManager: reportBoosterPara enter
+12-20 15:00:52.894  2734  3833 D HwCommBoosterManager: pluginId: 2
+12-20 15:00:52.895  2734  3084 D HwCommBoosterManager: handleBoosterMessageSendModuleDataToPlugin enter
+12-20 15:00:52.945  2734  3084 I OllieMsgCenter: publishEvt=2135097353
+12-20 15:00:53.160  2734  4777 I Booster_Qoe: Ada,index:8,NisPsSlow:0,NProba:350,rsrp(rssi):-43,rsrq(noise):-86,rtt(chload):123,BFH(uldelay):0,BFC(rtt):0 Real:0,0,0,0,0
+12-20 15:00:53.160  2734  4777 I Booster_Qoe: Ada,index:2,NisPsSlow:0,NProba:312,rsrp(rssi):-43,rsrq(noise):-86,rtt(chload):123,BFH(uldelay):0,BFC(rtt):41 Real:0,0,41,0,0
+12-20 15:00:53.161  2734  3084 D BoosterUtil: convertSubIdToSlotId, subId invalid: -1
+12-20 15:00:53.161  2734  3084 D BoosterUtil: getDefaultDataSlotId failed, invalid slotId:-1, subId:-1
+12-20 15:00:53.162  2734  3084 E Booster_BroadcastProxy: [isDebugModemEnabled]get package info fail.
+12-20 15:00:53.163  1809  2372 I WiFi_PRO_WifiProStateMachine: APP_SERVICE_QOE_NOTIFY Qoe info 10350,4,0,350,1,2,4,0,312,1921500,2268500,10,10,0,4,5,0 CID 2 mMasterWifiRssi -43 mMasterCardAmbr 1048576 mSlaveCardAmbr 1048576
+12-20 15:00:53.164  1809  2372 V HwWifiServiceFactory: get AllImpl object = com.android.server.wifi.HwWifiServiceFactoryImpl@3d1cff3
+12-20 15:00:53.164  1809  2372 I HwWifiProServiceProxy: ctrlHwWifiNetwork pkgName: WIFIPRO_SERVICE interfaceId: 9
+12-20 15:00:53.164  1809  2372 I WiFi_PRO_WifiProStateMachine: isWifi2WifiProcess = false, mIsNeedIgnoreQoeUpdate = false, mIsAppInBlacklist = false, mIsAppInBlacklistFullScreen = false, mIsWiFiNoInternet false, screen on = true, full screen = false, isLandscapeMode = false, mNotifyWifiLinkPoorReason = -1
+12-20 15:00:53.164  1809  2372 I WiFi_PRO_WifiProStateMachine: mChannelQoeBadCnt = 0, mAppQoeBadCnt = 0, mNetworkSlowReason = 0, mNetworkSlowChannelBadCnt = 0
+12-20 15:00:53.165  1809  2372 V HwWifiServiceFactory: get AllImpl object = com.android.server.wifi.HwWifiServiceFactoryImpl@3d1cff3
+12-20 15:00:53.165  1809  2372 E WiFi_PROHumanFactorRecommend: isEconomicTrafficUser, invalid slotId=-1
+12-20 15:00:53.199  1809  3162 I HwConnectivityServiceEx: set 10226, metered: false, value: false

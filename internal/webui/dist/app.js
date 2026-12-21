@@ -2667,6 +2667,15 @@ try { M = (function () {
       b.addEventListener("click", () => openSet(g));
       R.mineList.appendChild(b);
     });
+    // W-19（1.4.21）迁移入口：仅旧壳（XdShell.exportLegacy 桥存在）在「我的」页追加
+    // 「迁移到新版」行（m.mig.* 词条，四语言）；桌面浏览器/新版原生 UI 不出现。
+    if (window.XdShell && typeof window.XdShell.exportLegacy === "function") {
+      const mb = h("button", "m-row m-nav-row");
+      mb.type = "button"; mb.dataset.s = "migrate";
+      mb.innerHTML = '<span class="m-row-ico">' + (GROUP_ICO.about || ICO.gear) + '</span><span class="m-row-lab"></span><span class="m-row-val"></span><span class="m-chev" aria-hidden="true">›</span>';
+      mb.addEventListener("click", () => openSet("migrate"));
+      R.mineList.appendChild(mb);
+    }
     const fb = h("button", "m-row");
     fb.type = "button";
     fb.innerHTML = '<span class="m-row-ico">' + ICO.fb + '</span><span class="m-row-lab"></span><span class="m-chev" aria-hidden="true">›</span>';
@@ -3011,7 +3020,7 @@ try { M = (function () {
     if (!built) return;
     R.mineList.querySelectorAll(".m-nav-row").forEach(b => {
       const g = b.dataset.s;
-      b.querySelector(".m-row-lab").textContent = navText(g);
+      b.querySelector(".m-row-lab").textContent = g === "migrate" ? t("m.mig.title") : navText(g);
       let val = "";
       if (g === "appearance") {
         const sl = document.getElementById("set-lang"), o = sl && sl.selectedOptions && sl.selectedOptions[0];
@@ -4075,6 +4084,7 @@ try { M = (function () {
     // （回读结果由 decoratePhoneRows 统一落到开关 aria-checked 上，这里不重复写，桌面浏览器无 XdShell 时保持默认开）
     hapticCache = null;
     hapticOn();
+    if (group === "migrate") { openMigrateSet(); return; }   // W-19（1.4.21）：迁移页不走 buildSet 克隆链
     const S = buildSet(group);
     if (!S) return;
     setOpen = group;
@@ -4101,6 +4111,163 @@ try { M = (function () {
     syncSetMirrors();
   }
   function closeSet() { if (!setOpen) return; setOpen = ""; R.setPage.classList.remove("show"); }
+
+  // ---------- W-19（1.4.21）：迁移到新版二级页 ----------
+  // 仅旧壳可达（入口行已按 XdShell.exportLegacy 存在性建出）。契约与
+  // android-shell LegacyExport.kt（xdownload-legacy-export@1 顶层白名单，
+  // files/gatewayHost 为可选透传键）与 internal/migrate/export.go 解析侧一致：
+  //   · 任务白名单 kind/urls/name/status/totalBytes/completedBytes/savePathHint/
+  //     sha256/createdAt…（无 headers/proxy 等敏感键——由壳端整批扫描兜底）；
+  //   · 无源任务（BT 种子文件）WebUI 侧跳过并计数；URL 含敏感参数的任务由壳端
+  //     条目级判 url-sensitive 不入 tasks.json（不静默丢整批）。
+  const MIG_APPVER = "1.4.21";
+  let migBusy = false;
+  function migDom() {
+    const sec = document.createElement("div");
+    sec.className = "m-setsec";
+    sec.innerHTML =
+      '<p class="m-note" style="display:block">' + escapeHtml(t("m.mig.desc")) + '</p>' +
+      '<div class="srow"><label style="display:flex;align-items:center;gap:8px"><input type="checkbox" id="mig-files">' +
+      '<span>' + escapeHtml(t("m.mig.files")) + '</span></label></div>' +
+      '<p class="m-note" style="display:block">' + escapeHtml(t("m.mig.files_hint")) + '</p>' +
+      '<div class="srow"><button type="button" class="m-btn m-btn-pri" id="mig-export"></button>' +
+      '<button type="button" class="m-btn m-hide" id="mig-cancel"></button></div>' +
+      '<p class="m-note" id="mig-prog" style="display:none"></p>' +
+      '<p class="m-note" id="mig-result" style="display:none"></p>';
+    return sec;
+  }
+  function openMigrateSet() {
+    if (!(window.XdShell && typeof window.XdShell.exportLegacy === "function")) { mToast(t("m.mig.unavailable")); return; }
+    hapticCache = null; hapticOn();
+    setOpen = "migrate";
+    R.setTitle.textContent = t("m.mig.title");
+    R.setExtra.innerHTML = "";
+    Array.from(R.setBody.querySelectorAll(".m-setsec")).forEach(el => el.remove());
+    const sec = migDom();
+    R.setBody.appendChild(sec);
+    const btn = sec.querySelector("#mig-export"), cbtn = sec.querySelector("#mig-cancel"),
+      prog = sec.querySelector("#mig-prog"), res = sec.querySelector("#mig-result"), fchk = sec.querySelector("#mig-files");
+    btn.textContent = t("m.mig.export");
+    cbtn.textContent = t("m.mig.cancel");
+    R.setBody._migEls = { btn, cbtn, prog, res };
+    btn.addEventListener("click", () => { if (!migBusy) runMigrateExport(!!fchk.checked); });
+    cbtn.addEventListener("click", () => { try { window.XdShell.cancelLegacyExport(); } catch (e) { } });
+    R.setPage.classList.add("show");
+    R.setBody.scrollTop = 0;
+  }
+  function migTaskRow(d, tk, includeFiles, files) {
+    const uris = (Array.isArray(d.uris) ? d.uris : []).filter(u => typeof u === "string" && u.trim());
+    if (!uris.length) return null;   // 无源任务（如 .torrent BT）跳过，不阻断整批
+    let kind;
+    if (uris[0].indexOf("magnet:") === 0) kind = "magnet";
+    else if (d.isBT) kind = "bittorrent";
+    else if (tk.pieces_total != null) kind = "hls";
+    else kind = /^https:/i.test(uris[0]) ? "https" : "http";
+    const stMap = { complete: "completed", active: "downloading", paused: "paused", error: "error" };
+    const status = stMap[String(tk.status || "")] || "paused";
+    const f0 = (tk.files && tk.files[0]) || {};
+    const name = String(d.out || f0.path || uris[0].split("?")[0].split("/").pop() || "task");
+    const task = {
+      kind: kind, urls: uris, name: name, status: status,
+      totalBytes: Number(tk.totalLength) || 0, completedBytes: Number(tk.completedLength) || 0,
+      createdAt: Number(tk.created) || 0
+    };
+    if (d.dir) task.savePathHint = String(d.dir);
+    if (typeof d.sha256 === "string" && /^[0-9a-fA-F]{64}$/.test(d.sha256)) task.sha256 = d.sha256;
+    if (includeFiles && status === "completed" && kind !== "bittorrent" && d.out && f0.fullPath) {
+      files.push({ out: String(d.out), source: String(f0.fullPath) });
+    }
+    return task;
+  }
+  async function runMigrateExport(includeFiles) {
+    const els = R.setBody._migEls || {};
+    migBusy = true;
+    if (els.btn) { els.btn.disabled = true; els.btn.textContent = t("m.mig.collecting"); }
+    if (els.prog) { els.prog.style.display = "block"; els.prog.textContent = t("m.mig.collecting"); }
+    if (els.res) els.res.style.display = "none";
+    const finish = () => {
+      migBusy = false;
+      if (els.cbtn) els.cbtn.classList.add("m-hide");
+      if (els.btn) { els.btn.disabled = false; els.btn.textContent = t("m.mig.export"); }
+    };
+    try {
+      // W-19 r4（CH-A r3 复验实证：空任务点击 2s 复位、零落盘、失败原因不可见）：
+      // ① collect 阶段 RPC 失败必须带 method 名（此前 catch 只透出裸 message，真机无法归因）；
+      // ② exportLegacy 调用后挂 10s 结果看门狗——壳端回调丢失（nxdOnExportResult 未达）不再静默，
+      //    UI 明确提示「导出桥无响应」并复位可重试，同时区分「collect 失败」与「壳未回调」两类故障。
+      const lists = await Promise.all([
+        rpc("aria2.tellActive").catch(e => { throw new Error("rpc aria2.tellActive 失败: " + ((e && e.message) || e)); }),
+        rpc("aria2.tellWaiting").catch(e => { throw new Error("rpc aria2.tellWaiting 失败: " + ((e && e.message) || e)); }),
+        rpc("aria2.tellStopped").catch(e => { throw new Error("rpc aria2.tellStopped 失败: " + ((e && e.message) || e)); }),
+      ]);
+      const all = [].concat(lists[0] || [], lists[1] || [], lists[2] || []);
+      const tasks = [], files = []; let skipped = 0;
+      for (const tk of all) {
+        let d = null;
+        try { d = await rpc("xdownload.getTaskDetail", [tk.gid]); } catch (e) { }
+        const row = d ? migTaskRow(d, tk, includeFiles, files) : null;
+        if (row) tasks.push(row); else skipped++;
+      }
+      // W-19 r3（CH-A R2 复验实证）：空任务不得复用「环境不支持」文案拦截导出——
+      // 复验机 W0R 实证 db/downloads 均空（0 任务）→ 此处 throw 误报 m.mig.unavailable
+      // 且未调壳桥、tasks.json/manifest.json 零落盘（W2R FAIL 根因）。壳端
+      // LegacyExport.buildExport 允许 tasks:[]（写 tasks(tasks:[])+manifest），
+      // 全新安装导出即落盘两件套、taskCount=0。桥探测兜底：调用点再验一次。
+      if (!(window.XdShell && typeof window.XdShell.exportLegacy === "function")) throw new Error(t("m.mig.unavailable"));
+      let downloadDir = "";
+      try { const i = await rpc("xdownload.getInfo"); if (i && i.downloadDir) downloadDir = String(i.downloadDir); } catch (e) { }
+      const options = {
+        schema: "xdownload-legacy-export@1",
+        exportedAt: Math.floor(Date.now() / 1000),
+        appVersion: MIG_APPVER, platform: "android", mode: "local",
+        settings: downloadDir ? { downloadDir: downloadDir } : {},
+        tasks: tasks
+      };
+      if (includeFiles && files.length) options.files = files;
+      if (els.prog) els.prog.textContent = t("m.mig.exporting");
+      if (els.cbtn) els.cbtn.classList.remove("m-hide");
+      window.nxdOnExportProgress = function (payload) {
+        try {
+          const p = typeof payload === "string" ? JSON.parse(payload) : payload;
+          if (p && p.phase === "copy" && els.prog) {
+            els.prog.textContent = t("m.mig.progress").replace("%s", String((Number(p.done) || 0) + 1)).replace("%s", String(p.total || 0));
+          }
+        } catch (e) { }
+      };
+      let exportResultSeen = false;
+      window.nxdOnExportResult = function (payload) {
+        exportResultSeen = true;
+        if (exportWatchdog) { clearTimeout(exportWatchdog); exportWatchdog = null; }
+        finish();
+        let msg = t("m.mig.failed").replace("%s", "bad payload");
+        try {
+          const p = typeof payload === "string" ? JSON.parse(payload) : payload;
+          msg = p && p.ok
+            ? t("m.mig.done").replace("%s", (p.dir || "") + " · " + (p.taskCount != null ? p.taskCount : "?") + " · " + (p.fileCount != null ? p.fileCount : "?"))
+            : t("m.mig.failed").replace("%s", String((p && p.code) || "") + (p && p.detail ? " " + p.detail : ""));
+        } catch (e) { }
+        if (els.res) { els.res.style.display = "block"; els.res.textContent = msg; }
+        if (els.prog) els.prog.style.display = "none";
+        mToast(msg);
+      };
+      window.XdShell.exportLegacy(JSON.stringify(options));
+      // r4 看门狗：壳端 10s 未回调 nxdOnExportResult → 显式报「导出桥无响应」，复位可重试。
+      var exportWatchdog = setTimeout(function () {
+        exportWatchdog = null;
+        if (exportResultSeen || !migBusy) return;
+        finish();
+        var msg = t("m.mig.failed").replace("%s", "导出桥无响应（10s 未收到结果回调，可重试）");
+        if (els.res) { els.res.style.display = "block"; els.res.textContent = msg; }
+        if (els.prog) els.prog.style.display = "none";
+        mToast(msg);
+      }, 10000);
+    } catch (e) {
+      finish();
+      if (els.prog) els.prog.style.display = "none";
+      mToast(t("m.mig.failed").replace("%s", String(e && e.message || e)));
+    }
+  }
+
   // 只读镜像：升级页结果/进度/更新说明、NAT 状态、版本、文件关联按钮态（数据仍由桌面既有函数产出）
   function syncSetMirrors() {
     const g = setOpen, S = g && setCache[g];

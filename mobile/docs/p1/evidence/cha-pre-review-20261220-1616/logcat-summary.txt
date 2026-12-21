@@ -1,0 +1,34 @@
+12-20 16:18:41.890  1809  5475 D HwActivityTaskManagerServiceEx: getVisibleTasks add visible task to list, topActivity : ActivityRecord{993fae0 u0 cn.xdownload.mobile.dev/cn.xdownload.mobile.MainActivity t471}
+12-20 16:18:41.891  2454  2454 E NotificationContentView: updateSingleLinePinnedState: new=false;old=false, entry:0|cn.xdownload.mobile.dev|1579420924|null|10356
+12-20 16:18:41.891  2454  2454 I NotifContentInflater: cancelContentViewFrees, key : 0|cn.xdownload.mobile.dev|1579420924|null|10356, contentViews : 3
+12-20 16:18:41.893  2454  5045 I HwNotificationEntry: loadAodIcon source:appIcon, key:0|cn.xdownload.mobile.dev|1579420924|null|10356
+12-20 16:18:41.902  2454  2454 W HwActivetableNotificationViewImpl: isHeadsup=false, headsupAndPanelshrink=false, 0|cn.xdownload.mobile.dev|1579420924|null|10356, false
+12-20 16:18:41.902  2454  2454 I HwNotificationContentInflater: startInflateViews entry inflate finish: 0|cn.xdownload.mobile.dev|1579420924|null|10356, 3, false
+12-20 16:18:41.902  2454  2454 I NotificationEntryMgr: getBucketForEntry :packageName:cn.xdownload.mobile.devtype:3
+12-20 16:18:42.322  1809  2506 I NotificationService: enqueueNotificationInternal: pkg=cn.xdownload.mobile.dev id=1480851457 notification=Notification(channel=xd_engine shortcut=null contentView=null vibrate=null sound=null defaults=0x0 flags=0xa color=0x00000000 vis=PRIVATE), enqueue time: 877773896
+12-20 16:18:42.326  1809  2506 I NotificationService: enqueueNotificationInternal Channel Info : pkg=cn.xdownload.mobile.dev id=1480851457 importance =2, notification= Notification(channel=xd_engine shortcut=null contentView=null vibrate=null sound=null defaults=0x0 flags=0x4a color=0x00000000 vis=PRIVATE)
+12-20 16:18:42.326  1809  2506 I HwNotificationService: shouldBlockByMediaController : pkgName =cn.xdownload.mobile.dev,isCustomNotification =false,isMediaNotification =false
+12-20 16:18:42.326  1809  2506 I HwNotificationService: isNeedInterceptStart true, interceptionState:BACKGROUND, callerPkg:cn.xdownload.mobile.dev, uid:10356
+12-20 16:18:42.328  1809  1809 E NotificationService: post notification snooze, pkg is cn.xdownload.mobile.dev snooze time 0
+12-20 16:18:42.328  1809  1809 E NotificationService: post notification snooze, pkg is cn.xdownload.mobile.dev contextId null
+12-20 16:18:42.333  1809  1809 I HwNotificationDecisionCenter: getRemindDevice, isPhoneUsing=true, isHeadphoneAvailbale=false, isWatchAvailable=false, decision result=phone,record key=0|cn.xdownload.mobile.dev|1480851457|null|10356
+12-20 16:18:42.344  2779  2978 I AppManager: app:cn.xdownload.mobile.dev Notification update time:877773918
+12-20 16:18:42.344  2779  2978 I AppManager: app : cn.xdownload.mobile.dev add Notification persist:true now Ids:{1480851457}
+12-20 16:18:42.345  2779  3562 I PGServer: report state:10041 event type:1 pid:0 uid:0 pkg:cn.xdownload.mobile.dev to pid: 1809
+12-20 16:18:42.349  2454  2454 I NotificationListener: onNotificationPosted: StatusBarNotification(pkg=cn.xdownload.mobile.dev user=UserHandle{0} id=1480851457 tag=null key=0|cn.xdownload.mobile.dev|1480851457|null|10356: Notification(channel=xd_engine shortcut=null contentView=null vibrate=null sound=null defaults=0x0 flags=0x6a color=0x00000000 groupKey=ranker_group1480851457 vis=PRIVATE)) important=2, post=1797754722325, when=1797754722316,showWhen=true, vis=0, userid=0, hasFullScreenIntent=false,style=null, liveType: 0, channelType: 1, isUseSmallIcon: false, isFSWithoutSmallIcon:false
+12-20 16:18:42.362  2454  2454 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|cn.xdownload.mobile.dev|1480851457|null|10356
+12-20 16:18:42.363  2454  2454 D InterruptionStateProvider: No heads up: unimportant notification: 0|cn.xdownload.mobile.dev|1480851457|null|10356
+12-20 16:18:42.382  2454  2454 E NotificationContentView: updateSingleLinePinnedState: new=false;old=false, entry:0|cn.xdownload.mobile.dev|1480851457|null|10356
+12-20 16:18:42.382  2454  2454 I NotifContentInflater: cancelContentViewFrees, key : 0|cn.xdownload.mobile.dev|1480851457|null|10356, contentViews : 3
+12-20 16:18:42.385  2454  5045 I HwNotificationEntry: loadAodIcon source:appIcon, key:0|cn.xdownload.mobile.dev|1480851457|null|10356
+12-20 16:18:42.387  2454  2454 W HwActivetableNotificationViewImpl: isHeadsup=false, headsupAndPanelshrink=false, 0|cn.xdownload.mobile.dev|1480851457|null|10356, false
+12-20 16:18:42.387  2454  2454 I HwNotificationContentInflater: startInflateViews entry inflate finish: 0|cn.xdownload.mobile.dev|1480851457|null|10356, 3, false
+12-20 16:18:42.407 22808 22808 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-20 16:18:42.414 22808 22808 I AndroidRuntime: Using default boot image
+12-20 16:18:42.414 22808 22808 I AndroidRuntime: Leaving lock profiling enabled
+12-20 16:18:42.540 22808 22808 D AndroidRuntime: Entered preForkInit.
+12-20 16:18:42.540 22808 22808 D AndroidRuntime: RuntimeInit: Starting tool
+12-20 16:18:42.541 22808 22808 D AndroidRuntime: Entered RuntimeInit!
+12-20 16:18:42.546 22808 22808 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-20 16:18:43.726 22808 22808 D AndroidRuntime: Leaving RuntimeInit!
+12-20 16:18:43.726 22808 22808 D AndroidRuntime: Shutting down VM

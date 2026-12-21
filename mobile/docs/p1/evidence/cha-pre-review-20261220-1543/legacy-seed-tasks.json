@@ -1,0 +1,25 @@
+{
+    "schemaVersion":  2,
+    "rows":  [
+                 {
+                     "id":  "e04a1e6ac0000001",
+                     "uris":  "[\"http://127.0.0.1:18771/files/e04ui-legacy.bin?size=65536\\u0026seed=11\"]",
+                     "state":  "paused",
+                     "dir":  "/data/user/0/cn.xdownload.mobile.dev/files/downloads",
+                     "out":  "e04ui-legacy.bin",
+                     "total":  65536,
+                     "done":  0,
+                     "etag":  "",
+                     "last_modified":  "",
+                     "created_at":  1797752561,
+                     "updated_at":  1797752561,
+                     "finished_at":  1797752561,
+                     "started_at":  null,
+                     "completed_at":  null,
+                     "headers":  {
+                                     "X-Legacy-Placeholder":  "legacy-plaintext-e04ui-header-7f3a"
+                                 },
+                     "proxy":  "http://legacy-user:legacy-plaintext-e04ui-proxy-7f3a@127.0.0.1:18771"
+                 }
+             ]
+}

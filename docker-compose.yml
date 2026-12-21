@@ -1,0 +1,29 @@
+# XDownload H-09：Docker Compose（--headless 服务模式）
+# 用法：docker compose up -d
+# 取 RPC token（WebUI 登录用）：容器启动后 cat 容器内 /data/app/xdownload/rpc.token
+#   （宿主机：docker compose exec xdownload cat /data/app/xdownload/rpc.token）
+services:
+  xdownload:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: xdownload:v1.4.20
+    container_name: xdownload
+    ports:
+      - "16800:16800"
+      # BT/DHT 对外端口（可按需注释）
+      - "21301:21301"
+    volumes:
+      - data:/data
+      # 自定义配置（可选）：覆盖镜像内置 /etc/xdownload/config.json
+      # - ./docker/config.json:/etc/xdownload/config.json:ro
+    restart: unless-stopped
+    # 资源限制（按需取消注释）
+    # deploy:
+    #   resources:
+    #     limits:
+    #       cpus: "2.0"
+    #       memory: 1g
+
+volumes:
+  data:

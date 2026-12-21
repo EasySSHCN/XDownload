@@ -13,9 +13,14 @@
 
 | # | 产物 | sha256 | size (B) | mtime | 源提交 | 构建脚本 |
 |---|---|---|---|---|---|---|
-| 1 | `android-shell/app/src/main/jniLibs/arm64-v8a/libxdengine.so` | `1b4a7fdd3f9d590eb00a2e1f890efe933af2a7a803654d0a062a5e0a92d8544b` | `33,816,872` | `2026-12-12 20:41:56` | `2f3ac3e`（v1.4.19 bump；Go 引擎源码未改，差异仅版本串与缓存戳；+ 缓存戳固定 `1.4.19.20261212203517`） | `android-shell/build-engine.ps1` |
+| 1 | `android-shell/app/src/main/jniLibs/arm64-v8a/libxdengine.so` | `1d2c907b4080f9edb5a42ef97c82e29c962994619cdc2b9b234f2b2139a54d2c` | `34,144,552` | `2026-12-21 22:54:15` | 工作树（r4 重建：内嵌 WebUI dist 含 W-19 r4 空任务导出加固——collect RPC 逐项带 method 名错误 + exportLegacy 10s 结果看门狗；SO-STAMP=OK ver=1.4.21，版本注入沿用 r3 单一来源） | `android-shell/build-engine.ps1` |
+| 2 | `mobile/android/app/src/main/jniLibs/arm64-v8a/libxdengine.so`（+ 配套 `libxdhost.so` = `4b5a38fa6759474dab26f0f89904d59b21b72aed460e542e1de09a81025f1d2a` / 254,848 B） | `5df88d7bfb7625717109383615ae69c7bd6256b916f6d66f97a688e7b3269d42` | `28,897,704` | `2026-12-21 23:15:56` | 工作树（r5 重建：J4 第 3 次修复——facade.go summaryLocked probe-failed→E_PROBE_FAILED **去 v2Mode 门控**（v1 两参 Engine.Call 真机路径生效）+ 单测 TestProbeAllFailedMapsToEProbeFailedLegacyCallPath；CGO_LDFLAGS=`-static-libstdc++ -Wl,-z,max-page-size=16384`；NATIVE_BUILD=OK，XD_ENGINE_H `FFC4283F…`；APK 内 so 逐字节一致核验通过） | `mobile/android/scripts/build-native.ps1`（powershell -File 执行） |
 
 **历史值/中间构建（已作废，仅存档，不用于任何发布）**：
+0a. `sha256=7e064922d48c3b14f1604b01e953d3e4fafe7895a6ba03699e4f4946c13d196d` / `size=28897736` / `mtime=2026-12-21 22:57:36` —— **作废原因：W-19 r5 重建取代（2026-12-21）**（该 so 的 E_PROBE_FAILED 映射仍带 v2Mode 门控，Android 两参 Engine.Call 真机路径恒走 E_INTERNAL——J4 r4 真机复验 FAIL 实证；r5 去 v2Mode 门控后重建，size 28,897,736 → 28,897,704）。
+0. `sha256=1d2c907b4080f9edb5a42ef97c82e29c962994619cdc2b9b234f2b2139a54d2c` 前一版 `sha256=107701cc86cfc7f8c3a77b398c64c502978bb9af143fe22a7e52a809615b4216` / `size=34144552` / `mtime=2026-12-21 22:28:15` —— **作废原因：W-19 r4 重建取代（2026-12-21）**（内嵌 WebUI 缺 r4 加固：collect RPC 失败无 method 名、无结果看门狗；CH-A r3 复验空任务导出 FAIL 后双侧加固）。
+0b. `sha256=500e5817018387af5446d0dc54ef32d5ecd0eaf81fe09bd883d90a84e519fef9` / `size=28897480` / `mtime=2026-12-21 22:05:30` —— **作废原因：W-19 r3 重建取代（2026-12-21）**（mobile so 未含 E_PROBE_FAILED v2 映射，size 28,897,480 → 28,897,736；r3 so 与 r4 APK 内 so 逐字节一致）。
+0. `sha256=00f190f340fcb7a841e512615d315d02ed3f13d3ebfa3846123f06eec84f6b90` / `size=34144552` / `mtime=2026-12-21 21:59:55` / `源提交=76d63bd 工作树` / `缓存戳=1.4.21.20261221220000` —— **作废原因：W-19 r3 重建取代（2026-12-21）**（缺陷②：该 so 未注入 `-X main.version`，引擎自报 VCS 伪版本 `v1.4.20-0.20261221135343-76d63bd06122`；r3 so 同 size、sha 已变，且内嵌 app.js 空任务导出修正与版本注入）。
 1. `sha256=1336fbe2504570c4e6decc2f5da1a4f7189f0e058cde56d5c4ca2d926f849e38` / `size=33816872` / `mtime=2026-12-12 09:04:49` / `源提交=76f36bb` / `缓存戳=1.4.18.20261212085721` —— **作废原因：v1.4.19 重建取代**（版本串 1.4.18→1.4.19、dist 缓存戳换为 `1.4.19.20261212203517`，**size 相同、sha 已变**）。
 2. `sha256=df665a0bcb3dfe123a95b3c5458ba36547e1c5cbb829b086f9214e07fb35ce20` / `size=33816872` / `mtime=2026-12-12 06:18:32` / `源提交=3ce8d2d` / `缓存戳=1.4.17.20261212060346` —— **作废原因：v1.4.18 重建取代**（版本串 1.4.17→1.4.18、dist 缓存戳换为 `1.4.18.20261212085721`，**size 相同、sha 已变**）。
 3. `sha256=150508499dbee072c96fe21a06812964afc6b59eb2ad7b053efa47cc08956b20` / `size=33816872` / `mtime=2026-12-12 05:33:21` / `源提交=7e52dd2 + 复审 nit 工作树` / `缓存戳=1.4.17.20261212051948` —— **作废原因：v1.4.17 第三方审核整改（卡片 `params.from` 消费）后自最终源码提交 C 重建取代**（同 size、不同 sha：内嵌 dist 的 `?v=` 戳从 `…051948` 换为 `…060346`，字节随之变化）。
@@ -26,6 +31,7 @@
 8. `sha256=74ae001399375354934e8186e778c40115295086767346803b497dc94f22978a` / `size=33816872` / `mtime=2026-12-11 23:55:52` / `源提交=ea1707e` / `缓存戳=1.4.15.20261211235532` —— **作废原因：v1.4.15 发布构建**（v1.4.16 重建后字节已变）。
 9. `sha256=b9dd7d340a5aedd90b55a3d71859a1505e0b2516bbfb49947f80b5201f64d39d` / `size=33816872` / `mtime=2026-12-12 01:33:44` / `源提交=c0603a6 工作树（未提交）` —— **作废原因：M4 主体实施时的中间构建**（未发布、未入库）。
 10. `sha256=69557a58edff6f8f1f85bd8209816b159f2c33218b7279dcc4839230a2a1a6da` / `size=33816872` / `mtime=2026-12-11 23:49:23` / `源提交=ee00093` / `缓存戳=1.4.14.20261211234147` —— 旧版 v1.4.14 引擎，作废。
+11. `sha256=1b4a7fdd3f9d590eb00a2e1f890efe933af2a7a803654d0a062a5e0a92d8544b` / `size=33816872` / `mtime=2026-12-12 20:41:56` / `源提交=2f3ac3e` / `缓存戳=1.4.19.20261212203517` —— **作废原因：P4 r2 重建取代（2026-12-21）**（内嵌 WebUI dist 升级：migrate 分组/m.mig.* 四语言词条/迁移入口；缓存戳换为 `1.4.21.20261221220000`，size 变为 34,144,552）。
 
 > 上列十一条（现行 + 10 条历史）**size 全为 33816872**、sha256 各不相同 → 正是「同尺寸可不同字节」的实例，**禁止凭 size/mtime 反推正本**，只认 sha256 + 构建来源。
 

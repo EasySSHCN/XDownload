@@ -1,0 +1,1 @@
+path=/proc/self/net/tcp error=FileNotFoundException: /proc/self/net/tcp: open failed: EACCES (Permission denied)

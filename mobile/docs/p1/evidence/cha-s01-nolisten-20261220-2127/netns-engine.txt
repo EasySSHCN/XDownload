@@ -1,0 +1,3 @@
+
+--- ls -l ---
+ls: /proc/27523/ns/net: Permission denied

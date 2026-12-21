@@ -14,8 +14,9 @@ package segmenter
 // 窃取深度 8（并发 ×8 = 片数下界系数）是 GeZi 全项目唯一被反复验证过的
 // 比例，不要动：深度不足会退化成"每连接一片、干完就闲"。
 
-// MaxRealConcurrency 单文件并发上限的唯一权威定义（与 MaxConns 同源）。
-const MaxRealConcurrency = MaxConns
+// MaxRealConcurrency 单文件并发上限的唯一权威定义（E-04：与可配置上限
+// MaxConfigurableConns=64 同源，缺省仍是 MaxConns=32）。
+const MaxRealConcurrency = MaxConfigurableConns
 
 // MaxPartsGuard 元数据护栏：只防病态输入把位图撑爆，不参与调优。
 // （100GB + 512 并发算出来是 6400 片，离护栏很远。）

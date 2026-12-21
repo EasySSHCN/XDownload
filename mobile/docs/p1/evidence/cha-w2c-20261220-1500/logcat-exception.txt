@@ -1,0 +1,26 @@
+12-20 15:00:54.554  1809  4082 V ActivityTaskManager: Activity idle: ActivityRecord{4db98f u0 cn.xdownload.mobile.dev/cn.xdownload.mobile.MainActivity t451}
+12-20 15:00:54.554  1809  2505 I HwOcrImeController: updateMultiWindow focus window = cn.xdownload.mobile.dev/cn.xdownload.mobile.MainActivity mIsInMultiScreen = false
+12-20 15:00:54.556  1809  4082 W ActivityTaskManager: do not allow hiding recent tasks, task id: 451 , package = cn.xdownload.mobile.dev
+12-20 15:00:54.567 10508 10508 E sug_info: checkMatch:cn.xdownload.mobile.dev_0_0_null
+12-20 15:00:54.569  1809  1865 I WindowManager: Exit animation finished in Window{1866c4c u0 Splash Screen cn.xdownload.mobile.dev EXITING}: remove=true
+12-20 15:00:54.570  1809  1865 I WindowManager: Removing Window{1866c4c u0 Splash Screen cn.xdownload.mobile.dev} from ActivityRecord{4db98f u0 cn.xdownload.mobile.dev/cn.xdownload.mobile.MainActivity t451}
+12-20 15:00:54.654  2779  3323 I Network_Firewall: background mode and task, list:[cn.xdownload.mobile.dev]
+12-20 15:00:54.713 19964 19964 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-20 15:00:54.720 19964 19964 I AndroidRuntime: Using default boot image
+12-20 15:00:54.720 19964 19964 I AndroidRuntime: Leaving lock profiling enabled
+12-20 15:00:54.720 19964 19964 W libc    : Access denied finding property "odsign.verification.success"
+12-20 15:00:54.828 19964 19964 W libc    : Access denied finding property "ro.config.hw_curved_side_disp"
+12-20 15:00:54.839 19964 19964 W libc    : Access denied finding property "ro.config.vol_steps"
+12-20 15:00:54.841 19964 19964 D AndroidRuntime: Entered preForkInit.
+12-20 15:00:54.841 19964 19964 D AndroidRuntime: RuntimeInit: Starting tool
+12-20 15:00:54.841 19964 19964 D AndroidRuntime: Entered RuntimeInit!
+12-20 15:00:54.847 19964 19964 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-20 15:00:54.849 19964 19964 W libc    : Access denied finding property "persist.arkinit.disable"
+12-20 15:00:54.952  1360  1374 D AwareLog: iawared: WorkingsetProcessCommand subCmd = 351, userId=10350, pid=19759, cn.xdownload.mobile.dev
+12-20 15:00:54.952  1360  1374 D AwareLog: iawared: WorkingsetPause cn.xdownload.mobile.dev
+12-20 15:00:54.999  4654  4839 I ContentSensor_13.11.3.203_PackageUtil: pkgName : cn.xdownload.mobile.dev
+12-20 15:00:55.870 19964 19964 W libc    : Access denied finding property "ro.config.hw_curved_side_disp"
+12-20 15:00:55.870 19964 19964 W libc    : Access denied finding property "ro.config.hw_curved_side_disp"
+12-20 15:00:55.953 19964 19964 D AndroidRuntime: Leaving RuntimeInit!
+12-20 15:00:55.953 19964 19964 D AndroidRuntime: Shutting down VM
+12-20 15:00:55.991  2734  3084 D ConnCureConfigUtil: isCaredApp: input = cn.xdownload.mobile.dev

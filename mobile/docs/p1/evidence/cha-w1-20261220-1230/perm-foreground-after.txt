@@ -1,0 +1,4 @@
+foreground_package=cn.xdownload.mobile.dev
+source=window
+mCurrentFocus=Window{de8e641 u0 cn.xdownload.mobile.dev/cn.xdownload.mobile.MainActivity}
+mFocusedApp=ActivityRecord{4082e90 u0 cn.xdownload.mobile.dev/cn.xdownload.mobile.MainActivity t435}

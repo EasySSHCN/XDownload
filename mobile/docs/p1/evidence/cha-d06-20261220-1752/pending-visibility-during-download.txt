@@ -1,0 +1,17 @@
+observedAt=2026-12-20T17:50:39.7282478+08:00
+query projection=_id:_display_name:relative_path:_size:_data:is_pending exit=0 ok=True failure=
+Row: 0 _id=798, _display_name=Browser, relative_path=Download/, _size=3440, _data=/storage/emulated/0/Download/Browser, is_pending=0
+Row: 1 _id=800, _display_name=DelFilesV1.0.20260101091300-release.apk, relative_path=Download/Browser/, _size=11594244, _data=/storage/emulated/0/Download/Browser/DelFilesV1.0.20260101091300-release.apk, is_pending=0
+Row: 2 _id=802, _display_name=DelFilesV1.0.20260101091300-release (1).apk, relative_path=Download/Browser/, _size=11594244, _data=/storage/emulated/0/Download/Browser/DelFilesV1.0.20260101091300-release (1).apk, is_pending=0
+Row: 3 _id=804, _display_name=DelFilesV1.0.20260101091300-release (2).apk, relative_path=Download/Browser/, _size=11594244, _data=/storage/emulated/0/Download/Browser/DelFilesV1.0.20260101091300-release (2).apk, is_pending=0
+Row: 4 _id=1477, _display_name=jmail-diag-20261215-2120.txt, relative_path=download/, _size=1087, _data=/storage/emulated/0/download/jmail-diag-20261215-2120.txt, is_pending=0
+Row: 5 _id=1478, _display_name=jmail-diag-20261215-2129.txt, relative_path=download/, _size=1186, _data=/storage/emulated/0/download/jmail-diag-20261215-2129.txt, is_pending=0
+Row: 6 _id=1480, _display_name=jmail-diag-20261215-2134.txt, relative_path=download/, _size=1727, _data=/storage/emulated/0/download/jmail-diag-20261215-2134.txt, is_pending=0
+Row: 7 _id=1486, _display_name=jmail-diag-20261215-2243.txt, relative_path=download/, _size=936, _data=/storage/emulated/0/download/jmail-diag-20261215-2243.txt, is_pending=0
+Row: 8 _id=1495, _display_name=jmail-diag-20261215-2246.txt, relative_path=download/, _size=1509, _data=/storage/emulated/0/download/jmail-diag-20261215-2246.txt, is_pending=0
+Row: 9 _id=1509, _display_name=jmail-diag-20261215-2304.txt, relative_path=download/, _size=2353, _data=/storage/emulated/0/download/jmail-diag-20261215-2304.txt, is_pending=0
+Row: 10 _id=1518, _display_name=jmail-diag-20261215-2307.txt, relative_path=download/, _size=2451, _data=/storage/emulated/0/download/jmail-diag-20261215-2307.txt, is_pending=0
+Row: 11 _id=1579, _display_name=XDownload, relative_path=Download/, _size=NULL, _data=/storage/emulated/0/Download/XDownload, is_pending=0
+ls_exit=0
+total 0
+summary status=no_p1_chain_row rows=12 p1ChainRows=0 pendingSeen=False visible=False names=

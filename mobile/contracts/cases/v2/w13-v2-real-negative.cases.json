@@ -1,0 +1,194 @@
+{
+  "name": "w13-v2-real-negative",
+  "description": "W-13 schema v2 负例链（真实 Go adapter，contractVersion=2）：completed 改源 E_STATE / http 任务 selectFiles E_INVALID / task.update 未知键 E_INVALID / rev 不匹配 E_CONFLICT / url.probe 回环关闭端口 E_PROBE_FAILED（retryable=true）/ url.probe 非 http E_INVALID / checksum 错值完成 → E_CHECKSUM_MISMATCH（checksum.status=mismatch + task.notify failed code=E_CHECKSUM_MISMATCH，S5 裁定②）/ 失败任务 task.get include=connections（connectionList 状态映射闭集，S5 裁定①）。全部失败项走本地回环（127.0.0.1 关闭端口），零外发网络。",
+  "contractVersion": 2,
+  "seq": {
+    "first": 1,
+    "monotonic": true,
+    "contiguous": true
+  },
+  "vars": {
+    "base": "http://127.0.0.1:18080"
+  },
+  "steps": [
+    {
+      "id": "s01-start",
+      "kind": "call",
+      "method": "engine.start",
+      "params": {},
+      "expect": { "ok": true }
+    },
+    {
+      "id": "s02-add-paused-http",
+      "kind": "call",
+      "method": "task.add",
+      "params": {
+        "urls": [{ "url": "{base}/files/sample.bin?size=1024&seed=1", "kind": "http" }],
+        "options": { "relDir": "XDownload", "conflict": "rename", "startPaused": true }
+      },
+      "expect": { "ok": true, "result.tasks[0].state": "paused" },
+      "save": { "taskIdPaused": "result.tasks[0].id" }
+    },
+    {
+      "id": "s03-selectfiles-http",
+      "kind": "call",
+      "method": "task.selectFiles",
+      "allowError": true,
+      "params": { "id": "{taskIdPaused}", "selected": [0] },
+      "expect": { "ok": false, "error.code": "E_INVALID", "error.retryable": false }
+    },
+    {
+      "id": "s04-update-unknown-key",
+      "kind": "call",
+      "method": "task.update",
+      "allowError": true,
+      "params": { "id": "{taskIdPaused}", "patch": { "bogusField": 1 } },
+      "expect": { "ok": false, "error.code": "E_INVALID", "error.retryable": false }
+    },
+    {
+      "id": "s05-get-rev",
+      "kind": "call",
+      "method": "task.get",
+      "params": { "id": "{taskIdPaused}" },
+      "expect": { "ok": true },
+      "save": { "curRev": "result.rev" }
+    },
+    {
+      "id": "s05b-update-advances-rev",
+      "kind": "call",
+      "method": "task.update",
+      "params": { "id": "{taskIdPaused}", "patch": { "limitBps": 1024 } },
+      "expect": { "ok": true }
+    },
+    {
+      "id": "s06-update-rev-conflict",
+      "kind": "call",
+      "method": "task.update",
+      "allowError": true,
+      "params": { "id": "{taskIdPaused}", "rev": "{curRev}", "patch": { "limitBps": 2048 } },
+      "expect": { "ok": false, "error.code": "E_CONFLICT" }
+    },
+    {
+      "id": "s07-reorder-non-waiting",
+      "kind": "call",
+      "method": "task.reorder",
+      "allowError": true,
+      "params": { "id": "{taskIdPaused}", "toIndex": 0 },
+      "expect": { "ok": false, "error.code": "E_STATE", "error.retryable": false }
+    },
+    {
+      "id": "s08-probe-refused",
+      "kind": "call",
+      "method": "url.probe",
+      "allowError": true,
+      "params": { "url": "http://127.0.0.1:1/refused.bin" },
+      "timeoutMs": 6000,
+      "expect": { "ok": false, "error.code": "E_PROBE_FAILED", "error.retryable": true }
+    },
+    {
+      "id": "s09-probe-non-http",
+      "kind": "call",
+      "method": "url.probe",
+      "allowError": true,
+      "params": { "url": "ftp://127.0.0.1:18080/files/sample.bin" },
+      "expect": { "ok": false, "error.code": "E_INVALID", "error.retryable": false }
+    },
+    {
+      "id": "s10-add-running-completes",
+      "kind": "call",
+      "method": "task.add",
+      "params": {
+        "urls": [{ "url": "{base}/files/sample.bin?size=1024&seed=2", "kind": "http" }],
+        "options": { "relDir": "XDownload", "conflict": "rename" }
+      },
+      "expect": { "ok": true },
+      "save": { "taskIdRun": "result.tasks[0].id" }
+    },
+    {
+      "id": "s11-run-completed",
+      "kind": "expectEvent",
+      "event": "task.upsert",
+      "timeoutMs": 30000,
+      "match": {
+        "type": "task.upsert",
+        "data.task.id": "{taskIdRun}",
+        "data.task.state": "completed"
+      }
+    },
+    {
+      "id": "s12-update-completed-source",
+      "kind": "call",
+      "method": "task.update",
+      "allowError": true,
+      "params": {
+        "id": "{taskIdRun}",
+        "patch": { "sourceUrls": ["http://127.0.0.1:1/replacement.bin"] }
+      },
+      "expect": { "ok": false, "error.code": "E_STATE", "error.retryable": false }
+    },
+    {
+      "id": "s13-add-checksum-zero",
+      "kind": "call",
+      "method": "task.add",
+      "params": {
+        "urls": [{ "url": "{base}/files/sample.bin?size=1024&seed=3", "kind": "http" }],
+        "options": {
+          "relDir": "XDownload",
+          "conflict": "rename",
+          "checksum": {
+            "algo": "sha256",
+            "expected": "0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        }
+      },
+      "expect": { "ok": true },
+      "save": { "taskIdBad": "result.tasks[0].id" }
+    },
+    {
+      "id": "s14-upsert-checksum-mismatch-failed",
+      "kind": "expectEvent",
+      "event": "task.upsert",
+      "timeoutMs": 30000,
+      "match": {
+        "type": "task.upsert",
+        "data.task.id": "{taskIdBad}",
+        "data.task.state": "failed",
+        "data.task.error.code": "E_CHECKSUM_MISMATCH",
+        "data.task.error.retryable": false,
+        "data.task.checksum.status": "mismatch",
+        "data.task.checksum.actual": { "exists": true }
+      }
+    },
+    {
+      "id": "s15-notify-failed",
+      "kind": "expectEvent",
+      "event": "task.notify",
+      "timeoutMs": 10000,
+      "match": {
+        "type": "task.notify",
+        "data.id": "{taskIdBad}",
+        "data.kind": "failed",
+        "data.code": "E_CHECKSUM_MISMATCH"
+      }
+    },
+    {
+      "id": "s15b-get-detail-connections",
+      "kind": "call",
+      "method": "task.get",
+      "params": { "id": "{taskIdBad}", "include": ["connections"] },
+      "timeoutMs": 10000,
+      "expect": {
+        "ok": true,
+        "result.state": "failed",
+        "result.connectionList": { "exists": true }
+      }
+    },
+    {
+      "id": "s16-stop",
+      "kind": "call",
+      "method": "engine.stop",
+      "params": { "flush": true },
+      "expect": { "ok": true, "result.state": "stopped" }
+    }
+  ]
+}

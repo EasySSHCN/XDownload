@@ -1,0 +1,2534 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://xdownload.cn/schemas/mobile/engine-api.v2.schema.json",
+  "title": "XDownload Mobile Engine Contract v2 (hard cut, 2026-12-20)",
+  "description": "XDownload 手机端引擎 JSON 契约 v2（2026-12-20 硬切，fail-closed）。通用约定：字段名一律 camelCase；字节数为整数 bytes；速率为整数 bytes/second（字段后缀 Bps）；时长以秒计（字段后缀 Sec）；时间戳为 Unix epoch 秒（UTC 整数，非毫秒）；所有 JSON 整数必须在安全整数范围内（0..9007199254740991，即 2^53-1）；required 且 nullable 的字段必须出现，未知或不适用时取 null；optional 字段缺席表示采用该字段默认语义（见字段 description），显式 null 仅在该字段 schema 允许 null 时合法，且表示未知/不适用；Request.params / Response.result / Event.data 为开放对象，按 method / 调用上下文 / type 绑定到对应生成模型；未知字段由解析方忽略；v=2 为硬切契约版本：v2 引擎收到 v!=2 的请求一律回 E_VERSION（请求 v=1 时回 v=1 信封，请求 v>=3 时回 v=2 信封），不做 v1/v2 双栈；v2 客户端遇 v=1 引擎按 E_VERSION 停用 v2 能力；C ABI（xd_abi_version）保持 1。",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/Request"
+    },
+    {
+      "$ref": "#/$defs/Response"
+    },
+    {
+      "$ref": "#/$defs/Event"
+    }
+  ],
+  "$defs": {
+    "ContractVersion": {
+      "const": 2,
+      "description": "契约版本硬切=2（v1 文件归档只读，不双栈）。加可选字段/方法/错误码仍保持 2；语义破坏性变更才递增。"
+    },
+    "EpochSec": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 4102444800,
+      "description": "Unix epoch 秒（UTC 整数）。上限 4102444800 = 2100-01-01T00:00:00Z；毫秒时间戳落在上限之外。"
+    },
+    "ByteCount": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991,
+      "description": "字节数（整数 bytes）。上界 9007199254740991 = 2^53-1（JSON 安全整数）。"
+    },
+    "BytesPerSec": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991,
+      "description": "速率（整数 bytes/second）。上界 9007199254740991 = 2^53-1（JSON 安全整数）。"
+    },
+    "ErrorCode": {
+      "type": "string",
+      "description": "错误码集合，与 contracts/v2/errors.v2.json 的 codes 键集合一致（20 码 = v1 18 码 + E_CHECKSUM_MISMATCH + E_PROBE_FAILED，2026-12-20 LEAD 裁定②）。",
+      "enum": [
+        "E_STATE",
+        "E_NOT_FOUND",
+        "E_INVALID",
+        "E_STORAGE_PERMISSION",
+        "E_STORAGE_CAPABILITY",
+        "E_STORAGE_COMMIT",
+        "E_STORAGE_EXPORT",
+        "E_DISK_FULL",
+        "E_NETWORK",
+        "E_LIMIT",
+        "E_CANCELLED",
+        "E_UNSUPPORTED",
+        "E_CONFLICT",
+        "E_INTERNAL",
+        "E_PAYLOAD_TOO_LARGE",
+        "E_BAD_RESPONSE",
+        "E_TIMEOUT",
+        "E_VERSION",
+        "E_CHECKSUM_MISMATCH",
+        "E_PROBE_FAILED"
+      ]
+    },
+    "Error": {
+      "type": "object",
+      "description": "错误对象。客户端只按 code 分支与提示；detail 仅进日志；retryable 为该实例的默认可重试性（缺省取 errors.json 的 retryable）。",
+      "required": [
+        "code",
+        "retryable"
+      ],
+      "properties": {
+        "code": {
+          "$ref": "#/$defs/ErrorCode"
+        },
+        "retryable": {
+          "type": "boolean"
+        },
+        "detail": {
+          "type": "string",
+          "description": "仅供日志的诊断细节，非本地化文案。"
+        }
+      }
+    },
+    "EngineState": {
+      "type": "string",
+      "enum": [
+        "starting",
+        "running",
+        "degraded",
+        "stopping",
+        "stopped"
+      ]
+    },
+    "TaskKind": {
+      "type": "string",
+      "enum": [
+        "http",
+        "ftp",
+        "hls",
+        "bt",
+        "magnet"
+      ]
+    },
+    "TaskState": {
+      "type": "string",
+      "enum": [
+        "waiting",
+        "connecting",
+        "downloading",
+        "paused",
+        "verifying",
+        "completed",
+        "failed"
+      ]
+    },
+    "ConflictPolicy": {
+      "type": "string",
+      "description": "同名策略：ask 询问；overwrite 覆盖；rename 重命名；skip 跳过。",
+      "enum": [
+        "ask",
+        "overwrite",
+        "rename",
+        "skip"
+      ]
+    },
+    "WarningCode": {
+      "type": "string",
+      "description": "引擎告警码，形如 W_<UPPER_SNAKE>；初始集合见 README，未知告警码由客户端忽略并计数。",
+      "pattern": "^W_[A-Z][A-Z0-9_]*$"
+    },
+    "TaskField": {
+      "type": "string",
+      "description": "TaskSummary 字段名集合，用于 task.upsert.data.changed（v2 追加 limitBps/effectiveLimitBps/checksum/metadataState）。",
+      "enum": [
+        "id",
+        "rev",
+        "kind",
+        "state",
+        "name",
+        "totalBytes",
+        "completedBytes",
+        "speedBps",
+        "etaSec",
+        "connections",
+        "targetRef",
+        "relPath",
+        "error",
+        "createdAt",
+        "startedAt",
+        "completedAt",
+        "limitBps",
+        "effectiveLimitBps",
+        "checksum",
+        "metadataState"
+      ]
+    },
+    "SettingKey": {
+      "type": "string",
+      "description": "Settings 最小键集，用于 settings.changed.data.changed。",
+      "enum": [
+        "defaultTargetRef",
+        "defaultRelDir",
+        "conflict",
+        "maxConcurrent",
+        "connectionsPerTask",
+        "globalLimitBps"
+      ]
+    },
+    "TaskSummary": {
+      "type": "object",
+      "description": "任务核心摘要。全部 v1 冻结字段 required；可空字段以 null 表示。id 为引擎生成的不透明字符串；rev 为该任务可见字段的修订号（从 1 起，任一所列字段变化即 +1）。v2 追加的可选字段缺席即采用默认语义（limitBps=0、无 checksum、无 metadataState），显式 null 仅在 schema 允许 null 时合法。",
+      "required": [
+        "id",
+        "rev",
+        "kind",
+        "state",
+        "name",
+        "totalBytes",
+        "completedBytes",
+        "speedBps",
+        "etaSec",
+        "connections",
+        "targetRef",
+        "relPath",
+        "error",
+        "createdAt",
+        "startedAt",
+        "completedAt"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "rev": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991,
+          "description": "任务可见字段修订号，从 1 起；任一 TaskSummary 字段变化即 +1；新任务初始为 1。"
+        },
+        "kind": {
+          "$ref": "#/$defs/TaskKind"
+        },
+        "state": {
+          "$ref": "#/$defs/TaskState"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "totalBytes": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0,
+          "description": "总字节数；null 表示未知。"
+        },
+        "completedBytes": {
+          "$ref": "#/$defs/ByteCount"
+        },
+        "speedBps": {
+          "$ref": "#/$defs/BytesPerSec"
+        },
+        "etaSec": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0,
+          "description": "预计剩余秒数；null 表示不可估算。"
+        },
+        "connections": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "targetRef": {
+          "type": "string",
+          "minLength": 1,
+          "description": "宿主存储目标引用。"
+        },
+        "relPath": {
+          "type": "string",
+          "description": "相对 targetRef 的目标路径。"
+        },
+        "error": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Error"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "state=failed 时为错误对象；其余为 null。"
+        },
+        "createdAt": {
+          "$ref": "#/$defs/EpochSec"
+        },
+        "startedAt": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EpochSec"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "completedAt": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EpochSec"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "limitBps": {
+          "$ref": "#/$defs/BytesPerSec",
+          "description": "任务级下载方向限速（bytes/second）；optional，缺席=0 表示仅受全局限速。>0 时实际生效值 = effectiveLimitBps = min(任务上限, 全局限速)（仅对 >0 的一侧取小）；本轮只约束下载方向，BT 上传限速不属 v2。运行中可经 task.update 热更新；effectiveLimitBps 由引擎记录。"
+        },
+        "effectiveLimitBps": {
+          "$ref": "#/$defs/BytesPerSec",
+          "description": "引擎计算并记录的当前生效下载限速（bytes/second）：任务限速与全局限速都 >0 时取 min；仅一侧 >0 时取该侧；都为 0 或无全局限速时按 0/no-limit 语义报告（0=不限速）。全局设置变化或 task.update 后随任务摘要更新。"
+        },
+        "checksum": {
+          "$ref": "#/$defs/ChecksumStatus",
+          "description": "optional；缺席=无期望校验。校验状态随任务摘要下发（列表/事件/详情复用），新错误码 E_CHECKSUM_MISMATCH 仅在 v2 出现；skipped 仅限无有限成品的直播 HLS 与多文件 BT 目标且必须带 reason，不得把 skipped 当 verified。"
+        },
+        "metadataState": {
+          "$ref": "#/$defs/MetadataState",
+          "description": "optional；仅 bt/magnet 任务出现（元数据获取阶段）。failed 时 error 给出具体错误码；文件选择在 ready 前只落盘不应用。"
+        }
+      }
+    },
+    "QueueStats": {
+      "type": "object",
+      "description": "队列统计。active/waiting/paused 为任务计数；speedBps 为当前总下载速率。sessionDown/sessionUp 为自本次引擎会话启动（sessionSeq 对应会话起点）以来累计下载/上传字节数，单位 bytes（是累计量，不是速率，不得按秒解释）；queue.stats 方法响应必须返回二者，queue.stats 事件中可省略。upBps 为当前总上传速率（bytes/second，queue.stats 事件可选返回）。",
+      "required": [
+        "active",
+        "waiting",
+        "paused",
+        "speedBps"
+      ],
+      "properties": {
+        "active": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "waiting": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "paused": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "speedBps": {
+          "$ref": "#/$defs/BytesPerSec"
+        },
+        "sessionDown": {
+          "$ref": "#/$defs/ByteCount",
+          "description": "本次引擎会话启动以来累计下载字节数（bytes，累计量非速率）；queue.stats 方法响应必须返回，事件中可省略。"
+        },
+        "sessionUp": {
+          "$ref": "#/$defs/ByteCount",
+          "description": "本次引擎会话启动以来累计上传字节数（bytes，累计量非速率）；queue.stats 方法响应必须返回，事件中可省略。"
+        },
+        "upBps": {
+          "$ref": "#/$defs/BytesPerSec"
+        }
+      }
+    },
+    "SettingsValues": {
+      "type": "object",
+      "description": "Settings 最小键集。默认保存位置 = defaultTargetRef + defaultRelDir。",
+      "required": [
+        "defaultTargetRef",
+        "defaultRelDir",
+        "conflict",
+        "maxConcurrent",
+        "connectionsPerTask",
+        "globalLimitBps"
+      ],
+      "properties": {
+        "defaultTargetRef": {
+          "type": "string",
+          "minLength": 1,
+          "description": "默认保存位置：宿主存储目标引用。"
+        },
+        "defaultRelDir": {
+          "type": "string",
+          "description": "默认保存位置内的相对目录；空串表示 targetRef 根。"
+        },
+        "conflict": {
+          "$ref": "#/$defs/ConflictPolicy"
+        },
+        "maxConcurrent": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 16,
+          "description": "同时下载任务数。"
+        },
+        "connectionsPerTask": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 64,
+          "description": "单任务连接数。"
+        },
+        "globalLimitBps": {
+          "$ref": "#/$defs/BytesPerSec",
+          "description": "全局限速（bytes/second）；0 表示不限速。"
+        }
+      }
+    },
+    "SettingsPatch": {
+      "type": "object",
+      "description": "SettingsValues 的局部更新；至少一个键。未知键由引擎返回 E_INVALID。",
+      "minProperties": 1,
+      "properties": {
+        "defaultTargetRef": {
+          "type": "string",
+          "minLength": 1
+        },
+        "defaultRelDir": {
+          "type": "string"
+        },
+        "conflict": {
+          "$ref": "#/$defs/ConflictPolicy"
+        },
+        "maxConcurrent": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 16
+        },
+        "connectionsPerTask": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 64
+        },
+        "globalLimitBps": {
+          "$ref": "#/$defs/BytesPerSec"
+        }
+      }
+    },
+    "ChecksumSpec": {
+      "type": "object",
+      "required": [
+        "algo",
+        "expected"
+      ],
+      "properties": {
+        "algo": {
+          "$ref": "#/$defs/ChecksumAlgo"
+        },
+        "expected": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "TaskAddOptions": {
+      "type": "object",
+      "properties": {
+        "targetRef": {
+          "type": "string",
+          "minLength": 1
+        },
+        "relDir": {
+          "type": "string"
+        },
+        "fileName": {
+          "type": "string",
+          "minLength": 1
+        },
+        "headersRef": {
+          "type": "string",
+          "minLength": 1
+        },
+        "proxyRef": {
+          "type": "string",
+          "minLength": 1
+        },
+        "checksum": {
+          "$ref": "#/$defs/ChecksumSpec"
+        },
+        "conflict": {
+          "$ref": "#/$defs/ConflictPolicy"
+        },
+        "startPaused": {
+          "type": "boolean"
+        },
+        "connections": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 64
+        },
+        "limitBps": {
+          "$ref": "#/$defs/BytesPerSec",
+          "description": "任务级下载限速（bytes/second）；optional，缺席=0=仅受全局。不得高于全局限速：effectiveLimitBps=min(任务上限, 全局限速)（仅对 >0 的一侧取小）；只约束下载方向，BT 上传限速不属 v2。"
+        },
+        "selectedFiles": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "description": "optional；BT/magnet 文件索引集合（0 起，与 FileEntry.index/task.selectFiles 同一口径）；非 BT/magnet 传入返回 E_INVALID；元数据就绪后自动应用，越界返回 E_INVALID。"
+        }
+      },
+      "description": "task.add 选项。v2 追加 limitBps 与 selectedFiles。BT/magnet 仅接受 magnet: URI（调用方/旧壳把 .torrent 的 info 字典算 btih 转 magnet；v2 不提供 .torrent 二进制导入）。BT 多文件任务须在 targetRef 内暂存（staging）并在完成后提交，失败回滚；SAF/MediaStore 等多文件原子性不足的宿主目标按明确降级策略提交（不承诺跨文件原子性，失败以 E_STORAGE_COMMIT/E_STORAGE_EXPORT 报告）。BT 元数据 bencode 严格解析并有大小上限；种子内路径须清洗（禁止绝对路径、..、符号链接逃逸）且写入限制在 targetRef 内；tracker 仅允许约定 scheme（udp/http/https）；headersRef/proxyRef 解析值不落盘、不回显。selectedFiles 在元数据就绪后自动应用（等价于一次 task.selectFiles）。"
+    },
+    "TaskAddParams": {
+      "type": "object",
+      "required": [
+        "urls"
+      ],
+      "properties": {
+        "urls": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": [
+              "url"
+            ],
+            "properties": {
+              "url": {
+                "type": "string",
+                "minLength": 1
+              },
+              "kind": {
+                "$ref": "#/$defs/TaskKind"
+              }
+            }
+          }
+        },
+        "options": {
+          "$ref": "#/$defs/TaskAddOptions"
+        }
+      },
+      "description": "task.add 参数。v2 起 urls[].kind 全量启用 http/hls/ftp/bt/magnet：ftp 接受 ftp:// 与 ftps://；bt/magnet 仅接受 magnet: URI（不增 .torrent 二进制导入）；kind 省略仍由引擎按 URL 推导（如 .m3u8）；url.probe 可作为新建页建议 kind 的来源，但不替代 task.add 自身校验。"
+    },
+    "TaskAddResult": {
+      "type": "object",
+      "required": [
+        "tasks"
+      ],
+      "properties": {
+        "tasks": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "state"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "state": {
+                "$ref": "#/$defs/TaskState"
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "kind": {
+                "$ref": "#/$defs/TaskKind"
+              }
+            }
+          }
+        }
+      }
+    },
+    "TaskListParams": {
+      "type": "object",
+      "properties": {
+        "filter": {
+          "type": "string",
+          "enum": [
+            "all",
+            "active",
+            "waiting",
+            "paused",
+            "completed",
+            "failed"
+          ],
+          "default": "all"
+        },
+        "sort": {
+          "type": "object",
+          "properties": {
+            "key": {
+              "type": "string",
+              "enum": [
+                "createdAt",
+                "name",
+                "state",
+                "completedBytes",
+                "speedBps"
+              ]
+            },
+            "desc": {
+              "type": "boolean"
+            }
+          }
+        },
+        "cursor": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "上一页响应返回的 nextCursor；省略或 null 表示从第一页开始。"
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 200,
+          "default": 50,
+          "description": "每页条数，缺省 50；响应超过 64 KB 时客户端须调小 limit 或改用更窄过滤。"
+        }
+      }
+    },
+    "TaskListResult": {
+      "type": "object",
+      "required": [
+        "items",
+        "total",
+        "rev"
+      ],
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/TaskSummary"
+          }
+        },
+        "total": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "rev": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991,
+          "description": "任务集合修订号（会话内全局）：任一任务加入、移除或字段变化即递增，从 0 起；用于判断列表快照新旧。"
+        },
+        "nextCursor": {
+          "type": "string",
+          "minLength": 1,
+          "description": "下一页游标（不透明字符串，仅当还有下一页时出现）；末页省略该字段，禁止以 null 表示末页。"
+        }
+      }
+    },
+    "TaskGetParams": {
+      "type": "object",
+      "required": [
+        "id"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "include": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "description": "详情扩展选择器；null 或省略表示仅返回核心 TaskSummary 字段。v2 返回 TaskDetail：每个选择器仅在被 include 时返回对应详情块；详情数组上限 files 512 / peers 200 / connections 100 / segments 512 / trackers 100，超限截断并在 truncated 标注；整包仍受 64 KB 上限（超限 E_PAYLOAD_TOO_LARGE）。",
+          "items": {
+            "$ref": "#/$defs/TaskInclude"
+          },
+          "uniqueItems": true
+        }
+      }
+    },
+    "TaskActionParams": {
+      "type": "object",
+      "required": [
+        "ids",
+        "action"
+      ],
+      "properties": {
+        "ids": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "action": {
+          "type": "string",
+          "enum": [
+            "pause",
+            "resume",
+            "remove",
+            "retry"
+          ],
+          "description": "action：pause/resume/remove 保持 v1 语义；v2 追加 retry（仅 state=failed 有效，其余状态 E_STATE；retryable=false 的失败如 E_CHECKSUM_MISMATCH 仍需用户换源后重建/重试）。"
+        },
+        "deleteFiles": {
+          "type": "boolean",
+          "description": "仅 action=remove 时有意义；缺省 false。v2 不扩 host ops：私有目标无 host ops 删除文件仍返回 E_UNSUPPORTED（G-12 文档化，ABI 保持 1）。"
+        }
+      }
+    },
+    "TaskActionItemResult": {
+      "type": "object",
+      "required": [
+        "id",
+        "ok"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "ok": {
+          "type": "boolean"
+        },
+        "error": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Error"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "TaskActionResult": {
+      "type": "object",
+      "required": [
+        "results"
+      ],
+      "properties": {
+        "results": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/TaskActionItemResult"
+          }
+        }
+      }
+    },
+    "SettingsGetParams": {
+      "type": "object",
+      "properties": {
+        "group": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/SettingsGroup"
+            }
+          ],
+          "description": "设置分组；省略/null 等价 all，v2 仅支持 \"all\"（返回 SettingsValues 6 键）；BT 设置分组（做种比值/上传限速/DHT/监听端口）不属 v2 首版，其它组返回 E_UNSUPPORTED。"
+        }
+      },
+      "description": "settings.get 参数；group 只允许已支持的 all 或省略/null，不含 BT 设置分组。"
+    },
+    "SettingsGetResult": {
+      "type": "object",
+      "required": [
+        "rev",
+        "values"
+      ],
+      "properties": {
+        "rev": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "values": {
+          "$ref": "#/$defs/SettingsValues"
+        }
+      }
+    },
+    "SettingsPatchParams": {
+      "type": "object",
+      "required": [
+        "rev",
+        "patch"
+      ],
+      "properties": {
+        "rev": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "patch": {
+          "$ref": "#/$defs/SettingsPatch"
+        }
+      }
+    },
+    "SettingsPatchResult": {
+      "type": "object",
+      "required": [
+        "rev",
+        "values"
+      ],
+      "properties": {
+        "rev": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "values": {
+          "$ref": "#/$defs/SettingsValues"
+        }
+      }
+    },
+    "QueueStatsParams": {
+      "type": "object",
+      "properties": {}
+    },
+    "QueueStatsResult": {
+      "$ref": "#/$defs/QueueStats"
+    },
+    "EventsResyncParams": {
+      "type": "object",
+      "properties": {
+        "sinceSeq": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 9007199254740991,
+          "description": "客户端已连续应用的最后事件 seq（会话内）。省略或 null 等同于请求全量快照并返回 reset=true；sinceSeq 早于保留窗口起点或大于当前会话最新 seq 时返回 reset=true。sessionSeq 是否变化由客户端与本地保存值比对（响应返回 sessionSeq）；不一致时客户端须清空本地状态重建，即使 reset=false。"
+        },
+        "cursor": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "快照分页游标（不透明字符串，P1 保留字段；省略或 null 表示一次性返回快照，P1 引擎不返回分页游标）。"
+        }
+      }
+    },
+    "EventsResyncResult": {
+      "type": "object",
+      "required": [
+        "sessionSeq",
+        "seq",
+        "tasks",
+        "stats",
+        "settingsRev",
+        "reset"
+      ],
+      "properties": {
+        "sessionSeq": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "seq": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991,
+          "description": "快照基线 seq（当前会话最新事件序号）：seq 不大于该值的事件已被本快照覆盖，客户端只处理大于该值的事件；重置与差量场景同口径。"
+        },
+        "tasks": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/TaskSummary"
+          }
+        },
+        "stats": {
+          "$ref": "#/$defs/QueueStats"
+        },
+        "settingsRev": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "reset": {
+          "type": "boolean",
+          "description": "true 表示客户端须清空本地任务表后按 tasks 全量重建；false 表示本地状态连续，可按 id+rev 将 tasks 归并到本地（tasks 始终是该基线时刻的全量任务快照）。"
+        }
+      }
+    },
+    "EngineStartParams": {
+      "type": "object",
+      "properties": {
+        "dataDir": {
+          "type": "string",
+          "minLength": 1
+        },
+        "workDir": {
+          "type": "string",
+          "minLength": 1
+        },
+        "logLevel": {
+          "type": "string",
+          "enum": [
+            "debug",
+            "info",
+            "warn",
+            "error"
+          ]
+        },
+        "flags": {
+          "type": "object"
+        }
+      }
+    },
+    "EngineStartResult": {
+      "type": "object",
+      "required": [
+        "state"
+      ],
+      "properties": {
+        "state": {
+          "const": "running"
+        }
+      }
+    },
+    "EngineInfoParams": {
+      "type": "object",
+      "properties": {}
+    },
+    "EngineInfoResult": {
+      "type": "object",
+      "required": [
+        "version",
+        "abi",
+        "caps",
+        "sessionSeq",
+        "contractVersion",
+        "minClientVersion"
+      ],
+      "properties": {
+        "version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "abi": {
+          "const": 1,
+          "description": "C ABI 版本，对应 xd_abi_version()；v2 保持 ABI 1（新增方法走既有 xd_call JSON 通道，无签名/结构体变更）。"
+        },
+        "caps": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "能力位（开放字符串数组，无 schema 枚举约束，功能启用须逐项检查）。v2 追加：bt、magnet、ftp、task.selectFiles、task.update、task.reorder、task.action:retry、task.get:detail、limit:task、url.probe。口径澄清（G-13）：events.subscribe 是能力位，表示事件流经 C ABI xd_subscribe/FFI 回调可用，不是 JSON 方法（Request.method 无 events.subscribe）；事件补拉仍用 JSON events.resync。客户端仅当 contractVersion==2 且 abi==1 才启用 v2 能力并提示升级。"
+        },
+        "sessionSeq": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "contractVersion": {
+          "const": 2,
+          "description": "契约版本；v2 引擎固定为 2（硬切，与信封 v=2 一致）。"
+        },
+        "minClientVersion": {
+          "const": 2,
+          "description": "最低客户端契约版本；v2 固定为 2（v1 客户端不兼容 v2 引擎，应提示升级）。"
+        }
+      }
+    },
+    "EngineStopParams": {
+      "type": "object",
+      "properties": {
+        "flush": {
+          "type": "boolean",
+          "default": true
+        }
+      }
+    },
+    "EngineStopResult": {
+      "type": "object",
+      "required": [
+        "state"
+      ],
+      "properties": {
+        "state": {
+          "const": "stopped"
+        }
+      }
+    },
+    "EngineStateEventData": {
+      "type": "object",
+      "required": [
+        "state"
+      ],
+      "properties": {
+        "state": {
+          "$ref": "#/$defs/EngineState"
+        }
+      }
+    },
+    "TaskUpsertEventData": {
+      "type": "object",
+      "required": [
+        "task",
+        "changed"
+      ],
+      "properties": {
+        "task": {
+          "$ref": "#/$defs/TaskSummary"
+        },
+        "changed": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/TaskField"
+          },
+          "uniqueItems": true,
+          "description": "相对上一次该任务快照发生变化的字段名。"
+        }
+      }
+    },
+    "TaskRemovedEventData": {
+      "type": "object",
+      "required": [
+        "id"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "TaskNotifyEventData": {
+      "type": "object",
+      "required": [
+        "id",
+        "kind"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "completed",
+            "failed",
+            "attention"
+          ]
+        },
+        "code": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ErrorCode"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "SettingsChangedEventData": {
+      "type": "object",
+      "required": [
+        "rev",
+        "changed"
+      ],
+      "properties": {
+        "rev": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "changed": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/SettingKey"
+          },
+          "uniqueItems": true
+        }
+      }
+    },
+    "EngineWarningEventData": {
+      "type": "object",
+      "required": [
+        "code"
+      ],
+      "properties": {
+        "code": {
+          "$ref": "#/$defs/WarningCode"
+        },
+        "detail": {
+          "type": "string"
+        }
+      }
+    },
+    "methods": {
+      "description": "v2 方法集（v1 11 个 + task.selectFiles/task.update/task.reorder/url.probe）。v2 硬切：无 events.subscribe JSON 方法（事件订阅走 FFI xd_subscribe；补拉走 events.resync）。",
+      "engine.start": {
+        "params": {
+          "$ref": "#/$defs/EngineStartParams"
+        },
+        "result": {
+          "$ref": "#/$defs/EngineStartResult"
+        }
+      },
+      "engine.info": {
+        "params": {
+          "$ref": "#/$defs/EngineInfoParams"
+        },
+        "result": {
+          "$ref": "#/$defs/EngineInfoResult"
+        }
+      },
+      "engine.stop": {
+        "params": {
+          "$ref": "#/$defs/EngineStopParams"
+        },
+        "result": {
+          "$ref": "#/$defs/EngineStopResult"
+        }
+      },
+      "task.add": {
+        "params": {
+          "$ref": "#/$defs/TaskAddParams"
+        },
+        "result": {
+          "$ref": "#/$defs/TaskAddResult"
+        }
+      },
+      "task.list": {
+        "params": {
+          "$ref": "#/$defs/TaskListParams"
+        },
+        "result": {
+          "$ref": "#/$defs/TaskListResult"
+        }
+      },
+      "task.get": {
+        "params": {
+          "$ref": "#/$defs/TaskGetParams"
+        },
+        "result": {
+          "$ref": "#/$defs/TaskDetail"
+        }
+      },
+      "task.action": {
+        "params": {
+          "$ref": "#/$defs/TaskActionParams"
+        },
+        "result": {
+          "$ref": "#/$defs/TaskActionResult"
+        }
+      },
+      "task.selectFiles": {
+        "params": {
+          "$ref": "#/$defs/TaskSelectFilesParams"
+        },
+        "result": {
+          "$ref": "#/$defs/TaskSelectFilesResult"
+        }
+      },
+      "task.update": {
+        "params": {
+          "$ref": "#/$defs/TaskUpdateParams"
+        },
+        "result": {
+          "$ref": "#/$defs/TaskUpdateResult"
+        }
+      },
+      "task.reorder": {
+        "params": {
+          "$ref": "#/$defs/TaskReorderParams"
+        },
+        "result": {
+          "$ref": "#/$defs/TaskReorderResult"
+        }
+      },
+      "settings.get": {
+        "params": {
+          "$ref": "#/$defs/SettingsGetParams"
+        },
+        "result": {
+          "$ref": "#/$defs/SettingsGetResult"
+        }
+      },
+      "settings.patch": {
+        "params": {
+          "$ref": "#/$defs/SettingsPatchParams"
+        },
+        "result": {
+          "$ref": "#/$defs/SettingsPatchResult"
+        }
+      },
+      "queue.stats": {
+        "params": {
+          "$ref": "#/$defs/QueueStatsParams"
+        },
+        "result": {
+          "$ref": "#/$defs/QueueStatsResult"
+        }
+      },
+      "events.resync": {
+        "params": {
+          "$ref": "#/$defs/EventsResyncParams"
+        },
+        "result": {
+          "$ref": "#/$defs/EventsResyncResult"
+        }
+      },
+      "url.probe": {
+        "params": {
+          "$ref": "#/$defs/UrlProbeParams"
+        },
+        "result": {
+          "$ref": "#/$defs/ProbeResult"
+        }
+      }
+    },
+    "eventData": {
+      "description": "最小事件集：type -> data schema 引用。",
+      "engine.state": {
+        "$ref": "#/$defs/EngineStateEventData"
+      },
+      "queue.stats": {
+        "$ref": "#/$defs/QueueStats"
+      },
+      "task.upsert": {
+        "$ref": "#/$defs/TaskUpsertEventData"
+      },
+      "task.removed": {
+        "$ref": "#/$defs/TaskRemovedEventData"
+      },
+      "task.notify": {
+        "$ref": "#/$defs/TaskNotifyEventData"
+      },
+      "settings.changed": {
+        "$ref": "#/$defs/SettingsChangedEventData"
+      },
+      "engine.warning": {
+        "$ref": "#/$defs/EngineWarningEventData"
+      }
+    },
+    "Request": {
+      "type": "object",
+      "description": "请求信封（v=2 硬切）。id 为调用方关联标识（可选）；timeoutMs 缺省 5000，上限 30000（url.probe 上限 5000）。params 为开放对象，按 method 绑定到 $defs.methods[method].params；客户端按 method 生成模型序列化，引擎按同一绑定校验并在不合法时返回 E_INVALID。版本校验：v2 引擎收到 v!=2 直接回 E_VERSION 且不派发方法；v=1 请求回 v=1 信封，v>=3 请求回 v=2 信封。",
+      "required": [
+        "v",
+        "method",
+        "params"
+      ],
+      "properties": {
+        "v": {
+          "$ref": "#/$defs/ContractVersion"
+        },
+        "method": {
+          "type": "string",
+          "enum": [
+            "engine.start",
+            "engine.info",
+            "engine.stop",
+            "task.add",
+            "task.list",
+            "task.get",
+            "task.action",
+            "task.selectFiles",
+            "task.update",
+            "task.reorder",
+            "settings.get",
+            "settings.patch",
+            "queue.stats",
+            "events.resync",
+            "url.probe"
+          ]
+        },
+        "params": {
+          "type": "object",
+          "description": "方法参数开放对象；按 method 绑定到 $defs.methods[method].params 生成模型（无参数方法传 {}）。"
+        },
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "timeoutMs": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 30000,
+          "description": "请求超时（毫秒）；缺省 5000，上限 30000；url.probe 方法上限 5000（含最多 5 次 http/https 重定向）。"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "method": {
+                "const": "engine.start"
+              }
+            },
+            "required": [
+              "method"
+            ]
+          },
+          "then": {
+            "properties": {
+              "params": {
+                "$ref": "#/$defs/EngineStartParams"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "method": {
+                "const": "engine.info"
+              }
+            },
+            "required": [
+              "method"
+            ]
+          },
+          "then": {
+            "properties": {
+              "params": {
+                "$ref": "#/$defs/EngineInfoParams"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "method": {
+                "const": "engine.stop"
+              }
+            },
+            "required": [
+              "method"
+            ]
+          },
+          "then": {
+            "properties": {
+              "params": {
+                "$ref": "#/$defs/EngineStopParams"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "method": {
+                "const": "task.add"
+              }
+            },
+            "required": [
+              "method"
+            ]
+          },
+          "then": {
+            "properties": {
+              "params": {
+                "$ref": "#/$defs/TaskAddParams"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "method": {
+                "const": "task.list"
+              }
+            },
+            "required": [
+              "method"
+            ]
+          },
+          "then": {
+            "properties": {
+              "params": {
+                "$ref": "#/$defs/TaskListParams"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "method": {
+                "const": "task.get"
+              }
+            },
+            "required": [
+              "method"
+            ]
+          },
+          "then": {
+            "properties": {
+              "params": {
+                "$ref": "#/$defs/TaskGetParams"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "method": {
+                "const": "task.action"
+              }
+            },
+            "required": [
+              "method"
+            ]
+          },
+          "then": {
+            "properties": {
+              "params": {
+                "$ref": "#/$defs/TaskActionParams"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "method": {
+                "const": "task.selectFiles"
+              }
+            },
+            "required": [
+              "method"
+            ]
+          },
+          "then": {
+            "properties": {
+              "params": {
+                "$ref": "#/$defs/TaskSelectFilesParams"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "method": {
+                "const": "task.update"
+              }
+            },
+            "required": [
+              "method"
+            ]
+          },
+          "then": {
+            "properties": {
+              "params": {
+                "$ref": "#/$defs/TaskUpdateParams"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "method": {
+                "const": "task.reorder"
+              }
+            },
+            "required": [
+              "method"
+            ]
+          },
+          "then": {
+            "properties": {
+              "params": {
+                "$ref": "#/$defs/TaskReorderParams"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "method": {
+                "const": "settings.get"
+              }
+            },
+            "required": [
+              "method"
+            ]
+          },
+          "then": {
+            "properties": {
+              "params": {
+                "$ref": "#/$defs/SettingsGetParams"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "method": {
+                "const": "settings.patch"
+              }
+            },
+            "required": [
+              "method"
+            ]
+          },
+          "then": {
+            "properties": {
+              "params": {
+                "$ref": "#/$defs/SettingsPatchParams"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "method": {
+                "const": "queue.stats"
+              }
+            },
+            "required": [
+              "method"
+            ]
+          },
+          "then": {
+            "properties": {
+              "params": {
+                "$ref": "#/$defs/QueueStatsParams"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "method": {
+                "const": "events.resync"
+              }
+            },
+            "required": [
+              "method"
+            ]
+          },
+          "then": {
+            "properties": {
+              "params": {
+                "$ref": "#/$defs/EventsResyncParams"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "method": {
+                "const": "url.probe"
+              }
+            },
+            "required": [
+              "method"
+            ]
+          },
+          "then": {
+            "properties": {
+              "params": {
+                "$ref": "#/$defs/UrlProbeParams"
+              },
+              "timeoutMs": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 5000
+              }
+            }
+          }
+        }
+      ]
+    },
+    "Response": {
+      "type": "object",
+      "description": "响应信封。ok=true 时携带 result（开放对象）；ok=false 时携带 error。成功响应不含 method 字段：客户端按发起调用时已知的 method（同步返回或桥接层挂起表）选择 $defs.methods[method].result 生成模型解析 result；失败响应固定按 Error 解析。",
+      "required": [
+        "v",
+        "ok"
+      ],
+      "properties": {
+        "v": {
+          "$ref": "#/$defs/ContractVersion"
+        },
+        "ok": {
+          "type": "boolean"
+        },
+        "result": {
+          "type": "object",
+          "description": "成功结果开放对象；按对应请求的 method 绑定到 $defs.methods[method].result 生成模型。"
+        },
+        "error": {
+          "$ref": "#/$defs/Error"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "ok": {
+                "const": true
+              }
+            },
+            "required": [
+              "ok"
+            ]
+          },
+          "then": {
+            "required": [
+              "result"
+            ],
+            "not": {
+              "required": [
+                "error"
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "ok": {
+                "const": false
+              }
+            },
+            "required": [
+              "ok"
+            ]
+          },
+          "then": {
+            "required": [
+              "error"
+            ],
+            "not": {
+              "required": [
+                "result"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "Event": {
+      "type": "object",
+      "description": "事件信封。seq 为会话内全局单调递增序号（从 1 开始）；ts 为 epoch 秒；coalesced=true 表示该事件由背压合并产生。data 为开放对象，按 type 绑定到 $defs.eventData[type] 生成模型；未知 type 由客户端忽略并计数。",
+      "required": [
+        "v",
+        "seq",
+        "ts",
+        "type",
+        "data"
+      ],
+      "properties": {
+        "v": {
+          "$ref": "#/$defs/ContractVersion"
+        },
+        "seq": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "ts": {
+          "$ref": "#/$defs/EpochSec"
+        },
+        "type": {
+          "type": "string",
+          "enum": [
+            "engine.state",
+            "queue.stats",
+            "task.upsert",
+            "task.removed",
+            "task.notify",
+            "settings.changed",
+            "engine.warning"
+          ]
+        },
+        "data": {
+          "type": "object",
+          "description": "事件载荷开放对象；按 type 绑定到 $defs.eventData[type] 生成模型。"
+        },
+        "coalesced": {
+          "type": "boolean"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "engine.state"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "data": {
+                "$ref": "#/$defs/EngineStateEventData"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "queue.stats"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "data": {
+                "$ref": "#/$defs/QueueStats"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "task.upsert"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "data": {
+                "$ref": "#/$defs/TaskUpsertEventData"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "task.removed"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "data": {
+                "$ref": "#/$defs/TaskRemovedEventData"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "task.notify"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "data": {
+                "$ref": "#/$defs/TaskNotifyEventData"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "settings.changed"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "data": {
+                "$ref": "#/$defs/SettingsChangedEventData"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "engine.warning"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "data": {
+                "$ref": "#/$defs/EngineWarningEventData"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "ChecksumAlgo": {
+      "type": "string",
+      "description": "校验算法。",
+      "enum": [
+        "md5",
+        "sha1",
+        "sha256",
+        "sha512"
+      ]
+    },
+    "ChecksumStatusKind": {
+      "type": "string",
+      "description": "校验状态：pending=未开始；verifying=实算中；verified=一致；mismatch=不一致（同时任务 failed、error.code=E_CHECKSUM_MISMATCH）；skipped=不适用（仅无有限成品的直播 HLS 与多文件 BT 目标，必须带 reason；不得当 verified）。",
+      "enum": [
+        "pending",
+        "verifying",
+        "verified",
+        "mismatch",
+        "skipped"
+      ]
+    },
+    "ChecksumStatus": {
+      "type": "object",
+      "description": "任务校验状态（TaskSummary.checksum，列表/事件/详情复用）。actual 仅在实算完成后有值；skipped 必须带 reason。",
+      "required": [
+        "algo",
+        "expected",
+        "actual",
+        "status"
+      ],
+      "properties": {
+        "algo": {
+          "$ref": "#/$defs/ChecksumAlgo"
+        },
+        "expected": {
+          "type": "string",
+          "minLength": 1
+        },
+        "actual": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "status": {
+          "$ref": "#/$defs/ChecksumStatusKind"
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "description": "status=skipped 时必填，说明不适用原因（例如直播 HLS 无有限成品、多文件 BT 目标无单一成品）。"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "skipped"
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "required": [
+              "reason"
+            ]
+          }
+        }
+      ]
+    },
+    "MetadataState": {
+      "type": "string",
+      "description": "BT/magnet 元数据获取阶段：fetching/ready/failed。",
+      "enum": [
+        "fetching",
+        "ready",
+        "failed"
+      ]
+    },
+    "TaskDetail": {
+      "type": "object",
+      "description": "task.get 结果。v2 返回 TaskDetail：必含 TaskSummary 全部字段（与 v1 摘要字段一致；connections 仍为整数连接数），详情块仅在 include 请求时返回（缺席=未请求）。include=connections 的连接明细返回在 connectionList（避免与 TaskSummary.connections 整数冲突）；文件/Peer/分片/Tracker 分别为 files/peers/segments/trackers。数组上限 files 512 / peers 200 / connectionList 100 / segments 512 / trackers 100，超限截断并在 truncated 列出选择器；整响应 >64 KB 返回 E_PAYLOAD_TOO_LARGE。",
+      "required": [
+        "id",
+        "rev",
+        "kind",
+        "state",
+        "name",
+        "totalBytes",
+        "completedBytes",
+        "speedBps",
+        "etaSec",
+        "connections",
+        "targetRef",
+        "relPath",
+        "error",
+        "createdAt",
+        "startedAt",
+        "completedAt"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "rev": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991,
+          "description": "任务可见字段修订号，从 1 起；任一 TaskSummary 字段变化即 +1；新任务初始为 1。"
+        },
+        "kind": {
+          "$ref": "#/$defs/TaskKind"
+        },
+        "state": {
+          "$ref": "#/$defs/TaskState"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "totalBytes": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0,
+          "description": "总字节数；null 表示未知。"
+        },
+        "completedBytes": {
+          "$ref": "#/$defs/ByteCount"
+        },
+        "speedBps": {
+          "$ref": "#/$defs/BytesPerSec"
+        },
+        "etaSec": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0,
+          "description": "预计剩余秒数；null 表示不可估算。"
+        },
+        "connections": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "targetRef": {
+          "type": "string",
+          "minLength": 1,
+          "description": "宿主存储目标引用。"
+        },
+        "relPath": {
+          "type": "string",
+          "description": "相对 targetRef 的目标路径。"
+        },
+        "error": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Error"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "state=failed 时为错误对象；其余为 null。"
+        },
+        "createdAt": {
+          "$ref": "#/$defs/EpochSec"
+        },
+        "startedAt": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EpochSec"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "completedAt": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EpochSec"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "limitBps": {
+          "$ref": "#/$defs/BytesPerSec",
+          "description": "任务级下载方向限速（bytes/second）；optional，缺席=0 表示仅受全局限速。>0 时实际生效值 = effectiveLimitBps = min(任务上限, 全局限速)（仅对 >0 的一侧取小）；本轮只约束下载方向，BT 上传限速不属 v2。运行中可经 task.update 热更新；effectiveLimitBps 由引擎记录。"
+        },
+        "effectiveLimitBps": {
+          "$ref": "#/$defs/BytesPerSec",
+          "description": "引擎计算并记录的当前生效下载限速（bytes/second）：任务限速与全局限速都 >0 时取 min；仅一侧 >0 时取该侧；都为 0 或无全局限速时按 0/no-limit 语义报告（0=不限速）。全局设置变化或 task.update 后随任务摘要更新。"
+        },
+        "checksum": {
+          "$ref": "#/$defs/ChecksumStatus",
+          "description": "optional；缺席=无期望校验。校验状态随任务摘要下发（列表/事件/详情复用），新错误码 E_CHECKSUM_MISMATCH 仅在 v2 出现；skipped 仅限无有限成品的直播 HLS 与多文件 BT 目标且必须带 reason，不得把 skipped 当 verified。"
+        },
+        "metadataState": {
+          "$ref": "#/$defs/MetadataState",
+          "description": "optional；仅 bt/magnet 任务出现（元数据获取阶段）。failed 时 error 给出具体错误码；文件选择在 ready 前只落盘不应用。"
+        },
+        "files": {
+          "type": "array",
+          "maxItems": 512,
+          "items": {
+            "$ref": "#/$defs/FileEntry"
+          }
+        },
+        "peers": {
+          "type": "array",
+          "maxItems": 200,
+          "items": {
+            "$ref": "#/$defs/PeerEntry"
+          }
+        },
+        "connectionList": {
+          "type": "array",
+          "maxItems": 100,
+          "description": "活跃连接明细（运行态实测快照；LEAD 裁定③ 2026-12-20）。与 TaskSummary.connections（任务级连接上限配置值）并列不同义，客户端不得混用；上限差异另见 task.update patch.connections 与 settings.connectionsPerTask。",
+          "items": {
+            "$ref": "#/$defs/ConnectionEntry"
+          }
+        },
+        "segments": {
+          "type": "array",
+          "maxItems": 512,
+          "items": {
+            "$ref": "#/$defs/SegmentEntry"
+          }
+        },
+        "trackers": {
+          "type": "array",
+          "maxItems": 100,
+          "items": {
+            "$ref": "#/$defs/TrackerEntry"
+          }
+        },
+        "avgSpeedBps": {
+          "$ref": "#/$defs/BytesPerSec"
+        },
+        "elapsedSec": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "sourceUrls": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "truncated": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/TaskInclude"
+          },
+          "description": "被截断的详情选择器名列表。"
+        }
+      }
+    },
+    "FileEntry": {
+      "type": "object",
+      "description": "BT 文件条目；index 与 bt.FileInfo.Index / task.selectFiles 同一口径；path 为种子内清洗后的相对路径（禁止绝对路径、..、反斜杠与符号链接逃逸；不含宿主绝对路径）。",
+      "required": [
+        "index",
+        "path",
+        "lengthBytes",
+        "completedBytes",
+        "selected"
+      ],
+      "properties": {
+        "index": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^(?!/)(?!.*\\.\\.)(?!.*\\\\).+$"
+        },
+        "lengthBytes": {
+          "$ref": "#/$defs/ByteCount"
+        },
+        "completedBytes": {
+          "$ref": "#/$defs/ByteCount"
+        },
+        "selected": {
+          "type": "boolean"
+        }
+      }
+    },
+    "PeerEntry": {
+      "type": "object",
+      "description": "BT Peer 条目（地址按调用方权限脱敏，不含节点私有信息）；非 BT 返回缺席。",
+      "required": [
+        "address",
+        "downBps",
+        "upBps"
+      ],
+      "properties": {
+        "address": {
+          "type": "string",
+          "minLength": 1
+        },
+        "client": {
+          "type": "string"
+        },
+        "downBps": {
+          "$ref": "#/$defs/BytesPerSec"
+        },
+        "upBps": {
+          "$ref": "#/$defs/BytesPerSec"
+        },
+        "progressPermille": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000
+        },
+        "flags": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "ConnectionState": {
+      "type": "string",
+      "enum": [
+        "connecting",
+        "active",
+        "idle",
+        "error"
+      ]
+    },
+    "ConnectionEntry": {
+      "type": "object",
+      "description": "HTTP/HLS 连接条目（来自 ConnHub）；BT 连接不入此表（走 peers）。",
+      "required": [
+        "id",
+        "state",
+        "downBps",
+        "upBps"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "url": {
+          "type": "string",
+          "minLength": 1
+        },
+        "remote": {
+          "type": "string",
+          "minLength": 1
+        },
+        "state": {
+          "$ref": "#/$defs/ConnectionState"
+        },
+        "downBps": {
+          "$ref": "#/$defs/BytesPerSec"
+        },
+        "upBps": {
+          "$ref": "#/$defs/BytesPerSec"
+        },
+        "source": {
+          "type": "string"
+        }
+      }
+    },
+    "SegmentState": {
+      "type": "string",
+      "enum": [
+        "pending",
+        "active",
+        "done"
+      ]
+    },
+    "SegmentEntry": {
+      "type": "object",
+      "description": "分片热力条条目；仅 HTTP/HLS，BT 返回缺席。",
+      "required": [
+        "index",
+        "startByte",
+        "endByte",
+        "completedBytes",
+        "state"
+      ],
+      "properties": {
+        "index": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "startByte": {
+          "$ref": "#/$defs/ByteCount"
+        },
+        "endByte": {
+          "$ref": "#/$defs/ByteCount"
+        },
+        "completedBytes": {
+          "$ref": "#/$defs/ByteCount"
+        },
+        "state": {
+          "$ref": "#/$defs/SegmentState"
+        }
+      }
+    },
+    "TrackerState": {
+      "type": "string",
+      "enum": [
+        "idle",
+        "working",
+        "error",
+        "disabled"
+      ]
+    },
+    "TrackerEntry": {
+      "type": "object",
+      "description": "BT tracker 条目；url 仅允许约定 scheme（udp/http/https）；lastError 为诊断文本（非本地化）。",
+      "required": [
+        "url",
+        "state"
+      ],
+      "properties": {
+        "url": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^(?:udp|https?)://[^\\s]+$"
+        },
+        "state": {
+          "$ref": "#/$defs/TrackerState"
+        },
+        "peers": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "seeds": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "lastError": {
+          "type": "string"
+        }
+      }
+    },
+    "TaskMutationResult": {
+      "type": "object",
+      "description": "task.selectFiles / task.update 的结果；task 为变更后的任务摘要。",
+      "required": [
+        "task"
+      ],
+      "properties": {
+        "task": {
+          "$ref": "#/$defs/TaskSummary"
+        }
+      }
+    },
+    "TaskSelectFilesParams": {
+      "type": "object",
+      "description": "BT/magnet 文件勾选（索引 0 起，与 FileEntry.index 同口径）。非 BT/magnet → E_INVALID；空集合或越界 → E_INVALID；终态（completed/failed）→ E_STATE；元数据未就绪时只落盘选择、就绪后应用；任务已运行（downloading/verifying 等）时变更须先暂停再应用，否则 E_STATE（暂停后重算选择并保持可续传）。",
+      "required": [
+        "id",
+        "selected"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "selected": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          }
+        }
+      }
+    },
+    "TaskSelectFilesResult": {
+      "$ref": "#/$defs/TaskMutationResult"
+    },
+    "TaskUpdatePatch": {
+      "type": "object",
+      "description": "任务可编辑字段（all-or-nothing：整包先校验后应用；任一字段不合法则不改动，未知键 E_INVALID）。limitBps/connections 对 HTTP/HLS/FTP/BT/magnet 均支持且在 running/paused/waiting/error 均热生效；url(sourceUrls)/headersRef/proxyRef/checksum/fileName 仅 http/hls/ftp，且任务须处于 paused/waiting/error（LEAD 裁定① 2026-12-20：failed 任务允许改源后经 retry 重算）方可改，running → E_STATE，completed 终态 → E_STATE；BT/magnet 仅允许 limitBps/connections（其它字段 → E_INVALID/E_UNSUPPORTED）；fileName 另须未写入字节（否则 E_STATE）。limitBps 只约束下载方向；connections 1..64。",
+      "minProperties": 1,
+      "properties": {
+        "limitBps": {
+          "$ref": "#/$defs/BytesPerSec",
+          "description": "任务级下载限速（bytes/second）；0=仅受全局；引擎记录 effectiveLimitBps=min(任务,全局)。"
+        },
+        "connections": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 64
+        },
+        "checksum": {
+          "$ref": "#/$defs/ChecksumSpec",
+          "description": "仅非终态任务可改（改后须暂停重算；运行中直接改 → E_STATE）。"
+        },
+        "headersRef": {
+          "type": "string",
+          "minLength": 1,
+          "description": "仅 http/hls/ftp；须暂停后重算，否则 E_STATE。"
+        },
+        "proxyRef": {
+          "type": "string",
+          "minLength": 1,
+          "description": "仅 http/hls/ftp；须暂停后重算，否则 E_STATE。"
+        },
+        "sourceUrls": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "替换源地址列表；仅 http/hls/ftp；须暂停后重算，否则 E_STATE。"
+        },
+        "fileName": {
+          "type": "string",
+          "minLength": 1,
+          "description": "仅未写入字节前可改；否则 E_STATE。"
+        }
+      }
+    },
+    "TaskUpdateParams": {
+      "type": "object",
+      "required": [
+        "id",
+        "patch"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "rev": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991,
+          "description": "optional；给出时 rev 不匹配返回 E_CONFLICT，不应用 patch。"
+        },
+        "patch": {
+          "$ref": "#/$defs/TaskUpdatePatch"
+        }
+      }
+    },
+    "TaskUpdateResult": {
+      "$ref": "#/$defs/TaskMutationResult"
+    },
+    "TaskReorderParams": {
+      "type": "object",
+      "description": "调整等待队列顺序（仅 waiting 任务）；非 waiting → E_STATE；toIndex 越界 → E_INVALID。",
+      "required": [
+        "id",
+        "toIndex"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "toIndex": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        }
+      }
+    },
+    "TaskReorderResult": {
+      "type": "object",
+      "required": [
+        "ok"
+      ],
+      "properties": {
+        "ok": {
+          "type": "boolean"
+        }
+      }
+    },
+    "UrlProbeParams": {
+      "type": "object",
+      "description": "url.probe 参数：只读探查，不创建任务、不落盘、不返回/记录密钥。仅 http/https；只使用 headersRef（解析值不落日志、不回显）与 proxyRef；总耗时受请求 timeoutMs 约束且上限 5000ms（整体超时）；最多跟随 5 次 http/https 重定向并回报 finalUrl。代理：走引擎既有环境代理语义（ProxyTarget/ProxyFromEnvironment，与下载同源，LEAD 裁定② 2026-12-20），先代理后重定向计数；代理凭据不落日志不回显。请求/重定向阶段失败或被拒回 E_PROBE_FAILED（detail 含失败阶段 request/redirect/timeout，脱敏后不含 refs/头值/代理凭据）。结果 kind 仅作建议值（Content-Type + 响应体字节 #EXTM3U 判定 HLS，用户可改），不替代 task.add 内的 Content-Type 探测。Android 新建页可在输入停顿后自动调用（用户可见开关默认 ON）。",
+      "required": [
+        "url"
+      ],
+      "properties": {
+        "url": {
+          "type": "string",
+          "minLength": 1
+        },
+        "headersRef": {
+          "type": "string",
+          "minLength": 1
+        },
+        "proxyRef": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "ProbeKind": {
+      "type": "string",
+      "description": "探查建议类型：http/hls/unknown。",
+      "enum": [
+        "http",
+        "hls",
+        "unknown"
+      ]
+    },
+    "ProbeResult": {
+      "type": "object",
+      "description": "url.probe 结果；无凭据回显，不含敏感请求头。",
+      "required": [
+        "kind",
+        "contentType",
+        "statusCode",
+        "finalUrl",
+        "totalBytes",
+        "fileNameHint",
+        "probedAt"
+      ],
+      "properties": {
+        "kind": {
+          "$ref": "#/$defs/ProbeKind"
+        },
+        "contentType": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "statusCode": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 100,
+              "maximum": 599
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "finalUrl": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "totalBytes": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ByteCount"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "fileNameHint": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "probedAt": {
+          "$ref": "#/$defs/EpochSec"
+        }
+      }
+    },
+    "SettingsGroup": {
+      "type": "string",
+      "description": "v2 已支持设置分组；仅 \"all\"（SettingsValues 6 键）。BT 设置分组不属 v2 首版。",
+      "enum": [
+        "all"
+      ]
+    },
+    "TaskInclude": {
+      "type": "string",
+      "description": "task.get include 选择器（v1 冻结集合，不新增；校验状态走 TaskSummary.checksum）。",
+      "enum": [
+        "files",
+        "peers",
+        "connections",
+        "segments",
+        "trackers"
+      ]
+    }
+  }
+}

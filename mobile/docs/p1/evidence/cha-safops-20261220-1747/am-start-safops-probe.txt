@@ -1,0 +1,8 @@
+Starting: Intent { cmp=cn.xdownload.mobile.dev/cn.xdownload.mobile.MainActivity (has extras) }
+Warning: Activity not started, intent has been delivered to currently running top-most instance.
+Status: ok
+LaunchState: UNKNOWN (0)
+Activity: cn.xdownload.mobile.dev/cn.xdownload.mobile.MainActivity
+TotalTime: 0
+WaitTime: 11
+Complete

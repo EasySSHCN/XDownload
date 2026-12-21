@@ -1,0 +1,76 @@
+12-20 12:16:17.055  7528  7528 W libc    : Access denied finding property "ro.config.hw_curved_side_disp"
+12-20 12:16:17.065  7528  7528 W libc    : Access denied finding property "ro.config.vol_steps"
+12-20 12:16:17.067  7528  7528 D AndroidRuntime: Entered preForkInit.
+12-20 12:16:17.067  7528  7528 D AndroidRuntime: RuntimeInit: Starting tool
+12-20 12:16:17.067  7528  7528 D AndroidRuntime: Entered RuntimeInit!
+12-20 12:16:17.073  7528  7528 D AndroidRuntime: Calling main entry com.android.commands.content.Content
+12-20 12:16:17.076  7528  7528 W libc    : Access denied finding property "persist.arkinit.disable"
+12-20 12:16:17.086  7528  7528 D AndroidRuntime: Leaving RuntimeInit!
+12-20 12:16:17.086  7528  7528 D AndroidRuntime: Shutting down VM
+12-20 12:16:18.530  7554  7554 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-20 12:16:18.537  7554  7554 I AndroidRuntime: Using default boot image
+12-20 12:16:18.537  7554  7554 I AndroidRuntime: Leaving lock profiling enabled
+12-20 12:16:18.537  7554  7554 W libc    : Access denied finding property "odsign.verification.success"
+12-20 12:16:18.640  7554  7554 W libc    : Access denied finding property "ro.config.hw_curved_side_disp"
+12-20 12:16:18.649  7554  7554 W libc    : Access denied finding property "ro.config.vol_steps"
+12-20 12:16:18.651  7554  7554 D AndroidRuntime: Entered preForkInit.
+12-20 12:16:18.651  7554  7554 D AndroidRuntime: RuntimeInit: Starting tool
+12-20 12:16:18.651  7554  7554 D AndroidRuntime: Entered RuntimeInit!
+12-20 12:16:18.657  7554  7554 D AndroidRuntime: Calling main entry com.android.commands.content.Content
+12-20 12:16:18.661  7554  7554 W libc    : Access denied finding property "persist.arkinit.disable"
+12-20 12:16:18.671  7554  7554 D AndroidRuntime: Leaving RuntimeInit!
+12-20 12:16:18.671  7554  7554 D AndroidRuntime: Shutting down VM
+12-20 12:16:19.803  7571  7571 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-20 12:16:19.808  7571  7571 I AndroidRuntime: Using default boot image
+12-20 12:16:19.808  7571  7571 I AndroidRuntime: Leaving lock profiling enabled
+12-20 12:16:19.808  7571  7571 W libc    : Access denied finding property "odsign.verification.success"
+12-20 12:16:19.912  7571  7571 W libc    : Access denied finding property "ro.config.hw_curved_side_disp"
+12-20 12:16:19.922  7571  7571 W libc    : Access denied finding property "ro.config.vol_steps"
+12-20 12:16:19.924  7571  7571 D AndroidRuntime: Entered preForkInit.
+12-20 12:16:19.924  7571  7571 D AndroidRuntime: RuntimeInit: Starting tool
+12-20 12:16:19.924  7571  7571 D AndroidRuntime: Entered RuntimeInit!
+12-20 12:16:19.930  7571  7571 D AndroidRuntime: Calling main entry com.android.commands.content.Content
+12-20 12:16:19.933  7571  7571 W libc    : Access denied finding property "persist.arkinit.disable"
+12-20 12:16:19.958  7571  7571 D AndroidRuntime: Leaving RuntimeInit!
+12-20 12:16:19.959  7571  7571 D AndroidRuntime: Shutting down VM
+12-20 12:16:21.019  7587  7587 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-20 12:16:21.025  7587  7587 I AndroidRuntime: Using default boot image
+12-20 12:16:21.025  7587  7587 I AndroidRuntime: Leaving lock profiling enabled
+12-20 12:16:21.025  7587  7587 W libc    : Access denied finding property "odsign.verification.success"
+12-20 12:16:21.130  7587  7587 W libc    : Access denied finding property "ro.config.hw_curved_side_disp"
+12-20 12:16:21.140  7587  7587 W libc    : Access denied finding property "ro.config.vol_steps"
+12-20 12:16:21.142  7587  7587 D AndroidRuntime: Entered preForkInit.
+12-20 12:16:21.142  7587  7587 D AndroidRuntime: RuntimeInit: Starting tool
+12-20 12:16:21.142  7587  7587 D AndroidRuntime: Entered RuntimeInit!
+12-20 12:16:21.148  7587  7587 D AndroidRuntime: Calling main entry com.android.commands.content.Content
+12-20 12:16:21.152  7587  7587 W libc    : Access denied finding property "persist.arkinit.disable"
+12-20 12:16:21.175  7587  7587 D AndroidRuntime: Leaving RuntimeInit!
+12-20 12:16:21.175  7587  7587 D AndroidRuntime: Shutting down VM
+12-20 12:16:22.432  7616  7616 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-20 12:16:22.439  7616  7616 I AndroidRuntime: Using default boot image
+12-20 12:16:22.439  7616  7616 I AndroidRuntime: Leaving lock profiling enabled
+12-20 12:16:22.439  7616  7616 W libc    : Access denied finding property "odsign.verification.success"
+12-20 12:16:22.550  7616  7616 W libc    : Access denied finding property "ro.config.hw_curved_side_disp"
+12-20 12:16:22.559  7616  7616 W libc    : Access denied finding property "ro.config.vol_steps"
+12-20 12:16:22.561  7616  7616 D AndroidRuntime: Entered preForkInit.
+12-20 12:16:22.561  7616  7616 D AndroidRuntime: RuntimeInit: Starting tool
+12-20 12:16:22.561  7616  7616 D AndroidRuntime: Entered RuntimeInit!
+12-20 12:16:22.567  7616  7616 D AndroidRuntime: Calling main entry com.android.commands.content.Content
+12-20 12:16:22.571  7616  7616 W libc    : Access denied finding property "persist.arkinit.disable"
+12-20 12:16:22.581  7616  7616 D AndroidRuntime: Leaving RuntimeInit!
+12-20 12:16:22.581  7616  7616 D AndroidRuntime: Shutting down VM
+12-20 12:16:24.631  7645  7645 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-20 12:16:24.638  7645  7645 I AndroidRuntime: Using default boot image
+12-20 12:16:24.638  7645  7645 I AndroidRuntime: Leaving lock profiling enabled
+12-20 12:16:24.638  7645  7645 W libc    : Access denied finding property "odsign.verification.success"
+12-20 12:16:24.741  7645  7645 W libc    : Access denied finding property "ro.config.hw_curved_side_disp"
+12-20 12:16:24.756  7645  7645 W libc    : Access denied finding property "ro.config.vol_steps"
+12-20 12:16:24.758  7645  7645 D AndroidRuntime: Entered preForkInit.
+12-20 12:16:24.758  7645  7645 D AndroidRuntime: RuntimeInit: Starting tool
+12-20 12:16:24.758  7645  7645 D AndroidRuntime: Entered RuntimeInit!
+12-20 12:16:24.764  7645  7645 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-20 12:16:24.764  7645  7645 W libc    : Access denied finding property "persist.arkinit.disable"
+12-20 12:16:25.808  7645  7645 W libc    : Access denied finding property "ro.config.hw_curved_side_disp"
+12-20 12:16:25.809  7645  7645 W libc    : Access denied finding property "ro.config.hw_curved_side_disp"
+12-20 12:16:25.973  7645  7645 D AndroidRuntime: Leaving RuntimeInit!
+12-20 12:16:25.973  7645  7645 D AndroidRuntime: Shutting down VM

@@ -1,0 +1,13 @@
+Error while accessing provider:com.android.externalstorage.documents
+java.lang.SecurityException: Permission Denial: reading com.android.externalstorage.ExternalStorageProvider uri content://com.android.externalstorage.documents/tree/primary%3ADownload%2FXDownload/document/primary%3ADownload%2FXDownload%2Fp1-chain.bin from pid=25170, uid=2000 requires that you obtain access using ACTION_OPEN_DOCUMENT or related APIs
+	at android.os.Parcel.createExceptionOrNull(Parcel.java:2465)
+	at android.os.Parcel.createException(Parcel.java:2449)
+	at android.os.Parcel.readException(Parcel.java:2432)
+	at android.database.DatabaseUtils.readExceptionFromParcel(DatabaseUtils.java:190)
+	at android.database.DatabaseUtils.readExceptionWithFileNotFoundExceptionFromParcel(DatabaseUtils.java:153)
+	at android.content.ContentProviderProxy.openFile(ContentProviderNative.java:678)
+	at com.android.commands.content.Content$ReadCommand.onExecute(Content.java:627)
+	at com.android.commands.content.Content$Command.execute(Content.java:522)
+	at com.android.commands.content.Content.main(Content.java:735)
+	at com.android.internal.os.RuntimeInit.nativeFinishInit(Native Method)
+	at com.android.internal.os.RuntimeInit.main(RuntimeInit.java:392)

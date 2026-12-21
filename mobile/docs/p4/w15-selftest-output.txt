@@ -1,0 +1,38 @@
+OTA-SELFTEST start (TEST-ONLY ephemeral Ed25519 keys; no production key read)
+PASS 01 sign_with_existing_hex_key_format exit=0 code=OK
+PASS 02 verify_ok exit=0 code=OK
+PASS 03 verify_with_package_ok exit=0 code=OK
+PASS 04 verify_with_pem_public_key_ok exit=0 code=OK
+PASS 05 sign_with_pem_key_and_verify_ok exit=0 code=OK; exit=0 code=OK
+PASS 06 sign_blocks_existing_sig_without_force exit=3 code=IO
+PASS 07 sign_rejects_missing_field exit=5 code=SCHEMA
+PASS 08 tampered_manifest_signature_mismatch exit=7 code=SIGNATURE
+PASS 09 tampered_signature_bytes exit=7 code=SIGNATURE
+PASS 10 malformed_base64_signature exit=7 code=SIGNATURE
+PASS 11 wrong_public_key_signature_mismatch exit=7 code=SIGNATURE
+PASS 12 duplicate_json_key_rejected exit=6 code=DUPLICATE_KEY
+PASS 13 missing_field_rejected exit=5 code=SCHEMA
+PASS 14 unknown_keyid_field_rejected_in_v1 exit=5 code=SCHEMA
+PASS 15 sigversion_2_rejected exit=5 code=SCHEMA
+PASS 16 uppercase_certsha256_rejected exit=8 code=CERT
+PASS 17 expected_cert_mismatch_rejected exit=8 code=CERT
+PASS 18 platform_mismatch_rejected exit=9 code=PLATFORM
+PASS 19 abi_mismatch_rejected exit=9 code=PLATFORM
+PASS 20 downgrade_equal_versioncode_rejected exit=10 code=DOWNGRADE
+PASS 21 downgrade_lower_versioncode_rejected exit=10 code=DOWNGRADE
+PASS 22 highest_installed_versioncode_blocks_downgrade exit=10 code=DOWNGRADE
+PASS 23 minversion_not_met_rejected exit=11 code=MIN_VERSION
+PASS 24 package_tamper_rejected exit=14 code=PACKAGE
+PASS 25 non_https_package_url_rejected exit=13 code=URL
+PASS 26 rollout_zero_not_offered exit=12 code=ROLLOUT
+PASS 27 rollout_half_hit exit=0 code=OK
+PASS 28 rollout_half_miss exit=12 code=ROLLOUT
+PASS 29 rollout_half_missing_install_id exit=12 code=ROLLOUT
+PASS 30 readback_local_ok_with_sha exit=0 code=OK
+PASS 31 readback_local_sha_mismatch exit=15 code=READBACK
+PASS 32 readback_http_loopback_ok exit=0 code=OK
+PASS 33 readback_http_tampered_manifest_rejected exit=7 code=SIGNATURE
+PASS 34 readback_http_local_copy_mismatch exit=15 code=READBACK
+PASS 35 readback_non_loopback_host_not_allowlisted exit=13 code=URL
+PASS 36 readback_redirect_blocked exit=15 code=READBACK
+OTA-SELFTEST=PASS total=36 pass=36 failed=0

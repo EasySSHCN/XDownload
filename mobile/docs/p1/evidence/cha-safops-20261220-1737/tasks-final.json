@@ -1,0 +1,250 @@
+{
+  "schemaVersion": 2,
+  "rows": [
+    {
+      "id": "2f6edbf7417bdc14",
+      "uris": "[\"http://127.0.0.1:18773/files/h04-saf-abort.bin?size=8388608\\u0026seed=9\\u0026throttleBps=262144\"]",
+      "state": "running",
+      "dir": "/data/user/0/cn.xdownload.mobile.dev/files/downloads/.host-stage/41c53628801c57a2",
+      "out": "h04-saf-abort.bin",
+      "total": 8388608,
+      "done": 618644,
+      "etag": "\"xd-v1-8388608-seed9\"",
+      "last_modified": "",
+      "created_at": 1797759515,
+      "updated_at": 1797759516,
+      "started_at": 1797759515,
+      "completed_at": null,
+      "segments": [
+        {
+          "id": 0,
+          "start": 0,
+          "end": 262143,
+          "done": 188734,
+          "conn": 0,
+          "source_url": "http://127.0.0.1:18773/files/h04-saf-abort.bin?size=8388608\u0026seed=9\u0026throttleBps=262144"
+        },
+        {
+          "id": 1,
+          "start": 262144,
+          "end": 524287,
+          "done": 188734,
+          "conn": 3,
+          "source_url": "http://127.0.0.1:18773/files/h04-saf-abort.bin?size=8388608\u0026seed=9\u0026throttleBps=262144"
+        },
+        {
+          "id": 2,
+          "start": 524288,
+          "end": 786431,
+          "done": 188734,
+          "conn": 2,
+          "source_url": "http://127.0.0.1:18773/files/h04-saf-abort.bin?size=8388608\u0026seed=9\u0026throttleBps=262144"
+        },
+        {
+          "id": 3,
+          "start": 786432,
+          "end": 1048575,
+          "done": 188734,
+          "conn": 1,
+          "source_url": "http://127.0.0.1:18773/files/h04-saf-abort.bin?size=8388608\u0026seed=9\u0026throttleBps=262144"
+        },
+        {
+          "id": 4,
+          "start": 1048576,
+          "end": 1310719,
+          "done": 0,
+          "conn": -1
+        },
+        {
+          "id": 5,
+          "start": 1310720,
+          "end": 1572863,
+          "done": 0,
+          "conn": -1
+        },
+        {
+          "id": 6,
+          "start": 1572864,
+          "end": 1835007,
+          "done": 0,
+          "conn": -1
+        },
+        {
+          "id": 7,
+          "start": 1835008,
+          "end": 2097151,
+          "done": 0,
+          "conn": -1
+        },
+        {
+          "id": 8,
+          "start": 2097152,
+          "end": 2359295,
+          "done": 0,
+          "conn": -1
+        },
+        {
+          "id": 9,
+          "start": 2359296,
+          "end": 2621439,
+          "done": 0,
+          "conn": -1
+        },
+        {
+          "id": 10,
+          "start": 2621440,
+          "end": 2883583,
+          "done": 0,
+          "conn": -1
+        },
+        {
+          "id": 11,
+          "start": 2883584,
+          "end": 3145727,
+          "done": 0,
+          "conn": -1
+        },
+        {
+          "id": 12,
+          "start": 3145728,
+          "end": 3407871,
+          "done": 0,
+          "conn": -1
+        },
+        {
+          "id": 13,
+          "start": 3407872,
+          "end": 3670015,
+          "done": 0,
+          "conn": -1
+        },
+        {
+          "id": 14,
+          "start": 3670016,
+          "end": 3932159,
+          "done": 0,
+          "conn": -1
+        },
+        {
+          "id": 15,
+          "start": 3932160,
+          "end": 4194303,
+          "done": 0,
+          "conn": -1
+        },
+        {
+          "id": 16,
+          "start": 4194304,
+          "end": 4456447,
+          "done": 0,
+          "conn": -1
+        },
+        {
+          "id": 17,
+          "start": 4456448,
+          "end": 4718591,
+          "done": 0,
+          "conn": -1
+        },
+        {
+          "id": 18,
+          "start": 4718592,
+          "end": 4980735,
+          "done": 0,
+          "conn": -1
+        },
+        {
+          "id": 19,
+          "start": 4980736,
+          "end": 5242879,
+          "done": 0,
+          "conn": -1
+        },
+        {
+          "id": 20,
+          "start": 5242880,
+          "end": 5505023,
+          "done": 0,
+          "conn": -1
+        },
+        {
+          "id": 21,
+          "start": 5505024,
+          "end": 5767167,
+          "done": 0,
+          "conn": -1
+        },
+        {
+          "id": 22,
+          "start": 5767168,
+          "end": 6029311,
+          "done": 0,
+          "conn": -1
+        },
+        {
+          "id": 23,
+          "start": 6029312,
+          "end": 6291455,
+          "done": 0,
+          "conn": -1
+        },
+        {
+          "id": 24,
+          "start": 6291456,
+          "end": 6553599,
+          "done": 0,
+          "conn": -1
+        },
+        {
+          "id": 25,
+          "start": 6553600,
+          "end": 6815743,
+          "done": 0,
+          "conn": -1
+        },
+        {
+          "id": 26,
+          "start": 6815744,
+          "end": 7077887,
+          "done": 0,
+          "conn": -1
+        },
+        {
+          "id": 27,
+          "start": 7077888,
+          "end": 7340031,
+          "done": 0,
+          "conn": -1
+        },
+        {
+          "id": 28,
+          "start": 7340032,
+          "end": 7602175,
+          "done": 0,
+          "conn": -1
+        },
+        {
+          "id": 29,
+          "start": 7602176,
+          "end": 7864319,
+          "done": 0,
+          "conn": -1
+        },
+        {
+          "id": 30,
+          "start": 7864320,
+          "end": 8126463,
+          "done": 0,
+          "conn": -1
+        },
+        {
+          "id": 31,
+          "start": 8126464,
+          "end": 8388607,
+          "done": 0,
+          "conn": -1
+        }
+      ]
+    }
+  ]
+}

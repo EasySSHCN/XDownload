@@ -10,6 +10,8 @@
  * MOBUI-20261210（回传桥通知化）：新增 notice.dlStart / dlProg / dlFail 系列词条
  * （下载开始、进度、失败、完成通知四语言模板）。
  * securestore/EntryAbility 的 hilog 日志文案非 UI 文案，不纳入。
+ * P3-R1-20261220（LEAD 最小例外）：新增 m.gateway.* 词条（模式提示/离线提示/网关状态/
+ * 迁移说明标题与五条正文/关闭），仅服务鸿蒙旧网关壳 R1 退路提示与迁移说明，未改既有键。
  */
 
 import { i18n } from '@kit.LocalizationKit';
@@ -61,6 +63,21 @@ const ZH_CN: Dict = {
   'notice.engDoneText': '{0} 已完成',
   'notice.engFailTitle': '下载失败',
   'notice.engFailText': '{0} 下载失败，请在页面重试',
+  // P3-R1-20261220：鸿蒙网关模式（R1 退路）模式提示 / 迁移说明四语言词条
+  'm.gateway.mode_notice': '本机为鸿蒙网关模式：任务在网关服务器执行，需已配置网关并联网',
+  'm.gateway.mode_offline': '网关未连接：请检查网络与网关配置；离线时不可新建或继续下载',
+  'm.gateway.mode_server': '当前网关：{0}（连接状态：{1}）',
+  'm.gateway.status_online': '已连接',
+  'm.gateway.status_offline': '未连接',
+  'm.gateway.entry_config': '网关配置',
+  'm.gateway.migrate_title': '网关模式迁移说明',
+  'm.gateway.migrate_hint': '本机为网关代下模式，任务与文件保存在网关服务器；点此查看使用与迁移说明',
+  'm.gateway.migrate_body_1': '本机为鸿蒙网关模式（R1 退路）：手机端没有本地下载引擎，任务是控制面板与回传桥，下载在网关服务器执行。',
+  'm.gateway.migrate_body_2': '使用：在网关配置页填写网关 WebUI 地址与 RPC Token（网关启用鉴权时必填），保存并进入；任务完成后在任务详情点「回传到手机」。',
+  'm.gateway.migrate_body_3': '离线与网络：网关离线或断网时不可新建或继续下载；恢复网络与网关可达后重试或重新加载即可。',
+  'm.gateway.migrate_body_4': '换机或重装：重新填写网关地址与 RPC Token；任务、队列与文件保存在网关侧，手机本地只有网关配置、偏好设置与已回传文件。',
+  'm.gateway.migrate_body_5': '版本与分发：当前没有新的鸿蒙原生版可升级；旧版安装包继续由官网侧载分发，应用商店上架延后；将来若提供新方案将另行说明。',
+  'm.gateway.close': '关闭',
 };
 
 const ZH_TW: Dict = {
@@ -102,6 +119,21 @@ const ZH_TW: Dict = {
   'notice.engDoneText': '{0} 已完成',
   'notice.engFailTitle': '下載失敗',
   'notice.engFailText': '{0} 下載失敗，請在頁面重試',
+  // P3-R1-20261220：鴻蒙網關模式（R1 退路）模式提示 / 遷移說明四語言詞條
+  'm.gateway.mode_notice': '本機為鴻蒙網關模式：任務在網關伺服器執行，需已設定網關並連網',
+  'm.gateway.mode_offline': '網關未連線：請檢查網路與網關設定；離線時不可新建或繼續下載',
+  'm.gateway.mode_server': '目前網關：{0}（連線狀態：{1}）',
+  'm.gateway.status_online': '已連線',
+  'm.gateway.status_offline': '未連線',
+  'm.gateway.entry_config': '網關設定',
+  'm.gateway.migrate_title': '網關模式遷移說明',
+  'm.gateway.migrate_hint': '本機為網關代下模式，任務與檔案儲存在網關伺服器；點此查看使用與遷移說明',
+  'm.gateway.migrate_body_1': '本機為鴻蒙網關模式（R1 退路）：手機端沒有本地下載引擎，任務是控制面板與回傳橋，下載在網關伺服器執行。',
+  'm.gateway.migrate_body_2': '使用：在網關設定頁填寫網關 WebUI 位址與 RPC Token（網關啟用驗證時必填），儲存並進入；任務完成後在任務詳情點「回傳到手機」。',
+  'm.gateway.migrate_body_3': '離線與網路：網關離線或斷網時不可新建或繼續下載；恢復網路與網關可達後重試或重新載入即可。',
+  'm.gateway.migrate_body_4': '換機或重裝：重新填寫網關位址與 RPC Token；任務、佇列與檔案儲存在網關側，手機本地只有網關設定、偏好設定與已回傳檔案。',
+  'm.gateway.migrate_body_5': '版本與分發：目前沒有新的鴻蒙原生版可升級；舊版安裝包繼續由官網側載分發，應用商店上架延後；將來若提供新方案將另行說明。',
+  'm.gateway.close': '關閉',
 };
 
 const EN: Dict = {
@@ -143,6 +175,21 @@ const EN: Dict = {
   'notice.engDoneText': '{0} finished',
   'notice.engFailTitle': 'Download failed',
   'notice.engFailText': '{0} failed, retry on the page',
+  // P3-R1-20261220: HarmonyOS gateway mode (R1 fallback) mode notice / migration guide strings
+  'm.gateway.mode_notice': 'This device is in HarmonyOS gateway mode: tasks run on the gateway server; a configured gateway and network connection are required',
+  'm.gateway.mode_offline': 'Gateway offline: check the network and gateway settings; new or resumed downloads are unavailable while offline',
+  'm.gateway.mode_server': 'Current gateway: {0} (connection: {1})',
+  'm.gateway.status_online': 'Connected',
+  'm.gateway.status_offline': 'Offline',
+  'm.gateway.entry_config': 'Gateway settings',
+  'm.gateway.migrate_title': 'Gateway mode migration guide',
+  'm.gateway.migrate_hint': 'This device uses gateway download hand-off: tasks and files stay on the gateway server. Tap to view usage and migration notes',
+  'm.gateway.migrate_body_1': 'This device uses HarmonyOS gateway mode (R1 fallback): there is no local download engine. The phone is a control panel and hand-off bridge; downloads run on the gateway server.',
+  'm.gateway.migrate_body_2': 'Usage: enter the gateway WebUI URL and RPC Token (required when the gateway enables auth) on the gateway settings page, then save and open. When a task finishes, tap "Hand off to phone" on its details page.',
+  'm.gateway.migrate_body_3': 'Offline and network: new or resumed downloads are unavailable when the gateway is offline or the network is down. Retry or reload once the network and gateway are reachable.',
+  'm.gateway.migrate_body_4': 'Switching or reinstalling: enter the gateway URL and RPC Token again. Tasks, queue and files stay on the gateway; the phone only stores gateway settings, preferences and handed-off files.',
+  'm.gateway.migrate_body_5': 'Versions and distribution: there is no new native HarmonyOS version to upgrade to. The legacy package continues to be sideloaded from the official site; store listing is postponed. Any future option will be announced separately.',
+  'm.gateway.close': 'Close',
 };
 
 const KO: Dict = {
@@ -184,6 +231,21 @@ const KO: Dict = {
   'notice.engDoneText': '{0} 완료',
   'notice.engFailTitle': '다운로드 실패',
   'notice.engFailText': '{0} 실패, 페이지에서 재시도하세요',
+  // P3-R1-20261220: HarmonyOS 게이트웨이 모드(R1 대체 경로) 모드 안내 / 마이그레이션 안내 문자열
+  'm.gateway.mode_notice': '이 기기는 HarmonyOS 게이트웨이 모드입니다: 작업은 게이트웨이 서버에서 실행되며 게이트웨이 설정과 네트워크 연결이 필요합니다',
+  'm.gateway.mode_offline': '게이트웨이 연결 끊김: 네트워크와 게이트웨이 설정을 확인하세요. 오프라인에서는 새 작업이나 이어받기가 불가합니다',
+  'm.gateway.mode_server': '현재 게이트웨이: {0} (연결 상태: {1})',
+  'm.gateway.status_online': '연결됨',
+  'm.gateway.status_offline': '연결 안 됨',
+  'm.gateway.entry_config': '게이트웨이 설정',
+  'm.gateway.migrate_title': '게이트웨이 모드 마이그레이션 안내',
+  'm.gateway.migrate_hint': '이 기기는 게이트웨이 대리 다운로드 모드이며 작업과 파일은 게이트웨이 서버에 저장됩니다. 사용 및 마이그레이션 안내를 보려면 탭하세요',
+  'm.gateway.migrate_body_1': '이 기기는 HarmonyOS 게이트웨이 모드(R1 대체 경로)입니다: 로컬 다운로드 엔진이 없으며, 휴대폰은 제어판과 전송 브리지 역할만 하고 다운로드는 게이트웨이 서버에서 실행됩니다.',
+  'm.gateway.migrate_body_2': '사용법: 게이트웨이 설정 페이지에서 게이트웨이 WebUI 주소와 RPC 토큰(게이트웨이 인증 사용 시 필수)을 입력하고 저장 후 들어갑니다. 작업이 끝나면 작업 상세에서 "휴대폰으로 전송"을 누릅니다.',
+  'm.gateway.migrate_body_3': '오프라인 및 네트워크: 게이트웨이가 오프라인이거나 네트워크가 끊기면 새 작업이나 이어받기를 할 수 없습니다. 네트워크와 게이트웨이가 다시 연결되면 재시도하거나 새로고침하세요.',
+  'm.gateway.migrate_body_4': '기기 변경 또는 재설치: 게이트웨이 주소와 RPC 토큰을 다시 입력하세요. 작업, 대기열, 파일은 게이트웨이에 남아 있으며 휴대폰에는 게이트웨이 설정, 환경설정, 전송된 파일만 저장됩니다.',
+  'm.gateway.migrate_body_5': '버전 및 배포: 업그레이드할 새 네이티브 HarmonyOS 버전은 없습니다. 구버전 패키지는 계속 공식 사이트에서 사이드로드로 배포되며 스토어 등록은 연기됩니다. 향후 새 방안이 마련되면 별도로 안내합니다.',
+  'm.gateway.close': '닫기',
 };
 
 const DICTS: Record<string, Dict> = {};

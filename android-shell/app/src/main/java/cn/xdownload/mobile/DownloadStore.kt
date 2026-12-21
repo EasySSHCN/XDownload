@@ -25,6 +25,9 @@ object DownloadStore {
     /** 公共 Download 下的应用子目录名（与桌面端默认下载目录同名口径）。 */
     const val SUB_DIR = "XDownload"
 
+    /** W-19：旧壳导出根目录（公共 Download 下，<EXPORT_ROOT>/<ts>/tasks.json|manifest.json|files/<out>）。 */
+    const val EXPORT_ROOT = "XDownload-export"
+
     /** 引擎私有下载目录相对 filesDir 的路径（config.DataDir = %APPDATA%\xdownload）。 */
     const val ENGINE_DOWNLOADS_REL = "xdownload/downloads"
 
@@ -104,5 +107,97 @@ object DownloadStore {
         val cut = name.trim().replace('\\', '/').substringAfterLast('/')
         val cleaned = cut.replace(Regex("[\\r\\n\\t\\u0000]"), "_").trim()
         return cleaned.ifEmpty { "download" }
+    }
+
+    // ------------------------------------------------------------------
+    // W-19（1.4.21 热修）：旧壳导出写入。复用 MediaStore IS_PENDING 原子可见范式，
+    // 扩展为「子目录相对路径」写入：Download/XDownload-export/<ts>/{tasks.json,manifest.json,files/<out>}。
+    // API 26–28 回退私有 filesDir/downloads/export-<ts>/<rel>（无权限要求，卸载即清）。
+    // ------------------------------------------------------------------
+
+    /**
+     * 打开导出写入目标。relPath 为 ts 目录下相对路径（`tasks.json` / `files/<out>`，段经
+     * [LegacyExport.sanitizeRelSegment] 清洗）。返回 (uri, stream) 与显示路径；
+     * 失败返回 null。IS_PENDING=1 写入期间不可见，close 后置 0（原子可见，与既有范式一致）。
+     */
+    fun openExportWrite(
+        context: Context,
+        tsDir: String,
+        relPath: String,
+        mime: String = MIME_FALLBACK,
+    ): Triple<Uri, OutputStream, String>? {
+        val segs = relPath.split('/').mapNotNull { LegacyExport.sanitizeRelSegment(it) }
+        if (segs.isEmpty()) return null
+        val safeRel = segs.joinToString(File.separator)
+        val display = sanitize(segs.last())
+        return try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                val rel = (Environment.DIRECTORY_DOWNLOADS + File.separator + EXPORT_ROOT +
+                    File.separator + tsDir + File.separator + segs.dropLast(1).joinToString(File.separator))
+                    .trimEnd(File.separatorChar)
+                openPublicWriteRel(context, rel, display, mime.ifBlank { MIME_FALLBACK })
+            } else {
+                val dir = File(appDownloadsDir(context), "export-$tsDir" + File.separator +
+                    segs.dropLast(1).joinToString(File.separator))
+                dir.mkdirs()
+                val f = File(dir, display)
+                Pair(Uri.fromFile(f), f.outputStream())
+            }?.let { (uri, stream) ->
+                val shown = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                    "${Environment.DIRECTORY_DOWNLOADS}/$EXPORT_ROOT/$tsDir/${segs.joinToString("/")}"
+                } else {
+                    uri.path ?: ""
+                }
+                Triple(uri, stream, shown)
+            }
+        } catch (_: Exception) {
+            null
+        }
+    }
+
+    /** MediaStore 写入（RELATIVE_PATH 可含多层子目录；IS_PENDING 原子可见）。 */
+    private fun openPublicWriteRel(
+        context: Context,
+        relativePath: String,
+        name: String,
+        mime: String,
+    ): Pair<Uri, OutputStream>? {
+        val resolver = context.contentResolver
+        val values = ContentValues().apply {
+            put(MediaStore.MediaColumns.DISPLAY_NAME, name)
+            put(MediaStore.MediaColumns.MIME_TYPE, mime)
+            put(MediaStore.MediaColumns.RELATIVE_PATH, relativePath)
+            put(MediaStore.MediaColumns.IS_PENDING, 1)
+        }
+        val collection = MediaStore.Downloads.EXTERNAL_CONTENT_URI
+        val uri = resolver.insert(collection, values) ?: return null
+        val stream = try {
+            resolver.openOutputStream(uri)
+        } catch (e: Exception) {
+            resolver.delete(uri, null, null)
+            null
+        }
+        if (stream == null) {
+            resolver.delete(uri, null, null)
+            return null
+        }
+        return Pair(uri, object : OutputStream() {
+            private var closed = false
+            override fun write(b: Int) = stream.write(b)
+            override fun write(b: ByteArray) = stream.write(b)
+            override fun write(b: ByteArray, off: Int, len: Int) = stream.write(b, off, len)
+            override fun flush() = stream.flush()
+            override fun close() {
+                if (closed) return
+                closed = true
+                try {
+                    stream.close()
+                } finally {
+                    runCatching {
+                        resolver.update(uri, ContentValues().apply { put(MediaStore.MediaColumns.IS_PENDING, 0) }, null, null)
+                    }
+                }
+            }
+        })
     }
 }

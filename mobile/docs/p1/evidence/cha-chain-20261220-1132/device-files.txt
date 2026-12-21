@@ -1,0 +1,10 @@
+files/p1-chain.log
+files/engine/db/tasks.json.bak1
+files/engine/db/tasks.json
+files/engine/db/tasks.json.bak2
+files/engine/db/tasks.json.bak3
+files/downloads/p1-chain.bin
+files/profileInstalled
+--- ls -l files/downloads ---
+total 6148
+-rw------- 1 u0_a343 u0_a343 6291456 2026-12-20 11:32 p1-chain.bin

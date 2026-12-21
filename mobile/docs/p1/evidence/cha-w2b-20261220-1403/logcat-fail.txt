@@ -1,0 +1,54 @@
+12-20 14:04:09.074  2375  2401 W libc    : Access denied finding property "wifi.interface"
+12-20 14:04:12.841  5175  5175 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-20 14:04:12.846  5175  5175 I AndroidRuntime: Using default boot image
+12-20 14:04:12.846  5175  5175 I AndroidRuntime: Leaving lock profiling enabled
+12-20 14:04:12.846  5175  5175 W libc    : Access denied finding property "odsign.verification.success"
+12-20 14:04:12.952  5175  5175 W libc    : Access denied finding property "ro.config.hw_curved_side_disp"
+12-20 14:04:12.962  5175  5175 W libc    : Access denied finding property "ro.config.vol_steps"
+12-20 14:04:12.964  5175  5175 D AndroidRuntime: Entered preForkInit.
+12-20 14:04:12.964  5175  5175 D AndroidRuntime: RuntimeInit: Starting tool
+12-20 14:04:12.964  5175  5175 D AndroidRuntime: Entered RuntimeInit!
+12-20 14:04:12.970  5175  5175 D AndroidRuntime: Calling main entry com.android.commands.content.Content
+12-20 14:04:12.975  5175  5175 W libc    : Access denied finding property "persist.arkinit.disable"
+12-20 14:04:12.981  5175  5175 D AndroidRuntime: Leaving RuntimeInit!
+12-20 14:04:12.981  5175  5175 D AndroidRuntime: Shutting down VM
+12-20 14:04:14.139  5195  5195 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-20 14:04:14.145  5195  5195 I AndroidRuntime: Using default boot image
+12-20 14:04:14.145  5195  5195 I AndroidRuntime: Leaving lock profiling enabled
+12-20 14:04:14.145  5195  5195 W libc    : Access denied finding property "odsign.verification.success"
+12-20 14:04:14.250  5195  5195 W libc    : Access denied finding property "ro.config.hw_curved_side_disp"
+12-20 14:04:14.259  5195  5195 W libc    : Access denied finding property "ro.config.vol_steps"
+12-20 14:04:14.261  5195  5195 D AndroidRuntime: Entered preForkInit.
+12-20 14:04:14.262  5195  5195 D AndroidRuntime: RuntimeInit: Starting tool
+12-20 14:04:14.262  5195  5195 D AndroidRuntime: Entered RuntimeInit!
+12-20 14:04:14.268  5195  5195 D AndroidRuntime: Calling main entry com.android.commands.content.Content
+12-20 14:04:14.272  5195  5195 W libc    : Access denied finding property "persist.arkinit.disable"
+12-20 14:04:14.277  5195  5195 D AndroidRuntime: Leaving RuntimeInit!
+12-20 14:04:14.277  5195  5195 D AndroidRuntime: Shutting down VM
+12-20 14:04:15.390  1809  2925 I ActivityTaskManager: notifyActivityLaunching intent=Intent { flg=0x10000000 cmp=cn.xdownload.mobile.dev/cn.xdownload.mobile.MainActivity (has extras) } existingInfo=null
+12-20 14:04:15.391  1809  2925 I SWAP_Scene: Entering notifySceneData notifySceneData. EventType:SWITCH_TO_FOREGROUND pkg:cn.xdownload.mobile.dev uid:10349 pid:0 proc: activity:cn.xdownload.mobile.MainActivity
+12-20 14:04:15.392  1809  2925 I ActivityTaskManager: START u0 {flg=0x10000000 hwFlg=0x10 cmp=cn.xdownload.mobile.dev/cn.xdownload.mobile.MainActivity (has extras)} from uid 2000
+12-20 14:04:15.393  1809  2925 D HwMWPM  : activityInfo: ActivityInfo{57ec00e cn.xdownload.mobile.MainActivity}, intent: Intent { flg=0x10000000 cmp=cn.xdownload.mobile.dev/cn.xdownload.mobile.MainActivity (has extras) }, options: null, callingPackage: com.android.shell, isStartToSplit: false
+12-20 14:04:15.394  1809  2925 D HwASInterceptor: both page open. caller:com.android.shell, target:cn.xdownload.mobile.dev
+12-20 14:04:15.394  1809  2925 I ActivityTaskManager: ActivityRecord info: ActivityInfo{57ec00e cn.xdownload.mobile.MainActivity}
+12-20 14:04:15.395  1809  2925 D ActivityTaskManager: TaskLaunchParamsModifier:task=null activity=ActivityRecord{58239c5 u0 cn.xdownload.mobile.dev/cn.xdownload.mobile.MainActivity display-id=0 display-windowing-mode=1 suggested-display-area=DefaultTaskDisplayArea@182257300
+12-20 14:04:15.396  1809  2925 D ActivityTaskManager: TaskLaunchParamsModifier:task=Task{3e2d6fe #446 type=standard A=10349:cn.xdownload.mobile.dev U=0 visible=true mode=fullscreen translucent=false sz=1} activity=ActivityRecord{58239c5 u0 cn.xdownload.mobile.dev/cn.xdownload.mobile.MainActivity t-1} display-from-task=0 display-id=0 display-windowing-mode=1 suggested-display-area=DefaultTaskDisplayArea@182257300 non-freeform-mode=0 display-area=DefaultTaskDisplayArea@182257300
+12-20 14:04:15.396  1809  2925 W HwMultiWindowManager: launch multi window activity: invalid params. r=ActivityRecord{58239c5 u0 cn.xdownload.mobile.dev/cn.xdownload.mobile.MainActivity t-1} options=null source=null
+12-20 14:04:15.398  3889  3953 I LifecycleTransaction: activityCallbacks NewIntentItem{intents=[Intent { flg=0x10000000 cmp=cn.xdownload.mobile.dev/cn.xdownload.mobile.MainActivity (has extras) }],resume=true}
+12-20 14:04:15.402  1809  2925 I ActivityTaskManager: start activity: {cn.xdownload.mobile.dev/cn.xdownload.mobile.MainActivity} result = 3
+12-20 14:04:15.402  1809  2503 V ActivityTaskManager: Activity idle: ActivityRecord{9c3ac80 u0 cn.xdownload.mobile.dev/cn.xdownload.mobile.MainActivity t446}
+12-20 14:04:16.407  5226  5226 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-20 14:04:16.414  5226  5226 I AndroidRuntime: Using default boot image
+12-20 14:04:16.414  5226  5226 I AndroidRuntime: Leaving lock profiling enabled
+12-20 14:04:16.414  5226  5226 W libc    : Access denied finding property "odsign.verification.success"
+12-20 14:04:16.521  5226  5226 W libc    : Access denied finding property "ro.config.hw_curved_side_disp"
+12-20 14:04:16.531  5226  5226 W libc    : Access denied finding property "ro.config.vol_steps"
+12-20 14:04:16.533  5226  5226 D AndroidRuntime: Entered preForkInit.
+12-20 14:04:16.533  5226  5226 D AndroidRuntime: RuntimeInit: Starting tool
+12-20 14:04:16.533  5226  5226 D AndroidRuntime: Entered RuntimeInit!
+12-20 14:04:16.539  5226  5226 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-20 14:04:16.540  5226  5226 W libc    : Access denied finding property "persist.arkinit.disable"
+12-20 14:04:17.574  5226  5226 W libc    : Access denied finding property "ro.config.hw_curved_side_disp"
+12-20 14:04:17.575  5226  5226 W libc    : Access denied finding property "ro.config.hw_curved_side_disp"
+12-20 14:04:17.664  5226  5226 D AndroidRuntime: Leaving RuntimeInit!
+12-20 14:04:17.664  5226  5226 D AndroidRuntime: Shutting down VM

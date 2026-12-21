@@ -1,0 +1,9 @@
+{
+  "v": 2,
+  "ok": false,
+  "error": {
+    "code": "E_CHECKSUM_MISMATCH",
+    "retryable": false,
+    "detail": "checksum mismatch (sha256): expected aa got bb"
+  }
+}

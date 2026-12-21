@@ -1,0 +1,86 @@
+{
+  "v": 2,
+  "ok": true,
+  "result": {
+    "id": "task-1",
+    "rev": 7,
+    "kind": "magnet",
+    "state": "downloading",
+    "name": "example",
+    "totalBytes": 1048576,
+    "completedBytes": 524288,
+    "speedBps": 65536,
+    "etaSec": 8,
+    "connections": 4,
+    "targetRef": "mediastore:downloads",
+    "relPath": "XDownload/example",
+    "error": null,
+    "createdAt": 1790000000,
+    "startedAt": 1790000001,
+    "completedAt": null,
+    "limitBps": 1048576,
+    "effectiveLimitBps": 524288,
+    "checksum": {
+      "algo": "sha256",
+      "expected": "aa",
+      "actual": null,
+      "status": "pending"
+    },
+    "metadataState": "ready",
+    "files": [
+      {
+        "index": 0,
+        "path": "dir/a.bin",
+        "lengthBytes": 1048576,
+        "completedBytes": 524288,
+        "selected": true
+      }
+    ],
+    "peers": [
+      {
+        "address": "203.0.113.10:6881",
+        "client": "qBittorrent",
+        "downBps": 32768,
+        "upBps": 0,
+        "progressPermille": 500,
+        "flags": [
+          "D"
+        ]
+      }
+    ],
+    "connectionList": [
+      {
+        "id": "c1",
+        "url": "https://example.invalid/a.bin",
+        "remote": "203.0.113.10:443",
+        "state": "active",
+        "downBps": 65536,
+        "upBps": 0,
+        "source": "http"
+      }
+    ],
+    "segments": [
+      {
+        "index": 0,
+        "startByte": 0,
+        "endByte": 1048575,
+        "completedBytes": 524288,
+        "state": "active"
+      }
+    ],
+    "trackers": [
+      {
+        "url": "udp://tracker.example:1337/announce",
+        "state": "working",
+        "peers": 12,
+        "seeds": 3
+      }
+    ],
+    "avgSpeedBps": 65536,
+    "elapsedSec": 8,
+    "sourceUrls": [
+      "magnet:?xt=urn:btih:0123456789abcdef0123456789abcdef01234567"
+    ],
+    "truncated": []
+  }
+}

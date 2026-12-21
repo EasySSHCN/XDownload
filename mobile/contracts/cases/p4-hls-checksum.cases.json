@@ -1,0 +1,419 @@
+{
+  "name": "p4-hls-checksum",
+  "description": "P4/W-13 真实 Go adapter：显式 kind=hls（无 .m3u8 后缀 playlist 夹具，12 段合并+sha256 期望校验，大小写不敏感）→ .m3u8 后缀自动 HLS（6 段）→ HTTP 校验 md5/sha1/sha512 正确 → sha256 错误失败（error.code=E_INTERNAL，error.detail 含 checksum mismatch 期望/实际）→ 非法 checksum 选项 E_INVALID。{base} 由 runner --var base=http://127.0.0.1:<port> 提供（用例内默认 18080）。",
+  "contractVersion": 1,
+  "seq": {
+    "first": 1,
+    "monotonic": true,
+    "contiguous": true
+  },
+  "vars": {
+    "base": "http://127.0.0.1:18080"
+  },
+  "steps": [
+    {
+      "id": "s01-start",
+      "kind": "call",
+      "method": "engine.start",
+      "params": {},
+      "schema": {
+        "request": "#/$defs/Request",
+        "response": "#/$defs/Response",
+        "result": "#/$defs/methods/engine.start/result"
+      },
+      "expect": {
+        "ok": true,
+        "result.state": "running"
+      }
+    },
+    {
+      "id": "s02-add-explicit-hls",
+      "kind": "call",
+      "method": "task.add",
+      "params": {
+        "urls": [
+          {
+            "url": "{base}/hls/w13-explicit/playlist?segments=12&segSize=2048&seed=11",
+            "kind": "hls"
+          }
+        ],
+        "options": {
+          "relDir": "XDownload",
+          "conflict": "rename",
+          "checksum": {
+            "algo": "sha256",
+            "expected": "0D5409649A2335DB3CF1969A4697D5666EBF5383719F293B9A75581E75BA46B9"
+          }
+        }
+      },
+      "schema": {
+        "request": "#/$defs/Request",
+        "response": "#/$defs/Response",
+        "result": "#/$defs/methods/task.add/result"
+      },
+      "expect": {
+        "ok": true,
+        "result.tasks[0].state": {
+          "in": ["waiting", "connecting", "downloading"]
+        }
+      },
+      "save": {
+        "taskIdHlsExplicit": "result.tasks[0].id"
+      }
+    },
+    {
+      "id": "s03-hls-explicit-completed",
+      "kind": "expectEvent",
+      "event": "task.upsert",
+      "timeoutMs": 30000,
+      "match": {
+        "type": "task.upsert",
+        "data.task.id": "{taskIdHlsExplicit}",
+        "data.task.kind": "hls",
+        "data.task.state": "completed",
+        "data.task.error": null,
+        "data.task.completedBytes": 24576,
+        "data.changed": {
+          "includes": "state"
+        }
+      },
+      "schema": {
+        "event": "#/$defs/Event",
+        "data": "#/$defs/eventData/task.upsert"
+      }
+    },
+    {
+      "id": "s04-hls-explicit-notify",
+      "kind": "expectEvent",
+      "event": "task.notify",
+      "timeoutMs": 10000,
+      "match": {
+        "type": "task.notify",
+        "data.id": "{taskIdHlsExplicit}",
+        "data.kind": "completed"
+      },
+      "schema": {
+        "event": "#/$defs/Event",
+        "data": "#/$defs/eventData/task.notify"
+      }
+    },
+    {
+      "id": "s05-add-auto-m3u8",
+      "kind": "call",
+      "method": "task.add",
+      "params": {
+        "urls": [
+          {
+            "url": "{base}/hls/w13-auto/index.m3u8?segments=6&segSize=2048&seed=12"
+          }
+        ],
+        "options": {
+          "relDir": "XDownload",
+          "conflict": "rename"
+        }
+      },
+      "schema": {
+        "request": "#/$defs/Request",
+        "response": "#/$defs/Response",
+        "result": "#/$defs/methods/task.add/result"
+      },
+      "expect": {
+        "ok": true,
+        "result.tasks[0].state": {
+          "in": ["waiting", "connecting", "downloading"]
+        }
+      },
+      "save": {
+        "taskIdHlsAuto": "result.tasks[0].id"
+      }
+    },
+    {
+      "id": "s06-hls-auto-completed",
+      "kind": "expectEvent",
+      "event": "task.upsert",
+      "timeoutMs": 30000,
+      "match": {
+        "type": "task.upsert",
+        "data.task.id": "{taskIdHlsAuto}",
+        "data.task.kind": "hls",
+        "data.task.state": "completed",
+        "data.task.error": null,
+        "data.task.completedBytes": 12288,
+        "data.changed": {
+          "includes": "state"
+        }
+      },
+      "schema": {
+        "event": "#/$defs/Event",
+        "data": "#/$defs/eventData/task.upsert"
+      }
+    },
+    {
+      "id": "s07-add-md5",
+      "kind": "call",
+      "method": "task.add",
+      "params": {
+        "urls": [
+          {
+            "url": "{base}/files/sample.bin?size=4096&seed=42",
+            "kind": "http"
+          }
+        ],
+        "options": {
+          "relDir": "XDownload",
+          "fileName": "checksum-md5.bin",
+          "conflict": "rename",
+          "checksum": {
+            "algo": "md5",
+            "expected": "84d6b5ae8301db0972b745e40bbe3298"
+          }
+        }
+      },
+      "schema": {
+        "request": "#/$defs/Request",
+        "response": "#/$defs/Response",
+        "result": "#/$defs/methods/task.add/result"
+      },
+      "expect": {
+        "ok": true
+      },
+      "save": {
+        "taskIdMd5": "result.tasks[0].id"
+      }
+    },
+    {
+      "id": "s08-md5-completed",
+      "kind": "expectEvent",
+      "event": "task.upsert",
+      "timeoutMs": 20000,
+      "match": {
+        "type": "task.upsert",
+        "data.task.id": "{taskIdMd5}",
+        "data.task.state": "completed",
+        "data.task.error": null,
+        "data.task.completedBytes": 4096
+      },
+      "schema": {
+        "event": "#/$defs/Event",
+        "data": "#/$defs/eventData/task.upsert"
+      }
+    },
+    {
+      "id": "s09-add-sha1",
+      "kind": "call",
+      "method": "task.add",
+      "params": {
+        "urls": [
+          {
+            "url": "{base}/files/sample.bin?size=4096&seed=42",
+            "kind": "http"
+          }
+        ],
+        "options": {
+          "relDir": "XDownload",
+          "fileName": "checksum-sha1.bin",
+          "conflict": "rename",
+          "checksum": {
+            "algo": "sha1",
+            "expected": "3f3bc63d50b48a949bcf04cc23703cbc047666f3"
+          }
+        }
+      },
+      "schema": {
+        "request": "#/$defs/Request",
+        "response": "#/$defs/Response",
+        "result": "#/$defs/methods/task.add/result"
+      },
+      "expect": {
+        "ok": true
+      },
+      "save": {
+        "taskIdSha1": "result.tasks[0].id"
+      }
+    },
+    {
+      "id": "s10-sha1-completed",
+      "kind": "expectEvent",
+      "event": "task.upsert",
+      "timeoutMs": 20000,
+      "match": {
+        "type": "task.upsert",
+        "data.task.id": "{taskIdSha1}",
+        "data.task.state": "completed",
+        "data.task.error": null,
+        "data.task.completedBytes": 4096
+      },
+      "schema": {
+        "event": "#/$defs/Event",
+        "data": "#/$defs/eventData/task.upsert"
+      }
+    },
+    {
+      "id": "s11-add-sha512",
+      "kind": "call",
+      "method": "task.add",
+      "params": {
+        "urls": [
+          {
+            "url": "{base}/files/sample.bin?size=4096&seed=42",
+            "kind": "http"
+          }
+        ],
+        "options": {
+          "relDir": "XDownload",
+          "fileName": "checksum-sha512.bin",
+          "conflict": "rename",
+          "checksum": {
+            "algo": "sha512",
+            "expected": "971d95a45b720e2e09e3b85b3352d73050a289b8791fe1d3930dfa6ff4c27d8a1e62ce60b5598fb0dd06990ed21a9851a16864bb07d5c2fa2a58f5e36eb63476"
+          }
+        }
+      },
+      "schema": {
+        "request": "#/$defs/Request",
+        "response": "#/$defs/Response",
+        "result": "#/$defs/methods/task.add/result"
+      },
+      "expect": {
+        "ok": true
+      },
+      "save": {
+        "taskIdSha512": "result.tasks[0].id"
+      }
+    },
+    {
+      "id": "s12-sha512-completed",
+      "kind": "expectEvent",
+      "event": "task.upsert",
+      "timeoutMs": 20000,
+      "match": {
+        "type": "task.upsert",
+        "data.task.id": "{taskIdSha512}",
+        "data.task.state": "completed",
+        "data.task.error": null,
+        "data.task.completedBytes": 4096
+      },
+      "schema": {
+        "event": "#/$defs/Event",
+        "data": "#/$defs/eventData/task.upsert"
+      }
+    },
+    {
+      "id": "s13-add-sha256-wrong",
+      "kind": "call",
+      "method": "task.add",
+      "params": {
+        "urls": [
+          {
+            "url": "{base}/files/sample.bin?size=4096&seed=42",
+            "kind": "http"
+          }
+        ],
+        "options": {
+          "relDir": "XDownload",
+          "fileName": "checksum-wrong.bin",
+          "conflict": "rename",
+          "checksum": {
+            "algo": "sha256",
+            "expected": "0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        }
+      },
+      "schema": {
+        "request": "#/$defs/Request",
+        "response": "#/$defs/Response",
+        "result": "#/$defs/methods/task.add/result"
+      },
+      "expect": {
+        "ok": true
+      },
+      "save": {
+        "taskIdWrong": "result.tasks[0].id"
+      }
+    },
+    {
+      "id": "s14-sha256-mismatch-failed",
+      "kind": "expectEvent",
+      "event": "task.upsert",
+      "timeoutMs": 20000,
+      "match": {
+        "type": "task.upsert",
+        "data.task.id": "{taskIdWrong}",
+        "data.task.state": "failed",
+        "data.task.error.code": "E_INTERNAL",
+        "data.task.error.retryable": true,
+        "data.task.error.detail": {
+          "matches": "^checksum mismatch \\(sha256\\): expected 0{64} got 4dd90da9d988d39aaf1a23d2f73bfbf435f09abdb4aaf197f2d4e339b163d5f4$"
+        }
+      },
+      "schema": {
+        "event": "#/$defs/Event",
+        "data": "#/$defs/eventData/task.upsert"
+      }
+    },
+    {
+      "id": "s15-mismatch-notify-failed",
+      "kind": "expectEvent",
+      "event": "task.notify",
+      "timeoutMs": 10000,
+      "match": {
+        "type": "task.notify",
+        "data.id": "{taskIdWrong}",
+        "data.kind": "failed"
+      },
+      "schema": {
+        "event": "#/$defs/Event",
+        "data": "#/$defs/eventData/task.notify"
+      }
+    },
+    {
+      "id": "s16-add-invalid-checksum",
+      "kind": "call",
+      "method": "task.add",
+      "allowError": true,
+      "params": {
+        "urls": [
+          {
+            "url": "{base}/files/sample.bin?size=1024&seed=1",
+            "kind": "http"
+          }
+        ],
+        "options": {
+          "checksum": {
+            "algo": "sha256",
+            "expected": "abc123"
+          }
+        }
+      },
+      "schema": {
+        "request": "#/$defs/Request",
+        "response": "#/$defs/Response",
+        "result": "#/$defs/methods/task.add/result"
+      },
+      "expect": {
+        "ok": false,
+        "error.code": "E_INVALID",
+        "error.detail": {
+          "matches": "checksum\\.expected must be hex with the digest length for sha256"
+        }
+      }
+    },
+    {
+      "id": "s17-stop",
+      "kind": "call",
+      "method": "engine.stop",
+      "params": {
+        "flush": true
+      },
+      "schema": {
+        "request": "#/$defs/Request",
+        "response": "#/$defs/Response",
+        "result": "#/$defs/methods/engine.stop/result"
+      },
+      "expect": {
+        "ok": true,
+        "result.state": "stopped"
+      }
+    }
+  ]
+}

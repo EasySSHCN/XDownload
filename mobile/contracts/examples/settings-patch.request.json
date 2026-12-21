@@ -1,0 +1,12 @@
+{
+  "v": 1,
+  "id": "req-0002",
+  "method": "settings.patch",
+  "params": {
+    "rev": 7,
+    "patch": {
+      "maxConcurrent": 4,
+      "globalLimitBps": 0
+    }
+  }
+}

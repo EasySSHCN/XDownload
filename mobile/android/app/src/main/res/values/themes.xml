@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Compose 接管全部界面样式；XML 主题仅负责启动窗口背景与系统栏颜色。 -->
+    <style name="Theme.Xd" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/xd_window_background</item>
+        <item name="android:statusBarColor">@color/xd_window_background</item>
+        <item name="android:navigationBarColor">@color/xd_window_background</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar">true</item>
+    </style>
+</resources>

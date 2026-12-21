@@ -1,0 +1,4 @@
+foreground_package=com.android.permissioncontroller
+source=window
+mCurrentFocus=Window{1204e88 u0 com.android.permissioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity}
+mFocusedApp=ActivityRecord{c21300e u0 com.android.permissioncontroller/.permission.ui.GrantPermissionsActivity t433}

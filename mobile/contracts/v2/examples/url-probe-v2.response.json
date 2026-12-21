@@ -1,0 +1,13 @@
+{
+  "v": 2,
+  "ok": true,
+  "result": {
+    "kind": "hls",
+    "contentType": "application/vnd.apple.mpegurl",
+    "statusCode": 200,
+    "finalUrl": "https://cdn.example.invalid/live/index",
+    "totalBytes": null,
+    "fileNameHint": "index.m3u8",
+    "probedAt": 1790000000
+  }
+}

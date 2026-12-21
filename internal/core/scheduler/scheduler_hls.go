@@ -61,6 +61,7 @@ func (s *Scheduler) snapshotHLSCfg() config.HLSCfg {
 // 状态与分片临时文件（恢复=重新 Start，引擎从临时分片重放缓启）。
 func (s *Scheduler) runHLSTask(ctx context.Context, t *Task) {
 	t.State = StateRunning
+	t.markStarted() // E-04：首次进入 running 记录 startedAt
 	t.StatusText = "HLS 清单解析中"
 	s.persist(t)
 
@@ -121,6 +122,29 @@ func (s *Scheduler) runHLSTask(ctx context.Context, t *Task) {
 		return // 暂停/关停：保留位图与状态（Pause 路径统一落盘）
 	}
 	if err == nil || errors.Is(err, hls.ErrLiveCapped) {
+		// W-13 v2：点播成品按期望校验值比对；直播 HLS 无有限成品，
+		// checksum 只能记为 skipped + reason，不得当 verified。
+		if live {
+			if serr := MarkTaskChecksumSkipped(t, true, 0, "live HLS has no finite output artifact"); serr != nil {
+				t.State, t.Speed, t.ErrMsg = StateError, 0, serr.Error()
+				t.StatusText = ""
+				t.finishAt()
+				t.markCompleted()
+				s.persist(t)
+				s.store.Flush()
+				s.notifyTerminal(t, webhook.StateFail, t.ErrMsg)
+				return
+			}
+		} else if cerr := VerifyTaskChecksum(t, dst); cerr != nil {
+			t.State, t.Speed, t.ErrMsg = StateError, 0, cerr.Error()
+			t.StatusText = ""
+			t.finishAt()
+			t.markCompleted()
+			s.persist(t)
+			s.store.Flush()
+			s.notifyTerminal(t, webhook.StateFail, t.ErrMsg)
+			return
+		}
 		t.State, t.Speed = StateDone, 0
 		if errors.Is(err, hls.ErrLiveCapped) {
 			cfg := s.snapshotHLSCfg()
@@ -131,6 +155,7 @@ func (s *Scheduler) runHLSTask(ctx context.Context, t *Task) {
 			t.StatusText = fmt.Sprintf("直播录制达 %d 分钟上限，已截断收尾", mins)
 		}
 		t.finishAt()
+		t.markCompleted() // E-04：终态记录 completedAt
 		s.persist(t)
 		s.store.Flush()                               // 终态立即落盘（R-20261129-010 口径）
 		s.notifyTerminal(t, webhook.StateSuccess, "") // R-20261207-004：HLS 下载完成
@@ -145,6 +170,7 @@ func (s *Scheduler) runHLSTask(ctx context.Context, t *Task) {
 	t.State, t.ErrMsg = StateError, err.Error()
 	t.StatusText = ""
 	t.finishAt()
+	t.markCompleted() // E-04：终态记录 completedAt
 	s.persist(t)
 	s.store.Flush()
 	s.notifyTerminal(t, webhook.StateFail, t.ErrMsg) // R-20261207-004：HLS 失败终态

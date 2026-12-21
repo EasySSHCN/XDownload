@@ -1,0 +1,28 @@
+{
+  "v": 1,
+  "seq": 1042,
+  "ts": 1766112345,
+  "type": "task.upsert",
+  "coalesced": false,
+  "data": {
+    "task": {
+      "id": "01J9ZEXAMPLE0000000000001",
+      "rev": 7,
+      "kind": "http",
+      "state": "downloading",
+      "name": "ubuntu-24.04.iso",
+      "totalBytes": 1932735283,
+      "completedBytes": 1313671168,
+      "speedBps": 2202009,
+      "etaSec": 281,
+      "connections": 8,
+      "targetRef": "mediastore:downloads",
+      "relPath": "XDownload/ubuntu-24.04.iso",
+      "error": null,
+      "createdAt": 1766000000,
+      "startedAt": 1766000012,
+      "completedAt": null
+    },
+    "changed": ["state", "completedBytes", "speedBps", "etaSec"]
+  }
+}

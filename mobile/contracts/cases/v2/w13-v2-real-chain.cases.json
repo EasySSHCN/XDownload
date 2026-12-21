@@ -1,0 +1,217 @@
+{
+  "name": "w13-v2-real-chain",
+  "description": "W-13 schema v2 正向链（真实 Go adapter cmd/xdengine-adapter，contractVersion=2 CallEnvelope）：engine.info v2 → task.add（显式 kind=http + limitBps + startPaused）→ paused 热改 limitBps → settings.patch globalLimitBps=16384 → effectiveLimitBps=min(32768,16384)=16384 → resume 下载中 connectionList 活跃明细 → 完成 → 第二个小任务 checksum sha256 正确值 → checksum verified → url.probe http（totalBytes/fileNameHint）+ url.probe HLS（#EXTM3U → kind=hls）→ stop。{base} 由驱动 --var 提供（本地 fixture-server 回环端口）。",
+  "contractVersion": 2,
+  "seq": {
+    "first": 1,
+    "monotonic": true,
+    "contiguous": true
+  },
+  "vars": {
+    "base": "http://127.0.0.1:18080"
+  },
+  "steps": [
+    {
+      "id": "s01-start",
+      "kind": "call",
+      "method": "engine.start",
+      "params": {},
+      "expect": { "ok": true, "result.state": "running" }
+    },
+    {
+      "id": "s02-info-v2",
+      "kind": "call",
+      "method": "engine.info",
+      "params": {},
+      "expect": {
+        "ok": true,
+        "result.contractVersion": 2,
+        "result.minClientVersion": 2,
+        "result.abi": 1,
+        "result.caps": { "includes": "url.probe" }
+      }
+    },
+    {
+      "id": "s03-add-paused-http",
+      "kind": "call",
+      "method": "task.add",
+      "params": {
+        "urls": [{ "url": "{base}/files/sample.bin?size=262144&seed=7", "kind": "http" }],
+        "options": {
+          "relDir": "XDownload",
+          "conflict": "rename",
+          "limitBps": 32768,
+          "startPaused": true
+        }
+      },
+      "expect": { "ok": true, "result.tasks[0].state": "paused", "result.tasks[0].kind": "http" },
+      "save": { "taskId": "result.tasks[0].id" }
+    },
+    {
+      "id": "s04-get-detail-paused",
+      "kind": "call",
+      "method": "task.get",
+      "params": { "id": "{taskId}", "include": ["connections"] },
+      "expect": {
+        "ok": true,
+        "result.id": "{taskId}",
+        "result.kind": "http",
+        "result.state": "paused",
+        "result.limitBps": 32768,
+        "result.effectiveLimitBps": 32768
+      }
+    },
+    {
+      "id": "s05-update-hot-limit",
+      "kind": "call",
+      "method": "task.update",
+      "params": { "id": "{taskId}", "patch": { "limitBps": 32768 } },
+      "expect": {
+        "ok": true,
+        "result.task.id": "{taskId}",
+        "result.task.limitBps": 32768,
+        "result.task.effectiveLimitBps": 32768
+      }
+    },
+    {
+      "id": "s06-settings-get",
+      "kind": "call",
+      "method": "settings.get",
+      "params": {},
+      "expect": { "ok": true },
+      "save": { "settingsRev": "result.rev" }
+    },
+    {
+      "id": "s07-settings-patch-global-limit",
+      "kind": "call",
+      "method": "settings.patch",
+      "params": { "rev": "{settingsRev}", "patch": { "globalLimitBps": 16384 } },
+      "expect": { "ok": true, "result.values.globalLimitBps": 16384 }
+    },
+    {
+      "id": "s08-get-detail-effective",
+      "kind": "call",
+      "method": "task.get",
+      "params": { "id": "{taskId}" },
+      "expect": {
+        "ok": true,
+        "result.limitBps": 32768,
+        "result.effectiveLimitBps": 16384
+      }
+    },
+    {
+      "id": "s09-resume",
+      "kind": "call",
+      "method": "task.action",
+      "params": { "ids": ["{taskId}"], "action": "resume" },
+      "expect": { "ok": true, "result.results[0].ok": true }
+    },
+    {
+      "id": "s10-upsert-downloading",
+      "kind": "expectEvent",
+      "event": "task.upsert",
+      "timeoutMs": 10000,
+      "match": {
+        "type": "task.upsert",
+        "data.task.id": "{taskId}",
+        "data.task.state": "downloading",
+        "data.task.completedBytes": { "gte": 8192 }
+      }
+    },
+    {
+      "id": "s11-get-detail-downloading",
+      "kind": "call",
+      "method": "task.get",
+      "params": { "id": "{taskId}", "include": ["connections"] },
+      "timeoutMs": 10000,
+      "expect": {
+        "ok": true,
+        "result.state": { "in": ["downloading", "verifying", "completed"] },
+        "result.connections": { "gte": 1 },
+        "result.connectionList": { "exists": true }
+      }
+    },
+    {
+      "id": "s12-upsert-completed",
+      "kind": "expectEvent",
+      "event": "task.upsert",
+      "timeoutMs": 40000,
+      "match": {
+        "type": "task.upsert",
+        "data.task.id": "{taskId}",
+        "data.task.state": "completed",
+        "data.task.error": null,
+        "data.task.completedBytes": 262144
+      }
+    },
+    {
+      "id": "s13-add-checksum-verified",
+      "kind": "call",
+      "method": "task.add",
+      "params": {
+        "urls": [{ "url": "{base}/files/sample.bin?size=4096&seed=42", "kind": "http" }],
+        "options": {
+          "relDir": "XDownload",
+          "conflict": "rename",
+          "checksum": {
+            "algo": "sha256",
+            "expected": "4dd90da9d988d39aaf1a23d2f73bfbf435f09abdb4aaf197f2d4e339b163d5f4"
+          }
+        }
+      },
+      "expect": { "ok": true },
+      "save": { "taskIdVerified": "result.tasks[0].id" }
+    },
+    {
+      "id": "s14-upsert-checksum-verified",
+      "kind": "expectEvent",
+      "event": "task.upsert",
+      "timeoutMs": 30000,
+      "match": {
+        "type": "task.upsert",
+        "data.task.id": "{taskIdVerified}",
+        "data.task.state": "completed",
+        "data.task.error": null,
+        "data.task.completedBytes": 4096,
+        "data.task.checksum.status": "verified",
+        "data.task.checksum.algo": "sha256",
+        "data.task.checksum.actual": "4dd90da9d988d39aaf1a23d2f73bfbf435f09abdb4aaf197f2d4e339b163d5f4"
+      }
+    },
+    {
+      "id": "s15-probe-http",
+      "kind": "call",
+      "method": "url.probe",
+      "params": { "url": "{base}/files/sample.bin?size=4096&seed=42" },
+      "timeoutMs": 6000,
+      "expect": {
+        "ok": true,
+        "result.kind": "http",
+        "result.statusCode": { "in": [200, 206] },
+        "result.totalBytes": 4096,
+        "result.fileNameHint": "sample.bin",
+        "result.probedAt": { "gte": 1 }
+      }
+    },
+    {
+      "id": "s16-probe-hls",
+      "kind": "call",
+      "method": "url.probe",
+      "params": { "url": "{base}/hls/w13-auto/index.m3u8?segments=2&segSize=64&seed=5" },
+      "timeoutMs": 6000,
+      "expect": {
+        "ok": true,
+        "result.kind": "hls",
+        "result.statusCode": { "in": [200, 206] },
+        "result.fileNameHint": "index.m3u8"
+      }
+    },
+    {
+      "id": "s17-stop",
+      "kind": "call",
+      "method": "engine.stop",
+      "params": { "flush": true },
+      "expect": { "ok": true, "result.state": "stopped" }
+    }
+  ]
+}

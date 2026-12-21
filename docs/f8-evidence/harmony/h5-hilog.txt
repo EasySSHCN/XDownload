@@ -1,0 +1,20 @@
+﻿12-12 19:10:10.198  5644 60926 I C039FF/com.ohos.formrenderservice/FormRenderer: FormRender UpdateForm end. formJsInfo.formData.size = 67.         formJsInfo.imageDataMap.size = 0.
+12-12 19:10:10.198  5644 60926 I C01371/com.ohos.formrenderservice/form_render_record.cpp: [UpdateRenderer:990]UpdateForm formId:1478433430
+12-12 19:10:14.342 62360 62360 I A00000/cn.xdownload.mobile:form/xdownload-card: onFormEvent 1478433430: {"method":"refresh","params":{"method":"refresh"},"action":"message"}
+12-12 19:10:14.377 62360 62360 I A00000/cn.xdownload.mobile:form/xdownload-card: card 1478433430 updated status=idle active=0
+12-12 19:10:14.378  5644 60926 I C039FF/com.ohos.formrenderservice/FormRenderer: UpdateForm formId 1478433430.
+12-12 19:10:14.378  5644 60926 I C039FF/com.ohos.formrenderservice/FormRenderer: FormRender UpdateForm start.
+12-12 19:10:14.378  5644 60926 I C039FF/com.ohos.formrenderservice/FormRenderer: FormRender UpdateForm end. formJsInfo.formData.size = 67.         formJsInfo.imageDataMap.size = 0.
+12-12 19:10:14.379  5644 60926 I C01371/com.ohos.formrenderservice/form_render_record.cpp: [UpdateRenderer:990]UpdateForm formId:1478433430
+12-12 19:10:18.084 62360 62360 I A00000/cn.xdownload.mobile:form/xdownload-card: onFormEvent 1478433430: {"method":"refresh","params":{"method":"refresh"},"action":"message"}
+12-12 19:10:18.130 62360 62360 I A00000/cn.xdownload.mobile:form/xdownload-card: card 1478433430 updated status=idle active=0
+12-12 19:10:18.132  5644 60926 I C039FF/com.ohos.formrenderservice/FormRenderer: UpdateForm formId 1478433430.
+12-12 19:10:18.132  5644 60926 I C039FF/com.ohos.formrenderservice/FormRenderer: FormRender UpdateForm start.
+12-12 19:10:18.132  5644 60926 I C039FF/com.ohos.formrenderservice/FormRenderer: FormRender UpdateForm end. formJsInfo.formData.size = 67.         formJsInfo.imageDataMap.size = 0.
+12-12 19:10:18.133  5644 60926 I C01371/com.ohos.formrenderservice/form_render_record.cpp: [UpdateRenderer:990]UpdateForm formId:1478433430
+12-12 19:10:40.801 62595 62595 I A00000/cn.xdownload.mobile:form/xdownload-card: onFormEvent 1478433430: {"method":"refresh","params":{"method":"refresh"},"action":"message"}
+12-12 19:10:40.889 62595 62595 I A00000/cn.xdownload.mobile:form/xdownload-card: card 1478433430 updated status=idle active=0
+12-12 19:10:40.889  5644 60926 I C039FF/com.ohos.formrenderservice/FormRenderer: UpdateForm formId 1478433430.
+12-12 19:10:40.889  5644 60926 I C039FF/com.ohos.formrenderservice/FormRenderer: FormRender UpdateForm start.
+12-12 19:10:40.889  5644 60926 I C039FF/com.ohos.formrenderservice/FormRenderer: FormRender UpdateForm end. formJsInfo.formData.size = 67.         formJsInfo.imageDataMap.size = 0.
+12-12 19:10:40.890  5644 60926 I C01371/com.ohos.formrenderservice/form_render_record.cpp: [UpdateRenderer:990]UpdateForm formId:1478433430

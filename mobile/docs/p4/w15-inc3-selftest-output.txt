@@ -1,0 +1,74 @@
+OTA-SELFTEST start (TEST-ONLY ephemeral Ed25519 keys; production private keys never read)
+PASS 01 sign_with_existing_hex_key_format exit=0 code=OK
+PASS 02 verify_ok exit=0 code=OK
+PASS 03 verify_with_package_ok exit=0 code=OK
+PASS 04 verify_with_pem_public_key_ok exit=0 code=OK
+PASS 05 sign_with_pem_key_and_verify_ok exit=0 code=OK; exit=0 code=OK
+PASS 06 sign_blocks_existing_sig_without_force exit=3 code=IO
+PASS 07 sign_rejects_missing_field exit=5 code=SCHEMA
+PASS 08 tampered_manifest_signature_mismatch exit=7 code=SIGNATURE
+PASS 09 tampered_signature_bytes exit=7 code=SIGNATURE
+PASS 10 malformed_base64_signature exit=7 code=SIGNATURE
+PASS 11 wrong_public_key_signature_mismatch exit=7 code=SIGNATURE
+PASS 12 duplicate_json_key_rejected exit=6 code=DUPLICATE_KEY
+PASS 13 missing_field_rejected exit=5 code=SCHEMA
+PASS 14 unknown_keyid_field_rejected_in_v1 exit=5 code=SCHEMA
+PASS 15 sigversion_2_rejected exit=5 code=SCHEMA
+PASS 16 uppercase_certsha256_rejected exit=8 code=CERT
+PASS 17 expected_cert_mismatch_rejected exit=8 code=CERT
+PASS 18 platform_mismatch_rejected exit=9 code=PLATFORM
+PASS 19 abi_mismatch_rejected exit=9 code=PLATFORM
+PASS 20 downgrade_equal_versioncode_rejected exit=10 code=DOWNGRADE
+PASS 21 downgrade_lower_versioncode_rejected exit=10 code=DOWNGRADE
+PASS 22 highest_installed_versioncode_blocks_downgrade exit=10 code=DOWNGRADE
+PASS 23 minversion_not_met_rejected exit=11 code=MIN_VERSION
+PASS 24 package_tamper_rejected exit=14 code=PACKAGE
+PASS 25 non_https_package_url_rejected exit=13 code=URL
+PASS 26 rollout_zero_not_offered exit=12 code=ROLLOUT
+PASS 27 rollout_half_hit exit=0 code=OK
+PASS 28 rollout_half_miss exit=12 code=ROLLOUT
+PASS 29 rollout_half_missing_install_id exit=12 code=ROLLOUT
+PASS 30 readback_local_ok_with_sha exit=0 code=OK
+PASS 31 readback_local_sha_mismatch exit=15 code=READBACK
+PASS 32 readback_http_loopback_ok exit=0 code=OK
+PASS 33 readback_http_tampered_manifest_rejected exit=7 code=SIGNATURE
+PASS 34 readback_http_local_copy_mismatch exit=15 code=READBACK
+PASS 35 readback_non_loopback_host_not_allowlisted exit=13 code=URL
+PASS 36 readback_redirect_blocked exit=15 code=READBACK
+PASS 37 repo_pubkey_fingerprint_matches_pin fingerprint=fe0efab688667c32aec5b3a511e20ad97ac8d04678661d31cbd14b7b6e6ec340
+PASS 38 public_key_fingerprint_explicit_match_ok exit=0 code=OK
+PASS 39 public_key_fingerprint_mismatch_rejected exit=17 code=PUBKEY
+PASS 40 default_pubkey_path_loaded_and_pinned exit=7 code=SIGNATURE
+PASS 41 repo_trust_store_pinned_and_pending_state stable/android=6cc9197c... release; beta/android=77948686... debug; harmony=pending
+PASS 42 trust_beta_android_debug_pin_ok exit=0 code=OK
+PASS 43 trust_stable_pending_blocks exit=16 code=TRUST
+PASS 44 trust_beta_cert_mismatch_blocks exit=16 code=TRUST
+PASS 45 trust_beta_harmony_pending_blocks exit=16 code=TRUST
+PASS 46 trust_missing_channel_blocks exit=16 code=TRUST
+PASS 47 trust_stable_debug_certtype_rejected exit=16 code=TRUST
+PASS 48 trust_stable_reuses_debug_pin_rejected exit=16 code=TRUST
+PASS 49 trust_beta_debugonly_false_rejected exit=16 code=TRUST
+PASS 50 trust_unknown_field_rejected exit=16 code=TRUST
+PASS 51 trust_missing_file_io exit=3 code=IO
+PASS 52 default_trust_path_beta_android_ok exit=0 code=OK
+PASS 53 package_url_www_host_rejected exit=13 code=URL
+PASS 54 package_url_subdomain_rejected exit=13 code=URL
+PASS 55 package_url_wrong_path_rejected exit=13 code=URL
+PASS 56 package_url_platform_mismatch_rejected exit=13 code=URL
+PASS 57 package_url_query_rejected exit=13 code=URL
+PASS 58 canonical_url_validation_matrix valid=https://xdownload.cn/ota/mobile/manifest.json rejected=13
+PASS 59 readback_www_host_rejected exit=13 code=URL
+PASS 60 readback_subdomain_host_rejected exit=13 code=URL
+PASS 61 readback_manifest_path_invalid_rejected exit=13 code=URL
+PASS 62 readback_sig_path_invalid_rejected exit=13 code=URL
+PASS 63 readback_allow_host_other_rejected exit=13 code=URL
+PASS 64 readback_allow_host_www_rejected exit=13 code=URL
+PASS 65 readback_loopback_requires_fixture_flag exit=13 code=URL
+PASS 66 readback_cross_site_redirect_blocked exit=15 code=READBACK
+PASS 67 readback_www_redirect_blocked exit=15 code=READBACK
+PASS 68 default_trust_stable_wrong_cert_blocks exit=16 code=TRUST
+PASS 69 default_trust_stable_android_pin_ok exit=0 code=OK; pin=6cc9197c... release debugOnly=false
+PASS 70 default_trust_stable_harmony_pending_blocks exit=16 code=TRUST
+PASS 71 default_trust_beta_harmony_pending_blocks exit=16 code=TRUST
+PASS 72 default_trust_stable_android_debug_cert_blocks exit=16 code=TRUST
+OTA-SELFTEST=PASS total=72 pass=72 failed=0

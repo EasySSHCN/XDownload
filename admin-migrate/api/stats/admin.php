@@ -43,7 +43,6 @@ switch ($action) {
     $page = max(1, (int)($in['page'] ?? 1));
     $pageSize = min(200, max(1, (int)($in['pageSize'] ?? 20)));
     $r = st_log_recent($db, $page, $pageSize);
-    $r = st_log_recent($db, $page, $pageSize, $anonId);
     st_json_out(['ok' => true, 'rows' => $r['rows'], 'total' => $r['total']]);
   }
 

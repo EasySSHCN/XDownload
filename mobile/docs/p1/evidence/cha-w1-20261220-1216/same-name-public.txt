@@ -1,0 +1,22 @@
+--- same-name content query projection=_id:_display_name:relative_path:_size:_data:is_pending exit=0 ok=True failure= source=content_query ---
+Row: 0 _id=798, _display_name=Browser, relative_path=Download/, _size=3440, _data=/storage/emulated/0/Download/Browser, is_pending=0
+Row: 1 _id=800, _display_name=DelFilesV1.0.20260101091300-release.apk, relative_path=Download/Browser/, _size=11594244, _data=/storage/emulated/0/Download/Browser/DelFilesV1.0.20260101091300-release.apk, is_pending=0
+Row: 2 _id=802, _display_name=DelFilesV1.0.20260101091300-release (1).apk, relative_path=Download/Browser/, _size=11594244, _data=/storage/emulated/0/Download/Browser/DelFilesV1.0.20260101091300-release (1).apk, is_pending=0
+Row: 3 _id=804, _display_name=DelFilesV1.0.20260101091300-release (2).apk, relative_path=Download/Browser/, _size=11594244, _data=/storage/emulated/0/Download/Browser/DelFilesV1.0.20260101091300-release (2).apk, is_pending=0
+Row: 4 _id=1477, _display_name=jmail-diag-20261215-2120.txt, relative_path=download/, _size=1087, _data=/storage/emulated/0/download/jmail-diag-20261215-2120.txt, is_pending=0
+Row: 5 _id=1478, _display_name=jmail-diag-20261215-2129.txt, relative_path=download/, _size=1186, _data=/storage/emulated/0/download/jmail-diag-20261215-2129.txt, is_pending=0
+Row: 6 _id=1480, _display_name=jmail-diag-20261215-2134.txt, relative_path=download/, _size=1727, _data=/storage/emulated/0/download/jmail-diag-20261215-2134.txt, is_pending=0
+Row: 7 _id=1486, _display_name=jmail-diag-20261215-2243.txt, relative_path=download/, _size=936, _data=/storage/emulated/0/download/jmail-diag-20261215-2243.txt, is_pending=0
+Row: 8 _id=1495, _display_name=jmail-diag-20261215-2246.txt, relative_path=download/, _size=1509, _data=/storage/emulated/0/download/jmail-diag-20261215-2246.txt, is_pending=0
+Row: 9 _id=1509, _display_name=jmail-diag-20261215-2304.txt, relative_path=download/, _size=2353, _data=/storage/emulated/0/download/jmail-diag-20261215-2304.txt, is_pending=0
+Row: 10 _id=1518, _display_name=jmail-diag-20261215-2307.txt, relative_path=download/, _size=2451, _data=/storage/emulated/0/download/jmail-diag-20261215-2307.txt, is_pending=0
+Row: 11 _id=1579, _display_name=XDownload, relative_path=Download/, _size=NULL, _data=/storage/emulated/0/Download/XDownload, is_pending=0
+Row: 12 _id=1581, _display_name=p1-chain.bin, relative_path=Download/XDownload/, _size=6291456, _data=/storage/emulated/0/Download/XDownload/p1-chain.bin, is_pending=0
+Row: 13 _id=1582, _display_name=p1-chain (1).bin, relative_path=Download/XDownload/, _size=6291456, _data=/storage/emulated/0/Download/XDownload/p1-chain (1).bin, is_pending=0
+--- ls same-name candidates ---
+path=/storage/emulated/0/Download/XDownload/p1-chain.bin exit=0 out=-rw-rw---- 1 media_rw media_rw 6291456 2026-12-20 12:15 /storage/emulated/0/Download/XDownload/p1-chain.bin
+path=/sdcard/Download/XDownload/p1-chain.bin exit=0 out=-rw-rw---- 1 media_rw media_rw 6291456 2026-12-20 12:15 /sdcard/Download/XDownload/p1-chain.bin
+path=/storage/emulated/0/Download/XDownload/p1-chain (1).bin exit=1 out=/system/bin/sh: syntax error: unexpected '('
+path=/sdcard/Download/XDownload/p1-chain (1).bin exit=1 out=/system/bin/sh: syntax error: unexpected '('
+--- sha256 same-name rows ---
+D65B2C1DF3CB7C8B5AAB9C61646E781A0EC1C80EF6762D3C9D793C7C6BF8B7BB  /storage/emulated/0/Download/XDownload/p1-chain.bin  method=sha256sum exit=0 detail=d65b2c1df3cb7c8b5aab9c61646e781a0ec1c80ef6762d3c9d793c7c6bf8b7bb  /storage/emulated/0/Download/XDownload/p1-chain.bin
