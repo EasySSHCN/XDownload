@@ -1,0 +1,2 @@
+/bin/sh: curl: inaccessible or not found
+CURL_FAIL

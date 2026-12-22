@@ -4,6 +4,8 @@ import { window } from '@kit.ArkUI';
 import { migrateFromPrefs, auditPrefsKeys } from '../common/securestore';
 // MOBUI-20261210 F2：系统分享接收（want 解析 + AppStorage 中转键）
 import { KEY_PENDING_SHARE, KEY_SHARE_PULSE, extractShareUrls } from '../common/sharebridge';
+// PAIR-PREFILL-20261222：配对页 debug prefill want 解析（xdPairHost/Port/Token/AutoSubmit）
+import { parsePairPrefill } from '../common/pairprefill';
 // F8-CARD-20261212：桌面卡片路由（postCardAction params.from）消费 —— 审核 FAIL 项整改
 import { KEY_OPEN_TASK, KEY_OPEN_TASK_PULSE, extractOpenTaskFrom } from '../common/sharebridge';
 
@@ -44,6 +46,25 @@ export default class EntryAbility extends UIAbility {
       hilog.info(DOMAIN, TAG, 'card want from=%{public}s → task page', from);
     } catch (e) {
       hilog.warn(DOMAIN, TAG, 'parse card want failed: %{public}s', (e as Error).message);
+    }
+  }
+
+  /** PAIR-PREFILL-20261222（E2E 窗二前置）：配对页 debug prefill want（冷/热启动共用）。
+   *  xdPairHost/xdPairPort/xdPairToken/xdPairAutoSubmit → AppStorage 'xd_pair_prefill'
+   *  (JSON) + 'xd_pair_prefill_pulse'，由 pages/Index.ets 消费（TextInput 预填 + 自动提交）。
+   *  调试壳口径：无条件启用（不区分构建），无参数时零副作用。 */
+  private handlePairPrefillWant(want: Want): void {
+    try {
+      const prefill = parsePairPrefill(want.parameters as Record<string, Object> | undefined);
+      if (!prefill.present) {
+        return;
+      }
+      AppStorage.setOrCreate('xd_pair_prefill', JSON.stringify(prefill));
+      AppStorage.setOrCreate('xd_pair_prefill_pulse', Date.now());
+      hilog.info(DOMAIN, TAG, 'pair prefill want parsed: host=%{public}s port=%{public}s auto=%{public}s',
+        prefill.host, prefill.port, prefill.autoSubmit ? '1' : '0');
+    } catch (e) {
+      hilog.warn(DOMAIN, TAG, 'parse pair prefill want failed: %{public}s', (e as Error).message);
     }
   }
 
@@ -88,6 +109,8 @@ export default class EntryAbility extends UIAbility {
     this.handleShareWant(want);
     // F8-CARD-20261212：冷启动卡片点按（params.from='speed_card'）
     this.handleOpenTaskWant(want);
+    // PAIR-PREFILL-20261222：冷启动配对页 prefill
+    this.handlePairPrefillWant(want);
   }
 
   /** MOBUI-20261210 F2：热启动分享接收（应用已在运行时系统分享面板再次投递） */
@@ -96,6 +119,8 @@ export default class EntryAbility extends UIAbility {
     this.handleShareWant(want);
     // F8-CARD-20261212：热启动卡片点按（应用停在设置/详情页时也要回到任务页）
     this.handleOpenTaskWant(want);
+    // PAIR-PREFILL-20261222：热启动配对页 prefill（应用已在运行时再次 aa start）
+    this.handlePairPrefillWant(want);
   }
 
   /** MOBUI-20261210（F9 深色跟随）：系统深浅色变化 → AppStorage，

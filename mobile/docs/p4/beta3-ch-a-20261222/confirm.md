@@ -1,0 +1,10 @@
+GATE3=PASS
+J-TRACKER=详情页「Tracker 状态」区在场：聚合 hint「聚合闭集观测面：working=发现链路在产出；disabled=健康度移除；无 per-tracker announce 统计」+ per-tracker 闭集态「空闲(idle)」×7（metadata 自带 tracker 列表，非空态呈现），随任务 completed 后为 idle，step4/step5 截图+ui-detail-mid/bottom.xml 留证。
+S0=SEEDBOX_READY ✓：当窗新 payload build\btbeta3-payload.bin（sha256=B26D7E22…30A1，5,242,880B），CGO_ENABLED=0 go run ./cmd/xd-seedbox -payload … -name btbeta3 -host <LAN_HOST> -port 22345 -debug-handshake；SEEDBOX_MAGNET=btih=4300552536746417c17e23285721f3f395cac0fd（magnet-used.txt）；SEEDBOX_LISTEN=<LAN_HOST>:22345。
+APK=9DFFA2C69E0C4276A035BDEC22AD6491D83EF0F366DDCA7ECBC7FD88DFB48468（80,341,323B，assembleDebug 16:24 产物，另存 mobile/android/build/p4-beta3-20261222/），install -r Success，包名 cn.xdownload.mobile.dev。
+J1=PASS：SEND intent prefill 注入 magnet（ui-prefill.xml 预填原文）→ 添加任务 → 任务同秒 seedbox accepted udp+tcp 入站（16:27:14 seedbox-keylog.txt）→ 下载 1s 完成 5.0MB/s、连接数 32（step1/step2/step3 截图）。
+J2=PARTIAL(如实)：magnet 无 tr= 参数（seedbox x.pe 直连场景）；详情页 Tracker 区在场=UI 观测面通路打通证据；tracker 列表来自 metadata 自带 announce 列表（7 条，全为「空闲」），真实公网 tracker announce 未发生/未观测=NOT_RUN（不做公网大流量测试）；设备 logcat 被系统压制无引擎级 tracker 日志（logcat-beta3.txt 仅系统行），引擎日志侧以 UI 区+seedbox 入站为准。
+J3=PARTIAL(静态核验)：动作防并发=TaskDetailScreen.kt:250-272 actionBusy 统一禁用全部入口（enabled=!actionBusy），本窗 completed 任务仅「删除」按钮在场 enabled=true（ui-detail-top.xml）且无 retry（retry 仅 state=FAILED 出现，:259）；FAILED 恢复路径未构造（无失败任务可安全复现），资格面静态核验如上。
+J4=PASS：同 magnet 二次添加（ui-dup-sheet.xml→step6-dup-add.png）→ 共 2 任务全 completed 100%；run-as ls files/downloads 仅唯一 btbeta3-payload.bin 5,242,880B（-r--r--r--），零 (1)/(2) 重复文件；设备落盘 sha256=B26D7E22…30A1 与 payload 全值一致。
+J5=收尾完成：cn.xdownload.mobile.dev uninstall Success；pm list 仅 cn.xdownload.mobile（正式包未动）；HOME 回桌面；reverse --list 空（未执行 --remove-all）；22345 端口探测 False、go/seedbox 进程清零；全程未触碰 <LAN_HOST> 手机侧连接（外呼例外仅 BT 数据面 seedbox LAN，如批）。
+证据：本目录 step0-prefill/step1-added/step2-list/step3-detail-top/step4-detail-mid/step5-detail-bottom/step6-dup-add.png、ui-*.xml、magnet-used.txt、seedbox-keylog.txt、logcat-beta3.txt、perm-dialog.xml（首启通知权限弹窗，点「允许」过）。

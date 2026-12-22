@@ -34,7 +34,7 @@
 
 ### 枚举（23）
 
-- `ErrorCode`：20 项（defaultRetryable 取自 errors.json）
+- `ErrorCode`：20 项（defaultRetryable 取自 errors.v2.json）
 - `EngineState`：5 项
 - `TaskKind`：5 项
 - `TaskState`：7 项
@@ -170,6 +170,33 @@ node mobile/tools/codegen/generate.mjs --v2 --check
 - 写入模式：重生成 Kotlin（4 文件）/ ArkTS（4 文件）/ 本文件，并清理输出目录内的陈旧生成物与空目录。
 - 检查模式：退出码 0 表示逐字节一致；退出码 1 表示存在差异。
 - CI 用法：执行 `node mobile/tools/codegen/generate.mjs --v2 --check`，未重生成即失败。
+
+## v2 错误码（schema/errors 渲染）
+
+以下 20 个错误码与 `engine-api.v2.schema.json` `ErrorCode.enum` 双向一致；retryable 为 `errors.v2.json` 的默认值。
+
+| code | retryable |
+|---|---|
+| `E_BAD_RESPONSE` | `false` |
+| `E_CANCELLED` | `false` |
+| `E_CHECKSUM_MISMATCH` | `false` |
+| `E_CONFLICT` | `true` |
+| `E_DISK_FULL` | `false` |
+| `E_INTERNAL` | `true` |
+| `E_INVALID` | `false` |
+| `E_LIMIT` | `false` |
+| `E_NETWORK` | `true` |
+| `E_NOT_FOUND` | `false` |
+| `E_PAYLOAD_TOO_LARGE` | `false` |
+| `E_PROBE_FAILED` | `true` |
+| `E_STATE` | `false` |
+| `E_STORAGE_CAPABILITY` | `false` |
+| `E_STORAGE_COMMIT` | `true` |
+| `E_STORAGE_EXPORT` | `true` |
+| `E_STORAGE_PERMISSION` | `false` |
+| `E_TIMEOUT` | `true` |
+| `E_UNSUPPORTED` | `false` |
+| `E_VERSION` | `false` |
 
 ## v2 范围
 

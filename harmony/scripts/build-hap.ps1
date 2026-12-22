@@ -15,6 +15,7 @@ param(
   # release 签名材料（路径参数化；缺省 fail-fast）
   [string]$StoreFile, [string]$StorePassword, [string]$KeyAlias,
   [string]$KeyPassword, [string]$Profile, [string]$Cert,
+  [switch]$DryGate,      # 只跑 release 门禁检查（不构建），SelfTest 用
   [switch]$SelfTest
 )
 $ErrorActionPreference = 'Stop'
@@ -44,6 +45,17 @@ if ($SelfTest) {
   # 3) 命名规范
   $n = 'XDownload-2.0.0-harmony-beta.hap'
   if ($n -cmatch '^XDownload-\d+\.\d+\.\d+(-[a-z]+)?-harmony-(debug|beta|release)\.hap$') { Write-Host '[F3] 产物命名规范=OK' } else { $ok=$false }
+  # 4) release 门禁 dry-run：材料齐全 → GATE=PASS exit 0（不构建）
+  $fake = Join-Path $t 'fake.p12'; Set-Content $fake 'x' ; $fakeP = Join-Path $t 'fake.p7b'; Set-Content $fakeP 'x'; $fakeC = Join-Path $t 'fake.cer'; Set-Content $fakeC 'x'
+  powershell -NoProfile -ExecutionPolicy Bypass -File $MyInvocation.MyCommand.Path -Stage release -DryGate -StoreFile $fake -StorePassword pw -KeyAlias releaseKey -KeyPassword pw -Profile $fakeP -Cert $fakeC *> $null
+  if ($LASTEXITCODE -eq 0) { Write-Host '[F4] release 门禁 dry-run=OK exit=0' } else { $ok=$false; Write-Host ('[F4] release 门禁 dry-run 失败 exit=' + $LASTEXITCODE) }
+  $global:LASTEXITCODE = 0
+  # 5) SHA256SUMS 行格式断言（合成一行，不碰真清单）
+  $line = ('e5680e114c80' + 'ab' * 26) + '  XDownload-2.0.0-harmony-release.hap  size=441022  mtime=2026-12-22T20:00:00  stage=release  src=harmony/entry hvigor assembleHap release'
+  if ($line -cmatch '^[0-9a-f]{64}  XDownload-\d+\.\d+\.\d+(-[a-z]+)?-harmony-(debug|beta|release)\.hap  size=\d+  mtime=\d{4}-\d{2}-\d{2}T[\d:]{8}  stage=(debug|beta|release)') { Write-Host '[F5] SHA256SUMS 行格式=OK' } else { $ok=$false; Write-Host '[F5] SHA256SUMS 行格式断言失败' }
+  # 6) release 版本位断言（正式 2.0.0 / 2000100）
+  $rv = $stageVer['release']
+  if ($rv.name -eq '2.0.0' -and $rv.code -eq 2000100) { Write-Host '[F6] release 版本位 2.0.0/2000100=OK' } else { $ok=$false; Write-Host '[F6] release 版本位断言失败' }
   Remove-Item $t -Recurse -Force
   Write-Host ('BUILD-HAP-SELFTEST=' + $(if ($ok) {'PASS'} else {'FAIL'}))
   exit $(if ($ok) {0} else {1})
@@ -58,6 +70,7 @@ if ($Stage -eq 'release') {
     Write-Host '等 cert 后调用：.\scripts\build-hap.ps1 -Stage release -StoreFile <p12> -StorePassword <pw> -KeyAlias releaseKey -KeyPassword <pw> -Profile <p7b> -Cert <cer>'
     exit 2
   }
+  if ($DryGate) { Write-Host 'RELEASE-GATE=PASS'; exit 0 }   # 门禁 dry-run：材料齐全即过，不构建
 }
 
 # ---- 版本注入（改前备份，finally 恢复；产物 tag 用注入后版本名）----

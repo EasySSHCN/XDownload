@@ -1,0 +1,5 @@
+Dump of the media.metrics process:
+Metrics gathering: enabled
+Since Boot: Submissions: 18021 Accepted: 18021
+Records Discarded: 18009 (by Count: 18009 by Expiration: 0)
+    0: {audio.track.2124, (12-22 16:06:25.267), (media, 0, 1013), (event#=pause, executionTimeNs=59895, state=STATE_STOPPED)}

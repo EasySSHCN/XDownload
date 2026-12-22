@@ -218,8 +218,7 @@ export function runV2Check() {
   check('task.update params/result models present', defs.methods?.['task.update']?.params?.$ref === '#/$defs/TaskUpdateParams' && defs.methods?.['task.update']?.result?.$ref === '#/$defs/TaskUpdateResult' && defs.TaskUpdateParams?.properties?.rev?.minimum === 1);
   check('task.selectFiles params/result models present', defs.methods?.['task.selectFiles']?.params?.$ref === '#/$defs/TaskSelectFilesParams' && defs.TaskSelectFilesParams?.properties?.selected?.minItems === 1 && defs.TaskSelectFilesParams?.properties?.selected?.uniqueItems === true);
   check('task.reorder params/result models present', defs.methods?.['task.reorder']?.params?.$ref === '#/$defs/TaskReorderParams' && defs.methods?.['task.reorder']?.result?.$ref === '#/$defs/TaskReorderResult' && defs.TaskReorderResult?.required?.includes('ok'));
-  check('TaskAction enum = v1 + retry + retrigger_publish', sameSet(defs.TaskActionParams?.properties?.action?.enum ?? [], ['pause', 'resume', 'remove', 'retry', 'retrigger_publish']));
-  check('TaskDetail.publishRetryable optional bool (S2b2 retry publish)', defs.TaskDetail?.properties?.publishRetryable?.type === 'boolean' && !(defs.TaskDetail?.required ?? []).includes('publishRetryable'));
+  check('TaskAction enum = v1 + retry', sameSet(defs.TaskActionParams?.properties?.action?.enum ?? [], ['pause', 'resume', 'remove', 'retry']));
 
   // ---------- 5. Q5 url.probe ----------
   check('url.probe method params/result', defs.methods?.['url.probe']?.params?.$ref === '#/$defs/UrlProbeParams' && defs.methods?.['url.probe']?.result?.$ref === '#/$defs/ProbeResult');

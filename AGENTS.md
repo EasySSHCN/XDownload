@@ -104,8 +104,6 @@
 13. **收尾前记录卡片页位（2026-12-12）**：`bm clean -c/-d` 可能连带清掉桌面卡片实例（实证：08:49 卡片在 `WorkSpace_1`，18:45 逐页扫描两页 `FormItem=0`）。真机收尾前**先 dump 记录卡片所在页码与 `FormItem` bounds**（如“第 2 页 `[48,813][476,1241]`”），下次窗口直接滑到该页定位，避免再把“无卡”误判成“搜不到/功能缺失”。
 12. **鸿蒙真机自动化三坑（2026-12-12 CH-B 实测）**：①`uitest uiInput longClick <x> <y> 600` 第三参是 **displayId 不是时长**（传 0/600 会报 Invalid display id 或落到默认屏），长按改用 `uitest uiInput longClick <x> <y>` 或 `uinput -T -m x y x y 600`；②桌面翻页用 `swipe` 或 `dircFling 1`，**`dircFling 0` 会滑到负一屏**；③**长按桌面卡片（HarmonyOS 5）给的是「编辑桌面」菜单，不含「移除」**——移除需进编辑模式后找角标×/拖拽移除区，勿假设“长按卡心出移除”。
 
-15. **构建链口径：移动壳 so=mobile/android/scripts/build-native.ps1；android-shell/build-engine.ps1=desktop 链，勿混用**（LEAD 2026-12-22 裁定，来源：BT 真机端到端窗 mobile/docs/p4/bt-e2e-ch-a-20261222/confirm.md 附带发现①）。Android 壳 APK 的 libxdengine.so/libxdhost.so 只由 `mobile/android/scripts/build-native.ps1` 构建（cmd/xdengine c-shared + xdhost_jni.cpp）；`android-shell/build-engine.ps1` 目标为 cmd/XDownload 桌面 main，不含 facade C ABI 面——错用会产出“能装但引擎调不通”的壳包。判据：`mobile/android/build/symbols.txt` 内 ENGINE_XD_SYMBOLS 八符号齐全 + so 内 retrigger_publish/url.probe 等标记抽验。
-
 14. **引擎 token 单源化（R-20261212-006 已修，2026-12-13）**：历史上 portable(`<exe>\config\rpc.token`) 与非 portable(`%APPDATA%\xdownload\rpc.token`) 各写一份、内容不同 → 用 A 的 token 调 B 的实例报 `-32600 unauthorized`，且日志无法自证来源。**现行规则（代码已实现，唯一实现点 `internal/config/token.go`）**：
     - **解析优先级**：`--rpc-token` flag > `dataDir\rpc.token` > `%APPDATA%\xdownload\rpc.token`（采纳并回填 primary）> 新建 32-hex；
     - **写入**：上述任一结果都**同时写两份**，`TOKEN-MISMATCH` 时以 primary 为准收敛 mirror（日志留双方路径+前 4 位）；

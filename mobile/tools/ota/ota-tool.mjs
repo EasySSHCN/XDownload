@@ -13,6 +13,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import process from 'node:process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { inspectHapSigningCerts, firstHapCertSha256, HapCertError } from './hap-cert.mjs';
 import {
   createHash,
   createPrivateKey,
@@ -442,8 +443,8 @@ export function pinCert(store, { channel, platform, certSha256, certDerBytes, so
   }
   // 来源断言：source 必须写明 DER 口径（apksigner verify --print-certs / DER certificate SHA-256），
   // 防止拿 PEM 文件哈希或口述值冒充 pin。
-  if (!/(apksigner|DER)/i.test(source)) {
-    fail(CODE.TRUST, '--source must state the DER derivation (apksigner verify --print-certs / DER certificate SHA-256)', EXIT.TRUST);
+  if (!/(apksigner|hap-sign-tool|DER)/i.test(source)) {
+    fail(CODE.TRUST, '--source must state the DER derivation (apksigner verify --print-certs / hap-sign-tool verify-app / DER certificate SHA-256)', EXIT.TRUST);
   }
   if (certDerBytes !== undefined) {
     const actual = sha256Hex(certDerBytes);
@@ -951,6 +952,7 @@ Commands:
   readback (--url URL [--sig-url URL] [--local-manifest FILE] [--allow-host xdownload.cn]
            [--expect-sha256 HEX] [--timeout-ms N] | --manifest FILE --sig FILE) <verify options>
   check-trust [--trust FILE]
+  hap-cert --hap FILE [--expect-sha256 HEX]
   pin --trust FILE --channel stable|beta --platform android|harmony
       --cert-sha256 HEX [--cert-der FILE] --source TEXT [--out FILE]
   selftest [--log FILE]
@@ -958,6 +960,10 @@ Commands:
 Default pubkey: ota/mobile/pubkey.ed25519; fingerprint pin ${PINNED_PUBKEY_FINGERPRINT}
 is enforced automatically when that default path is used.
 Default trust store: ota/mobile/trust.json (--trust FILE or XD_OTA_TRUST overrides).
+hap-cert extracts the signing-certificate DER SHA-256 from a local HAP (zip META-INF/*.RSA|.DSA|.EC,
+PKCS#7 SignedData; pure static parsing, stored blocks only). --expect-sha256 asserts the first
+block's certSha256 (exit 8 CERT on mismatch). Pin backfill for harmony: hap-cert → pin
+--platform harmony --cert-sha256 <extracted> --source "hap-sign-tool verify-app / DER ... from <hap>".
 verify/readback load it and block pending/mismatched channel cert pins (exit 16).
 check-trust loads the store and requires stable/android pinned+release+debugOnly=false;
 missing trust file is exit 3 (IO), invalid/pending/mismatched stable pin is exit 16 (TRUST).
@@ -1106,6 +1112,31 @@ async function runCli(argv) {
       certSha256: entry.certSha256, certType: entry.certType, debugOnly: entry.debugOnly,
       changed, outPath,
     });
+    return EXIT.OK;
+  }
+  if (cmd === 'hap-cert') {
+    assertKnownOptions(o, ['hap', 'expectSha256']);
+    if (o._.length !== 1) fail(CODE.USAGE, 'hap-cert takes no positional arguments', EXIT.USAGE);
+    const hapPath = reqString(o, 'hap', '--hap');
+    let result;
+    try {
+      result = inspectHapSigningCerts(hapPath);
+    } catch (e) {
+      if (e instanceof HapCertError) {
+        const exitMap = { USAGE: EXIT.USAGE, IO: EXIT.IO, CERT: EXIT.CERT };
+        fail(e.code, e.message, exitMap[e.code] || EXIT.IO);
+      }
+      throw e;
+    }
+    const certSha256 = firstHapCertSha256(result);
+    const expect = optString(o, 'expectSha256');
+    if (expect !== undefined) {
+      if (!/^[0-9a-f]{64}$/.test(expect.toLowerCase())) fail(CODE.USAGE, '--expect-sha256 must be 64-hex', EXIT.USAGE);
+      if (certSha256 !== expect.toLowerCase()) {
+        fail(CODE.CERT, `HAP signing cert SHA-256 mismatch: actual=${certSha256} expected=${expect.toLowerCase()}`, EXIT.CERT);
+      }
+    }
+    emit({ ok: true, code: CODE.OK, action: 'hap-cert', hapPath, ...result, certSha256 });
     return EXIT.OK;
   }
   if (cmd === 'selftest') {

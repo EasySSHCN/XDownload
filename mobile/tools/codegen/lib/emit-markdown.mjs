@@ -57,7 +57,7 @@ export function emitGeneratedMarkdown(model, sourceHashes, generatorVersion, out
   lines.push(`### 枚举（${model.enums.length}）`);
   lines.push('');
   for (const entry of model.enums) {
-    const extra = entry.name === 'ErrorCode' ? '（defaultRetryable 取自 errors.json）' : '';
+    const extra = entry.name === 'ErrorCode' ? `（defaultRetryable 取自 ${sourceInfo.errorsFile}）` : '';
     lines.push(`- ${code(entry.name)}：${entry.values.length} 项${extra}`);
   }
   lines.push('');
@@ -102,6 +102,16 @@ export function emitGeneratedMarkdown(model, sourceHashes, generatorVersion, out
   lines.push(`- CI 用法：执行 \`node mobile/tools/codegen/generate.mjs${cliFlag} --check\`，未重生成即失败。`);
   lines.push('');
   if (v2) {
+    lines.push('## v2 错误码（schema/errors 渲染）');
+    lines.push('');
+    lines.push(`以下 ${Object.keys(model.errorsDoc.codes ?? {}).length} 个错误码与 \`engine-api.v2.schema.json\` \`ErrorCode.enum\` 双向一致；retryable 为 \`${sourceInfo.errorsFile}\` 的默认值。`);
+    lines.push('');
+    lines.push('| code | retryable |');
+    lines.push('|---|---|');
+    for (const codeName of Object.keys(model.errorsDoc.codes ?? {}).sort()) {
+      lines.push(`| ${code(codeName)} | ${code(String(model.errorsDoc.codes[codeName].retryable))} |`);
+    }
+    lines.push('');
     lines.push('## v2 范围');
     lines.push('');
     lines.push('v2 为硬切契约（信封 `v=2`，`contractVersion`/`minClientVersion=2`，C ABI 保持 1）：在 v1 方法集上追加 `task.selectFiles` / `task.update` / `task.reorder` / `url.probe`，`task.action` 追加 `retry`、`retrigger_publish`（S2b2 遗留项：BT/magnet 目录发布失败后重试发布，配套 `TaskDetail.publishRetryable`），`task.get` 返回 `TaskDetail`，并新增 `TaskDetail`/`FileEntry`/`PeerEntry`/`ConnectionEntry`/`SegmentEntry`/`TrackerEntry`/`ProbeResult`/`ChecksumStatus`/`TaskUpdatePatch` 等模型与 `E_CHECKSUM_MISMATCH` 错误码。v1 契约文件与 v1 生成物归档只读，保持零差异。');

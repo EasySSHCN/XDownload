@@ -104,14 +104,4 @@ class EngineJsonV2Test {
         val map = EngineJson.taskGetDetailParamsMap("task-1", listOf("connections"))
         assertEquals(listOf("connections"), map["include"])
     }
-
-    // ---- 推进令③：TrackerState 闭集与 TrackerEntry 解析（include=trackers 聚合观测面）----
-
-    @Test
-    fun `tracker state closed set matches v2 schema`() {
-        assertEquals(
-            setOf("idle", "working", "error", "disabled"),
-            EngineJson.TRACKER_STATES,
-        )
-    }
 }

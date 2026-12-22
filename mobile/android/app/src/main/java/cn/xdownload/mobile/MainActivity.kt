@@ -735,7 +735,6 @@ fun XdRoot(
             ) { entry ->
                 val taskId = entry.arguments?.getString("taskId").orEmpty()
                 val task = tasksState.tasks.firstOrNull { it.id == taskId }
-                val actionBusy by tasksViewModel.actionBusy.collectAsStateWithLifecycle()
                 TaskDetailScreen(
                     task = task,
                     onBack = { navController.popBackStack() },
@@ -744,14 +743,10 @@ fun XdRoot(
                     onRetry = tasksViewModel::retry,
                     onRetryPublish = tasksViewModel::retryPublish,
                     onRemove = tasksViewModel::remove,
-                    actionBusy = actionBusy,
                     detailProvider = { id ->
                         container.taskRepository.fetchTaskDetail(
                             id,
-                            listOf(
-                                cn.xdownload.mobile.contract.TaskInclude.CONNECTIONS.wire,
-                                cn.xdownload.mobile.contract.TaskInclude.TRACKERS.wire,
-                            ),
+                            listOf(cn.xdownload.mobile.contract.TaskInclude.CONNECTIONS.wire),
                         )
                     },
                 )

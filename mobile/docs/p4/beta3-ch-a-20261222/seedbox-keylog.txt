@@ -1,0 +1,352 @@
+go : time=2026-12-22T16:24:48.184+08:00 level=DEBUG msg="finished hashing piece" torrent.name=btbeta3-payload.bin torre
+nt.ih=4300552536746417c17e23285721f3f395cac0fd piece=0 correct=true failedPeers=map[] err=<nil>
+所在位置 行:1 字符: 380
++ ... NABLED="0"; go run ./cmd/xd-seedbox -payload $p -name btbeta3 -host 1 ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (time=2026-12-22...map[] err=<nil>:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+time=2026-12-22T16:24:48.203+08:00 level=DEBUG msg="finished hashing piece" torrent.name=btbeta3-payload.bin torrent.ih
+=4300552536746417c17e23285721f3f395cac0fd piece=1 correct=true failedPeers=map[] err=<nil>
+time=2026-12-22T16:24:48.203+08:00 level=DEBUG msg="finished hashing piece" torrent.name=btbeta3-payload.bin torrent.ih
+=4300552536746417c17e23285721f3f395cac0fd piece=2 correct=true failedPeers=map[] err=<nil>
+time=2026-12-22T16:24:48.203+08:00 level=DEBUG msg="finished hashing piece" torrent.name=btbeta3-payload.bin torrent.ih
+=4300552536746417c17e23285721f3f395cac0fd piece=3 correct=true failedPeers=map[] err=<nil>
+time=2026-12-22T16:24:48.203+08:00 level=DEBUG msg="finished hashing piece" torrent.name=btbeta3-payload.bin torrent.ih
+=4300552536746417c17e23285721f3f395cac0fd piece=4 correct=true failedPeers=map[] err=<nil>
+time=2026-12-22T16:24:48.203+08:00 level=DEBUG msg="finished hashing piece" torrent.name=btbeta3-payload.bin torrent.ih
+=4300552536746417c17e23285721f3f395cac0fd piece=5 correct=true failedPeers=map[] err=<nil>
+time=2026-12-22T16:24:48.203+08:00 level=DEBUG msg="finished hashing piece" torrent.name=btbeta3-payload.bin torrent.ih
+=4300552536746417c17e23285721f3f395cac0fd piece=6 correct=true failedPeers=map[] err=<nil>
+time=2026-12-22T16:24:48.204+08:00 level=DEBUG msg="finished hashing piece" torrent.name=btbeta3-payload.bin torrent.ih
+=4300552536746417c17e23285721f3f395cac0fd piece=7 correct=true failedPeers=map[] err=<nil>
+time=2026-12-22T16:24:48.204+08:00 level=DEBUG msg="finished hashing piece" torrent.name=btbeta3-payload.bin torrent.ih
+=4300552536746417c17e23285721f3f395cac0fd piece=8 correct=true failedPeers=map[] err=<nil>
+time=2026-12-22T16:24:48.204+08:00 level=DEBUG msg="finished hashing piece" torrent.name=btbeta3-payload.bin torrent.ih
+=4300552536746417c17e23285721f3f395cac0fd piece=9 correct=true failedPeers=map[] err=<nil>
+time=2026-12-22T16:24:48.204+08:00 level=DEBUG msg="finished hashing piece" torrent.name=btbeta3-payload.bin torrent.ih
+=4300552536746417c17e23285721f3f395cac0fd piece=10 correct=true failedPeers=map[] err=<nil>
+time=2026-12-22T16:24:48.204+08:00 level=DEBUG msg="finished hashing piece" torrent.name=btbeta3-payload.bin torrent.ih
+=4300552536746417c17e23285721f3f395cac0fd piece=11 correct=true failedPeers=map[] err=<nil>
+time=2026-12-22T16:24:48.205+08:00 level=DEBUG msg="finished hashing piece" torrent.name=btbeta3-payload.bin torrent.ih
+=4300552536746417c17e23285721f3f395cac0fd piece=12 correct=true failedPeers=map[] err=<nil>
+time=2026-12-22T16:24:48.205+08:00 level=DEBUG msg="finished hashing piece" torrent.name=btbeta3-payload.bin torrent.ih
+=4300552536746417c17e23285721f3f395cac0fd piece=13 correct=true failedPeers=map[] err=<nil>
+time=2026-12-22T16:24:48.205+08:00 level=DEBUG msg="finished hashing piece" torrent.name=btbeta3-payload.bin torrent.ih
+=4300552536746417c17e23285721f3f395cac0fd piece=14 correct=true failedPeers=map[] err=<nil>
+time=2026-12-22T16:24:48.205+08:00 level=DEBUG msg="finished hashing piece" torrent.name=btbeta3-payload.bin torrent.ih
+=4300552536746417c17e23285721f3f395cac0fd piece=15 correct=true failedPeers=map[] err=<nil>
+time=2026-12-22T16:24:48.205+08:00 level=DEBUG msg="finished hashing piece" torrent.name=btbeta3-payload.bin torrent.ih
+=4300552536746417c17e23285721f3f395cac0fd piece=16 correct=true failedPeers=map[] err=<nil>
+time=2026-12-22T16:24:48.206+08:00 level=DEBUG msg="finished hashing piece" torrent.name=btbeta3-payload.bin torrent.ih
+=4300552536746417c17e23285721f3f395cac0fd piece=17 correct=true failedPeers=map[] err=<nil>
+time=2026-12-22T16:24:48.206+08:00 level=DEBUG msg="finished hashing piece" torrent.name=btbeta3-payload.bin torrent.ih
+=4300552536746417c17e23285721f3f395cac0fd piece=18 correct=true failedPeers=map[] err=<nil>
+time=2026-12-22T16:24:48.206+08:00 level=DEBUG msg="finished hashing piece" torrent.name=btbeta3-payload.bin torrent.ih
+=4300552536746417c17e23285721f3f395cac0fd piece=19 correct=true failedPeers=map[] err=<nil>
+time=2026-12-22T16:24:48.206+08:00 level=DEBUG msg="finished hashing piece" torrent.name=btbeta3-payload.bin torrent.ih
+=4300552536746417c17e23285721f3f395cac0fd piece=20 correct=true failedPeers=map[] err=<nil>
+time=2026-12-22T16:24:48.206+08:00 level=DEBUG msg="finished hashing piece" torrent.name=btbeta3-payload.bin torrent.ih
+=4300552536746417c17e23285721f3f395cac0fd piece=21 correct=true failedPeers=map[] err=<nil>
+time=2026-12-22T16:24:48.207+08:00 level=DEBUG msg="finished hashing piece" torrent.name=btbeta3-payload.bin torrent.ih
+=4300552536746417c17e23285721f3f395cac0fd piece=22 correct=true failedPeers=map[] err=<nil>
+time=2026-12-22T16:24:48.207+08:00 level=DEBUG msg="finished hashing piece" torrent.name=btbeta3-payload.bin torrent.ih
+=4300552536746417c17e23285721f3f395cac0fd piece=23 correct=true failedPeers=map[] err=<nil>
+time=2026-12-22T16:24:48.207+08:00 level=DEBUG msg="finished hashing piece" torrent.name=btbeta3-payload.bin torrent.ih
+=4300552536746417c17e23285721f3f395cac0fd piece=24 correct=true failedPeers=map[] err=<nil>
+time=2026-12-22T16:24:48.207+08:00 level=DEBUG msg="finished hashing piece" torrent.name=btbeta3-payload.bin torrent.ih
+=4300552536746417c17e23285721f3f395cac0fd piece=25 correct=true failedPeers=map[] err=<nil>
+time=2026-12-22T16:24:48.207+08:00 level=DEBUG msg="finished hashing piece" torrent.name=btbeta3-payload.bin torrent.ih
+=4300552536746417c17e23285721f3f395cac0fd piece=26 correct=true failedPeers=map[] err=<nil>
+time=2026-12-22T16:24:48.208+08:00 level=DEBUG msg="finished hashing piece" torrent.name=btbeta3-payload.bin torrent.ih
+=4300552536746417c17e23285721f3f395cac0fd piece=27 correct=true failedPeers=map[] err=<nil>
+time=2026-12-22T16:24:48.208+08:00 level=DEBUG msg="finished hashing piece" torrent.name=btbeta3-payload.bin torrent.ih
+=4300552536746417c17e23285721f3f395cac0fd piece=28 correct=true failedPeers=map[] err=<nil>
+time=2026-12-22T16:24:48.208+08:00 level=DEBUG msg="finished hashing piece" torrent.name=btbeta3-payload.bin torrent.ih
+=4300552536746417c17e23285721f3f395cac0fd piece=29 correct=true failedPeers=map[] err=<nil>
+time=2026-12-22T16:24:48.208+08:00 level=DEBUG msg="finished hashing piece" torrent.name=btbeta3-payload.bin torrent.ih
+=4300552536746417c17e23285721f3f395cac0fd piece=30 correct=true failedPeers=map[] err=<nil>
+time=2026-12-22T16:24:48.209+08:00 level=DEBUG msg="finished hashing piece" torrent.name=btbeta3-payload.bin torrent.ih
+=4300552536746417c17e23285721f3f395cac0fd piece=31 correct=true failedPeers=map[] err=<nil>
+time=2026-12-22T16:24:48.209+08:00 level=DEBUG msg="finished hashing piece" torrent.name=btbeta3-payload.bin torrent.ih
+=4300552536746417c17e23285721f3f395cac0fd piece=32 correct=true failedPeers=map[] err=<nil>
+time=2026-12-22T16:24:48.209+08:00 level=DEBUG msg="finished hashing piece" torrent.name=btbeta3-payload.bin torrent.ih
+=4300552536746417c17e23285721f3f395cac0fd piece=33 correct=true failedPeers=map[] err=<nil>
+time=2026-12-22T16:24:48.210+08:00 level=DEBUG msg="finished hashing piece" torrent.name=btbeta3-payload.bin torrent.ih
+=4300552536746417c17e23285721f3f395cac0fd piece=34 correct=true failedPeers=map[] err=<nil>
+time=2026-12-22T16:24:48.210+08:00 level=DEBUG msg="finished hashing piece" torrent.name=btbeta3-payload.bin torrent.ih
+=4300552536746417c17e23285721f3f395cac0fd piece=35 correct=true failedPeers=map[] err=<nil>
+time=2026-12-22T16:24:48.210+08:00 level=DEBUG msg="finished hashing piece" torrent.name=btbeta3-payload.bin torrent.ih
+=4300552536746417c17e23285721f3f395cac0fd piece=36 correct=true failedPeers=map[] err=<nil>
+time=2026-12-22T16:24:48.211+08:00 level=DEBUG msg="finished hashing piece" torrent.name=btbeta3-payload.bin torrent.ih
+=4300552536746417c17e23285721f3f395cac0fd piece=37 correct=true failedPeers=map[] err=<nil>
+time=2026-12-22T16:24:48.211+08:00 level=DEBUG msg="finished hashing piece" torrent.name=btbeta3-payload.bin torrent.ih
+=4300552536746417c17e23285721f3f395cac0fd piece=38 correct=true failedPeers=map[] err=<nil>
+time=2026-12-22T16:24:48.211+08:00 level=DEBUG msg="finished hashing piece" torrent.name=btbeta3-payload.bin torrent.ih
+=4300552536746417c17e23285721f3f395cac0fd piece=39 correct=true failedPeers=map[] err=<nil>
+time=2026-12-22T16:24:48.211+08:00 level=DEBUG msg="finished hashing piece" torrent.name=btbeta3-payload.bin torrent.ih
+=4300552536746417c17e23285721f3f395cac0fd piece=40 correct=true failedPeers=map[] err=<nil>
+time=2026-12-22T16:24:48.211+08:00 level=DEBUG msg="finished hashing piece" torrent.name=btbeta3-payload.bin torrent.ih
+=4300552536746417c17e23285721f3f395cac0fd piece=41 correct=true failedPeers=map[] err=<nil>
+time=2026-12-22T16:24:48.212+08:00 level=DEBUG msg="finished hashing piece" torrent.name=btbeta3-payload.bin torrent.ih
+=4300552536746417c17e23285721f3f395cac0fd piece=42 correct=true failedPeers=map[] err=<nil>
+time=2026-12-22T16:24:48.212+08:00 level=DEBUG msg="finished hashing piece" torrent.name=btbeta3-payload.bin torrent.ih
+=4300552536746417c17e23285721f3f395cac0fd piece=43 correct=true failedPeers=map[] err=<nil>
+time=2026-12-22T16:24:48.212+08:00 level=DEBUG msg="finished hashing piece" torrent.name=btbeta3-payload.bin torrent.ih
+=4300552536746417c17e23285721f3f395cac0fd piece=44 correct=true failedPeers=map[] err=<nil>
+time=2026-12-22T16:24:48.212+08:00 level=DEBUG msg="finished hashing piece" torrent.name=btbeta3-payload.bin torrent.ih
+=4300552536746417c17e23285721f3f395cac0fd piece=45 correct=true failedPeers=map[] err=<nil>
+time=2026-12-22T16:24:48.212+08:00 level=DEBUG msg="finished hashing piece" torrent.name=btbeta3-payload.bin torrent.ih
+=4300552536746417c17e23285721f3f395cac0fd piece=46 correct=true failedPeers=map[] err=<nil>
+time=2026-12-22T16:24:48.213+08:00 level=DEBUG msg="finished hashing piece" torrent.name=btbeta3-payload.bin torrent.ih
+=4300552536746417c17e23285721f3f395cac0fd piece=47 correct=true failedPeers=map[] err=<nil>
+time=2026-12-22T16:24:48.213+08:00 level=DEBUG msg="finished hashing piece" torrent.name=btbeta3-payload.bin torrent.ih
+=4300552536746417c17e23285721f3f395cac0fd piece=48 correct=true failedPeers=map[] err=<nil>
+time=2026-12-22T16:24:48.213+08:00 level=DEBUG msg="finished hashing piece" torrent.name=btbeta3-payload.bin torrent.ih
+=4300552536746417c17e23285721f3f395cac0fd piece=49 correct=true failedPeers=map[] err=<nil>
+time=2026-12-22T16:24:48.213+08:00 level=DEBUG msg="finished hashing piece" torrent.name=btbeta3-payload.bin torrent.ih
+=4300552536746417c17e23285721f3f395cac0fd piece=50 correct=true failedPeers=map[] err=<nil>
+time=2026-12-22T16:24:48.213+08:00 level=DEBUG msg="finished hashing piece" torrent.name=btbeta3-payload.bin torrent.ih
+=4300552536746417c17e23285721f3f395cac0fd piece=51 correct=true failedPeers=map[] err=<nil>
+time=2026-12-22T16:24:48.213+08:00 level=DEBUG msg="finished hashing piece" torrent.name=btbeta3-payload.bin torrent.ih
+=4300552536746417c17e23285721f3f395cac0fd piece=52 correct=true failedPeers=map[] err=<nil>
+time=2026-12-22T16:24:48.214+08:00 level=DEBUG msg="finished hashing piece" torrent.name=btbeta3-payload.bin torrent.ih
+=4300552536746417c17e23285721f3f395cac0fd piece=53 correct=true failedPeers=map[] err=<nil>
+time=2026-12-22T16:24:48.214+08:00 level=DEBUG msg="finished hashing piece" torrent.name=btbeta3-payload.bin torrent.ih
+=4300552536746417c17e23285721f3f395cac0fd piece=54 correct=true failedPeers=map[] err=<nil>
+time=2026-12-22T16:24:48.214+08:00 level=DEBUG msg="finished hashing piece" torrent.name=btbeta3-payload.bin torrent.ih
+=4300552536746417c17e23285721f3f395cac0fd piece=55 correct=true failedPeers=map[] err=<nil>
+time=2026-12-22T16:24:48.214+08:00 level=DEBUG msg="finished hashing piece" torrent.name=btbeta3-payload.bin torrent.ih
+=4300552536746417c17e23285721f3f395cac0fd piece=56 correct=true failedPeers=map[] err=<nil>
+time=2026-12-22T16:24:48.214+08:00 level=DEBUG msg="finished hashing piece" torrent.name=btbeta3-payload.bin torrent.ih
+=4300552536746417c17e23285721f3f395cac0fd piece=57 correct=true failedPeers=map[] err=<nil>
+time=2026-12-22T16:24:48.215+08:00 level=DEBUG msg="finished hashing piece" torrent.name=btbeta3-payload.bin torrent.ih
+=4300552536746417c17e23285721f3f395cac0fd piece=58 correct=true failedPeers=map[] err=<nil>
+time=2026-12-22T16:24:48.215+08:00 level=DEBUG msg="finished hashing piece" torrent.name=btbeta3-payload.bin torrent.ih
+=4300552536746417c17e23285721f3f395cac0fd piece=59 correct=true failedPeers=map[] err=<nil>
+time=2026-12-22T16:24:48.215+08:00 level=DEBUG msg="finished hashing piece" torrent.name=btbeta3-payload.bin torrent.ih
+=4300552536746417c17e23285721f3f395cac0fd piece=60 correct=true failedPeers=map[] err=<nil>
+time=2026-12-22T16:24:48.215+08:00 level=DEBUG msg="finished hashing piece" torrent.name=btbeta3-payload.bin torrent.ih
+=4300552536746417c17e23285721f3f395cac0fd piece=61 correct=true failedPeers=map[] err=<nil>
+time=2026-12-22T16:24:48.215+08:00 level=DEBUG msg="finished hashing piece" torrent.name=btbeta3-payload.bin torrent.ih
+=4300552536746417c17e23285721f3f395cac0fd piece=62 correct=true failedPeers=map[] err=<nil>
+time=2026-12-22T16:24:48.215+08:00 level=DEBUG msg="finished hashing piece" torrent.name=btbeta3-payload.bin torrent.ih
+=4300552536746417c17e23285721f3f395cac0fd piece=63 correct=true failedPeers=map[] err=<nil>
+time=2026-12-22T16:24:48.216+08:00 level=DEBUG msg="finished hashing piece" torrent.name=btbeta3-payload.bin torrent.ih
+=4300552536746417c17e23285721f3f395cac0fd piece=64 correct=true failedPeers=map[] err=<nil>
+time=2026-12-22T16:24:48.216+08:00 level=DEBUG msg="finished hashing piece" torrent.name=btbeta3-payload.bin torrent.ih
+=4300552536746417c17e23285721f3f395cac0fd piece=65 correct=true failedPeers=map[] err=<nil>
+time=2026-12-22T16:24:48.216+08:00 level=DEBUG msg="finished hashing piece" torrent.name=btbeta3-payload.bin torrent.ih
+=4300552536746417c17e23285721f3f395cac0fd piece=66 correct=true failedPeers=map[] err=<nil>
+time=2026-12-22T16:24:48.216+08:00 level=DEBUG msg="finished hashing piece" torrent.name=btbeta3-payload.bin torrent.ih
+=4300552536746417c17e23285721f3f395cac0fd piece=67 correct=true failedPeers=map[] err=<nil>
+time=2026-12-22T16:24:48.216+08:00 level=DEBUG msg="finished hashing piece" torrent.name=btbeta3-payload.bin torrent.ih
+=4300552536746417c17e23285721f3f395cac0fd piece=68 correct=true failedPeers=map[] err=<nil>
+time=2026-12-22T16:24:48.216+08:00 level=DEBUG msg="finished hashing piece" torrent.name=btbeta3-payload.bin torrent.ih
+=4300552536746417c17e23285721f3f395cac0fd piece=69 correct=true failedPeers=map[] err=<nil>
+time=2026-12-22T16:24:48.217+08:00 level=DEBUG msg="finished hashing piece" torrent.name=btbeta3-payload.bin torrent.ih
+=4300552536746417c17e23285721f3f395cac0fd piece=70 correct=true failedPeers=map[] err=<nil>
+time=2026-12-22T16:24:48.217+08:00 level=DEBUG msg="finished hashing piece" torrent.name=btbeta3-payload.bin torrent.ih
+=4300552536746417c17e23285721f3f395cac0fd piece=71 correct=true failedPeers=map[] err=<nil>
+time=2026-12-22T16:24:48.217+08:00 level=DEBUG msg="finished hashing piece" torrent.name=btbeta3-payload.bin torrent.ih
+=4300552536746417c17e23285721f3f395cac0fd piece=72 correct=true failedPeers=map[] err=<nil>
+time=2026-12-22T16:24:48.217+08:00 level=DEBUG msg="finished hashing piece" torrent.name=btbeta3-payload.bin torrent.ih
+=4300552536746417c17e23285721f3f395cac0fd piece=73 correct=true failedPeers=map[] err=<nil>
+time=2026-12-22T16:24:48.217+08:00 level=DEBUG msg="finished hashing piece" torrent.name=btbeta3-payload.bin torrent.ih
+=4300552536746417c17e23285721f3f395cac0fd piece=74 correct=true failedPeers=map[] err=<nil>
+time=2026-12-22T16:24:48.217+08:00 level=DEBUG msg="finished hashing piece" torrent.name=btbeta3-payload.bin torrent.ih
+=4300552536746417c17e23285721f3f395cac0fd piece=75 correct=true failedPeers=map[] err=<nil>
+time=2026-12-22T16:24:48.218+08:00 level=DEBUG msg="finished hashing piece" torrent.name=btbeta3-payload.bin torrent.ih
+=4300552536746417c17e23285721f3f395cac0fd piece=76 correct=true failedPeers=map[] err=<nil>
+time=2026-12-22T16:24:48.218+08:00 level=DEBUG msg="finished hashing piece" torrent.name=btbeta3-payload.bin torrent.ih
+=4300552536746417c17e23285721f3f395cac0fd piece=77 correct=true failedPeers=map[] err=<nil>
+time=2026-12-22T16:24:48.218+08:00 level=DEBUG msg="finished hashing piece" torrent.name=btbeta3-payload.bin torrent.ih
+=4300552536746417c17e23285721f3f395cac0fd piece=78 correct=true failedPeers=map[] err=<nil>
+time=2026-12-22T16:24:48.218+08:00 level=DEBUG msg="finished hashing piece" torrent.name=btbeta3-payload.bin torrent.ih
+=4300552536746417c17e23285721f3f395cac0fd piece=79 correct=true failedPeers=map[] err=<nil>
+time=2026-12-22T16:24:48.218+08:00 level=DEBUG msg="finished hashing piece" torrent.name=btbeta3-payload.bin torrent.ih
+=4300552536746417c17e23285721f3f395cac0fd piece=80 correct=true failedPeers=map[] err=<nil>
+time=2026-12-22T16:24:48.219+08:00 level=DEBUG msg="finished hashing piece" torrent.name=btbeta3-payload.bin torrent.ih
+=4300552536746417c17e23285721f3f395cac0fd piece=81 correct=true failedPeers=map[] err=<nil>
+time=2026-12-22T16:24:48.219+08:00 level=DEBUG msg="finished hashing piece" torrent.name=btbeta3-payload.bin torrent.ih
+=4300552536746417c17e23285721f3f395cac0fd piece=82 correct=true failedPeers=map[] err=<nil>
+time=2026-12-22T16:24:48.219+08:00 level=DEBUG msg="finished hashing piece" torrent.name=btbeta3-payload.bin torrent.ih
+=4300552536746417c17e23285721f3f395cac0fd piece=83 correct=true failedPeers=map[] err=<nil>
+time=2026-12-22T16:24:48.219+08:00 level=DEBUG msg="finished hashing piece" torrent.name=btbeta3-payload.bin torrent.ih
+=4300552536746417c17e23285721f3f395cac0fd piece=84 correct=true failedPeers=map[] err=<nil>
+time=2026-12-22T16:24:48.220+08:00 level=DEBUG msg="finished hashing piece" torrent.name=btbeta3-payload.bin torrent.ih
+=4300552536746417c17e23285721f3f395cac0fd piece=85 correct=true failedPeers=map[] err=<nil>
+time=2026-12-22T16:24:48.220+08:00 level=DEBUG msg="finished hashing piece" torrent.name=btbeta3-payload.bin torrent.ih
+=4300552536746417c17e23285721f3f395cac0fd piece=86 correct=true failedPeers=map[] err=<nil>
+time=2026-12-22T16:24:48.220+08:00 level=DEBUG msg="finished hashing piece" torrent.name=btbeta3-payload.bin torrent.ih
+=4300552536746417c17e23285721f3f395cac0fd piece=87 correct=true failedPeers=map[] err=<nil>
+time=2026-12-22T16:24:48.220+08:00 level=DEBUG msg="finished hashing piece" torrent.name=btbeta3-payload.bin torrent.ih
+=4300552536746417c17e23285721f3f395cac0fd piece=88 correct=true failedPeers=map[] err=<nil>
+time=2026-12-22T16:24:48.220+08:00 level=DEBUG msg="finished hashing piece" torrent.name=btbeta3-payload.bin torrent.ih
+=4300552536746417c17e23285721f3f395cac0fd piece=89 correct=true failedPeers=map[] err=<nil>
+time=2026-12-22T16:24:48.220+08:00 level=DEBUG msg="finished hashing piece" torrent.name=btbeta3-payload.bin torrent.ih
+=4300552536746417c17e23285721f3f395cac0fd piece=90 correct=true failedPeers=map[] err=<nil>
+time=2026-12-22T16:24:48.221+08:00 level=DEBUG msg="finished hashing piece" torrent.name=btbeta3-payload.bin torrent.ih
+=4300552536746417c17e23285721f3f395cac0fd piece=91 correct=true failedPeers=map[] err=<nil>
+time=2026-12-22T16:24:48.221+08:00 level=DEBUG msg="finished hashing piece" torrent.name=btbeta3-payload.bin torrent.ih
+=4300552536746417c17e23285721f3f395cac0fd piece=92 correct=true failedPeers=map[] err=<nil>
+time=2026-12-22T16:24:48.221+08:00 level=DEBUG msg="finished hashing piece" torrent.name=btbeta3-payload.bin torrent.ih
+=4300552536746417c17e23285721f3f395cac0fd piece=93 correct=true failedPeers=map[] err=<nil>
+time=2026-12-22T16:24:48.221+08:00 level=DEBUG msg="finished hashing piece" torrent.name=btbeta3-payload.bin torrent.ih
+=4300552536746417c17e23285721f3f395cac0fd piece=94 correct=true failedPeers=map[] err=<nil>
+time=2026-12-22T16:24:48.221+08:00 level=DEBUG msg="finished hashing piece" torrent.name=btbeta3-payload.bin torrent.ih
+=4300552536746417c17e23285721f3f395cac0fd piece=95 correct=true failedPeers=map[] err=<nil>
+time=2026-12-22T16:24:48.221+08:00 level=DEBUG msg="finished hashing piece" torrent.name=btbeta3-payload.bin torrent.ih
+=4300552536746417c17e23285721f3f395cac0fd piece=96 correct=true failedPeers=map[] err=<nil>
+time=2026-12-22T16:24:48.222+08:00 level=DEBUG msg="finished hashing piece" torrent.name=btbeta3-payload.bin torrent.ih
+=4300552536746417c17e23285721f3f395cac0fd piece=97 correct=true failedPeers=map[] err=<nil>
+time=2026-12-22T16:24:48.222+08:00 level=DEBUG msg="finished hashing piece" torrent.name=btbeta3-payload.bin torrent.ih
+=4300552536746417c17e23285721f3f395cac0fd piece=98 correct=true failedPeers=map[] err=<nil>
+time=2026-12-22T16:24:48.222+08:00 level=DEBUG msg="finished hashing piece" torrent.name=btbeta3-payload.bin torrent.ih
+=4300552536746417c17e23285721f3f395cac0fd piece=99 correct=true failedPeers=map[] err=<nil>
+time=2026-12-22T16:24:48.222+08:00 level=DEBUG msg="finished hashing piece" torrent.name=btbeta3-payload.bin torrent.ih
+=4300552536746417c17e23285721f3f395cac0fd piece=100 correct=true failedPeers=map[] err=<nil>
+time=2026-12-22T16:24:48.222+08:00 level=DEBUG msg="finished hashing piece" torrent.name=btbeta3-payload.bin torrent.ih
+=4300552536746417c17e23285721f3f395cac0fd piece=101 correct=true failedPeers=map[] err=<nil>
+time=2026-12-22T16:24:48.222+08:00 level=DEBUG msg="finished hashing piece" torrent.name=btbeta3-payload.bin torrent.ih
+=4300552536746417c17e23285721f3f395cac0fd piece=102 correct=true failedPeers=map[] err=<nil>
+time=2026-12-22T16:24:48.223+08:00 level=DEBUG msg="finished hashing piece" torrent.name=btbeta3-payload.bin torrent.ih
+=4300552536746417c17e23285721f3f395cac0fd piece=103 correct=true failedPeers=map[] err=<nil>
+time=2026-12-22T16:24:48.223+08:00 level=DEBUG msg="finished hashing piece" torrent.name=btbeta3-payload.bin torrent.ih
+=4300552536746417c17e23285721f3f395cac0fd piece=104 correct=true failedPeers=map[] err=<nil>
+time=2026-12-22T16:24:48.223+08:00 level=DEBUG msg="finished hashing piece" torrent.name=btbeta3-payload.bin torrent.ih
+=4300552536746417c17e23285721f3f395cac0fd piece=105 correct=true failedPeers=map[] err=<nil>
+time=2026-12-22T16:24:48.223+08:00 level=DEBUG msg="finished hashing piece" torrent.name=btbeta3-payload.bin torrent.ih
+=4300552536746417c17e23285721f3f395cac0fd piece=106 correct=true failedPeers=map[] err=<nil>
+time=2026-12-22T16:24:48.223+08:00 level=DEBUG msg="finished hashing piece" torrent.name=btbeta3-payload.bin torrent.ih
+=4300552536746417c17e23285721f3f395cac0fd piece=107 correct=true failedPeers=map[] err=<nil>
+time=2026-12-22T16:24:48.223+08:00 level=DEBUG msg="finished hashing piece" torrent.name=btbeta3-payload.bin torrent.ih
+=4300552536746417c17e23285721f3f395cac0fd piece=108 correct=true failedPeers=map[] err=<nil>
+time=2026-12-22T16:24:48.224+08:00 level=DEBUG msg="finished hashing piece" torrent.name=btbeta3-payload.bin torrent.ih
+=4300552536746417c17e23285721f3f395cac0fd piece=109 correct=true failedPeers=map[] err=<nil>
+time=2026-12-22T16:24:48.224+08:00 level=DEBUG msg="finished hashing piece" torrent.name=btbeta3-payload.bin torrent.ih
+=4300552536746417c17e23285721f3f395cac0fd piece=110 correct=true failedPeers=map[] err=<nil>
+time=2026-12-22T16:24:48.224+08:00 level=DEBUG msg="finished hashing piece" torrent.name=btbeta3-payload.bin torrent.ih
+=4300552536746417c17e23285721f3f395cac0fd piece=111 correct=true failedPeers=map[] err=<nil>
+time=2026-12-22T16:24:48.224+08:00 level=DEBUG msg="finished hashing piece" torrent.name=btbeta3-payload.bin torrent.ih
+=4300552536746417c17e23285721f3f395cac0fd piece=112 correct=true failedPeers=map[] err=<nil>
+time=2026-12-22T16:24:48.224+08:00 level=DEBUG msg="finished hashing piece" torrent.name=btbeta3-payload.bin torrent.ih
+=4300552536746417c17e23285721f3f395cac0fd piece=113 correct=true failedPeers=map[] err=<nil>
+time=2026-12-22T16:24:48.226+08:00 level=DEBUG msg="finished hashing piece" torrent.name=btbeta3-payload.bin torrent.ih
+=4300552536746417c17e23285721f3f395cac0fd piece=114 correct=true failedPeers=map[] err=<nil>
+time=2026-12-22T16:24:48.226+08:00 level=DEBUG msg="finished hashing piece" torrent.name=btbeta3-payload.bin torrent.ih
+=4300552536746417c17e23285721f3f395cac0fd piece=115 correct=true failedPeers=map[] err=<nil>
+time=2026-12-22T16:24:48.226+08:00 level=DEBUG msg="finished hashing piece" torrent.name=btbeta3-payload.bin torrent.ih
+=4300552536746417c17e23285721f3f395cac0fd piece=116 correct=true failedPeers=map[] err=<nil>
+time=2026-12-22T16:24:48.226+08:00 level=DEBUG msg="finished hashing piece" torrent.name=btbeta3-payload.bin torrent.ih
+=4300552536746417c17e23285721f3f395cac0fd piece=117 correct=true failedPeers=map[] err=<nil>
+time=2026-12-22T16:24:48.226+08:00 level=DEBUG msg="finished hashing piece" torrent.name=btbeta3-payload.bin torrent.ih
+=4300552536746417c17e23285721f3f395cac0fd piece=118 correct=true failedPeers=map[] err=<nil>
+time=2026-12-22T16:24:48.227+08:00 level=DEBUG msg="finished hashing piece" torrent.name=btbeta3-payload.bin torrent.ih
+=4300552536746417c17e23285721f3f395cac0fd piece=119 correct=true failedPeers=map[] err=<nil>
+time=2026-12-22T16:24:48.227+08:00 level=DEBUG msg="finished hashing piece" torrent.name=btbeta3-payload.bin torrent.ih
+=4300552536746417c17e23285721f3f395cac0fd piece=120 correct=true failedPeers=map[] err=<nil>
+time=2026-12-22T16:24:48.227+08:00 level=DEBUG msg="finished hashing piece" torrent.name=btbeta3-payload.bin torrent.ih
+=4300552536746417c17e23285721f3f395cac0fd piece=121 correct=true failedPeers=map[] err=<nil>
+time=2026-12-22T16:24:48.227+08:00 level=DEBUG msg="finished hashing piece" torrent.name=btbeta3-payload.bin torrent.ih
+=4300552536746417c17e23285721f3f395cac0fd piece=122 correct=true failedPeers=map[] err=<nil>
+time=2026-12-22T16:24:48.228+08:00 level=DEBUG msg="finished hashing piece" torrent.name=btbeta3-payload.bin torrent.ih
+=4300552536746417c17e23285721f3f395cac0fd piece=123 correct=true failedPeers=map[] err=<nil>
+time=2026-12-22T16:24:48.228+08:00 level=DEBUG msg="finished hashing piece" torrent.name=btbeta3-payload.bin torrent.ih
+=4300552536746417c17e23285721f3f395cac0fd piece=124 correct=true failedPeers=map[] err=<nil>
+time=2026-12-22T16:24:48.228+08:00 level=DEBUG msg="finished hashing piece" torrent.name=btbeta3-payload.bin torrent.ih
+=4300552536746417c17e23285721f3f395cac0fd piece=125 correct=true failedPeers=map[] err=<nil>
+time=2026-12-22T16:24:48.228+08:00 level=DEBUG msg="finished hashing piece" torrent.name=btbeta3-payload.bin torrent.ih
+=4300552536746417c17e23285721f3f395cac0fd piece=126 correct=true failedPeers=map[] err=<nil>
+time=2026-12-22T16:24:48.228+08:00 level=DEBUG msg="finished hashing piece" torrent.name=btbeta3-payload.bin torrent.ih
+=4300552536746417c17e23285721f3f395cac0fd piece=127 correct=true failedPeers=map[] err=<nil>
+time=2026-12-22T16:24:48.228+08:00 level=DEBUG msg="finished hashing piece" torrent.name=btbeta3-payload.bin torrent.ih
+=4300552536746417c17e23285721f3f395cac0fd piece=128 correct=true failedPeers=map[] err=<nil>
+time=2026-12-22T16:24:48.229+08:00 level=DEBUG msg="finished hashing piece" torrent.name=btbeta3-payload.bin torrent.ih
+=4300552536746417c17e23285721f3f395cac0fd piece=129 correct=true failedPeers=map[] err=<nil>
+time=2026-12-22T16:24:48.229+08:00 level=DEBUG msg="finished hashing piece" torrent.name=btbeta3-payload.bin torrent.ih
+=4300552536746417c17e23285721f3f395cac0fd piece=130 correct=true failedPeers=map[] err=<nil>
+SEEDBOX_INFOHASH=4300552536746417c17e23285721f3f395cac0fd
+SEEDBOX_MAGNET=magnet:?xt=urn:btih:4300552536746417c17e23285721f3f395cac0fd&dn=btbeta3&x.pe=<LAN_HOST>:22345
+time=2026-12-22T16:24:48.229+08:00 level=DEBUG msg="finished hashing piece" torrent.name=btbeta3-payload.bin torrent.ih
+=4300552536746417c17e23285721f3f395cac0fd piece=131 correct=true failedPeers=map[] err=<nil>
+time=2026-12-22T16:24:48.229+08:00 level=DEBUG msg="finished hashing piece" torrent.name=btbeta3-payload.bin torrent.ih
+=4300552536746417c17e23285721f3f395cac0fd piece=132 correct=true failedPeers=map[] err=<nil>
+SEEDBOX_LISTEN=<LAN_HOST>:22345
+SEEDBOX_READY
+time=2026-12-22T16:24:48.229+08:00 level=DEBUG msg="finished hashing piece" torrent.name=btbeta3-payload.bin torrent.ih
+=4300552536746417c17e23285721f3f395cac0fd piece=133 correct=true failedPeers=map[] err=<nil>
+time=2026-12-22T16:24:48.230+08:00 level=DEBUG msg="finished hashing piece" torrent.name=btbeta3-payload.bin torrent.ih
+=4300552536746417c17e23285721f3f395cac0fd piece=134 correct=true failedPeers=map[] err=<nil>
+time=2026-12-22T16:24:48.230+08:00 level=DEBUG msg="finished hashing piece" torrent.name=btbeta3-payload.bin torrent.ih
+=4300552536746417c17e23285721f3f395cac0fd piece=135 correct=true failedPeers=map[] err=<nil>
+time=2026-12-22T16:24:48.230+08:00 level=DEBUG msg="finished hashing piece" torrent.name=btbeta3-payload.bin torrent.ih
+=4300552536746417c17e23285721f3f395cac0fd piece=136 correct=true failedPeers=map[] err=<nil>
+time=2026-12-22T16:24:48.230+08:00 level=DEBUG msg="finished hashing piece" torrent.name=btbeta3-payload.bin torrent.ih
+=4300552536746417c17e23285721f3f395cac0fd piece=137 correct=true failedPeers=map[] err=<nil>
+time=2026-12-22T16:24:48.230+08:00 level=DEBUG msg="finished hashing piece" torrent.name=btbeta3-payload.bin torrent.ih
+=4300552536746417c17e23285721f3f395cac0fd piece=138 correct=true failedPeers=map[] err=<nil>
+time=2026-12-22T16:24:48.231+08:00 level=DEBUG msg="finished hashing piece" torrent.name=btbeta3-payload.bin torrent.ih
+=4300552536746417c17e23285721f3f395cac0fd piece=139 correct=true failedPeers=map[] err=<nil>
+time=2026-12-22T16:24:48.231+08:00 level=DEBUG msg="finished hashing piece" torrent.name=btbeta3-payload.bin torrent.ih
+=4300552536746417c17e23285721f3f395cac0fd piece=140 correct=true failedPeers=map[] err=<nil>
+time=2026-12-22T16:24:48.231+08:00 level=DEBUG msg="finished hashing piece" torrent.name=btbeta3-payload.bin torrent.ih
+=4300552536746417c17e23285721f3f395cac0fd piece=141 correct=true failedPeers=map[] err=<nil>
+time=2026-12-22T16:24:48.231+08:00 level=DEBUG msg="finished hashing piece" torrent.name=btbeta3-payload.bin torrent.ih
+=4300552536746417c17e23285721f3f395cac0fd piece=142 correct=true failedPeers=map[] err=<nil>
+time=2026-12-22T16:24:48.232+08:00 level=DEBUG msg="finished hashing piece" torrent.name=btbeta3-payload.bin torrent.ih
+=4300552536746417c17e23285721f3f395cac0fd piece=143 correct=true failedPeers=map[] err=<nil>
+time=2026-12-22T16:24:48.232+08:00 level=DEBUG msg="finished hashing piece" torrent.name=btbeta3-payload.bin torrent.ih
+=4300552536746417c17e23285721f3f395cac0fd piece=144 correct=true failedPeers=map[] err=<nil>
+time=2026-12-22T16:24:48.232+08:00 level=DEBUG msg="finished hashing piece" torrent.name=btbeta3-payload.bin torrent.ih
+=4300552536746417c17e23285721f3f395cac0fd piece=145 correct=true failedPeers=map[] err=<nil>
+time=2026-12-22T16:24:48.232+08:00 level=DEBUG msg="finished hashing piece" torrent.name=btbeta3-payload.bin torrent.ih
+=4300552536746417c17e23285721f3f395cac0fd piece=146 correct=true failedPeers=map[] err=<nil>
+time=2026-12-22T16:24:48.232+08:00 level=DEBUG msg="finished hashing piece" torrent.name=btbeta3-payload.bin torrent.ih
+=4300552536746417c17e23285721f3f395cac0fd piece=147 correct=true failedPeers=map[] err=<nil>
+time=2026-12-22T16:24:48.232+08:00 level=DEBUG msg="finished hashing piece" torrent.name=btbeta3-payload.bin torrent.ih
+=4300552536746417c17e23285721f3f395cac0fd piece=148 correct=true failedPeers=map[] err=<nil>
+time=2026-12-22T16:24:48.233+08:00 level=DEBUG msg="finished hashing piece" torrent.name=btbeta3-payload.bin torrent.ih
+=4300552536746417c17e23285721f3f395cac0fd piece=149 correct=true failedPeers=map[] err=<nil>
+time=2026-12-22T16:24:48.387+08:00 level=DEBUG msg="finished hashing piece" torrent.name=btbeta3-payload.bin torrent.ih
+=4300552536746417c17e23285721f3f395cac0fd piece=150 correct=true failedPeers=map[] err=<nil>
+time=2026-12-22T16:24:48.388+08:00 level=DEBUG msg="finished hashing piece" torrent.name=btbeta3-payload.bin torrent.ih
+=4300552536746417c17e23285721f3f395cac0fd piece=151 correct=true failedPeers=map[] err=<nil>
+time=2026-12-22T16:24:48.388+08:00 level=DEBUG msg="finished hashing piece" torrent.name=btbeta3-payload.bin torrent.ih
+=4300552536746417c17e23285721f3f395cac0fd piece=152 correct=true failedPeers=map[] err=<nil>
+time=2026-12-22T16:24:48.388+08:00 level=DEBUG msg="finished hashing piece" torrent.name=btbeta3-payload.bin torrent.ih
+=4300552536746417c17e23285721f3f395cac0fd piece=153 correct=true failedPeers=map[] err=<nil>
+time=2026-12-22T16:24:48.388+08:00 level=DEBUG msg="finished hashing piece" torrent.name=btbeta3-payload.bin torrent.ih
+=4300552536746417c17e23285721f3f395cac0fd piece=154 correct=true failedPeers=map[] err=<nil>
+time=2026-12-22T16:24:48.388+08:00 level=DEBUG msg="finished hashing piece" torrent.name=btbeta3-payload.bin torrent.ih
+=4300552536746417c17e23285721f3f395cac0fd piece=155 correct=true failedPeers=map[] err=<nil>
+time=2026-12-22T16:24:48.388+08:00 level=DEBUG msg="finished hashing piece" torrent.name=btbeta3-payload.bin torrent.ih
+=4300552536746417c17e23285721f3f395cac0fd piece=156 correct=true failedPeers=map[] err=<nil>
+time=2026-12-22T16:24:48.389+08:00 level=DEBUG msg="finished hashing piece" torrent.name=btbeta3-payload.bin torrent.ih
+=4300552536746417c17e23285721f3f395cac0fd piece=157 correct=true failedPeers=map[] err=<nil>
+time=2026-12-22T16:24:48.389+08:00 level=DEBUG msg="finished hashing piece" torrent.name=btbeta3-payload.bin torrent.ih
+=4300552536746417c17e23285721f3f395cac0fd piece=158 correct=true failedPeers=map[] err=<nil>
+time=2026-12-22T16:24:48.389+08:00 level=DEBUG msg="finished hashing piece" torrent.name=btbeta3-payload.bin torrent.ih
+=4300552536746417c17e23285721f3f395cac0fd piece=159 correct=true failedPeers=map[] err=<nil>
+time=2026-12-22T16:27:14.818+08:00 level=DEBUG msg="accepted \"udp\" connection at \"<LAN_HOST>:22345\" from \"192.
+168.200.161:37625\"" names="[github.com/anacrolix/torrent client.go:734]"
+time=2026-12-22T16:27:14.818+08:00 level=DEBUG msg="*torrent.PeerConn 0x15dc97ab9808: inited with remoteAddr 192.168.20
+0.161:37625 network udp outgoing false" names="[github.com/anacrolix/torrent client.go:1951]"
+time=2026-12-22T16:27:14.820+08:00 level=DEBUG msg="accepted \"tcp\" connection at \"<LAN_HOST>:22345\" from \"192.
+168.200.161:38416\"" names="[github.com/anacrolix/torrent client.go:734]"
+time=2026-12-22T16:27:14.820+08:00 level=DEBUG msg="*torrent.PeerConn 0x15dc9791c008: inited with remoteAddr 192.168.20
+0.161:38416 network tcp outgoing false" names="[github.com/anacrolix/torrent client.go:1951]"
+time=2026-12-22T16:27:14.839+08:00 level=DEBUG msg="4300552536746417c17e23285721f3f395cac0fd: *torrent.PeerConn 0x15dc9
+791c008: sending metadata piece 0" names="[4300552536746417c17e23285721f3f395cac0fd protocol github.com/anacrolix/torre
+nt client.go:1503]"
+time=2026-12-22T16:27:14.841+08:00 level=DEBUG msg="error receiving handshakes on *torrent.PeerConn 0x15dc97ab9808 [fla
+gs=I,U,v1 id=\"\\\"\\\\x00\\\\x00\\\\x00\\\\x00\\\\x00\\\\x00\\\\x00\\\\x00\\\\x00\\\\x00\\\\x00\\\\x00\\\\x00\\\\x00\\
+\\x00\\\\x00\\\\x00\\\\x00\\\\x00\\\\x00\\\"\", exts=0000000000000000 (), v=%!q(<nil>)]: EOF" names="[github.com/anacro
+lix/torrent client.go:1264]" network=udp
+time=2026-12-22T16:27:15.184+08:00 level=DEBUG msg="4300552536746417c17e23285721f3f395cac0fd: dropping connection to \"
+\\\"-GT0003-\\\\xc3u\\\\xfd\\\\u06cf\\\\x06)-\\\\xbcW\\\\xd3\\\\x01\\\"\", sent peerconn update" names="[43005525367464
+17c17e23285721f3f395cac0fd github.com/anacrolix/torrent torrent.go:2188]"
+time=2026-12-22T16:27:15.184+08:00 level=DEBUG msg="4300552536746417c17e23285721f3f395cac0fd: error running handshook c
+onn: main read loop: decoding message: reading message length: read tcp4 <LAN_HOST>:22345-><LAN_HOST>:38416: w
+sarecv: An existing connection was forcibly closed by the remote host." names="[4300552536746417c17e23285721f3f395cac0f
+d github.com/anacrolix/torrent torrent.go:2287]"

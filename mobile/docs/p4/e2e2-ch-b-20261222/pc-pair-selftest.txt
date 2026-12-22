@@ -1,0 +1,1 @@
+{"engine":{"version":"2.0.0","abi":1,"caps":["http","hls","task.add","task.list","task.get","task.action","settings.get"

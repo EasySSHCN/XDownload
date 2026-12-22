@@ -1,5 +1,5 @@
 // GENERATED — 勿手改，源：engine-api.v2.schema.json
-// 源 SHA-256: engine-api.v2.schema.json bb314b4452a1f5c6a6e4f71bf6ca2a5a461241ffe799fdd81a5066735d774eb0
+// 源 SHA-256: engine-api.v2.schema.json 452fa8b12cb579efda4eab07eaeb9f6ed75faf3c73b8a6ce8b55eb113eface3e
 // 源 SHA-256: errors.v2.json 5b87708da9a27c377e79bfa5ef59be52f7b239494b2e5ca6609805a2afecc132
 // 生成器: mobile/tools/codegen/generate.mjs (v1.0.0)
 // 契约版本: 2

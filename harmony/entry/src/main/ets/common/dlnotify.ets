@@ -31,6 +31,8 @@ export const NOTIFY_ID_HANDOFF: number = 2001;
 export const NOTIFY_ID_ENGINE: number = 2002;
 /** 引擎任务结束（完成/失败）通知 id */
 export const NOTIFY_ID_ENGINE_DONE: number = 2003;
+// GW-ROBUST-20261223：v2 数据面连接降级通知（degraded 提示「检查 PC 网关」，恢复后撤销）
+export const NOTIFY_ID_GW2_CONN: number = 2004;
 
 /** 是否已弹过授权（每进程一次） */
 let asked: boolean = false;

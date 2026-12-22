@@ -766,6 +766,121 @@ export async function runSelftest({ logPath } = {}) {
       return `${summary}; changed=false`;
     });
 
+    // ---- harm-eng2 (2026-12-22): HAP 证书提取（Node 侧）+ hap-sign-tool 口径 pin 源 ----
+    // 合成 HAP 夹具：手拼 STORED-only zip + 手拼 PKCS#7 SignedData DER，零真实证书、零网络。
+    const crcTable = (() => {
+      const t = new Uint32Array(256);
+      for (let n = 0; n < 256; n += 1) {
+        let c = n;
+        for (let k = 0; k < 8; k += 1) c = (c & 1) ? (0xedb88320 ^ (c >>> 1)) : (c >>> 1);
+        t[n] = c >>> 0;
+      }
+      return t;
+    })();
+    const crc32 = (buf) => {
+      let c = 0xffffffff;
+      for (const b of buf) c = crcTable[(c ^ b) & 0xff] ^ (c >>> 8);
+      return (c ^ 0xffffffff) >>> 0;
+    };
+    const derTagLen = (len) => {
+      if (len < 0x80) return Buffer.from([len]);
+      const bytes = [];
+      for (let v = len; v > 0; v = Math.floor(v / 256)) bytes.unshift(v & 0xff);
+      return Buffer.concat([Buffer.from([0x80 | bytes.length]), Buffer.from(bytes)]);
+    };
+    const der = (tag, content) => Buffer.concat([Buffer.from([tag]), derTagLen(content.length), content]);
+    const buildZipStore = (entries) => {
+      const local = [];
+      const central = [];
+      let offset = 0;
+      for (const e of entries) {
+        const nameBuf = Buffer.from(e.name, 'utf8');
+        const crc = crc32(e.data);
+        const lfh = Buffer.alloc(30);
+        lfh.writeUInt32LE(0x04034b50, 0); lfh.writeUInt16LE(0, 4); lfh.writeUInt16LE(0, 6);
+        lfh.writeUInt16LE(0, 8); lfh.writeUInt16LE(0, 10); lfh.writeUInt16LE(0, 12);
+        lfh.writeUInt32LE(crc, 14); lfh.writeUInt32LE(e.data.length, 18); lfh.writeUInt32LE(e.data.length, 22);
+        lfh.writeUInt16LE(nameBuf.length, 26); lfh.writeUInt16LE(0, 28);
+        local.push(lfh, nameBuf, e.data);
+        const cdh = Buffer.alloc(46);
+        cdh.writeUInt32LE(0x02014b50, 0); cdh.writeUInt16LE(0x14, 4); cdh.writeUInt16LE(0, 6);
+        cdh.writeUInt16LE(0, 8); cdh.writeUInt16LE(0, 10); cdh.writeUInt16LE(0, 12);
+        cdh.writeUInt32LE(crc, 16); cdh.writeUInt32LE(e.data.length, 20); cdh.writeUInt32LE(e.data.length, 24);
+        cdh.writeUInt16LE(nameBuf.length, 28); cdh.writeUInt16LE(0, 30); cdh.writeUInt16LE(0, 32);
+        cdh.writeUInt16LE(0, 34); cdh.writeUInt16LE(0, 36); cdh.writeUInt32LE(0, 38); cdh.writeUInt32LE(offset, 42);
+        central.push(cdh, nameBuf);
+        offset += 30 + nameBuf.length + e.data.length;
+      }
+      const cdStart = offset;
+      const cdBuf = Buffer.concat(central);
+      const eocd = Buffer.alloc(22);
+      eocd.writeUInt32LE(0x06054b50, 0); eocd.writeUInt16LE(0, 4); eocd.writeUInt16LE(0, 6);
+      eocd.writeUInt16LE(entries.length, 8); eocd.writeUInt16LE(entries.length, 10);
+      eocd.writeUInt32LE(cdBuf.length, 12); eocd.writeUInt32LE(cdStart, 16); eocd.writeUInt16LE(0, 20);
+      return Buffer.concat([...local, cdBuf, eocd]);
+    };
+    const certDer1 = der(0x30, Buffer.concat([
+      der(0x02, Buffer.from('07')),
+      Buffer.from('TEST-ONLY synthetic harmony signing certificate #1'),
+    ]));
+    const certDer2 = der(0x30, Buffer.concat([
+      der(0x02, Buffer.from('08')),
+      Buffer.from('TEST-ONLY synthetic harmony CA certificate #2'),
+    ]));
+    const certDer1Hash = createHash('sha256').update(certDer1).digest('hex');
+    const certDerPath = path.join(dir, 'TEST-ONLY-harmony-signing.der');
+    fs.writeFileSync(certDerPath, certDer1);
+    // PKCS#7 SignedData: ContentInfo{ oid, [0]{ SignedData{ ver, digestAlgs, encapContentInfo, [0]certs, signerInfos } } }
+    const pkcs7 = der(0x30, Buffer.concat([
+      der(0x06, Buffer.from([0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x01, 0x07, 0x02])),  // signedData OID
+      der(0xa0, der(0x30, Buffer.concat([
+        der(0x02, Buffer.from([0x01])),
+        der(0x31, Buffer.alloc(0)),                       // digestAlgorithms SET
+        der(0x30, Buffer.concat([der(0x06, Buffer.from([0x2a, 0x86, 0x48, 0x86, 0xf7, 0x0d, 0x01, 0x07, 0x01]))])),  // encapContentInfo
+        der(0xa0, Buffer.concat([certDer1, certDer2])),   // [0] certificates (implicit set)
+        der(0x31, Buffer.alloc(0)),                       // signerInfos SET
+      ]))),
+    ]));
+    const hapFixturePath = path.join(dir, 'TEST-ONLY-synthetic.hap');
+    fs.writeFileSync(hapFixturePath, buildZipStore([
+      { name: 'module.json', data: Buffer.from('{"fake":"TEST-ONLY synthetic HAP"}') },
+      { name: 'abc/entry.so', data: Buffer.from('TEST-ONLY synthetic entry bytes') },
+      { name: 'META-INF/CERT.RSA', data: pkcs7 },
+    ]));
+    const hapNoBlockPath = path.join(dir, 'TEST-ONLY-unsigned.hap');
+    fs.writeFileSync(hapNoBlockPath, buildZipStore([
+      { name: 'module.json', data: Buffer.from('{"fake":"TEST-ONLY unsigned HAP"}') },
+    ]));
+    const hapNotZipPath = path.join(dir, 'TEST-ONLY-not-zip.hap');
+    fs.writeFileSync(hapNotZipPath, Buffer.from('this is definitely not a zip container'));
+    add('81', 'hap_cert_extract_synthetic_ok', async () => {
+      const { r, summary } = await expectCli('81', ['hap-cert', '--hap', hapFixturePath], 0, 'OK');
+      if (r.json.certSha256 !== certDer1Hash) failAssert('synthetic HAP cert sha mismatch');
+      if (r.json.sigBlocks.length !== 1 || r.json.sigBlocks[0].entry !== 'META-INF/CERT.RSA' || r.json.sigBlocks[0].certCount !== 2) {
+        failAssert('synthetic HAP sig block identity mismatch');
+      }
+      return `${summary}; certSha256=${certDer1Hash.slice(0, 12)} certs=2`;
+    });
+    add('82', 'hap_cert_expect_sha_mismatch_rejected', async () => (await expectCli('82', ['hap-cert', '--hap', hapFixturePath, '--expect-sha256', '00'.repeat(32)], 8, 'CERT')).summary);
+    add('83', 'hap_cert_expect_sha_match_ok', async () => (await expectCli('83', ['hap-cert', '--hap', hapFixturePath, '--expect-sha256', certDer1Hash], 0, 'OK')).summary);
+    add('84', 'hap_cert_not_zip_rejected', async () => (await expectCli('84', ['hap-cert', '--hap', hapNotZipPath], 3, 'IO')).summary);
+    add('85', 'hap_cert_unsigned_no_sigblock_rejected', async () => (await expectCli('85', ['hap-cert', '--hap', hapNoBlockPath], 8, 'CERT')).summary);
+    add('86', 'pin_beta_harmony_from_hap_sign_tool_ok', async () => {
+      // 独立夹具：74 号已把共用 pinTrustPath 的 beta/harmony pin 到 CERT_C，此处不复用。
+      const pinTrustPath2 = writeJson(dir, 'TEST-ONLY-trust-pin-hap.json', makeTrustStore({
+        stableAndroid: trustEntry('pinned', CERT_B, 'release', false),
+      }));
+      const { r, summary } = await expectCli('86', ['pin', '--trust', pinTrustPath2,
+        '--channel', 'beta', '--platform', 'harmony', '--cert-sha256', certDer1Hash,
+        '--cert-der', certDerPath,
+        '--source', 'hap-sign-tool verify-app: DER certificate SHA-256 extracted from TEST-ONLY synthetic HAP via ota-tool hap-cert',
+      ], 0, 'OK');
+      if (r.json.changed !== true || r.json.status !== 'pinned' || r.json.certSha256 !== certDer1Hash || r.json.debugOnly !== true) {
+        failAssert('pin beta/harmony from hap-sign-tool source must backfill with debugOnly=true');
+      }
+      return `${summary}; beta/harmony pinned via hap-sign-tool source (DER recompute matched)`;
+    });
+
     lines.push('OTA-SELFTEST start (TEST-ONLY ephemeral Ed25519 keys; production private keys never read)');
     for (const c of cases) {
       try {

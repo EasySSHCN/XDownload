@@ -1,0 +1,7 @@
+﻿2d4e6e9541a397bf0a7e2a06ba4722582c167c0209473b929490686c08118dda  XDownload-2.0.0-harmony-debug.hap  size=474589  mtime=2026-12-22T19:30:52  stage=debug  src=harmony/entry hvigor assembleHap debug
+445796ec8a610b4f386606569b0155d7e7de9aa6dd29a9b8a686c74a912c914b  XDownload-2.0.0-harmony-debug.hap  size=474590  mtime=2026-12-22T20:27:08  stage=debug  src=harmony/entry hvigor assembleHap debug
+bcd7aa707a2d577eda52b60c2d316c5991e3ab589c208dce31b560d46018dedd  XDownload-2.0.0-harmony-debug.hap  size=501503  mtime=2026-12-22T20:39:51  stage=debug  src=harmony/entry hvigor assembleHap debug
+b4cd66887171e2170ceac6e5e82c0569002c98cb943091031181ca9f3625ceaf  XDownload-2.0.0-harmony-debug.hap  size=501504  mtime=2026-12-22T20:43:06  stage=debug  src=harmony/entry hvigor assembleHap debug
+f0e9b13cc3573893748cd629e80d6191bd9f40482b18abc99a313384f4c74357  XDownload-2.0.0-harmony-debug.hap  size=558243  mtime=2026-12-22T21:12:35  stage=debug  src=harmony/entry hvigor assembleHap debug
+1f7f530ff781b6c033feb92528a04ac39a8be235d07abf19278fa45d779f31c1  XDownload-2.0.0-harmony-debug.hap  size=576908  mtime=2026-12-22T21:55:09  stage=debug  src=harmony/entry hvigor assembleHap debug
+1f7f530ff781b6c033feb92528a04ac39a8be235d07abf19278fa45d779f31c1  XDownload-2.0.0-harmony-debug-20261222-215510.hap  size=576908  mtime=2026-12-22T21:55:09  stage=debug  src=harmony/entry hvigor assembleHap debug

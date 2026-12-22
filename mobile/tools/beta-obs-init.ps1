@@ -59,6 +59,43 @@ function New-ObsTemplate([hashtable]$item, [string]$dir, [bool]$overwrite) {
     return @{ Path = $path; Written = $true }
 }
 
+# O1-O7 HarmonyOS 侧映射（harm-eng2 2026-12-22 扩展；来源同清单，按平台差异项口径重排）
+$HarmonyMap = @(
+    @{ Id='O1'; H='Harmony 无 dataSync 6h/24h 配额；对应后台长时任务（backgroundTaskManager continuousTask）被系统挂起/资源回收的窗口行为'; Probe='连续 >6h 下载任务期间观察任务是否被挂起、通知条是否持续' },
+    @{ Id='O2'; H='Harmony 无 dataSync onTimeout；对应 continuousTask 撤销/系统回收时 UI 降级提示'; Probe='长任务被系统回收时观察 UI 状态与通知文案' },
+    @{ Id='O3'; H='Harmony 开机自启（应用侧无 boot receiver，需系统设置允许自启动）；续传依赖 RPC 连引擎恢复'; Probe='重启后观察开机续传是否恢复或给出明确失败文案' },
+    @{ Id='O4'; H='Harmony 通知授权 notificationManager.requestEnableNotification 拒绝/授予两路径'; Probe='首启拒绝通知权限后观察 degraded 横幅与设置引导' },
+    @{ Id='O5'; H='N/A（EMUI provider 为安卓侧差异，Harmony 无此 provider）'; Probe='记录 N/A，壳侧队列补偿不触发' },
+    @{ Id='O6'; H='Harmony 用户目录/媒体库授权（photo picker / 安全组件）持久授权被系统撤销'; Probe='系统设置撤销授权后下载到该目录，观察 -2 retryable 映射与重授权引导' },
+    @{ Id='O7'; H='与平台无关：P1ChainHarness fixture 修复后复测'; Probe='harness 全链 PASS' }
+)
+
+$HarmonyTemplateBody = @"
+# HarmonyOS 侧观测差异项映射 + hilog 采集模板（harm-eng2 2026-12-22）
+
+- 来源：mobile/docs/p2/beta-obs-list-20261222.md O1-O7（本文件为其 Harmony 侧映射，非替代）。
+- CH-B 通道：hdc tconn <ip:port 实测为准>；红线下仅真机窗口采集，证据落本目录。
+
+## hilog 采集模板（真机窗口内）
+``````powershell
+hdc list targets
+hdc shell hilog -r                       # 清缓冲
+hdc shell hilog --buffer-size 4M
+# 复现场景后导出（-x 结束即退出）：
+hdc shell hilog -x > harm-hilog-<日期>-<场景>.log
+# 关键过滤（PC 侧）：
+Select-String -Path harm-hilog-*.log -Pattern 'JSAPP|ArkWeb|backgroundtaskmanager|continuous|notification|NetStack|CdfsAccess' 
+# 设备侧文件快照（下载目录/权限状态）：
+hdc shell ls -l /data/storage/el2/base/
+``````
+- 采集纪律：每次关键步骤后截图（hdc shell snapshot_display -f /data/local/tmp/s.png → hdc file recv）并检查非纯色。
+
+## O1-O7 → Harmony 侧映射
+| # | Harmony 侧差异口径 | 观测探针 |
+|---|---|---|
+"@
+foreach ($m in $HarmonyMap) { $HarmonyTemplateBody += "| $($m.Id) | $($m.H) | $($m.Probe) |`n" }
+
 if ($SelfTest) {
     $tmp = Join-Path $env:TEMP ("xd-beta-obs-selftest-" + [guid]::NewGuid().ToString('N'))
     $fail = 0
@@ -81,6 +118,14 @@ if ($SelfTest) {
         if ($r2.TemplatesWritten.Count -ne 0) { $fail++; Write-Host ('[F] rerun wrote ' + $r2.TemplatesWritten.Count + ' files, expected 0') }
         # 首行索引存在
         if (-not (Test-Path -LiteralPath (Join-Path $tmp 'INDEX.md'))) { $fail++; Write-Host '[F] INDEX.md missing' }
+        # harmony 段存在且含 hilog 模板与 O5 N/A 口径
+        $harm = Get-Content -LiteralPath (Join-Path $tmp 'HARMONY.md') -Raw -Encoding UTF8
+        if (($harm -notmatch 'hilog') -or ($harm -notmatch 'N/A') -or ($harm -notmatch 'backgroundtaskmanager')) { $fail++; Write-Host '[F] HARMONY.md harmony segment assertion failed' }
+        # 幂等：harmony 模板重跑不覆盖
+        $hbefore = (Get-Item (Join-Path $tmp 'HARMONY.md')).LastWriteTimeUtc
+        Start-Sleep -Milliseconds 20
+        $r3 = & $PSCommandPath -Root $tmp
+        if ((Get-Item (Join-Path $tmp 'HARMONY.md')).LastWriteTimeUtc -ne $hbefore) { $fail++; Write-Host '[F] HARMONY.md rerun overwrote' }
     } finally {
         if (Test-Path -LiteralPath $tmp) { Remove-Item -LiteralPath $tmp -Recurse -Force }
     }
@@ -125,6 +170,13 @@ if ((-not (Test-Path -LiteralPath $indexPath)) -or $Force) {
     }
     [System.IO.File]::WriteAllText($indexPath, ($idx -join "`r`n") + "`r`n", (New-Object System.Text.UTF8Encoding($true)))
     $templatesWritten.Add($indexPath)
+}
+
+# harmony 段：O1-O7 → HarmonyOS 侧映射 + hilog 采集模板（幂等，已有不覆盖，追加用 -Force）
+$harmonyPath = Join-Path $Root 'HARMONY.md'
+if ((-not (Test-Path -LiteralPath $harmonyPath)) -or $Force) {
+    [System.IO.File]::WriteAllText($harmonyPath, $HarmonyTemplateBody + "`r`n", (New-Object System.Text.UTF8Encoding($true)))
+    $templatesWritten.Add($harmonyPath)
 }
 
 $result = [pscustomobject]@{

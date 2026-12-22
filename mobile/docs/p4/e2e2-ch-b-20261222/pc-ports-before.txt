@@ -1,0 +1,10 @@
+
+LocalAddress   LocalPort
+------------   ---------
+<LAN_HOST>     22345
+<LAN_HOST>     22445
+<LAN_HOST>     22446
+<LAN_HOST>     22447
+
+
+

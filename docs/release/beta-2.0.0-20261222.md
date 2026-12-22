@@ -8,7 +8,7 @@
 - gradle assembleDebug（`gradlew.bat -p mobile/android --no-daemon assembleDebug`）BUILD SUCCESSFUL（1m07s，exit 0），产物 `app/build/outputs/apk/debug/app-debug.apk`（2026-12-22 18:48）另存 **dist/mobile/0.2.5-beta/XDownload-2.0.0-beta-android-arm64.apk**（全新名，零覆盖既有件；注意：同目录曾短暂写入旧包后即被新包同名覆盖，目录为本轮新建，未触碰任何历史产物）。
 - aapt 回读：`package: name='cn.xdownload.mobile.dev' versionCode='2000000' versionName='2.0.0-beta'`（dev 包名，与正式包并存不冲突）。
 - **so 一致核验（逐字节）**：APK 内 libxdengine.so=`6d492a65122cafa2f5d11cb02a93414a950e5dfcd65c367adb601fb540c4cb29`、libxdhost.so=`4b5a38fa6759474dab26f0f89904d59b21b72aed460e542e1de09a81025f1d2a` 与 jniLibs **MATCH**。（libandroidx.graphics.path.so 为 AndroidX 自带，无 jniLibs 对应，正常。）
-- **脱敏复扫（PASS）**：全 APK 扫 `B:\`/`ZhenAn`/`deepseek-harness`/`default-workspace`/`C:\Users`，唯一命中为压缩数据流随机字节伪命中（非路径），**本机路径残留=0**。本次分发为官网直链 + OTA，未执行 desensitize 脚本，以复扫留证为准。
+- **脱敏复扫（PASS）**：全 APK 扫 `B:\<盘>\`/`<SCRUB_USER>`/`deepseek-harness`/`default-workspace`/`C:\Users`，唯一命中为压缩数据流随机字节伪命中（非路径），**本机路径残留=0**。本次分发为官网直链 + OTA，未执行 desensitize 脚本，以复扫留证为准。
 
 ## 2. 签名链与 OTA beta 清单（PASS）
 - 受控 keystore `%USERPROFILE%\.android\debug.keystore`（口令临时 env 传入未打印未落盘）临时目录签名 → `apksigner verify`：Verifies，v3=true；**Signer #1 certificate SHA-256 = `77948686fcedac944d9a76e50ede0b8e6a8d54aa9d0771ae9fe269f79792a8d0` == trust beta/android pin 逐字符一致**。

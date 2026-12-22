@@ -1,0 +1,22 @@
+{
+  "window": "CH-A A-04 复验窗 2026-12-22",
+  "request_id": "req-mxyf0989-po7jru",
+  "serial": "<LAN_HOST>:5555",
+  "device_model": "NOH-AN00",
+  "api_level": 31,
+  "apk": "mobile/android/build/p4-btreg-20261222/xdownload-mobile-p4-btreg-20261222-debug.apk",
+  "apk_sha256": "954FE2A8827A2A348C715C805EDF29D7E63BAAA72AFF25E2357EC8A2F499AC1E",
+  "apk_size": 80341323,
+  "package": "cn.xdownload.mobile.dev",
+  "criteria_script_sha256": "D0A4F85C5B9CA85173178984D7F6875E71B38A47D3B48F69D8A574E61CF41565",
+  "criteria_selftest": "4/4 OK（窗内未改判据）",
+  "subitems": {
+    "A04-1-mediastore": "NOT_RUN(api29/30/33/35 设备不在库)；API31 增量观测：shell-uid content insert is_pending=1 退出码 0 但行静默丢弃（a04-1-ins-pending.txt / query 全表无行，3 次一致）；a04probe1.bin 无 pending bind 发布成功 is_pending=0。app-uid 三证（插入/IS_PENDING=0 发布/同名序列）未在本窗取得（fixture 环境故障，见 A04-4），P1 1230 旧证据维持",
+    "A04-2-datasync-timeout": "not_run(api_level=31<35)",
+    "A04-3-boot-fgs": "not_run(missing_probe; 重启设备窗内不执行)",
+    "A04-4-old-uri-resume": "NOT_RUN(fixture_env)；3 次触发 harness（P1ChainHarness xdP1Url+xdP1Target=mediastore:downloads，p1-chain-final.log 第 4~8 行 add_ok/connecting），引擎到 fixture 请求到达 1 次（fixture.log 16:14:00 ERR 写流超长），后续 fixture 环境连续故障（HttpListener ERR/写流超长/换端口 TcpListener 监听不可达），按『异常即停不试错』停止",
+    "A04-5-permission-revoke": "NOT_RUN(权限撤销需系统设置手动 UI 操作，触红线『点击前前台必须为本包』)；xdSafOpsProbe openWrite_unauth=-2 映射参考证据维持 1747 窗（未授权 tree→SecurityException→-2），本窗未新增"
+  },
+  "cleanup": "force-stop→HOME→pm clear→adb uninstall cn.xdownload.mobile.dev（Success）→reverse 已清→pm list 仅剩 package:cn.xdownload.mobile",
+  "conclusion": "STILL-DEFERRED（执行单 §4：设备前提缺失子项保持 DEFERRED，不改 PASS）"
+}

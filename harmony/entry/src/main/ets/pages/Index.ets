@@ -27,11 +27,21 @@ import { KEY_OPEN_TASK, jsReturnToTasks } from '../common/sharebridge';
 import { MeteredKind, currentMeteredKind, jsMeteredCall, startNetWatch, stopNetWatch } from '../common/netmeter';
 // MOBUI-F3-20261211（§7 F3 / §8 回传桥）：通知中心（常驻进度/完成/点击拉起 UIAbility）
 import {
-  NOTIFY_ID_ENGINE, NOTIFY_ID_ENGINE_DONE, NOTIFY_ID_HANDOFF,
+  NOTIFY_ID_ENGINE, NOTIFY_ID_ENGINE_DONE, NOTIFY_ID_GW2_CONN, NOTIFY_ID_HANDOFF,
   cancel, primeClickAgent, publish, requestNotifyPermission
 } from '../common/dlnotify';
 // MOBUI-F3-20261211：引擎进度数据源（整体速度 + 当前任务）
 import { EngineFinished, EngineSnapshot, EngineWatch, fmtSpeed } from '../common/enginewatch';
+// R1-SHELL-20261222（2.0 架构）：gatewaybridge 纯函数面接线——7 方法/7 回推 + 错误映射/URL 判定单源
+import {
+  classifyUrl, engineStatusJson, mapErrorCode, mapLegacyExportCode, normalizeGatewayBase,
+  parseShareUrls, sanitizeFileName, taskUpsertJson, NxdError
+} from '../common/gatewaybridge';
+// GW-WIRE-20261222：网关 RPC 数据面（/gw/pair 配对 + /gw/rpc v2 信封 + /gw/events SSE）
+import { GwGatewayClient, GwEventStream } from '../common/gwrpc';
+import { GwPairOutcome, validatePersistedPair } from '../common/gwproto';
+// PAIR-PREFILL-20261222（E2E 窗二前置）：配对页 debug prefill（xdPairHost/Port/Token/AutoSubmit）
+import { PairPrefill, buildPairPrefillUrl } from '../common/pairprefill';
 // F8-CARD-PUSH-20261212：桌面卡片实时推送（App 侧主动 updateForm，见 pushCardOnTick）
 import SpeedCardAbility, { CardPayload } from '../form/SpeedCardAbility';
 const PREFS_NAME: string = 'xdownload_gateway';
@@ -124,6 +134,10 @@ interface NxdBridge {
   getHaptic: () => boolean;
   setHaptic: (enabled: boolean) => boolean;
   exportLegacy: (optionsJson: string) => string;
+  /** R1-SHELL（2.0 桥 7 方法）：分享/剪贴板直建任务——壳侧 parseShareUrls 校验后转发 WebUI nxdOpenNewTask */
+  openNewTask: (urls: string[]) => void;
+  /** R1-SHELL（2.0 桥 7 方法）：网关引擎快照 JSON（engineStatusJson 单源；无快照时 '{}'） */
+  engineStatus: () => string;
 }
 
 /**
@@ -201,6 +215,12 @@ struct GatewayWebView {
   @State lastThemeApplied: string = '';
   // MOBUI-F3-20261211（§7 F3）：引擎进度轮询器（整体速度 + 当前任务 → 常驻通知）
   private engWatch: EngineWatch = new EngineWatch();
+  // GW-WIRE-20261222：v2 数据面（配对通过后启动；与 EngineWatch 轮询链路并存，SSE 事件驱动）
+  @Prop gw2Paired: boolean = false;
+  private gw2Client: GwGatewayClient | null = null;
+  private gw2Stream: GwEventStream | null = null;
+  // R1-SHELL（2.0 回推面 7/7）：最近一拍引擎快照 JSON——nxd.engineStatus() 读数 + nxdOnEngineState 回推体
+  private lastSnapJson: string = '{}';
   // 常驻进度通知是否在通知栏（空闲/销毁时据此撤销，避免悬挂"下载中"）
   private engOngoing: boolean = false;
   // F8-haptic-20261212：触觉偏好 preferences（'xd-shell'）+ VIBRATE 运行时申请去重
@@ -222,12 +242,15 @@ struct GatewayWebView {
     });
     // §7 F3：引擎进度 → 通知栏（整体速度 + 当前任务）
     this.startEngineWatch();
+    // GW-WIRE-20261222：v2 数据面（配对通过才启动；SSE 事件 → nxdOnTaskUpsert/nxdOnEngineState）
+    this.startGw2DataPlane();
   }
 
-  /** 页面销毁：反注册网络监听（§7 F1 要求）+ 停轮询 + 撤常驻通知 */
+  /** 页面销毁：反注册网络监听（§7 F1 要求）+ 停轮询 + 撤常驻通知 + 停 v2 数据面 */
   aboutToDisappear(): void {
     stopNetWatch();
     this.engWatch.stop();
+    this.stopGw2DataPlane();
     if (this.engOngoing) {
       cancel(NOTIFY_ID_ENGINE);
       this.engOngoing = false;
@@ -254,6 +277,68 @@ struct GatewayWebView {
     this.engWatch.start(base, this.rpcToken, (snap: EngineSnapshot): void => {
       this.onEngineSnapshot(snap);
     });
+  }
+
+  /** GW-WIRE-20261222：启动 v2 数据面（配对通过 + 基址/token 齐备；失败静默，轮询链路仍可用）。 */
+  private startGw2DataPlane(): void {
+    if (!this.gw2Paired) {
+      return; // legacy R1 网关（无 /gw/pair）不启动，避免无谓重连噪声
+    }
+    const base: string = this.normalizeGwBase(this.gwBase);
+    const token: string = this.rpcToken;
+    if (base.length === 0 || token.length === 0) {
+      return;
+    }
+    this.stopGw2DataPlane();
+    this.gw2Client = new GwGatewayClient(base, token);
+    const stream: GwEventStream = new GwEventStream(this.gw2Client, {
+      onTaskUpsert: (taskJson: string): void => {
+        // v2 TaskSummary（XdModelsV2 全量字段语义）→ WebUI nxdOnTaskUpsert
+        this.pushExportJs(`window.nxdOnTaskUpsert && window.nxdOnTaskUpsert(${taskJson});`);
+      },
+      onEngineState: (state: string): void => {
+        this.pushExportJs(`window.nxdOnEngineState && window.nxdOnEngineState(${JSON.stringify(state)});`);
+      },
+      onTaskNotify: (kind: string, name: string): void => {
+        // task.notify 终态 → 通知面 dlnotify（常驻进度/卡片仍由 EngineWatch 链路承担）
+        if (kind === 'completed') {
+          publish(NOTIFY_ID_ENGINE_DONE, t('notice.engDoneTitle'),
+            tf('notice.engDoneText', [name]), '', false);
+        } else if (kind === 'failed') {
+          publish(NOTIFY_ID_ENGINE_DONE, t('notice.engFailTitle'),
+            tf('notice.engFailText', [name]), '', false);
+        }
+      },
+      onResync: (count: number, reset: boolean): void => {
+        hilog.info(0, TAG, 'gw2 resync count=%{public}d reset=%{public}s seq-served',
+          count, reset ? 'true' : 'false');
+      },
+      onConnState: (state: string): void => {
+        // GW-ROBUST-20261223：连接状态机 → WebUI nxdOnGwConnState（reconnecting/degraded/
+        // connected；degraded = 连续失败 ≥3，提示「检查 PC 网关」；恢复 connected 即 UI 恢复）
+        hilog.info(0, TAG, 'gw2 conn state → WebUI: %{public}s', state);
+        this.pushExportJs(`window.nxdOnGwConnState && window.nxdOnGwConnState(${JSON.stringify(state)});`);
+        if (state === 'degraded') {
+          publish(NOTIFY_ID_GW2_CONN, t('gw2.degraded'), '', '', false);
+        } else if (state === 'connected') {
+          cancel(NOTIFY_ID_GW2_CONN);
+        }
+      }
+    });
+    this.gw2Stream = stream;
+    stream.start().catch((e: Error) => {
+      hilog.warn(0, TAG, 'gw2 stream start failed: %{public}s', e.message);
+    });
+    hilog.info(0, TAG, 'gw2 data plane started base=%{public}s', base);
+  }
+
+  /** GW-WIRE-20261222：停 v2 数据面（页面销毁/重启前；stop 后在途回调由 stopped 闸丢弃）。 */
+  private stopGw2DataPlane(): void {
+    if (this.gw2Stream !== null) {
+      this.gw2Stream.stop();
+      this.gw2Stream = null;
+    }
+    this.gw2Client = null;
   }
 
   /** §7 F3：快照 → 常驻进度通知（2002）/ 任务结束通知（2003） */
@@ -286,8 +371,25 @@ struct GatewayWebView {
     } catch (e) {
       hilog.warn(0, TAG, 'engine notify failed: %{public}s', (e as Error).message);
     }
+    // R1-SHELL（2.0 回推面 6/7、7/7）：快照 JSON → nxd.engineStatus() 读数 + nxdOnEngineState；
+    // 终态条目 → nxdOnTaskUpsert（v2 预留载荷 taskUpsertJson）
+    this.lastSnapJson = engineStatusJson(snap.active, snap.speed, snap.pct, snap.name ?? '');
+    this.pushEngineState();
+    for (let i = 0; i < snap.finished.length; i++) {
+      this.pushTaskUpsert(snap.finished[i]);
+    }
     // F8-CARD-PUSH-20261212：同一拍把快照推给桌面卡片（自带节流/边沿判定，失败不影响通知）
     this.pushCardOnTick(snap);
+  }
+
+  /** R1-SHELL：nxdOnEngineState 回推（pushExportJs 自带 guard + 静默容错）。 */
+  private pushEngineState(): void {
+    this.pushExportJs(`window.nxdOnEngineState && window.nxdOnEngineState(${this.lastSnapJson});`);
+  }
+
+  /** R1-SHELL：nxdOnTaskUpsert 回推（终态 completed/failed；全量 TaskSummary 待 XdModelsV2 RPC 接入）。 */
+  private pushTaskUpsert(item: EngineFinished): void {
+    this.pushExportJs(`window.nxdOnTaskUpsert && window.nxdOnTaskUpsert(${taskUpsertJson(item.name, item.ok)});`);
   }
 
   /**
@@ -541,9 +643,13 @@ struct GatewayWebView {
 
   private pushExportResult(ok: boolean, code: string, detail: string, dir: string,
     taskCount: number, fileCount: number, warnings: string[]): void {
+    // R1-SHELL（错误映射接线）：遗留码经 mapLegacyExportCode 归一到 v2 20 码 + mapErrorCode
+    // 出 NxdError（i18nKey/retryable 单源），与 ok/code 原值并排放回推体——WebUI 旧字段不动。
+    const err: NxdError = mapErrorCode(mapLegacyExportCode(code), ok ? '' : detail);
     this.pushExportJs(`window.nxdOnExportResult && window.nxdOnExportResult(${JSON.stringify({
       ok: ok, code: code, detail: detail, dir: dir,
-      taskCount: taskCount, fileCount: fileCount, warnings: warnings
+      taskCount: taskCount, fileCount: fileCount, warnings: warnings,
+      errCode: err.code, errRetryable: err.retryable, errKey: err.i18nKey
     })});`);
   }
 
@@ -772,14 +878,21 @@ struct GatewayWebView {
     try {
       this.controller.runJavaScript(jsCheckNxdOpen()).then((r: string) => {
         if (r === 'fn') {
+          // R1-SHELL：URL/kind 判定接线——parseShareUrls 校验 + classifyUrl 分 kind 记日志
+          const valid: string[] = parseShareUrls(urls);
+          const kinds: string[] = [];
+          for (let i = 0; i < valid.length; i++) {
+            kinds.push(classifyUrl(valid[i]));
+          }
           try {
-            this.controller.runJavaScript(jsCallNxdOpen(urls)).catch(() => {
+            this.controller.runJavaScript(
+              jsCallNxdOpen(valid.length > 0 ? valid.join('\n') : urls)).catch(() => {
             });
           } catch (e) {
           }
           AppStorage.setOrCreate(KEY_PENDING_SHARE, '');
-          hilog.info(0, TAG, 'share handed to WebUI (%{public}d line(s))',
-            urls.split('\n').length);
+          hilog.info(0, TAG, 'share handed to WebUI (%{public}d line(s), kinds=%{public}s)',
+            urls.split('\n').length, kinds.join(','));
         } else if (attempt < 10) {
           setTimeout(() => this.drainPendingShare(attempt + 1), 200);
         }
@@ -855,8 +968,8 @@ struct GatewayWebView {
       this.notifyFail(fileName);
       return;
     }
-    // 文件名防目录穿越：仅保留基本名
-    const safeName: string = fileName.replace(/[\/\\]/g, '_');
+    // 文件名防目录穿越：sanitizeFileName 单源（R1-SHELL，对齐 Android DownloadStore 语义）
+    const safeName: string = sanitizeFileName(fileName);
     const url: string = `${base}file?taskId=${encodeURIComponent(taskId)}&token=${encodeURIComponent(token)}`;
     const dir: string = `${ctx.filesDir}/downloads`;
     try {
@@ -925,7 +1038,10 @@ struct GatewayWebView {
       });
     } catch (err) {
       const em = (err as Error).message;
-      hilog.error(0, TAG, 'dl fail %{public}s: %{public}s', taskId, em);
+      // R1-SHELL：回传失败归一 v2 E_NETWORK（i18nKey/retryable 单源；通知文本仍走 notice.*）
+      const dlErr: NxdError = mapErrorCode('E_NETWORK', em);
+      hilog.error(0, TAG, 'dl fail %{public}s: %{public}s (v2=%{public}s key=%{public}s)',
+        taskId, em, dlErr.code, dlErr.i18nKey);
       closeFile();
       try {
         fs.unlinkSync(filePath);
@@ -1076,24 +1192,33 @@ struct GatewayWebView {
       exportLegacy: (optionsJson: string): string => {
         this.startLegacyExport(optionsJson);
         return 'accepted';
+      },
+      openNewTask: (urls: string[]): void => {
+        // R1-SHELL（2.0 桥 6/7）：桥参数校验（parseShareUrls 过滤/去重/上限）→ WebUI nxdOpenNewTask；
+        // 与分享接收同一条转发链（先回根再弹新建层的坑位规则由 WebUI 侧 jsCallNxdOpen 承接）
+        const list: string[] = parseShareUrls(urls.join('\n'));
+        if (list.length === 0) {
+          hilog.warn(0, TAG, 'openNewTask: no valid url after parse');
+          return;
+        }
+        try {
+          this.controller.runJavaScript(jsCallNxdOpen(list.join('\n'))).catch(() => {
+          });
+        } catch (e) {
+        }
+        hilog.info(0, TAG, 'openNewTask → WebUI: %{public}s', list.join(' | '));
+      },
+      engineStatus: (): string => {
+        // R1-SHELL（2.0 桥 7/7）：最近一拍引擎快照 JSON（engineStatusJson 单源；未轮询到时 '{}'）
+        return this.lastSnapJson;
       }
     };
     return bridge;
   }
 
-  /** 归一化网关基址：剥尾部 ui/，补尾斜杠（https://x.cn/gw/ui/ → https://x.cn/gw/） */
-  private normalizeGwBase(raw: string): string {    let u: string = raw.trim();
-    if (u.length === 0) {
-      return '';
-    }
-    if (!/^https?:\/\//i.test(u)) {
-      u = 'https://' + u;
-    }
-    u = u.replace(/ui\/?$/i, '');
-    if (!u.endsWith('/')) {
-      u += '/';
-    }
-    return u;
+  /** 归一化网关基址：gatewaybridge.normalizeGatewayBase 单源实现（R1-SHELL 2.0 重构） */
+  private normalizeGwBase(raw: string): string {
+    return normalizeGatewayBase(raw);
   }
 
   private hostOf(raw: string): string {
@@ -1247,7 +1372,8 @@ struct GatewayWebView {
         .javaScriptProxy({
           object: this.nxdProxy(),
           name: 'nxd',
-          methodList: ['downloadTask', 'vibrate', 'getHaptic', 'setHaptic', 'exportLegacy'],
+          methodList: ['downloadTask', 'vibrate', 'getHaptic', 'setHaptic', 'exportLegacy',
+            'openNewTask', 'engineStatus'],
           controller: this.controller,
         })
         .onControllerAttached(() => {
@@ -1346,6 +1472,8 @@ struct Index {
   @State gatewayHost: string = '';
   @State webError: boolean = false;
   @State webErrMsg: string = '';
+  // GW-WIRE-20261222：v2 配对通过标记（/gw/pair contractVersion===2 → 启动数据面）
+  @State gw2Paired: boolean = false;
   // P3-R1-20261220：R1 迁移说明面板开关（配置页/任务页顶部提示条入口共用）
   @State showMigrate: boolean = false;
   // 横竖屏断点：min-width 600vp → isWide；配置卡片/错误页用 constraintSize 限宽自动居中
@@ -1353,6 +1481,8 @@ struct Index {
   // MOBUI-20261210：输入框聚焦态（品牌紫描边，§6.6）
   @State focusUrl: boolean = false;
   @State focusToken: boolean = false;
+  // PAIR-PREFILL-20261222：配对页 debug prefill 到达脉冲（EntryAbility onCreate/onNewWant 写入）
+  @StorageProp('xd_pair_prefill_pulse') @Watch('onPairPrefillPulse') pairPrefillPulse: number = 0;
   private mqListener: mediaquery.MediaQueryListener | null = null;
   private prefs?: preferences.Preferences;
 
@@ -1368,7 +1498,31 @@ struct Index {
         const token: string = getSecure(ctx, KEY_TOKEN);
         this.cfgUrl = saved;
         this.cfgToken = token;
+        // GW-ROBUST-20261223 ④：持久化值预检（url/token 齐备才自动重连；缺项回配对页）
+        if (!validatePersistedPair(saved, token)) {
+          hilog.warn(0, TAG, 'persisted pair incomplete (url=%{public}s token=%{public}s) → config page',
+            saved.length > 0 ? '1' : '0', token.length > 0 ? '1' : '0');
+          this.testMsg = t('gw2.reconnectFail');
+          this.testOk = false;
+          return;
+        }
         this.applyGateway(saved, token);
+        // GW-WIRE-20261222：恢复配置后后台复验 /gw/pair（paired → 启动 v2 数据面；
+        // legacy 网关 unreachable → 维持 R1 轮询链路，不打扰用户；
+        // unauthorized/bad-version → 重启自动重连失败，回配对页提示重输）
+        this.gw2PairCheck(saved, token).then((c: GwPairOutcome) => {
+          if (c.kind === 'paired') {
+            this.gw2Paired = true;
+          } else if (c.kind === 'unauthorized' || c.kind === 'bad-version') {
+            hilog.warn(0, TAG, 'restore pair check %{public}s → back to config page', c.kind);
+            this.mode = 'config';
+            this.testMsg = c.kind === 'bad-version'
+              ? tf('gw2.pairBadVer', [String(c.contractVersion)])
+              : tf('gw2.pairFail', [t('cfg.tokenLabel')]);
+            this.testOk = false;
+          }
+        }).catch(() => {
+        });
         return;
       }
     } catch (e) {
@@ -1381,6 +1535,54 @@ struct Index {
       this.cfgToken = AppStorage.get<string>('xd_launch_token') ?? '';
     }
     this.mode = 'config';
+    // PAIR-PREFILL-20261222：冷启动消费配对 prefill（脉冲在页面创建前已写入，
+    // @Watch 不会触发初始化，这里补一次；autoSubmit=1 → 自动触发 saveAndEnter 提交）
+    this.drainPairPrefill(0);
+  }
+
+  /** PAIR-PREFILL-20261222：热启动配对 prefill 脉冲（应用停在配置态时生效；
+   *  Web 态忽略——prefill 目标场景是首次安装/未配置态的配对页）。 */
+  onPairPrefillPulse(): void {
+    this.drainPairPrefill(0);
+  }
+
+  /**
+   * PAIR-PREFILL-20261222（E2E 窗二前置）：消费配对页 debug prefill。
+   * EntryAbility 已把 parsePairPrefill 结果 JSON 写入 AppStorage('xd_pair_prefill')：
+   * ① 仅配置态生效（mode==='config'）；② TextInput 预填（cfgUrl=http://host:port、cfgToken=token，
+   * 错误 token 同样预填——供 /gw/pair 401 路径取证）；③ xdPairAutoSubmit=1 → 自动触发
+   * saveAndEnter()（等价人点「保存并进入」；401 走 gw2.pairFail 横幅，不落库）。
+   * 消费后清除 AppStorage 键，避免组件重建时重复提交。
+   */
+  private drainPairPrefill(attempt: number): void {
+    const json: string = AppStorage.get<string>('xd_pair_prefill') ?? '';
+    if (json.length === 0) {
+      return;
+    }
+    if (this.mode !== 'config') {
+      return; // 非配置态忽略（Web 态下 prefill 无意义，键保留待回配置态时消费）
+    }
+    let prefill: PairPrefill | null = null;
+    try {
+      prefill = JSON.parse(json) as PairPrefill;
+    } catch (e) {
+      prefill = null;
+    }
+    if (prefill === null || !prefill.present) {
+      AppStorage.setOrCreate('xd_pair_prefill', '');
+      return;
+    }
+    const auto: boolean = prefill.autoSubmit;
+    const url: string = buildPairPrefillUrl(prefill.host, prefill.port);
+    this.cfgUrl = url.length > 0 ? url : this.cfgUrl;
+    this.cfgToken = prefill.token;
+    AppStorage.setOrCreate('xd_pair_prefill', '');
+    hilog.info(0, TAG, 'pair prefill applied host=%{public}s port=%{public}s auto=%{public}s',
+      prefill.host, prefill.port, auto ? '1' : '0');
+    if (auto && this.cfgUrl.trim().length > 0) {
+      // 自动提交（调试壳口径）；saveAndEnter 内部异步配对校验，401 → 错误横幅
+      this.saveAndEnter();
+    }
   }
 
   /** 断点监听：min-width 600vp → isWide；旋转/窗口 resize 由系统重算回调 */
@@ -1556,20 +1758,19 @@ struct Index {
     this.mode = 'web';
   }
 
-  /** FILEDL-20261203：网关基址推导（file 下载 URL 用）：<gw>/ui/ → <gw>/ */
+  /** GW-WIRE-20261222：v2 配对校验（POST /gw/pair，parsePairResponse 纯函数单测锁定）。
+   *  判定序：paired（contractVersion===2）→ gw2Paired=true 启动数据面；
+   *  unauthorized/bad-version → 拦截提示重输；unreachable（legacy 网关无 /gw/pair）→
+   *  回退 R1 原流程（照常落库进入，数据面不启动，EngineWatch 轮询链路承担）。 */
+  private async gw2PairCheck(u: string, token: string): Promise<GwPairOutcome> {
+    const base: string = normalizeGatewayBase(u);
+    const client: GwGatewayClient = new GwGatewayClient(base, token);
+    return client.pair();
+  }
+
+  /** FILEDL-20261203：网关基址推导（file 下载 URL 用）：normalizeGatewayBase 单源（R1-SHELL） */
   private deriveGwBase(raw: string): string {
-    let u: string = raw.trim();
-    if (u.length === 0) {
-      return '';
-    }
-    if (!/^https?:\/\//i.test(u)) {
-      u = 'https://' + u;
-    }
-    u = u.replace(/ui\/?$/i, '');
-    if (!u.endsWith('/')) {
-      u += '/';
-    }
-    return u;
+    return normalizeGatewayBase(raw);
   }
 
   private goConfig(): void {
@@ -1616,7 +1817,9 @@ struct Index {
     });
   }
 
-  private saveAndEnter(): void {
+  /** 保存并进入（GW-WIRE-20261222 起：先 /gw/pair 校验，契约版本===2 才落库 + 启动数据面；
+   *  非 v2 网关（端点不可达）回退 R1 原流程；401/版本不符拦截不落库）。 */
+  private async saveAndEnter(): Promise<void> {
     let u: string = this.cfgUrl.trim();
     if (u.length === 0) {
       this.testMsg = t('cfg.emptyUrl');
@@ -1627,6 +1830,34 @@ struct Index {
       u = 'https://' + u;
     }
     const token: string = this.cfgToken.trim();
+    // v2 配对校验（8s 连接 + 15s 读超时由 GwGatewayClient 内置）
+    const check: GwPairOutcome = await this.gw2PairCheck(u, token);
+    if (check.kind === 'unauthorized') {
+      this.testMsg = tf('gw2.pairFail', [t('cfg.tokenLabel')]);
+      this.testOk = false;
+      return;
+    }
+    if (check.kind === 'bad-version') {
+      this.testMsg = tf('gw2.pairBadVer', [String(check.contractVersion)]);
+      this.testOk = false;
+      return;
+    }
+    if (check.kind === 'unreachable' && check.netKind !== undefined) {
+      // GW-ROBUST-20261223 ①：网络错误分类 surfaced（不笼统「连接失败」）；
+      // 仍走 legacy R1 回退口径照常进入（数据面不启动，EngineWatch 承担）
+      this.testMsg = check.netKind === 'timeout' ? t('gw2.netTimeout')
+        : check.netKind === 'refused' ? t('gw2.netRefused')
+        : check.netKind === 'reset' ? t('gw2.netReset')
+        : check.netKind === 'dns' ? t('gw2.netDns')
+        : t('gw2.netOther');
+      this.testOk = false;
+      hilog.warn(0, TAG, 'pair unreachable kind=%{public}s (R1 fallback kept)', check.netKind);
+    }
+    this.gw2Paired = check.kind === 'paired';
+    if (this.gw2Paired) {
+      this.testMsg = t('gw2.pairOk');
+      this.testOk = true;
+    }
     const p = this.prefs;
     if (p) {
       try {
@@ -1672,6 +1903,7 @@ struct Index {
           gatewayHost: this.gatewayHost,
           gwBase: this.deriveGwBase(this.cfgUrl),
           rpcToken: this.cfgToken,
+          gw2Paired: this.gw2Paired,
           webError: this.webError,
           webErrMsg: this.webErrMsg,
           onReconfigure: (): void => this.goConfig(),

@@ -1,0 +1,18 @@
+{
+  "platform": "android",
+  "abi": "arm64-v8a",
+  "version": "2.0.0-beta",
+  "versionCode": 2000000,
+  "url": "https://xdownload.cn/ota/mobile/files/android/XDownload-2.0.0-beta-android-arm64.apk",
+  "sha256": "f80256f058551b8f9a051951e331eb0a9ac726de726a39decd826776b391b4cc",
+  "size": 69512041,
+  "channel": "beta",
+  "minVersion": "1.0.0",
+  "notes": {
+    "zh-CN": "XDownload 2.0.0 Beta（内测版，debug 签名渠道，仅供受邀内测用户）",
+    "en": "XDownload 2.0.0 Beta (internal beta, debug-signed channel, invited testers only)"
+  },
+  "rolloutPercent": 100,
+  "sigVersion": 1,
+  "certSha256": "77948686fcedac944d9a76e50ede0b8e6a8d54aa9d0771ae9fe269f79792a8d0"
+}
