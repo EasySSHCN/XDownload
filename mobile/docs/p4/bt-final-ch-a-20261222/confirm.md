@@ -1,0 +1,14 @@
+BT-FINAL=FAIL（环境阻断 + 引擎零拨号，判据未达成；链路前段证据已取）
+- 窗口：CH-A req-mxy0et2t-keksqo，2026-12-22 09:13-09:45；设备 192.168.200.161:5555（NOH-AN00）。
+- S0 seedbox：cmd/xd-seedbox 修正两处工具件 bug 后 SEEDBOX_READY（btdemo, 3MB, infohash ac2cb92e…69f9，listen 192.168.200.25:51542）。修正①tcp6 无法绑 IPv4 → DisableIPv6；②文件曾被错误编码重写 → 已整文件恢复重写（vet=0）。监听口径已按 LEAD 指示写入本文件头部注释：mock/单测=127.0.0.1 强制；seedbox 真机窗=LAN 设计内。
+- R1：APK SHA256=C48860302C32E455731905D74B680F3201ADC5C0CE9619440DB31706D04F2853 核对一致 → 安装 Success → 启动+通知权限允许 → 前台包 cn.xdownload.mobile.dev 断言通过（每次点击前均断言）。
+- J1 路由段 PASS（行为级）：debug prefill extra（xdUiOpenTask+xdUiPrefillUrl，magnet 含 x.pe=192.168.200.25:51542 原样预填，ui-prefill-sheet.xml）→ 点「添加任务」→ 任务创建进 downloading（ui-after-add.xml/step-03-after-add.png），无 E_UNSUPPORTED、无 HTTP 探查错误（对照 r2）。logcat 判据（XdCallRouter route=v2 envelope）在本设备不可观测：logd 压制三方应用 Log 行（App 进程 main buffer 全空，仅 events buffer 有 wm_*/auditd；与 r2/r3 窗口「引擎 logcat 静默」一致）。路由代码为无条件 Log.i（EngineCallRouter.route），非代码缺失。
+- J1/J2 引擎段 FAIL：180s 元数据超时×2（tasks.json errorMessage「未连接到任何节点/做种」）。设备 netstat 全程无任何到 192.168.200.25:51542 的 socket（SYN_SENT/ESTABLISHED 均无）；改 adb reverse 单端口 tcp:51542（未用 --remove-all）+ x.pe=127.0.0.1:51542 复测，手机侧仍零拨号 socket → 引擎 BT 栈未发出任何 peer/tracker 拨号（含 HTTP tracker 外呼也无 socket），需项目侧排查拨号链路（手机端 so 内 anacrolix dialer / SELinux 无 connect 拒绝记录）。UI「连接数 32」为连接上限配置非实时 peers。
+- 环境发现①：手机→PC 入站 TCP 全断（浏览器探针到 51542 与既有 5037 均不通；防火墙 Private Allow 规则覆盖当前 seedbox 路径 go-build2320444529 且 LB 已点允许；PC→手机 5555 ESTABLISHED 正常 → AP 隔离排除，指向 PC 侧入站策略，需管理员级排查）。此前多棒 go run 每次生成新临时路径，Allow 规则只覆盖旧路径属历史坑，已在窗口内以固定路径复用规避（本次规则实际覆盖中，但手机侧仍不通）。
+- 环境发现②：引擎进程有 DNS A/AAAA 查询（resolv, pid 28197, 09:22:58）但无任何 TCP 外发 socket，与零拨号同源。
+- J3：magnet 无 tr= → 引擎侧 withPublicTrackers 并入公共 tracker（静态：bt.go addIn/announce.go TrackerFace 聚合面如实记）；任务未达 metadata-ready，UI tracker 区未出现，未取得真实 announce 观测（如实记未达成）。
+- J4a 重试发布：任务失败态实触发「重试」按钮（ui-task-detail.xml）→ 任务重回下载中（行为级 retry 生效）；RETRY 走 task.action→EngineCallRouter.action∈{retry}→v2 信封（静态核验 EngineCallRouter.kt:79 + EngineService.kt:121-123），logcat 路由行因设备压制不可观测（同 J1 口径，如实记）。E_INTERNAL·获取磁力元数据超时文案与代码 scheduler 一致（scheduler_test.go 同文案）。
+- J4b 保存目录显示 PASS（观测面）：单文件任务 UI 显示「download.bt」「download (1).bt」正常文件名（ui-after-add.xml / ui-loopback-added.xml / step-04-loopback-added.png），无 download.btdownload.bt 型重复串。
+- J5 收尾：已卸载 cn.xdownload.mobile.dev（pm clear + uninstall Success）；pm list 仅剩正式包 cn.xdownload.mobile；回桌面 HOME；seedbox 进程已停（xd-seedbox=0）；adb reverse 已移除（--remove 单条）。PC 侧改动：cmd/xd-seedbox/main.go（DisableIPv6 + 编码修复，未 commit）、build/seed-magnet.txt、build\btdemo-payload.bin、temp 下覆盖旧 go-build 二进制（内容为本次构建）。
+- 产物：本目录 step-01~04 截图、ui-*.xml、logcat-full.txt、seed-magnet.txt；设备侧 tasks.json 已随卸载清除（内容已录入上文证据行）。
+- 结论：J1 路由/预填/UI 链路 PASS（行为级）；J1/J2 连通与落盘 FAIL（①环境入站阻断 ②引擎零拨号）；J3 未达成；J4a 部分达成、J4b 达成。P0 级待查：引擎 BT 拨号缺失 + PC 入站策略。

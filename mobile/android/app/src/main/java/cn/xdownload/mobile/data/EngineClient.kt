@@ -361,7 +361,7 @@ class EngineClient(
      */
     private fun maybeStartEngineForWork(method: String, params: JSONObject) {
         val needsWork = method == "task.add" ||
-            (method == "task.action" && params.optString("action", "") == "resume")
+            (method == "task.action" && params.optString("action", "") in setOf("resume", "retry"))
         if (!needsWork) return
         try {
             ContextCompat.startForegroundService(

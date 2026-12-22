@@ -57,6 +57,10 @@ func callResult[T any](t *testing.T, e *Engine, method string, params any) (T, *
 	return out, nil
 }
 
+// BT-PROBE-FIX-20261222（LB 2026-12-22 零容忍口径）：本包全部测试态 BT 监听
+// 一律回环，绝不绑 0.0.0.0（不触发系统防火墙提示）。
+func init() { SetBTLoopbackListenDefault(true) }
+
 func newTestEngine(t *testing.T) (*Engine, string) {
 	t.Helper()
 	dir := t.TempDir()

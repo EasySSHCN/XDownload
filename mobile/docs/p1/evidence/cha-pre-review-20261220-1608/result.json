@@ -1,0 +1,73 @@
+{
+    "result":  "FAIL",
+    "reason":  "criteria_failed:_ui_initial_selection_mismatch_private=unknown_public=unknown,reAddPass:readd_chain_invalid_fail_phase_present,readd_chain_invalid_fail_phase_present",
+    "timestamp":  "2026-12-20T16:08:34.7792161+08:00",
+    "serial":  "192.168.200.161:5555",
+    "port":  18771,
+    "package":  "cn.xdownload.mobile.dev",
+    "realPackage":  "cn.xdownload.mobile",
+    "outDir":  "B:\\Users\\ZhenAn\\Documents\\deepseek-harness\\default-workspace\\XDownload\\mobile\\docs\\p1\\evidence\\cha-pre-review-20261220-1608",
+    "stage":  "summary",
+    "apk":  "B:\\Users\\ZhenAn\\Documents\\deepseek-harness\\default-workspace\\XDownload\\mobile\\android\\build\\apk\\XDownload-Mobile-P2-e04ui-legacy-fix-debug.apk",
+    "apkSha256":  "FFAE2F8DD50B8A66CB539F30B79BC819407F57344F74868D65C08484B3EB58AA",
+    "apkSize":  69013246,
+    "scriptSha256":  "E7401B3882C37E6BCEA1569C6176264E3041A31706AE939003733B3DB6C0B4F3",
+    "e04ui":  {
+                  "status":  "FAIL",
+                  "failures":  [
+                                   "segment:ui_initial_selection_mismatch_private=unknown_public=unknown"
+                               ],
+                  "settingsTargetUiPublic":  "NOT_RUN",
+                  "settingsTargetUiPrivate":  "NOT_RUN",
+                  "askDialogShown":  "NOT_RUN",
+                  "askRenameTaskDone":  "NOT_RUN",
+                  "askRenameFileBehavior":  "NOT_RUN",
+                  "askCancelNoSubmit":  "NOT_RUN",
+                  "conflictUrl":  "http://127.0.0.1:18771/files/e04ui-conflict.bin?size=4096\u0026seed=12",
+                  "renamedFileName":  "e04ui-conflict (1).bin",
+                  "renamedTaskId":  "",
+                  "preCancelTaskCount":  ""
+              },
+    "legacy":  {
+                   "status":  "FAIL",
+                   "failures":  [
+                                    "reAddPass:readd_chain_invalid_fail_phase_present",
+                                    "segment:readd_chain_invalid_fail_phase_present"
+                                ],
+                   "legacyScrub":  "PASS",
+                   "legacyBackupClean":  "PASS",
+                   "legacyRowPreserved":  "PASS",
+                   "legacyResumeEState":  "PASS",
+                   "reAddPass":  "FAIL",
+                   "seedTaskId":  "e04a1e6ac0000001",
+                   "seedUrl":  "http://127.0.0.1:18771/files/e04ui-legacy.bin?size=65536\u0026seed=11",
+                   "probeRawCode":  "E_STATE",
+                   "probeRawStatus":  "raw",
+                   "probeEnvOk":  "true",
+                   "probeDetail":  "task secrets from an older engine version were removed from tasks.json; remove and re-add the task with headersRef/proxyRef",
+                   "reAddUrl":  "http://127.0.0.1:18771/files/p1-chain.bin?size=6291456\u0026seed=7\u0026throttleBps=524288",
+                   "reAddTaskId":  "",
+                   "reAddKey":  ""
+               },
+    "failures":  [
+                     "ui_initial_selection_mismatch_private=unknown_public=unknown",
+                     "reAddPass:readd_chain_invalid_fail_phase_present",
+                     "readd_chain_invalid_fail_phase_present",
+                     "criteria_failed:_ui_initial_selection_mismatch_private=unknown_public=unknown,reAddPass:readd_chain_invalid_fail_phase_present,readd_chain_invalid_fail_phase_present"
+                 ],
+    "cleanupIssues":  [
+
+                      ],
+    "resources":  {
+                      "apk":  "B:\\Users\\ZhenAn\\Documents\\deepseek-harness\\default-workspace\\XDownload\\mobile\\android\\build\\apk\\XDownload-Mobile-P2-e04ui-legacy-fix-debug.apk",
+                      "apkSha256":  "FFAE2F8DD50B8A66CB539F30B79BC819407F57344F74868D65C08484B3EB58AA",
+                      "apkSize":  69013246,
+                      "scriptSha256":  "E7401B3882C37E6BCEA1569C6176264E3041A31706AE939003733B3DB6C0B4F3",
+                      "fixturePid":  14632,
+                      "deviceOffline":  false,
+                      "uninstalled":  true,
+                      "xdownloadPackagesAfterCleanup":  [
+                                                            "cn.xdownload.mobile"
+                                                        ]
+                  }
+}

@@ -1,0 +1,6 @@
+﻿adb_devices: List of devices attached 192.168.200.161:5555 device
+get-state: device
+sdk=31 release=12 model=NOH-AN00
+awake=True locked=False initial_foreground=com.huawei.android.launcher source=window
+real_package_present=True versionName=1.4.17 versionCode=1041700
+dev_package_absent_before_install=true

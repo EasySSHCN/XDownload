@@ -43,6 +43,15 @@ object EngineJson {
         } catch (t: Throwable) {
             throw EngineException(ErrorObject(ErrorCode.E_BAD_RESPONSE, false, "invalid JSON response"))
         }
+        // W-13 v2：CallEnvelope 响应为 {v:2,id,result?,error?}（无 ok 字段，error 缺席=成功）。
+        // v1 分支（v:1 + ok 布尔）保持原语义不动。
+        if (obj.optInt("v", 0) == 2 && !obj.has("ok")) {
+            val result = obj.optJSONObject("result")
+            if (result != null) return result
+            val errorObj = obj.optJSONObject("error")
+                ?: throw EngineException(ErrorObject(ErrorCode.E_BAD_RESPONSE, false, "v2 envelope missing result/error"))
+            throw EngineException(parseError(errorObj))
+        }
         if (obj.optBoolean("ok", false)) {
             return obj.optJSONObject("result") ?: JSONObject()
         }
@@ -327,6 +336,9 @@ object EngineJson {
             effectiveLimitBps = longOpt("effectiveLimitBps"),
             checksum = checksum,
             metadataState = optionalStringOrNull(o, "metadataState"),
+            publishRetryable =
+                if (o.has("publishRetryable") && !o.isNull("publishRetryable")) o.getBoolean("publishRetryable")
+                else null,
             connectionList = connectionList,
             avgSpeedBps = longOpt("avgSpeedBps"),
             elapsedSec = longOpt("elapsedSec"),

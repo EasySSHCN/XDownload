@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <!-- 语言: en；复用键来自 internal/webui/dist/locales/en.json，新增键为 W-09 页面文案。请勿手工改复用键。 -->
 <resources>
     <string name="app_name">XDownload</string>
@@ -23,6 +23,7 @@
     <string name="m_card_paused">Paused</string>
     <string name="m_card_failed">Failed</string>
     <string name="m_card_retry">Retry</string>
+    <string name="detail_retry_publish">Retry publish</string>
     <string name="m_card_unknown">size unknown</string>
     <string name="m_empty_hint">No tasks — tap + to add</string>
     <string name="m_new_title">New download</string>

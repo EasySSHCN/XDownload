@@ -1,0 +1,135 @@
+{
+    "result":  "PASS",
+    "reason":  "w3_criteria_passed",
+    "timestamp":  "2026-12-20T15:29:35.3336477+08:00",
+    "serial":  "192.168.200.161:5555",
+    "port":  18766,
+    "package":  "cn.xdownload.mobile.dev",
+    "headersRef":  "xd-probe-headers",
+    "proxyRef":  "xd-probe-proxy",
+    "headerName":  "X-Xd-Probe",
+    "headerSha256":  "3f8dc0998db21e2ad59443ff29a996dde1f633a12f3201a2ae9e91b6ae6f49d8",
+    "sizeBytes":  6291456,
+    "throttleBps":  524288,
+    "chainTimeoutSec":  90,
+    "outDir":  "B:\\Users\\ZhenAn\\Documents\\deepseek-harness\\default-workspace\\XDownload\\mobile\\docs\\p1\\evidence\\cha-w3-20261220-1528",
+    "terminal":  true,
+    "hostops_criteria":  {
+                             "status":  "PASS",
+                             "failures":  [
+
+                                          ],
+                             "harness_terminal_phase":  "PASS",
+                             "harness_terminal_detail":  "all_checks_ok",
+                             "w3":  {
+                                        "status":  "PASS",
+                                        "failures":  [
+
+                                                     ],
+                                        "secretPutHeaders":  "PASS",
+                                        "secretPutProxy":  "PASS",
+                                        "secretPrefsNoPlaintext":  "PASS",
+                                        "secretPrefsEnvelope":  "PASS",
+                                        "secretGetAfterRestart":  "PASS",
+                                        "secretDelete":  "PASS",
+                                        "secretGetAfterDelete":  "PASS",
+                                        "chainTerminal":  "PASS",
+                                        "fixtureHeaderInjected":  "PASS",
+                                        "fixtureProxyInjected":  "PASS",
+                                        "tasksJsonRefs":  "PASS",
+                                        "tasksJsonNoPlaintext":  "PASS",
+                                        "restartReresolve":  "PASS",
+                                        "shareCold":  "PASS",
+                                        "shareWarm":  "PASS",
+                                        "shareNotSubmitted":  "PASS",
+                                        "r2":  "PASS"
+                                    }
+                         },
+    "w3":  {
+               "status":  "PASS",
+               "failures":  [
+
+                            ],
+               "secretPutHeaders":  "PASS",
+               "secretPutProxy":  "PASS",
+               "secretPrefsNoPlaintext":  "PASS",
+               "secretPrefsEnvelope":  "PASS",
+               "secretGetAfterRestart":  "PASS",
+               "secretDelete":  "PASS",
+               "secretGetAfterDelete":  "PASS",
+               "chainTerminal":  "PASS",
+               "fixtureHeaderInjected":  "PASS",
+               "fixtureProxyInjected":  "PASS",
+               "tasksJsonRefs":  "PASS",
+               "tasksJsonNoPlaintext":  "PASS",
+               "restartReresolve":  "PASS",
+               "shareCold":  "PASS",
+               "shareWarm":  "PASS",
+               "shareNotSubmitted":  "PASS",
+               "r2":  "PASS"
+           },
+    "saf":  {
+                "status":  "NOT_RUN",
+                "pickOutcome":  "not_run",
+                "safTreeRaw":  "",
+                "safTreeResult":  "",
+                "safTreeUri":  "",
+                "safTreePersistedFlags":  "",
+                "safTreeRequestedFlags":  "",
+                "safTreeError":  "",
+                "safTargetRef":  "",
+                "safPickerElapsedMs":  0,
+                "safTreeDocId":  "",
+                "safDocumentUri":  "",
+                "safDocId":  "",
+                "safDocumentQueryOk":  false,
+                "safDocumentQueryFailure":  "",
+                "safDocumentDisplayName":  "",
+                "safDocumentSize":  "",
+                "safDocumentSha":  "",
+                "safDocumentReadExit":  -1,
+                "physicalPath":  "",
+                "physicalSha":  "",
+                "physicalLsExit":  -1,
+                "cleanupDocDelete":  "not_attempted",
+                "cleanupPhysicalDelete":  "not_attempted",
+                "cleanupDocumentAbsent":  false,
+                "cleanupPhysicalAbsent":  false
+            },
+    "completion_notification":  {
+                                    "status":  "NOT_EVALUATED",
+                                    "reason":  "not_evaluated"
+                                },
+    "cleanupIssues":  [
+
+                      ],
+    "resources":  {
+                      "apk":  "B:\\Users\\ZhenAn\\Documents\\deepseek-harness\\default-workspace\\XDownload\\mobile\\android\\build\\apk\\XDownload-Mobile-P2-w3-debug.apk",
+                      "apkSha256":  "1F4B6A2C55EFAA8440B928098559AEF72CE9A7A5E0B59206D75C467F3519A8CE",
+                      "apkSize":  68987242,
+                      "headersRef":  "xd-probe-headers",
+                      "proxyRef":  "xd-probe-proxy",
+                      "headerName":  "X-Xd-Probe",
+                      "headerValueSha256":  "3f8dc0998db21e2ad59443ff29a996dde1f633a12f3201a2ae9e91b6ae6f49d8",
+                      "publicDirName":  "p1-chain.bin",
+                      "fixturePid":  20252,
+                      "expectedSha256":  "D65B2C1DF3CB7C8B5AAB9C61646E781A0EC1C80EF6762D3C9D793C7C6BF8B7BB",
+                      "packageVisibleAttempt":  1,
+                      "packageVisibleMs":  160,
+                      "notificationPackageGrantedInitial":  true,
+                      "permissionDialog":  "not_found",
+                      "permissionDialogAttempts":  0,
+                      "taskId":  "de0a61989a1fa653",
+                      "shareColdDumpPrefill":  true,
+                      "shareWarmDumpPrefill":  true,
+                      "deviceOffline":  false,
+                      "cleanupDeviceSkipped":  false,
+                      "uninstalled":  true,
+                      "xdownloadPackagesAfterCleanup":  [
+                                                            "cn.xdownload.mobile"
+                                                        ],
+                      "cleanupIssues":  [
+
+                                        ]
+                  }
+}

@@ -1634,6 +1634,20 @@ func (s *Scheduler) Remove(id string) error {
 }
 
 func (s *Scheduler) runTask(ctx context.Context, t *Task) {
+	// BT-PROBE-FIX-20261222（S0 裁定：探查仅 http/hls/ftp，BT magnet-only）：
+	// 无 BT 子系统时 magnet 任务一律不得进入 HTTP 探查分支——真机
+	// bt-e2e-r2-20261222 实证引擎未注入 BT 管理器时磁力任务掉进本函数，
+	// 以 "probe failed on all N uri(s): unsupported protocol scheme \"magnet\""
+	// 失败。此处直接置明确错误终态，不触网、不伪造 HTTP 探查错误。
+	if s.BT == nil && len(t.URIs) > 0 && strings.HasPrefix(strings.ToLower(t.URIs[0]), "magnet:") {
+		t.State, t.ErrMsg = StateError, "BT subsystem unavailable: magnet task requires the BT manager (engine did not inject one)"
+		t.finishAt()
+		t.markCompleted() // E-04：终态记录 completedAt
+		s.persist(t)
+		s.store.Flush()                                  // R-20261129-010：错误终态立即落盘
+		s.notifyTerminal(t, webhook.StateFail, t.ErrMsg) // R-20261207-004
+		return
+	}
 	// R-20261205-017：本任务的传输客户端（无任务级代理时 = 现役全局 client，
 	// 零差异；有代理时按代理缓存构建）。探测/分片/坏块修复全链路共用同一实例。
 	client := s.clientFor(t)

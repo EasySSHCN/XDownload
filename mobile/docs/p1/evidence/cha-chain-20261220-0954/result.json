@@ -1,0 +1,24 @@
+{
+    "result":  "FAIL",
+    "reason":  "package_not_present_after_install",
+    "timestamp":  "2026-12-20T09:55:18.6013319+08:00",
+    "serial":  "192.168.200.161:5555",
+    "port":  18766,
+    "package":  "cn.xdownload.mobile.dev",
+    "sizeBytes":  6291456,
+    "throttleBps":  524288,
+    "timeoutSec":  90,
+    "outDir":  "B:\\Users\\ZhenAn\\Documents\\deepseek-harness\\default-workspace\\XDownload\\mobile\\docs\\p1\\evidence\\cha-chain-20261220-0954",
+    "terminal":  false,
+    "resources":  {
+                      "apk":  "B:\\Users\\ZhenAn\\Documents\\deepseek-harness\\default-workspace\\XDownload\\mobile\\android\\build\\apk\\XDownload-Mobile-P1-W10-debug.apk",
+                      "apkSha256":  "F21CF5C35967FC3A6CA96218CBE9E06BE9B61EEBF6D47936757D853CD59C3B29",
+                      "apkSize":  68547707,
+                      "fixturePid":  15976,
+                      "expectedSha256":  "D65B2C1DF3CB7C8B5AAB9C61646E781A0EC1C80EF6762D3C9D793C7C6BF8B7BB",
+                      "uninstalled":  true,
+                      "cleanupIssues":  [
+
+                                        ]
+                  }
+}

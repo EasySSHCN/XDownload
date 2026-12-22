@@ -1,0 +1,81 @@
+{
+    "result":  "PASS",
+    "reason":  "h04_saf_ops_criteria_passed",
+    "timestamp":  "2026-12-20T17:48:02.1401259+08:00",
+    "serial":  "192.168.200.161:5555",
+    "port":  18773,
+    "package":  "cn.xdownload.mobile.dev",
+    "realPackage":  "cn.xdownload.mobile",
+    "outDir":  "B:\\Users\\ZhenAn\\Documents\\deepseek-harness\\default-workspace\\XDownload\\mobile\\docs\\p1\\evidence\\cha-safops-20261220-1747",
+    "stage":  "physical_check",
+    "apk":  "B:\\Users\\ZhenAn\\Documents\\deepseek-harness\\default-workspace\\XDownload\\mobile\\android\\build\\apk\\XDownload-Mobile-P2-safops-debug.apk",
+    "apkSha256":  "4D6F0047C19ABCE5B6B065D0E397AC8942A579AE91B9BD056D7FBB5B1FD4D4D3",
+    "apkSize":  69068570,
+    "scriptSha256":  "2CAF8FDFFB42D2453A8886D1B91B2FC39DA12D5FAE10B04604FB36529C1F7C59",
+    "safops":  {
+                   "status":  "PASS",
+                   "failures":  [
+
+                                ],
+                   "pickOutcome":  "ready",
+                   "safTreeRaw":  "result=ok\nuri=content://com.android.externalstorage.documents/tree/primary%3ADownload%2FXDownload\nrequested_flags=3\npersisted_flags=3\ntime=1797760053046",
+                   "safTreeResult":  "ok",
+                   "safTreeUri":  "content://com.android.externalstorage.documents/tree/primary%3ADownload%2FXDownload",
+                   "safTreePersistedFlags":  "3",
+                   "safTreeRequestedFlags":  "3",
+                   "safTreeError":  "",
+                   "safTreeDocId":  "primary:Download/XDownload",
+                   "safTreeRelPath":  "Download/XDownload",
+                   "physicalDir":  "/storage/emulated/0/Download/XDownload",
+                   "targetRef":  "saf:content://com.android.externalstorage.documents/tree/primary%3ADownload%2FXDownload",
+                   "chainTaskId":  "2ee703d2bbf1d516",
+                   "chainPass":  "PASS",
+                   "probeAssessment":  "PASS",
+                   "probePassed":  52,
+                   "probeFailed":  0,
+                   "probeTotal":  52,
+                   "deleteEntryEngineCompleted":  "PASS",
+                   "deleteEntryRepeat":  "PASS",
+                   "abortEngineActive":  "PASS",
+                   "abortEngineClose":  "PASS",
+                   "abortEngineRepeat":  "PASS",
+                   "directAbortClose":  "PASS",
+                   "directAbortDeleted":  "PASS",
+                   "errorMinus2":  "PASS",
+                   "errorMinus4":  "PASS",
+                   "errorMinus3":  "PASS",
+                   "idempotencyH2":  "PASS",
+                   "deleteEntryMemoryPath":  "PASS",
+                   "deleteEntryTreePath":  "PASS",
+                   "physicalMainAbsent":  "PASS",
+                   "physicalAbortAbsent":  "PASS",
+                   "physicalDirectResidueAbsent":  "PASS",
+                   "probeLogCopied":  true,
+                   "pickOk":  "PASS",
+                   "flagsOk":  "PASS",
+                   "probeFinish":  "PASS"
+               },
+    "failures":  [
+
+                 ],
+    "cleanupIssues":  [
+
+                      ],
+    "resources":  {
+                      "apk":  "B:\\Users\\ZhenAn\\Documents\\deepseek-harness\\default-workspace\\XDownload\\mobile\\android\\build\\apk\\XDownload-Mobile-P2-safops-debug.apk",
+                      "apkSha256":  "4D6F0047C19ABCE5B6B065D0E397AC8942A579AE91B9BD056D7FBB5B1FD4D4D3",
+                      "apkSize":  69068570,
+                      "scriptSha256":  "2CAF8FDFFB42D2453A8886D1B91B2FC39DA12D5FAE10B04604FB36529C1F7C59",
+                      "fixturePid":  20912,
+                      "notificationPackageGrantedInitial":  true,
+                      "permissionDialogPick":  "not_found",
+                      "safPickElapsedMs":  3054,
+                      "safTargetRef":  "saf:content://com.android.externalstorage.documents/tree/primary%3ADownload%2FXDownload",
+                      "safPhysicalDir":  "/storage/emulated/0/Download/XDownload",
+                      "deviceOffline":  false,
+                      "uninstalled":  true,
+                      "xdownloadPackagesAfterCleanup":  [
+                                                            "cn.xdownload.mobile"
+                                                        ]
+                  }
+}

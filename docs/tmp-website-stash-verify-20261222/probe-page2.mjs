@@ -1,0 +1,22 @@
+const t = await (await fetch('http://127.0.0.1:9333/json')).json();
+const p = t.find(x=>x.type==='page');
+const ws = new WebSocket(p.webSocketDebuggerUrl);
+let id=0; const pend=new Map();
+ws.addEventListener('message', d => { const m = JSON.parse(typeof d.data==='string'?d.data:''); if(m.id&&pend.has(m.id)){pend.get(m.id)(m);pend.delete(m.id);} });
+const send=(method,params={})=>new Promise(res=>{const i=++id;pend.set(i,res);ws.send(JSON.stringify({id:i,method,params}));});
+const ev=async e=>(await send('Runtime.evaluate',{expression:e,returnByValue:true})).result.result.value;
+await new Promise(r=>ws.addEventListener('open',r));
+await send('Runtime.enable'); await send('Page.enable');
+await send('Page.navigate',{url:'file:///B:/Users/ZhenAn/Documents/deepseek-harness/default-workspace/XDownload/website/changelog.html'});
+await new Promise(r=>setTimeout(r,800));
+console.log(await ev(`(function(){
+  const vis=()=>[...document.querySelector('.release').parentNode.children].filter(el=>el.classList&&el.classList.contains('release')&&el.style.display!=='none');
+  const rels=vis();
+  rels[1].querySelector('.release-head').click();
+  const openAfter=!rels[1].classList.contains('cl-collapsed');
+  const btn=[...document.querySelectorAll('.cl-pagination button')].find(b=>b.textContent.trim()==='2');
+  btn.click();
+  const now=vis();
+  const bad=now.map((r,i)=>({i, collapsed:r.classList.contains('cl-collapsed'), h3:(r.querySelector('h3')||{}).textContent||'?'}));
+  return JSON.stringify({openAfter, page2count:now.length, bad:bad.filter(x=>!x.collapsed), allbad:bad.slice(0,3)});
+})()`));

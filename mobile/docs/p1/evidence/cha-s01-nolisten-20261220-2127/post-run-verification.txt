@@ -1,0 +1,28 @@
+S-01 no-listen runner independent post-run verification
+window: req-mxvvpmqh-51s3uv | channel: CH-A | serial: 192.168.200.161:5555
+script: cha-s01-nolisten-test.ps1 2226 lines / 128038 B / SHA256 09C5259AB32361D5C9A36241D7A0C5B3ADA510C691696ABA5B810B846BF2E064
+apk: XDownload-Mobile-P2-e04ui-legacy-fix-debug.apk 69013246 B / SHA256 FFAE2F8DD50B8A66CB539F30B79BC819407F57344F74868D65C08484B3EB58AA
+script exit: 1 | result: FAIL | reason: netns_proof_failed | failures: [netns_proof_failed] | cleanupIssues: []
+run.log header = SCRIPT_SHA256=09C5259AB32361D5C9A36241D7A0C5B3ADA510C691696ABA5B810B846BF2E064 SCRIPT_BYTES=128038 SCRIPT_LINES=2226
+pids: main=27476 (:engine=27523) | appUid=10362 | source=shell_pid_net
+pidViews main: tcp ok=true exit=0 rows=16 appUidRows=0 listenCount=0 otherUidRows=16 otherUidListenCount=5 stderr=""; tcp6 ok=true exit=0 rows=19 appUidRows=0 tcp6ListenCount=0 otherUidRows=19 otherUidListenCount=1 stderr=""
+pidViews engine: tcp ok=true exit=0 rows=16 appUidRows=0 listenCount=0 otherUidRows=16 otherUidListenCount=5 stderr=""; tcp6 ok=true exit=0 rows=19 appUidRows=0 tcp6ListenCount=0 otherUidRows=19 otherUidListenCount=1 stderr=""
+netns: shellInode=4026532039 ok=true; mainInode="" ok=false exit=1; engineInode="" ok=false exit=1; mainEqualShell=false engineEqualShell=false; equal=false; fallback ls -l stderr: Permission denied; pass=false
+shellNet (reference_only_not_gate): tcpOk=true tcp6Ok=true tcpRows=16 tcp6Rows=19 appUidRows=0 otherUidRows=35 otherUidListenCount=6
+services: present=true created=true foreground=true component=cn.xdownload.mobile.dev/cn.xdownload.mobile.engine.EngineService processName=cn.xdownload.mobile.dev:engine
+pids.noListenPass=false | pids.pidNoListenPass=true | netns.pass=false
+cleanup.log (script finally): reverse_not_used=true; force_stop_exit=0; keyevent_home_exit=0; pm_clear_exit=0 out=Success; uninstall_exit=0 out=Success; package_present_after_uninstall=False; xdownload_packages_after_cleanup=cn.xdownload.mobile only_real_package=True; real_package_present=True versionName=1.4.17 versionCode=1041700 preserved=True; temp_cleanup file=/sdcard/xd-s01-perm.xml rm_exit=0 remaining=False
+independent post-exit recheck (before coord_release):
+- adb shell am force-stop cn.xdownload.mobile.dev exit=0
+- adb shell input keyevent KEYCODE_HOME exit=0
+- adb shell pm clear cn.xdownload.mobile.dev exit=1 (package already uninstalled; stderr: Failed)
+- adb uninstall cn.xdownload.mobile.dev exit=1 Failure [DELETE_FAILED_INTERNAL_ERROR] (package already uninstalled)
+- adb shell pm path cn.xdownload.mobile.dev exit=1, no output (absent)
+- adb shell pm list packages | select xdownload: package:cn.xdownload.mobile only
+- real package read-only: versionName=1.4.17 versionCode=1041700 firstInstallTime=2026-12-03 20:38:49 lastUpdateTime=2026-12-12 05:43:59 (matches real-package-before.txt and real-package-after.txt)
+- adb shell ls /sdcard/xd-s01-perm.xml exit=1, No such file or directory (absent)
+- adb reverse --list: empty
+- adb shell ps -A | select xdownload: none
+- foreground: com.huawei.android.launcher/.unihome.UniHomeLauncher
+- host node fixture processes: none; host TCP 18700-18799 listeners: none
+- window output files were read only after script process exit; no run.log read during execution; no fixture started; no reverse added; no svc wifi disable

@@ -1,0 +1,22 @@
+﻿{
+  "schemaVersion": 2,
+  "rows": [
+    {
+      "id": "2d5fbbdc083b7364",
+      "uris": "[\"magnet:?xt=urn:btih:a88fda5954e89178c372716a6a78b8180ed4dad3\\u0026dn=The+WIRED+CD+-+Rip.+Sample.+Mash.+Share\\u0026tr=udp%3A%2F%2Ftracker.opentrackr.org%3A1337\\u0026tr=udp%3A%2F%2Fexplodie.org%3A6969\\u0026tr=udp%3A%2F%2Ftracker.opentrackr.org%3A1337\\u0026tr=wss%3A%2F%2Ftracker.openwebtorrent.com\"]",
+      "state": "error",
+      "dir": "/data/user/0/cn.xdownload.mobile.dev/files/downloads",
+      "out": "download.bt",
+      "total": 0,
+      "done": 0,
+      "etag": "",
+      "last_modified": "",
+      "created_at": 1797899239,
+      "updated_at": 1797899239,
+      "finished_at": 1797899239,
+      "started_at": null,
+      "completed_at": 1797899239,
+      "errorMessage": "probe failed on all 1 uri(s): Get \"magnet:?xt=urn:btih:a88fda5954e89178c372716a6a78b8180ed4dad3\u0026dn=The+WIRED+CD+-+Rip.+Sample.+Mash.+Share\u0026tr=udp%3A%2F%2Ftracker.opentrackr.org%3A1337\u0026tr=udp%3A%2F%2Fexplodie.org%3A6969\u0026tr=udp%3A%2F%2Ftracker.opentrackr.org%3A1337\u0026tr=wss%3A%2F%2Ftracker.openwebtorrent.com\": unsupported protocol scheme \"magnet\""
+    }
+  ]
+}

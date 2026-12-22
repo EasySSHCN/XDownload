@@ -91,12 +91,18 @@ class TasksViewModel(private val repository: TaskRepository) : ViewModel() {
         runAction(listOf(id), TaskAction.RESUME)
     }
 
+    /** 「重试」= 契约 v2 task.action retry（V2_TASK_ACTIONS 路由面）；v1 无 retry，勿再映射 resume。 */
     fun retry(id: String) {
-        runAction(listOf(id), TaskAction.RESUME)
+        runAction(listOf(id), retryTaskAction())
     }
 
     fun remove(id: String) {
         runAction(listOf(id), TaskAction.REMOVE)
+    }
+
+    /** v2 S2b2 遗留项：BT/magnet 目录发布失败后重试发布（engine 侧校验资格，失败经 TaskErrorText 呈现）。 */
+    fun retryPublish(id: String) {
+        runAction(listOf(id), TaskAction.RE_TRIGGER_PUBLISH)
     }
 
     private fun runAction(ids: List<String>, action: TaskAction) {
@@ -137,6 +143,14 @@ class TasksViewModel(private val repository: TaskRepository) : ViewModel() {
     }
 
     companion object {
+        /**
+         * UI「重试」按钮的契约动作：v2 task.action retry（bt-e2e-r3 附带发现①修复）。
+         * 历史缺陷：曾映射 TaskAction.RESUME（wire="resume"）→ EngineCallRouter 判 v1，
+         * 与「action∈{retry,retrigger_publish} 走 v2 信封」的路由清单口径背离。
+         * 单独抽纯函数供 JVM 单测锁定映射，防同类回归。
+         */
+        fun retryTaskAction(): TaskAction = TaskAction.RETRY
+
         fun factory(repository: TaskRepository): ViewModelProvider.Factory = viewModelFactory {
             initializer { TasksViewModel(repository) }
         }

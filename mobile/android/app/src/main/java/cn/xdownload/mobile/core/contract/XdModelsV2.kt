@@ -71,6 +71,8 @@ data class TaskDetail(
     val elapsedSec: Long? = null,
     val sourceUrls: List<String>? = null,
     val truncated: List<String>? = null,
+    /** S2b2 遗留项：目录发布失败且私有 staging 完整时 true（retrigger_publish 资格面）；缺席=不适用。 */
+    val publishRetryable: Boolean? = null,
 )
 
 data class FileEntryV2(

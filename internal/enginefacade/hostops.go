@@ -542,8 +542,20 @@ func copyStagedToHostFd(srcPath string, fd int, relPath string) (int64, error) {
 	return n, nil
 }
 
-// HostTaskPublishedFiles reports the relPaths committed by a directory-publish
-// (BT/magnet) host task. ok=false when the task is not host-backed or is not
+// hostPublishRetryableLocked reports whether task.action retrigger_publish is
+// eligible for the task (S2b2 遗留项): BT/magnet directory publish, publish
+// already finalised with an E_STORAGE_COMMIT failure, and the private staging
+// directory still present on disk. Caller holds e.mu.
+func (e *Engine) hostPublishRetryableLocked(id string) bool {
+	ht := e.hostTasks[id]
+	if ht == nil || !ht.dirPublish || ht.phase != hostPhaseDone || ht.closeErr == nil || ht.stagingPath == "" {
+		return false
+	}
+	_, err := os.Stat(ht.stagingPath)
+	return err == nil
+}
+
+// HostTaskPublishedFiles reports the relPaths committed by a directory-publish// (BT/magnet) host task. ok=false when the task is not host-backed or is not
 // a directory publish.
 func (e *Engine) HostTaskPublishedFiles(id string) (targetRef string, files []string, ok bool) {
 	e.mu.Lock()

@@ -1,0 +1,4 @@
+﻿window_start=2026-12-12T07:16:44+08:00
+SHA256=659ae0611609192868383e556fdc09cf6ee4d29c86974aab08ed6ec962edbf7e
+BYTES=364077
+HAP=B:\Users\ZhenAn\Documents\deepseek-harness\default-workspace\XDownload\harmony\entry\build\default\outputs\default\entry-default-signed.hap

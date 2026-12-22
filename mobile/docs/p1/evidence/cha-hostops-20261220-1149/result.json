@@ -1,0 +1,41 @@
+{
+    "result":  "ABORT",
+    "reason":  "preclean_public_cleanup_error | cleanup_failed: adb uninstall cn.xdownload.mobile.dev -\u003e exit=1 out=Failure [DELETE_FAILED_INTERNAL_ERROR]; public_cleanup_error Error while accessing provider:media",
+    "timestamp":  "2026-12-20T11:49:26.8048608+08:00",
+    "serial":  "PQY0221128016894",
+    "port":  18766,
+    "package":  "cn.xdownload.mobile.dev",
+    "targetRef":  "mediastore:downloads",
+    "publicDirName":  "p1-chain.bin",
+    "sizeBytes":  6291456,
+    "throttleBps":  524288,
+    "timeoutSec":  90,
+    "outDir":  "B:\\Users\\ZhenAn\\Documents\\deepseek-harness\\default-workspace\\XDownload\\mobile\\docs\\p1\\evidence\\cha-hostops-20261220-1149",
+    "terminal":  false,
+    "hostops_criteria":  {
+                             "status":  "NOT_EVALUATED",
+                             "failures":  [
+
+                                          ]
+                         },
+    "completion_notification":  {
+                                    "status":  "NOT_EVALUATED",
+                                    "reason":  "not_evaluated"
+                                },
+    "resources":  {
+                      "apk":  "B:\\Users\\ZhenAn\\Documents\\deepseek-harness\\default-workspace\\XDownload\\mobile\\android\\build\\apk\\XDownload-Mobile-P1-W10-hostops-fixed-debug.apk",
+                      "apkSha256":  "8B7AB2572A744806C34055F96A4E5AC197A356F4B471E9D63D5ED940B5A79734",
+                      "apkSize":  68617323,
+                      "targetRef":  "mediastore:downloads",
+                      "publicDirName":  "p1-chain.bin",
+                      "publicCleanupRemaining":  true,
+                      "uninstalled":  true,
+                      "xdownloadPackagesAfterCleanup":  [
+                                                            "cn.xdownload.mobile"
+                                                        ],
+                      "cleanupIssues":  [
+                                            "adb uninstall cn.xdownload.mobile.dev -\u003e exit=1 out=Failure [DELETE_FAILED_INTERNAL_ERROR]",
+                                            "public_cleanup_error Error while accessing provider:media"
+                                        ]
+                  }
+}

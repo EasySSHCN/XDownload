@@ -1,0 +1,52 @@
+    NotificationRecord(0x021be925: pkg=cn.xdownload.mobile.dev user=UserHandle{0} id=1480851457 tag=null importance=2 key=0|cn.xdownload.mobile.dev|1480851457|null|10360: Notification(channel=xd_engine shortcut=null contentView=null vibrate=null sound=null defaults=0x0 flags=0x6a color=0x00000000 groupKey=ranker_group1480851457 vis=PRIVATE))
+      opPkg=cn.xdownload.mobile.dev
+      icon=Icon(typ=RESOURCE pkg=cn.xdownload.mobile.dev id=0x01080081)
+      key=0|cn.xdownload.mobile.dev|1480851457|null|10360
+      groupKey=0|cn.xdownload.mobile.dev|1480851457|null|10360
+            contentIntent=PendingIntent{e89bafa: PendingIntentRecord{8c07d3a cn.xdownload.mobile.dev startActivity (allowlist: f2db1aa:+30s0ms/0/NOTIFICATION_SERVICE/NotificationManagerService)}}
+                android.text=String (下载中 · 1 个任务 · 0 B/s)
+                android.appInfo=ApplicationInfo (ApplicationInfo{ef8f8ab cn.xdownload.mobile.dev})
+      effectiveNotificationChannel=NotificationChannel{mId='xd_engine', mDescription=, mImportance=2, mBypassDnd=false, mLockscreenVisibility=-1000, mSound=null, mLights=false, mLightColor=0, mVibration=null, mUserLockedFields=20, mFgServiceShown=true, mVibrationEnabled=false, mShowBadge=true, mDeleted=false, mDeletedTimeMs=-1, mGroup='null', mAudioAttributes=AudioAttributes: usage=USAGE_NOTIFICATION content=CONTENT_TYPE_SONIFICATION flags=0x800 tags= bundle=null, mBlockableSystem=false, mAllowBubbles=-1, mImportanceLockedByOEM=false, mImportanceLockedDefaultApp=false, mOriginalImp=2, mParent=null, mConversationId=null, mDemoted=false, mImportantConvo=false}
+      AppSettings: cn.xdownload.mobile.dev (10360)
+        NotificationChannel{mId='xd_tasks', mName=任务通知, mDescription=, mImportance=3, mBypassDnd=false, mLockscreenVisibility=-1000, mSound=content://settings/system/notification_sound, mLights=false, mLightColor=0, mVibration=null, mUserLockedFields=0, mFgServiceShown=false, mVibrationEnabled=false, mShowBadge=true, mDeleted=false, mDeletedTimeMs=-1, mGroup='null', mAudioAttributes=AudioAttributes: usage=USAGE_NOTIFICATION content=CONTENT_TYPE_SONIFICATION flags=0x800 tags= bundle=null, mBlockableSystem=false, mAllowBubbles=-1, mImportanceLockedByOEM=false, mImportanceLockedDefaultApp=false, mOriginalImp=3, mParent=null, mConversationId=null, mDemoted=false, mImportantConvo=false}
+        NotificationChannel{mId='xd_engine', mName=下载引擎, mDescription=, mImportance=2, mBypassDnd=false, mLockscreenVisibility=-1000, mSound=null, mLights=false, mLightColor=0, mVibration=null, mUserLockedFields=20, mFgServiceShown=true, mVibrationEnabled=false, mShowBadge=true, mDeleted=false, mDeletedTimeMs=-1, mGroup='null', mAudioAttributes=AudioAttributes: usage=USAGE_NOTIFICATION content=CONTENT_TYPE_SONIFICATION flags=0x800 tags= bundle=null, mBlockableSystem=false, mAllowBubbles=-1, mImportanceLockedByOEM=false, mImportanceLockedDefaultApp=false, mOriginalImp=2, mParent=null, mConversationId=null, mDemoted=false, mImportantConvo=false}
+    12-20 09:55:20.193 config: cn.xdownload.mobile.dev|removeAutomaticZenRules no changes
+    12-20 09:55:20.204 set_zen_mode: off,cn.xdownload.mobile.dev|removeAutomaticZenRules
+    12-20 10:00:48.247 config: cn.xdownload.mobile.dev|removeAutomaticZenRules no changes
+    12-20 10:00:48.253 set_zen_mode: off,cn.xdownload.mobile.dev|removeAutomaticZenRules
+    12-20 10:30:55.126 config: cn.xdownload.mobile.dev|removeAutomaticZenRules no changes
+    12-20 10:30:55.132 set_zen_mode: off,cn.xdownload.mobile.dev|removeAutomaticZenRules
+    12-20 11:32:51.405 config: cn.xdownload.mobile.dev|removeAutomaticZenRules no changes
+    12-20 11:32:51.414 set_zen_mode: off,cn.xdownload.mobile.dev|removeAutomaticZenRules
+    12-20 11:56:33.902 config: cn.xdownload.mobile.dev|removeAutomaticZenRules no changes
+    12-20 11:56:33.907 set_zen_mode: off,cn.xdownload.mobile.dev|removeAutomaticZenRules
+    12-20 12:16:31.237 config: cn.xdownload.mobile.dev|removeAutomaticZenRules no changes
+    12-20 12:16:31.244 set_zen_mode: off,cn.xdownload.mobile.dev|removeAutomaticZenRules
+    12-20 12:31:54.321 config: cn.xdownload.mobile.dev|removeAutomaticZenRules no changes
+    12-20 12:31:54.322 set_zen_mode: off,cn.xdownload.mobile.dev|removeAutomaticZenRules
+    12-20 13:44:04.818 config: cn.xdownload.mobile.dev|removeAutomaticZenRules no changes
+    12-20 13:44:04.827 set_zen_mode: off,cn.xdownload.mobile.dev|removeAutomaticZenRules
+    12-20 14:04:23.248 config: cn.xdownload.mobile.dev|removeAutomaticZenRules no changes
+    12-20 14:04:23.255 set_zen_mode: off,cn.xdownload.mobile.dev|removeAutomaticZenRules
+    12-20 15:01:02.931 config: cn.xdownload.mobile.dev|removeAutomaticZenRules no changes
+    12-20 15:01:02.935 set_zen_mode: off,cn.xdownload.mobile.dev|removeAutomaticZenRules
+    12-20 15:04:02.636 config: cn.xdownload.mobile.dev|removeAutomaticZenRules no changes
+    12-20 15:04:02.646 set_zen_mode: off,cn.xdownload.mobile.dev|removeAutomaticZenRules
+    12-20 15:29:36.808 config: cn.xdownload.mobile.dev|removeAutomaticZenRules no changes
+    12-20 15:29:36.809 set_zen_mode: off,cn.xdownload.mobile.dev|removeAutomaticZenRules
+    12-20 15:42:53.497 config: cn.xdownload.mobile.dev|removeAutomaticZenRules no changes
+    12-20 15:42:53.501 set_zen_mode: off,cn.xdownload.mobile.dev|removeAutomaticZenRules
+    12-20 16:02:52.984 config: cn.xdownload.mobile.dev|removeAutomaticZenRules no changes
+    12-20 16:02:52.988 set_zen_mode: off,cn.xdownload.mobile.dev|removeAutomaticZenRules
+    12-20 16:08:36.426 config: cn.xdownload.mobile.dev|removeAutomaticZenRules no changes
+    12-20 16:08:36.429 set_zen_mode: off,cn.xdownload.mobile.dev|removeAutomaticZenRules
+    12-20 16:18:47.543 config: cn.xdownload.mobile.dev|removeAutomaticZenRules no changes
+    12-20 16:18:47.551 set_zen_mode: off,cn.xdownload.mobile.dev|removeAutomaticZenRules
+    12-20 16:49:06.134 config: cn.xdownload.mobile.dev|removeAutomaticZenRules no changes
+    12-20 16:49:06.152 set_zen_mode: off,cn.xdownload.mobile.dev|removeAutomaticZenRules
+    12-20 17:40:13.970 config: cn.xdownload.mobile.dev|removeAutomaticZenRules no changes
+    12-20 17:40:13.976 set_zen_mode: off,cn.xdownload.mobile.dev|removeAutomaticZenRules
+    12-20 17:48:03.510 config: cn.xdownload.mobile.dev|removeAutomaticZenRules no changes
+    12-20 17:48:03.523 set_zen_mode: off,cn.xdownload.mobile.dev|removeAutomaticZenRules
+      userId=0 value={com.xingin.xhs, cn.easyssh.app, com.android.camera2, cn.xdownload.mobile.dev, com.baidu.searchbox, com.wuba, com.huawei.hwread.dz, cn.easyrdp.client, cn.jmail.app.debug, com.tencent.mtt, com.xunmeng.pinduoduo, com.ss.android.article.news, com.netease.newsreader.activity, com.byd.carfilecleaner, com.ximalaya.ting.android, com.zhihu.android, com.Qunar, cn.jmail.app, com.jingdong.app.mall, com.autonavi.minimap, ctrip.android.view, com.sohu.newsclient, cn.xdownload.spike.android, com.tianyancha.skyeye, com.sina.weibo, com.smile.gifmaker, com.taobao.taobao, com.dshmobile.app, tv.danmaku.bili, com.eg.android.AlipayGphone, cn.wps.moffice_eng, com.achievo.vipshop}
+      key='cn.xdownload.mobile.dev',

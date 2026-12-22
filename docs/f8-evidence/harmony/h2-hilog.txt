@@ -1,0 +1,6 @@
+﻿# hilog capture
+cmd=hdc -t 192.168.200.218:39957 shell 'hilog -x' | Select-String 'onFormEvent|updateForm'
+captured=
+2026-12-12T18:44:18.0506071+08:00
+match_count=0
+no onFormEvent/updateForm in ring buffer; card absent from desktop, so no form event was fired

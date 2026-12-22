@@ -631,6 +631,10 @@ func (e *Engine) handleTaskGetMode(raw json.RawMessage, v2 bool) (any, *Error) {
 	t := e.sched.Get(p.ID)
 	detail := TaskDetail{TaskSummary: s}
 	e.fillTaskDetailLocked(&detail, t, p.Include)
+	if e.hostPublishRetryableLocked(p.ID) {
+		yes := true
+		detail.PublishRetryable = &yes
+	}
 	return detail, nil
 }
 
@@ -668,11 +672,11 @@ func (e *Engine) handleTaskActionMode(raw json.RawMessage, v2 bool) (any, *Error
 	}
 	allowedActions := []string{"pause", "resume", "remove"}
 	if v2 {
-		allowedActions = append(allowedActions, "retry")
+		allowedActions = append(allowedActions, "retry", "retrigger_publish")
 	}
 	if !validSet(p.Action, allowedActions...) {
 		if v2 {
-			return nil, errInvalid("action must be pause|resume|remove|retry")
+			return nil, errInvalid("action must be pause|resume|remove|retry|retrigger_publish")
 		}
 		return nil, errInvalid("action must be pause|resume|remove")
 	}
@@ -762,6 +766,29 @@ func (e *Engine) handleTaskActionMode(raw json.RawMessage, v2 bool) (any, *Error
 				break
 			}
 			item.OK = true
+		case "retrigger_publish":
+			// S2b2 遗留项（s2b2-retry-publish-20261222.md）：对 BT/magnet 目录
+			// 发布失败（E_STORAGE_COMMIT）且私有 staging 完整的任务重新执行
+			// 逐文件发布拷贝；不满足条件返回明确错误码，不静默。
+			ht := e.hostTasks[id]
+			switch {
+			case ht == nil || !ht.dirPublish:
+				item.Error = errState("retrigger_publish requires a BT/magnet host directory-publish task")
+			case ht.phase != hostPhaseDone || ht.closeErr == nil:
+				item.Error = errState("retrigger_publish requires a failed directory publish (E_STORAGE_COMMIT) in terminal state")
+			case !e.hostPublishRetryableLocked(id):
+				item.Error = errNotFound("private staging directory unavailable for task " + id)
+			default:
+				ht.closeErr = nil
+				ht.publishedFiles = nil
+				ht.phase = hostPhasePublishing
+				e.hostWG.Add(1)
+				go func() {
+					defer e.hostWG.Done()
+					e.publishHostDir(ht, true)
+				}()
+				item.OK = true
+			}
 		case "remove":
 			ht := e.hostTasks[id]
 			if deleteFiles {

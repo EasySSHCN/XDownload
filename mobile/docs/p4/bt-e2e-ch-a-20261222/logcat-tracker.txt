@@ -1,0 +1,13 @@
+﻿
+12-22 08:00:13.280  1809  1809 I Telecom : CarModeTracker: Package cn.xdownload.mobile.dev is not tracked.: SSH.oR@Cts
+12-22 08:00:13.756  1809  1861 I AlarmManager: set(listener: 48a794b) : type=3 triggerAtTime=1020684594 win=14447 tElap
+sed=1020684594 maxElapsed=1020699041 interval=0 flags=0x8 at=+19263ms uid=1000 count=48 callingClass=com.android.server
+.utils.quota.QuotaTracker.lambda$scheduleAlarm$0$QuotaTracker:319 
+12-22 08:00:13.760  1809  1861 I AlarmManager: set(listener: aecaf28) : type=3 triggerAtTime=1020706594 win=30944 tElap
+sed=1020706594 maxElapsed=1020737538 interval=0 flags=0x8 at=+41259ms uid=1000 count=49 callingClass=com.android.server
+.utils.quota.QuotaTracker.lambda$scheduleAlarm$0$QuotaTracker:319 
+12-22 08:00:13.761  1809  1861 I AlarmManager: set(listener: 79dfde6) : type=3 triggerAtTime=1020732594 win=50444 tElap
+sed=1020732594 maxElapsed=1020783038 interval=0 flags=0x8 at=+67259ms uid=1000 count=50 callingClass=com.android.server
+.utils.quota.QuotaTracker.lambda$scheduleAlarm$0$QuotaTracker:319 
+
+

@@ -146,7 +146,7 @@ async function main() {
     check('fixture-server listening', Number.isInteger(port) && port > 0, `port=${port}`);
     const fixtureUrl = `http://127.0.0.1:${port}/files/sample.bin?size=65536&seed=7&slowStart=120&throttleBps=65536`;
     const dataDir1 = path.join(tmpRoot, 'data-positive');
-    const adapterCmd = `"${binPath}" --data-dir "${dataDir1}"`;
+    const adapterCmd = `"${binPath}" --bt-listen-loopback=true --data-dir "${dataDir1}"`;
     const jsonOut = path.join(tmpRoot, 'result-positive.json');
 
     // 3) Positive: real Go enginefacade through runner --adapter <cmd>.

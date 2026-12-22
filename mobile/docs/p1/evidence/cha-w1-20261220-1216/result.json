@@ -1,0 +1,272 @@
+{
+    "result":  "FAIL",
+    "reason":  "criteria_failed: same_name_renamed_sha256_missing; same_name_renamed_path_missing",
+    "timestamp":  "2026-12-20T12:16:33.3259002+08:00",
+    "serial":  "PQY0221128016894",
+    "port":  18766,
+    "package":  "cn.xdownload.mobile.dev",
+    "targetRef":  "mediastore:downloads",
+    "publicDirName":  "p1-chain.bin",
+    "sizeBytes":  6291456,
+    "throttleBps":  524288,
+    "timeoutSec":  90,
+    "outDir":  "B:\\Users\\ZhenAn\\Documents\\deepseek-harness\\default-workspace\\XDownload\\mobile\\docs\\p1\\evidence\\cha-w1-20261220-1216",
+    "terminal":  false,
+    "hostops_criteria":  {
+                             "status":  "FAIL",
+                             "failures":  [
+                                              "same_name_renamed_sha256_missing",
+                                              "same_name_renamed_path_missing"
+                                          ],
+                             "harness_terminal_phase":  "PASS",
+                             "harness_terminal_detail":  "all_checks_ok",
+                             "private_target_file_present":  false,
+                             "public":  {
+                                            "status":  "PASS",
+                                            "failures":  [
+
+                                                         ]
+                                        }
+                         },
+    "completion_notification":  {
+                                    "status":  "PASS",
+                                    "found":  true,
+                                    "permission_granted":  true,
+                                    "package_granted":  "true",
+                                    "permission_dialog":  "allowed",
+                                    "notification_blocked_count":  2,
+                                    "notification_posted_by_app":  8,
+                                    "notification_stats_found":  true,
+                                    "blocked_evidence":  false,
+                                    "reason":  "completion_notification_found"
+                                },
+    "progress_notification":  {
+                                  "status":  "hit",
+                                  "attempts":  3,
+                                  "record_id":  "1480851457",
+                                  "text":  "下载中 · 1 个任务 · 0 B/s",
+                                  "title":  "XDownload 下载器",
+                                  "hit_file":  "B:\\Users\\ZhenAn\\Documents\\deepseek-harness\\default-workspace\\XDownload\\mobile\\docs\\p1\\evidence\\cha-w1-20261220-1216\\dumpsys-notification-progress-hit.txt"
+                              },
+    "sameName":  {
+                     "enabled":  true,
+                     "status":  "FAIL",
+                     "rowsBefore":  1,
+                     "rowsAfter":  2,
+                     "names":  [
+                                   "p1-chain.bin",
+                                   "p1-chain (1).bin"
+                               ],
+                     "secondPass":  true,
+                     "reason":  "same_name_renamed_sha256_missing; same_name_renamed_path_missing",
+                     "rows":  [
+                                  {
+                                      "id":  "1581",
+                                      "_id":  "1581",
+                                      "display_name":  "p1-chain.bin",
+                                      "_display_name":  "p1-chain.bin",
+                                      "is_pending":  "0",
+                                      "size":  "6291456",
+                                      "_size":  "6291456",
+                                      "data":  "/storage/emulated/0/Download/XDownload/p1-chain.bin",
+                                      "_data":  "/storage/emulated/0/Download/XDownload/p1-chain.bin",
+                                      "path":  "/storage/emulated/0/Download/XDownload/p1-chain.bin",
+                                      "sha256":  "D65B2C1DF3CB7C8B5AAB9C61646E781A0EC1C80EF6762D3C9D793C7C6BF8B7BB",
+                                      "sha256Method":  "sha256sum"
+                                  },
+                                  {
+                                      "id":  "1582",
+                                      "_id":  "1582",
+                                      "display_name":  "p1-chain (1).bin",
+                                      "_display_name":  "p1-chain (1).bin",
+                                      "is_pending":  "0",
+                                      "size":  "6291456",
+                                      "_size":  "6291456",
+                                      "data":  "/storage/emulated/0/Download/XDownload/p1-chain (1).bin",
+                                      "_data":  "/storage/emulated/0/Download/XDownload/p1-chain (1).bin",
+                                      "path":  "",
+                                      "sha256":  "",
+                                      "sha256Method":  ""
+                                  }
+                              ],
+                     "queryOk":  true,
+                     "queryFailureDetail":  "",
+                     "terminal":  "PASS",
+                     "logReset":  true,
+                     "logLines":  19,
+                     "criteria":  [
+                                      "same_name_renamed_sha256_missing",
+                                      "same_name_renamed_path_missing"
+                                  ],
+                     "cleanup":  {
+                                     "remaining":  false,
+                                     "lines":  [
+                                                   "public_cleanup_media_rows_before=2 query_exit=0 query_ok=True",
+                                                   "public_cleanup_names=p1-chain.bin,p1-chain (1).bin",
+                                                   "public_cleanup_content_delete id=1581 exit=0 out=",
+                                                   "public_cleanup_content_delete id=1582 exit=0 out=",
+                                                   "public_cleanup_rm path=/storage/emulated/0/Download/XDownload/p1-chain.bin exit=0 out=",
+                                                   "public_cleanup_rm path=/storage/emulated/0/Download/XDownload/p1-chain (1).bin exit=1 out=/system/bin/sh: syntax error: unexpected \u0027(\u0027 public_cleanup_error",
+                                                   "public_cleanup_rm path=/sdcard/Download/XDownload/p1-chain.bin exit=0 out=",
+                                                   "public_cleanup_rm path=/sdcard/Download/XDownload/p1-chain (1).bin exit=1 out=/system/bin/sh: syntax error: unexpected \u0027(\u0027 public_cleanup_error",
+                                                   "public_test_file_remaining=False media_rows_after=0 physical_paths_after=0 dir_variant_files_after=0 dir_ls_exit=0"
+                                               ]
+                                 }
+                 },
+    "cleanupIssues":  [
+
+                      ],
+    "resources":  {
+                      "apk":  "B:\\Users\\ZhenAn\\Documents\\deepseek-harness\\default-workspace\\XDownload\\mobile\\android\\build\\apk\\XDownload-Mobile-P1-W10-hostops-fixed-debug.apk",
+                      "apkSha256":  "8B7AB2572A744806C34055F96A4E5AC197A356F4B471E9D63D5ED940B5A79734",
+                      "apkSize":  68617323,
+                      "targetRef":  "mediastore:downloads",
+                      "publicDirName":  "p1-chain.bin",
+                      "publicCleanupRemaining":  false,
+                      "publicCleanupPaths":  [
+                                                 "/sdcard/Download/XDownload/p1-chain.bin",
+                                                 "/storage/emulated/0/Download/XDownload/p1-chain.bin"
+                                             ],
+                      "publicCleanupNamesAfter":  [
+
+                                                  ],
+                      "fixturePid":  16428,
+                      "expectedSha256":  "D65B2C1DF3CB7C8B5AAB9C61646E781A0EC1C80EF6762D3C9D793C7C6BF8B7BB",
+                      "packageVisibleAttempt":  1,
+                      "packageVisibleMs":  127,
+                      "notificationPackageGrantedInitial":  true,
+                      "permissionDialog":  "allowed",
+                      "permissionDialogAttempts":  1,
+                      "progressNotification":  "hit",
+                      "progressNotificationAttempts":  3,
+                      "progressNotificationRecordId":  "1480851457",
+                      "progressNotificationText":  "下载中 · 1 个任务 · 0 B/s",
+                      "pendingVisibilityDuringDownload":  {
+                                                              "observedAt":  "2026-12-20T12:15:31.2588532+08:00",
+                                                              "status":  "no_p1_chain_row",
+                                                              "queryOk":  true,
+                                                              "queryExitCode":  0,
+                                                              "failureDetail":  "",
+                                                              "projection":  "_id:_display_name:relative_path:_size:_data:is_pending",
+                                                              "rows":  12,
+                                                              "p1ChainRows":  0,
+                                                              "pendingSeen":  false,
+                                                              "visible":  false,
+                                                              "lsExitCode":  0,
+                                                              "names":  [
+
+                                                                        ],
+                                                              "sizes":  [
+
+                                                                        ]
+                                                          },
+                      "taskId":  "adfbb37b57c3c437",
+                      "deviceSha256":  "",
+                      "deviceFile":  "",
+                      "privateTargetFilePresent":  false,
+                      "publicPublishWaitAttempts":  1,
+                      "publicPublishWaitMs":  1617,
+                      "publicPublishWaitTimedOut":  false,
+                      "publicPublishWaitLastReason":  "ready",
+                      "publicMediaRowCount":  1,
+                      "publicMediaRowFound":  true,
+                      "publicFile":  "/storage/emulated/0/Download/XDownload/p1-chain.bin",
+                      "publicSha256":  "D65B2C1DF3CB7C8B5AAB9C61646E781A0EC1C80EF6762D3C9D793C7C6BF8B7BB",
+                      "publicSha256Method":  "sha256sum",
+                      "publicIsPending":  "0",
+                      "isPendingConfirmedBy":  "content_query",
+                      "publicQueryProjection":  "_id:_display_name:relative_path:_size:_data:is_pending",
+                      "publicQueryExitCode":  0,
+                      "publicQueryOk":  true,
+                      "publicQueryFailureDetail":  "",
+                      "publicProjectionStep":  "primary",
+                      "isPendingVerification":  "CONFIRMED",
+                      "publicSizeField":  "6291456",
+                      "publicPendingQueryAttempted":  false,
+                      "publicCriteria":  {
+                                             "status":  "PASS",
+                                             "failures":  [
+
+                                                          ]
+                                         },
+                      "sameName":  {
+                                       "enabled":  true,
+                                       "status":  "FAIL",
+                                       "rowsBefore":  1,
+                                       "rowsAfter":  2,
+                                       "names":  [
+                                                     "p1-chain.bin",
+                                                     "p1-chain (1).bin"
+                                                 ],
+                                       "secondPass":  true,
+                                       "reason":  "same_name_renamed_sha256_missing; same_name_renamed_path_missing",
+                                       "rows":  [
+                                                    {
+                                                        "id":  "1581",
+                                                        "_id":  "1581",
+                                                        "display_name":  "p1-chain.bin",
+                                                        "_display_name":  "p1-chain.bin",
+                                                        "is_pending":  "0",
+                                                        "size":  "6291456",
+                                                        "_size":  "6291456",
+                                                        "data":  "/storage/emulated/0/Download/XDownload/p1-chain.bin",
+                                                        "_data":  "/storage/emulated/0/Download/XDownload/p1-chain.bin",
+                                                        "path":  "/storage/emulated/0/Download/XDownload/p1-chain.bin",
+                                                        "sha256":  "D65B2C1DF3CB7C8B5AAB9C61646E781A0EC1C80EF6762D3C9D793C7C6BF8B7BB",
+                                                        "sha256Method":  "sha256sum"
+                                                    },
+                                                    {
+                                                        "id":  "1582",
+                                                        "_id":  "1582",
+                                                        "display_name":  "p1-chain (1).bin",
+                                                        "_display_name":  "p1-chain (1).bin",
+                                                        "is_pending":  "0",
+                                                        "size":  "6291456",
+                                                        "_size":  "6291456",
+                                                        "data":  "/storage/emulated/0/Download/XDownload/p1-chain (1).bin",
+                                                        "_data":  "/storage/emulated/0/Download/XDownload/p1-chain (1).bin",
+                                                        "path":  "",
+                                                        "sha256":  "",
+                                                        "sha256Method":  ""
+                                                    }
+                                                ],
+                                       "queryOk":  true,
+                                       "queryFailureDetail":  "",
+                                       "terminal":  "PASS",
+                                       "logReset":  true,
+                                       "logLines":  19,
+                                       "criteria":  [
+                                                        "same_name_renamed_sha256_missing",
+                                                        "same_name_renamed_path_missing"
+                                                    ],
+                                       "cleanup":  {
+                                                       "remaining":  false,
+                                                       "lines":  [
+                                                                     "public_cleanup_media_rows_before=2 query_exit=0 query_ok=True",
+                                                                     "public_cleanup_names=p1-chain.bin,p1-chain (1).bin",
+                                                                     "public_cleanup_content_delete id=1581 exit=0 out=",
+                                                                     "public_cleanup_content_delete id=1582 exit=0 out=",
+                                                                     "public_cleanup_rm path=/storage/emulated/0/Download/XDownload/p1-chain.bin exit=0 out=",
+                                                                     "public_cleanup_rm path=/storage/emulated/0/Download/XDownload/p1-chain (1).bin exit=1 out=/system/bin/sh: syntax error: unexpected \u0027(\u0027 public_cleanup_error",
+                                                                     "public_cleanup_rm path=/sdcard/Download/XDownload/p1-chain.bin exit=0 out=",
+                                                                     "public_cleanup_rm path=/sdcard/Download/XDownload/p1-chain (1).bin exit=1 out=/system/bin/sh: syntax error: unexpected \u0027(\u0027 public_cleanup_error",
+                                                                     "public_test_file_remaining=False media_rows_after=0 physical_paths_after=0 dir_variant_files_after=0 dir_ls_exit=0"
+                                                                 ]
+                                                   }
+                                   },
+                      "notificationFound":  true,
+                      "notificationPermissionGranted":  true,
+                      "notificationPermissionPackageGranted":  "true",
+                      "notificationBlockedCount":  2,
+                      "notificationPostedByApp":  8,
+                      "notificationBlockedEvidence":  false,
+                      "range206Seen":  true,
+                      "uninstalled":  true,
+                      "xdownloadPackagesAfterCleanup":  [
+                                                            "cn.xdownload.mobile"
+                                                        ],
+                      "cleanupIssues":  [
+
+                                        ]
+                  }
+}

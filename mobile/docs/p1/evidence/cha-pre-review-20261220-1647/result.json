@@ -1,0 +1,69 @@
+{
+    "result":  "PASS",
+    "reason":  "e04ui_and_legacy_criteria_passed",
+    "timestamp":  "2026-12-20T16:49:04.6607505+08:00",
+    "serial":  "192.168.200.161:5555",
+    "port":  18771,
+    "package":  "cn.xdownload.mobile.dev",
+    "realPackage":  "cn.xdownload.mobile",
+    "outDir":  "B:\\Users\\ZhenAn\\Documents\\deepseek-harness\\default-workspace\\XDownload\\mobile\\docs\\p1\\evidence\\cha-pre-review-20261220-1647",
+    "stage":  "legacy_readd",
+    "apk":  "B:\\Users\\ZhenAn\\Documents\\deepseek-harness\\default-workspace\\XDownload\\mobile\\android\\build\\apk\\XDownload-Mobile-P2-e04ui-legacy-fix-debug.apk",
+    "apkSha256":  "FFAE2F8DD50B8A66CB539F30B79BC819407F57344F74868D65C08484B3EB58AA",
+    "apkSize":  69013246,
+    "scriptSha256":  "07B9DDE7BC5EEFCB5480E8D5CBE2A264E6FDD887046238918C8AB768B48FA222",
+    "e04ui":  {
+                  "status":  "PASS",
+                  "failures":  [
+
+                               ],
+                  "settingsTargetUiPublic":  "PASS",
+                  "settingsTargetUiPrivate":  "PASS",
+                  "askDialogShown":  "PASS",
+                  "askRenameTaskDone":  "PASS",
+                  "askRenameFileBehavior":  "PASS",
+                  "askCancelNoSubmit":  "PASS",
+                  "conflictUrl":  "http://127.0.0.1:18771/files/e04ui-conflict.bin?size=4096\u0026seed=12",
+                  "renamedFileName":  "e04ui-conflict (1).bin",
+                  "renamedTaskId":  "8ef81486084f93fa",
+                  "preCancelTaskCount":  "1"
+              },
+    "legacy":  {
+                   "status":  "PASS",
+                   "failures":  [
+
+                                ],
+                   "legacyScrub":  "PASS",
+                   "legacyBackupClean":  "PASS",
+                   "legacyRowPreserved":  "PASS",
+                   "legacyResumeEState":  "PASS",
+                   "reAddPass":  "PASS",
+                   "seedTaskId":  "e04a1e6ac0000001",
+                   "seedUrl":  "http://127.0.0.1:18771/files/e04ui-legacy.bin?size=65536\u0026seed=11",
+                   "probeRawCode":  "E_STATE",
+                   "probeRawStatus":  "raw",
+                   "probeEnvOk":  "true",
+                   "probeDetail":  "task secrets from an older engine version were removed from tasks.json; remove and re-add the task with headersRef/proxyRef",
+                   "reAddUrl":  "http://127.0.0.1:18771/files/p1-chain.bin?size=6291456\u0026seed=7\u0026throttleBps=524288",
+                   "reAddTaskId":  "ff025a048dffc0d0",
+                   "reAddKey":  "1797756528527 add ff025a048dffc0d0 connecting 0 0 0 add_ok,name=p1-chain.bin 1797756530533 downloading ff025a048dffc0d0 downloading 490207 6291456 490207 total=6291456 1797756532579 paused-frozen ff025a048dffc0d0 paused 1024980 6291456 534773 stableMs=2022,thresholdMs=2000 1797756534535 resumed ff025a048dffc0d0 downloading 1504702 6291456 1504702 frozenBytes=1024980,delta=479722 1797756543034 completed ff025a048dffc0d0 completed 6291456 6291456 0 expectedSize=6291456 1797756543034 PASS ff025a048dffc0d0 completed 6291456 6291456 0 all_checks_ok"
+               },
+    "failures":  [
+
+                 ],
+    "cleanupIssues":  [
+
+                      ],
+    "resources":  {
+                      "apk":  "B:\\Users\\ZhenAn\\Documents\\deepseek-harness\\default-workspace\\XDownload\\mobile\\android\\build\\apk\\XDownload-Mobile-P2-e04ui-legacy-fix-debug.apk",
+                      "apkSha256":  "FFAE2F8DD50B8A66CB539F30B79BC819407F57344F74868D65C08484B3EB58AA",
+                      "apkSize":  69013246,
+                      "scriptSha256":  "07B9DDE7BC5EEFCB5480E8D5CBE2A264E6FDD887046238918C8AB768B48FA222",
+                      "fixturePid":  17760,
+                      "deviceOffline":  false,
+                      "uninstalled":  true,
+                      "xdownloadPackagesAfterCleanup":  [
+                                                            "cn.xdownload.mobile"
+                                                        ]
+                  }
+}

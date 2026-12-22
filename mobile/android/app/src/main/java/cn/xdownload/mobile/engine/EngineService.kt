@@ -82,6 +82,11 @@ class EngineService : Service() {
     private val callbacks = RemoteCallbackList<IEngineCallback>()
     private val taskNames = ConcurrentHashMap<String, String>()
 
+    /** v=2 信封请求 id 序列（线程安全自增，格式 xd-<seq>）。 */
+    private val envelopeSeq = java.util.concurrent.atomic.AtomicLong(0L)
+
+    private fun envelopeId(): String = "xd-" + envelopeSeq.incrementAndGet()
+
     // Latest task states/speeds (eventsHandler thread only) drive snapshot/nofitication text.
     private data class TaskSnap(val state: String, val speedBps: Long)
     private val taskSnaps = HashMap<String, TaskSnap>()
@@ -110,7 +115,25 @@ class EngineService : Service() {
                 return "{\"v\":1,\"ok\":false,\"error\":{\"code\":\"E_STATE\",\"retryable\":true,\"detail\":\"no_handle\"}}"
             }
             return try {
-                val resp = EngineHost.nativeCall(handle, m, p)
+                // W-13 v2 信封路由：v2-only 方法 / BT-magnet-ftp task.add / include task.get /
+                // retry+retrigger_publish task.action 走 CallEnvelope/v=2（xd_call method=""+
+                // 完整信封 params，engineffi isEnvelopeRequest 分流）；其余方法保持 v1 两参不动。
+                val resp = if (EngineCallRouter.route(m, p)) {
+                    val envelope = try {
+                        EngineCallRouter.buildEnvelope(m, p, envelopeId())
+                    } catch (t: Throwable) {
+                        Log.w(TAG, "v2 envelope build failed for $m: ${t.javaClass.simpleName}")
+                        null
+                    }
+                    if (envelope != null) {
+                        EngineHost.nativeCall(handle, "", envelope)
+                    } else {
+                        // 信封构造失败 fail-closed：回落 v1 两参，由引擎校验拒绝。
+                        EngineHost.nativeCall(handle, m, p)
+                    }
+                } else {
+                    EngineHost.nativeCall(handle, m, p)
+                }
                 if (idleStopped) {
                     // 空闲退出已请求但本服务仍被新绑定/调用使用：撤销退出标记并重算前台状态。
                     mainHandler.post {

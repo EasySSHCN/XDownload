@@ -19,7 +19,7 @@ $ErrorActionPreference = "Stop"
 $root = Split-Path $PSScriptRoot -Parent   # 甲迁移 2026-12-08: 单仓上提后 scripts 父=仓库根（原两级上=外层根口径作废）        # XDownload/
 $goDir = Split-Path $PSScriptRoot -Parent                            # 本仓库根（Go）
 $distDir = Join-Path $root "dist\v$Version"
-$env:Path = "C:\Users\dev\sdk\go1.25.0\bin;" + $env:Path
+$env:Path = "C:\Users\ZhenAn\sdk\go1.25.0\bin;" + $env:Path
 $env:GOTOOLCHAIN = "auto"
 $env:CGO_ENABLED = "0"
 $stamp = Get-Date -Format "yyyyMMddHHmmss"

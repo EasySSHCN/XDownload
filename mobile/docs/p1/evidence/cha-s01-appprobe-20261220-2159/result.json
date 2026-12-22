@@ -1,0 +1,474 @@
+{
+    "scriptSha256":  "F3219C75D8AB4C064BC6896025C2A519E001A86EB62B21E32363285CB2D23690",
+    "scriptPath":  "B:\\Users\\ZhenAn\\Documents\\deepseek-harness\\default-workspace\\XDownload\\mobile\\android\\scripts\\cha-s01-appprobe-test2.ps1",
+    "scriptBytes":  118141,
+    "scriptLines":  2053,
+    "result":  "PASS",
+    "reason":  "s01_app_probe_passed",
+    "timestamp":  "2026-12-20T21:59:27.8922759+08:00",
+    "serial":  "192.168.200.161:5555",
+    "package":  "cn.xdownload.mobile.dev",
+    "realPackage":  "cn.xdownload.mobile",
+    "outDir":  "B:\\Users\\ZhenAn\\Documents\\deepseek-harness\\default-workspace\\XDownload\\mobile\\docs\\p1\\evidence\\cha-s01-appprobe-20261220-2159",
+    "stage":  "probe",
+    "apk":  "B:\\Users\\ZhenAn\\Documents\\deepseek-harness\\default-workspace\\XDownload\\mobile\\android\\build\\apk\\XDownload-Mobile-P2-s01probe-debug.apk",
+    "apkSha256":  "1EB47AADDAAFFC1F589F8E15F5DF9A429B791092683E11E198C9EEE12E903C85",
+    "apkSize":  69240030,
+    "mainProbe":  {
+                      "ok":  true,
+                      "rawFile":  "probe-main-raw.txt",
+                      "elapsedMs":  104,
+                      "lastError":  "",
+                      "parsed":  {
+                                     "proc":  "main",
+                                     "time":  "1797775164541",
+                                     "pid":  "31862",
+                                     "appUid":  "10364",
+                                     "processName":  "cn.xdownload.mobile.dev",
+                                     "model":  "NOH-AN00",
+                                     "sdkInt":  "31",
+                                     "netnsInode":  "4026532039",
+                                     "netnsRaw":  "net:[4026532039]",
+                                     "netnsMethod":  "readSymbolicLink",
+                                     "netnsPath":  "/proc/self/ns/net",
+                                     "netnsReadlinkOk":  "true",
+                                     "netnsReadlinkRaw":  "net:[4026532039]",
+                                     "netnsReadlinkError":  "-",
+                                     "netnsStatOk":  "false",
+                                     "netnsStatError":  "-",
+                                     "tcpReadOk":  "false",
+                                     "tcpReadError":  "FileNotFoundException: /proc/self/net/tcp: open failed: EACCES (Permission denied)",
+                                     "tcpPath":  "/proc/self/net/tcp",
+                                     "tcpRows":  "0",
+                                     "tcpHeaderOk":  "false",
+                                     "tcpParseOk":  "false",
+                                     "tcpParseReason":  "read_failed",
+                                     "tcpTotalListenCount":  "0",
+                                     "appUidRows":  "0",
+                                     "listenCount":  "0",
+                                     "otherUidRows":  "0",
+                                     "otherUidListenCount":  "0",
+                                     "tcp6ReadOk":  "false",
+                                     "tcp6ReadError":  "FileNotFoundException: /proc/self/net/tcp6: open failed: EACCES (Permission denied)",
+                                     "tcp6Path":  "/proc/self/net/tcp6",
+                                     "tcp6Rows":  "0",
+                                     "tcp6HeaderOk":  "false",
+                                     "tcp6ParseOk":  "false",
+                                     "tcp6ParseReason":  "read_failed",
+                                     "tcp6TotalListenCount":  "0",
+                                     "appUidRows6":  "0",
+                                     "tcp6ListenCount":  "0",
+                                     "otherUidRows6":  "0",
+                                     "otherUidListenCount6":  "0",
+                                     "error":  "tcp:FileNotFoundException: /proc/self/net/tcp: open failed: EACCES (Permission denied);tcp6:FileNotFoundException: /proc/self/net/tcp6: open failed: EACCES (Permission denied)",
+                                     "complete":  "1"
+                                 }
+                  },
+    "engineProbe":  {
+                        "ok":  true,
+                        "rawFile":  "probe-engine-raw.txt",
+                        "elapsedMs":  90,
+                        "lastError":  "",
+                        "parsed":  {
+                                       "proc":  "engine",
+                                       "time":  "1797775164544",
+                                       "pid":  "31929",
+                                       "appUid":  "10364",
+                                       "processName":  "cn.xdownload.mobile.dev:engine",
+                                       "model":  "NOH-AN00",
+                                       "sdkInt":  "31",
+                                       "netnsInode":  "4026532039",
+                                       "netnsRaw":  "net:[4026532039]",
+                                       "netnsMethod":  "readSymbolicLink",
+                                       "netnsPath":  "/proc/self/ns/net",
+                                       "netnsReadlinkOk":  "true",
+                                       "netnsReadlinkRaw":  "net:[4026532039]",
+                                       "netnsReadlinkError":  "-",
+                                       "netnsStatOk":  "false",
+                                       "netnsStatError":  "-",
+                                       "tcpReadOk":  "false",
+                                       "tcpReadError":  "FileNotFoundException: /proc/self/net/tcp: open failed: EACCES (Permission denied)",
+                                       "tcpPath":  "/proc/self/net/tcp",
+                                       "tcpRows":  "0",
+                                       "tcpHeaderOk":  "false",
+                                       "tcpParseOk":  "false",
+                                       "tcpParseReason":  "read_failed",
+                                       "tcpTotalListenCount":  "0",
+                                       "appUidRows":  "0",
+                                       "listenCount":  "0",
+                                       "otherUidRows":  "0",
+                                       "otherUidListenCount":  "0",
+                                       "tcp6ReadOk":  "false",
+                                       "tcp6ReadError":  "FileNotFoundException: /proc/self/net/tcp6: open failed: EACCES (Permission denied)",
+                                       "tcp6Path":  "/proc/self/net/tcp6",
+                                       "tcp6Rows":  "0",
+                                       "tcp6HeaderOk":  "false",
+                                       "tcp6ParseOk":  "false",
+                                       "tcp6ParseReason":  "read_failed",
+                                       "tcp6TotalListenCount":  "0",
+                                       "appUidRows6":  "0",
+                                       "tcp6ListenCount":  "0",
+                                       "otherUidRows6":  "0",
+                                       "otherUidListenCount6":  "0",
+                                       "error":  "tcp:FileNotFoundException: /proc/self/net/tcp: open failed: EACCES (Permission denied);tcp6:FileNotFoundException: /proc/self/net/tcp6: open failed: EACCES (Permission denied)",
+                                       "complete":  "1"
+                                   }
+                    },
+    "probe":  {
+                  "note":  "app_domain_tcp_read_is_info_only_not_gate",
+                  "main":  {
+                               "role":  "main",
+                               "ok":  true,
+                               "complete":  "1",
+                               "proc":  "main",
+                               "pid":  "31862",
+                               "appUid":  "10364",
+                               "netnsInode":  "4026532039",
+                               "netnsRaw":  "net:[4026532039]",
+                               "netnsMethod":  "readSymbolicLink",
+                               "netnsPath":  "/proc/self/ns/net",
+                               "netnsReadlinkOk":  "true",
+                               "netnsReadlinkRaw":  "net:[4026532039]",
+                               "netnsReadlinkError":  "-",
+                               "netnsStatOk":  "false",
+                               "netnsStatError":  "-",
+                               "appDomainTcpRead":  {
+                                                        "infoOnly":  true,
+                                                        "gateRelevant":  false,
+                                                        "tcpReadOk":  "false",
+                                                        "tcpReadError":  "FileNotFoundException: /proc/self/net/tcp: open failed: EACCES (Permission denied)",
+                                                        "tcpParseOk":  "false",
+                                                        "tcpRows":  "0",
+                                                        "listenCount":  "0",
+                                                        "tcp6ReadOk":  "false",
+                                                        "tcp6ReadError":  "FileNotFoundException: /proc/self/net/tcp6: open failed: EACCES (Permission denied)",
+                                                        "tcp6ParseOk":  "false",
+                                                        "tcp6Rows":  "0",
+                                                        "tcp6ListenCount":  "0",
+                                                        "note":  "info_only_not_gate_rom_selinux_eacces"
+                                                    },
+                               "error":  "tcp:FileNotFoundException: /proc/self/net/tcp: open failed: EACCES (Permission denied);tcp6:FileNotFoundException: /proc/self/net/tcp6: open failed: EACCES (Permission denied)"
+                           },
+                  "engine":  {
+                                 "role":  "engine",
+                                 "ok":  true,
+                                 "complete":  "1",
+                                 "proc":  "engine",
+                                 "pid":  "31929",
+                                 "appUid":  "10364",
+                                 "netnsInode":  "4026532039",
+                                 "netnsRaw":  "net:[4026532039]",
+                                 "netnsMethod":  "readSymbolicLink",
+                                 "netnsPath":  "/proc/self/ns/net",
+                                 "netnsReadlinkOk":  "true",
+                                 "netnsReadlinkRaw":  "net:[4026532039]",
+                                 "netnsReadlinkError":  "-",
+                                 "netnsStatOk":  "false",
+                                 "netnsStatError":  "-",
+                                 "appDomainTcpRead":  {
+                                                          "infoOnly":  true,
+                                                          "gateRelevant":  false,
+                                                          "tcpReadOk":  "false",
+                                                          "tcpReadError":  "FileNotFoundException: /proc/self/net/tcp: open failed: EACCES (Permission denied)",
+                                                          "tcpParseOk":  "false",
+                                                          "tcpRows":  "0",
+                                                          "listenCount":  "0",
+                                                          "tcp6ReadOk":  "false",
+                                                          "tcp6ReadError":  "FileNotFoundException: /proc/self/net/tcp6: open failed: EACCES (Permission denied)",
+                                                          "tcp6ParseOk":  "false",
+                                                          "tcp6Rows":  "0",
+                                                          "tcp6ListenCount":  "0",
+                                                          "note":  "info_only_not_gate_rom_selinux_eacces"
+                                                      },
+                                 "error":  "tcp:FileNotFoundException: /proc/self/net/tcp: open failed: EACCES (Permission denied);tcp6:FileNotFoundException: /proc/self/net/tcp6: open failed: EACCES (Permission denied)"
+                             }
+              },
+    "probeTrigger":  {
+                         "rawFile":  "probe-trigger-raw.txt",
+                         "parsed":  {
+                                        "time":  "1797775164541",
+                                        "proc":  "main",
+                                        "engineStartService":  "ok",
+                                        "engineStartError":  "-",
+                                        "complete":  "1"
+                                    }
+                     },
+    "shellNetns":  {
+                       "raw":  "net:[4026532039]",
+                       "inode":  "4026532039",
+                       "method":  "readlink",
+                       "exitCode":  0,
+                       "timedOut":  false
+                   },
+    "netns":  {
+                  "mainInode":  "4026532039",
+                  "engineInode":  "4026532039",
+                  "shellInode":  "4026532039",
+                  "equal":  true,
+                  "mainEqualShell":  true,
+                  "engineEqualShell":  true,
+                  "mainEqualEngine":  true,
+                  "sources":  {
+                                  "main":  "app_probe:readSymbolicLink:/proc/self/ns/net",
+                                  "engine":  "app_probe:readSymbolicLink:/proc/self/ns/net",
+                                  "shell":  "shell:readlink:/proc/self/ns/net"
+                              },
+                  "methods":  {
+                                  "main":  "readSymbolicLink",
+                                  "engine":  "readSymbolicLink",
+                                  "shell":  "readlink"
+                              }
+              },
+    "pidViews":  [
+                     {
+                         "role":  "main",
+                         "pid":  31862,
+                         "source":  "shell_pid_net",
+                         "ok":  true,
+                         "tcp":  {
+                                     "pid":  31862,
+                                     "role":  "main",
+                                     "family":  "tcp",
+                                     "ok":  true,
+                                     "reason":  "ok",
+                                     "source":  "shell_pid_net",
+                                     "exitCode":  0,
+                                     "timedOut":  false,
+                                     "command":  "adb -s 192.168.200.161:5555 shell cat /proc/31862/net/tcp",
+                                     "rawFile":  "shell-pid-main-31862-tcp.txt",
+                                     "stderrFile":  "shell-pid-main-31862-tcp.stderr.txt",
+                                     "exitFile":  "shell-pid-main-31862-tcp.exit.txt",
+                                     "stderr":  "",
+                                     "stderrSummary":  "",
+                                     "rows":  16,
+                                     "appUidRows":  0,
+                                     "listenCount":  0,
+                                     "totalListenCount":  5,
+                                     "otherUidRows":  16,
+                                     "otherUidListenCount":  5,
+                                     "listenRows":  [
+
+                                                    ]
+                                 },
+                         "tcp6":  {
+                                      "pid":  31862,
+                                      "role":  "main",
+                                      "family":  "tcp6",
+                                      "ok":  true,
+                                      "reason":  "ok",
+                                      "source":  "shell_pid_net",
+                                      "exitCode":  0,
+                                      "timedOut":  false,
+                                      "command":  "adb -s 192.168.200.161:5555 shell cat /proc/31862/net/tcp6",
+                                      "rawFile":  "shell-pid-main-31862-tcp6.txt",
+                                      "stderrFile":  "shell-pid-main-31862-tcp6.stderr.txt",
+                                      "exitFile":  "shell-pid-main-31862-tcp6.exit.txt",
+                                      "stderr":  "",
+                                      "stderrSummary":  "",
+                                      "rows":  26,
+                                      "appUidRows":  0,
+                                      "listenCount":  0,
+                                      "totalListenCount":  1,
+                                      "otherUidRows":  26,
+                                      "otherUidListenCount":  1,
+                                      "listenRows":  [
+
+                                                     ]
+                                  },
+                         "rows":  42,
+                         "appUidRows":  0,
+                         "listenCount":  0,
+                         "tcp6ListenCount":  0,
+                         "otherUidRows":  42,
+                         "otherUidListenCount":  6,
+                         "stderr":  "",
+                         "rawFiles":  [
+                                          "shell-pid-main-31862-tcp.txt",
+                                          "shell-pid-main-31862-tcp6.txt"
+                                      ],
+                         "stderrFiles":  [
+                                             "shell-pid-main-31862-tcp.stderr.txt",
+                                             "shell-pid-main-31862-tcp6.stderr.txt"
+                                         ],
+                         "exitFiles":  [
+                                           "shell-pid-main-31862-tcp.exit.txt",
+                                           "shell-pid-main-31862-tcp6.exit.txt"
+                                       ],
+                         "exitCodes":  [
+                                           0,
+                                           0
+                                       ],
+                         "timedOut":  false
+                     },
+                     {
+                         "role":  "engine",
+                         "pid":  31929,
+                         "source":  "shell_pid_net",
+                         "ok":  true,
+                         "tcp":  {
+                                     "pid":  31929,
+                                     "role":  "engine",
+                                     "family":  "tcp",
+                                     "ok":  true,
+                                     "reason":  "ok",
+                                     "source":  "shell_pid_net",
+                                     "exitCode":  0,
+                                     "timedOut":  false,
+                                     "command":  "adb -s 192.168.200.161:5555 shell cat /proc/31929/net/tcp",
+                                     "rawFile":  "shell-pid-engine-31929-tcp.txt",
+                                     "stderrFile":  "shell-pid-engine-31929-tcp.stderr.txt",
+                                     "exitFile":  "shell-pid-engine-31929-tcp.exit.txt",
+                                     "stderr":  "",
+                                     "stderrSummary":  "",
+                                     "rows":  16,
+                                     "appUidRows":  0,
+                                     "listenCount":  0,
+                                     "totalListenCount":  5,
+                                     "otherUidRows":  16,
+                                     "otherUidListenCount":  5,
+                                     "listenRows":  [
+
+                                                    ]
+                                 },
+                         "tcp6":  {
+                                      "pid":  31929,
+                                      "role":  "engine",
+                                      "family":  "tcp6",
+                                      "ok":  true,
+                                      "reason":  "ok",
+                                      "source":  "shell_pid_net",
+                                      "exitCode":  0,
+                                      "timedOut":  false,
+                                      "command":  "adb -s 192.168.200.161:5555 shell cat /proc/31929/net/tcp6",
+                                      "rawFile":  "shell-pid-engine-31929-tcp6.txt",
+                                      "stderrFile":  "shell-pid-engine-31929-tcp6.stderr.txt",
+                                      "exitFile":  "shell-pid-engine-31929-tcp6.exit.txt",
+                                      "stderr":  "",
+                                      "stderrSummary":  "",
+                                      "rows":  25,
+                                      "appUidRows":  0,
+                                      "listenCount":  0,
+                                      "totalListenCount":  1,
+                                      "otherUidRows":  25,
+                                      "otherUidListenCount":  1,
+                                      "listenRows":  [
+
+                                                     ]
+                                  },
+                         "rows":  41,
+                         "appUidRows":  0,
+                         "listenCount":  0,
+                         "tcp6ListenCount":  0,
+                         "otherUidRows":  41,
+                         "otherUidListenCount":  6,
+                         "stderr":  "",
+                         "rawFiles":  [
+                                          "shell-pid-engine-31929-tcp.txt",
+                                          "shell-pid-engine-31929-tcp6.txt"
+                                      ],
+                         "stderrFiles":  [
+                                             "shell-pid-engine-31929-tcp.stderr.txt",
+                                             "shell-pid-engine-31929-tcp6.stderr.txt"
+                                         ],
+                         "exitFiles":  [
+                                           "shell-pid-engine-31929-tcp.exit.txt",
+                                           "shell-pid-engine-31929-tcp6.exit.txt"
+                                       ],
+                         "exitCodes":  [
+                                           0,
+                                           0
+                                       ],
+                         "timedOut":  false
+                     }
+                 ],
+    "gate":  {
+                 "pass":  true,
+                 "failures":  [
+
+                              ],
+                 "failureDetails":  [
+
+                                    ],
+                 "reason":  "",
+                 "proxyExpectedUid":  10364
+             },
+    "processes":  [
+                      {
+                          "pid":  31862,
+                          "name":  "cn.xdownload.mobile.dev",
+                          "role":  "main"
+                      },
+                      {
+                          "pid":  31929,
+                          "name":  "cn.xdownload.mobile.dev:engine",
+                          "role":  "engine"
+                      }
+                  ],
+    "services":  {
+                     "present":  true,
+                     "created":  true,
+                     "foreground":  false,
+                     "component":  "cn.xdownload.mobile.dev/cn.xdownload.mobile.engine.EngineService",
+                     "processName":  "cn.xdownload.mobile.dev:engine",
+                     "matchedLine":  "* ServiceRecord{85817be u0 cn.xdownload.mobile.dev/cn.xdownload.mobile.engine.EngineService}"
+                 },
+    "permissions":  {
+                        "postNotificationsGranted":  true,
+                        "versionName":  "2.0.0-dev",
+                        "versionCode":  2000000,
+                        "userId":  10364
+                    },
+    "realPackageBaseline":  {
+                                "before":  {
+                                               "present":  true,
+                                               "versionName":  "1.4.17",
+                                               "versionCode":  1041700
+                                           },
+                                "after":  {
+                                              "present":  true,
+                                              "versionName":  "1.4.17",
+                                              "versionCode":  1041700,
+                                              "preserved":  true
+                                          }
+                            },
+    "cleanupIssues":  [
+
+                      ],
+    "cleanupDecision":  "execute",
+    "cleanupManualRequired":  false,
+    "deviceCleanupPending":  false,
+    "failures":  [
+
+                 ],
+    "resources":  {
+                      "apk":  "B:\\Users\\ZhenAn\\Documents\\deepseek-harness\\default-workspace\\XDownload\\mobile\\android\\build\\apk\\XDownload-Mobile-P2-s01probe-debug.apk",
+                      "apkSha256":  "1EB47AADDAAFFC1F589F8E15F5DF9A429B791092683E11E198C9EEE12E903C85",
+                      "apkSize":  69240030,
+                      "scriptSha256":  "F3219C75D8AB4C064BC6896025C2A519E001A86EB62B21E32363285CB2D23690",
+                      "scriptPath":  "B:\\Users\\ZhenAn\\Documents\\deepseek-harness\\default-workspace\\XDownload\\mobile\\android\\scripts\\cha-s01-appprobe-test2.ps1",
+                      "scriptBytes":  118141,
+                      "scriptLines":  2053,
+                      "runLog":  "B:\\Users\\ZhenAn\\Documents\\deepseek-harness\\default-workspace\\XDownload\\mobile\\docs\\p1\\evidence\\cha-s01-appprobe-20261220-2159\\run.log",
+                      "engineReady":  {
+                                          "state":  "ready",
+                                          "reason":  "",
+                                          "elapsedMs":  555,
+                                          "engineDir":  true,
+                                          "service":  {
+                                                          "present":  true,
+                                                          "created":  true,
+                                                          "foreground":  false,
+                                                          "processName":  "cn.xdownload.mobile.dev:engine"
+                                                      }
+                                      },
+                      "cleanupDecision":  "execute",
+                      "deviceOffline":  false,
+                      "cleanupDeviceSkipped":  false,
+                      "cleanupManualRequired":  false,
+                      "deviceCleanupPending":  false,
+                      "uninstalled":  true,
+                      "xdownloadPackagesAfterCleanup":  [
+                                                            "cn.xdownload.mobile"
+                                                        ]
+                  }
+}

@@ -1,0 +1,340 @@
+===== XDownload Mobile CI =====
+STARTED: 2026-12-20 21:33:39 +08:00
+REPO: B:\Users\ZhenAn\Documents\deepseek-harness\default-workspace\XDownload
+OUTDIR: B:\Users\ZhenAn\Documents\deepseek-harness\default-workspace\XDownload\build\ci\20261220-213337
+LOG: B:\Users\ZhenAn\Documents\deepseek-harness\default-workspace\XDownload\mobile\docs\p2\p2-ci-run-20261220-213337.txt
+FLAGS: SkipGo=False Fast=False StepTimeoutSec=240 GoTimeoutSec=600
+NODE: v24.22.2
+GO: go version go1.26.11 windows/amd64
+BASELINE fixture-server pids: 
+
+===== STEP contract-check =====
+CMD: node mobile/tools/contract-check.mjs
+TIMEOUT: 240s
+--- stdout ---
+  PASS schema.$schema is JSON Schema 2020-12 — https://json-schema.org/draft/2020-12/schema
+  PASS schema.$defs present
+  PASS root oneOf covers Request/Response/Event — #/$defs/Request, #/$defs/Response, #/$defs/Event
+  PASS all $ref resolve
+  PASS v is const 1 in Request/Response/Event
+  PASS Event envelope requires v/seq/ts/type/data
+  PASS timestamps bounded to epoch seconds (max 4102444800) — maximum=4102444800
+  PASS TaskSummary.rev minimum is 1 (frozen) — minimum=1
+  PASS JSON integers bounded to 2^53-1 (ByteCount/BytesPerSec) — ByteCount=9007199254740991 BytesPerSec=9007199254740991
+  PASS TaskListResult.nextCursor optional, string only, omitted on last page — "string"
+  PASS QueueStats.sessionDown/sessionUp are ByteCount bytes (not rate) — desc=本次引擎会话启动以来累计下载字节数（bytes，累计量非速率）；queue.stats 方法响应必须返回，事件中可省略。
+  PASS envelope open objects bound by method/type (no sealed union) — params/result/data are open objects
+  PASS schema ErrorCode enum matches expected 18 codes — {"missing":[],"extra":[]}
+  PASS schema ErrorCode enum matches errors.json codes — {"missing":[],"extra":[]}
+  PASS Error object requires code/retryable with detail optional
+  PASS errors.json languages are zh-CN/zh-TW/en/ko — ["zh-CN","zh-TW","en","ko"]
+  PASS errors.json keyPrefix is "err." — err.
+  PASS every error code has default retryable + four language keys
+  PASS TaskSummary required/properties match expected 16 fields — {"required":{"missing":[],"extra":[]},"properties":{"missing":[],"extra":[]}}
+  PASS TaskField enum equals TaskSummary property names — {"missing":[],"extra":[]}
+  PASS SettingsValues required/properties/SettingKey match 6 minimal keys — {"required":{"missing":[],"extra":[]},"properties":{"missing":[],"extra":[]},"settingKey":{"missing":[],"extra":[]}}
+  PASS Request.method enum equals minimal method set — {"missing":[],"extra":[]}
+  PASS $defs.methods keys equal minimal method set — {"missing":[],"extra":[]}
+  PASS Request if/then param bindings match methods map
+  PASS Event.type enum equals minimal event set — {"missing":[],"extra":[]}
+  PASS $defs.eventData keys equal minimal event set — {"missing":[],"extra":[]}
+  PASS Event if/then data bindings match eventData map
+  PASS example error.response.json valid (Response)
+  PASS example events-resync.request.json valid (Request)
+  PASS example invalid-missing-v.request.json rejected as expected — $: missing required property v
+  PASS example invalid-ms-timestamp.event.json rejected as expected — $.ts: 1766112345000 > maximum 4102444800
+  PASS example invalid-task-rev-zero.event.json rejected as expected — $.data.task.rev: 0 < minimum 1
+  PASS example settings-patch.request.json valid (Request)
+  PASS example task-add.request.json valid (Request)
+  PASS example task-add.response.json valid (Response)
+  PASS example task-upsert.event.json valid (Event)
+  PASS examples: at least 4 valid — valid=6
+  PASS examples: at least 1 invalid — invalid=3
+  PASS examples: unknown files rejected
+  CONTRACT-CHECK PASS checks=39 examples=9 files (6 valid, 3 invalid expected)
+  
+RESULT: PASS contract-check exit=0 elapsed=0.5s
+
+===== STEP codegen-check =====
+CMD: node mobile/tools/codegen/generate.mjs --check
+TIMEOUT: 240s
+--- stdout ---
+  CODEGEN-CHECK PASS files=9 out=mobile/contracts/generated
+  
+RESULT: PASS codegen-check exit=0 elapsed=0.3s
+
+===== STEP fixture-selftest =====
+CMD: node mobile/tools/fixture-server/selftest.mjs
+TIMEOUT: 240s
+--- stdout ---
+  PASS server prints FIXTURE_LISTENING with real port — port=61613
+  PASS GET /healthz -> 200 ok — status=200 body="ok"
+  PASS GET /files/<name> -> 200 full file — status=200 bytes=365
+  PASS full response has Content-Length + Accept-Ranges + ETag — etag="xd-v1-365-m1797686587122"
+  PASS HEAD /files/<name> -> 200 no body, same Content-Length — status=200 bytes=0 cl=365
+  PASS path traversal rejected — status=403
+  PASS synthetic full 200 deterministic length — status=200 bytes=100000 etag="xd-v1-100000-seed7"
+  PASS Range bytes=0-9999 -> 206 + Content-Range — status=206 content-range=bytes 0-9999/100000 bytes=10000
+  PASS resume second Range bytes=10000-19999 -> 206 — status=206 content-range=bytes 10000-19999/100000 bytes=10000
+  PASS open-ended Range bytes=90000- -> 206 to EOF — status=206 content-range=bytes 90000-99999/100000 bytes=10000
+  PASS suffix Range bytes=-500 -> 206 last 500 bytes — status=206 content-range=bytes 99500-99999/100000 bytes=500
+  PASS unsatisfiable Range -> 416 + Content-Range bytes */size — status=416 content-range=bytes */100000
+  PASS If-Range matching ETag -> 206 — status=206 bytes=100
+  PASS If-Range mismatch ETag -> 200 full — status=200 bytes=100000
+  PASS ETag changed (v1 -> v2) + old If-Range -> 200 full — status=200 bytes=100000 etagNew="xd-v2-100000-seed7"
+  PASS ETag v2 + no If-Range Range -> 206 — status=206 content-range=bytes 0-99/100000
+  PASS slowStart=200 delays first byte (~>=180ms) — elapsedMs=206.1
+  PASS query fault=503 -> 503 — status=503
+  PASS dropAfter=1234 interrupts connection — UND_ERR_SOCKET
+  PASS after drop, Range bytes=1234-29999 resumes -> 206 and content matches — status=206 content-range=bytes 1234-29999/100000 bytes=28766
+  PASS /fault/drop?after=4096 interrupts connection — UND_ERR_SOCKET
+  PASS /fault/drop after resume Range bytes=4096-8191 -> 206 and content matches — status=206 content-range=bytes 4096-8191/65536 bytes=4096
+  PASS log file written with request summaries (time/method/path/range/status/bytes) — lines=21
+  PASS stdout logs request summaries — REQ status=206 present
+  PASS --fault-once 500: first /files -> 500, second -> 200 full — first=500 second=200 bytes=1024
+  PASS /fault/status?code=503&once=1 -> first 503, second 200 — first=503 second=200
+  PASS --no-range: Range ignored -> 200 full, Accept-Ranges none — status=200 bytes=1000 accept-ranges=none
+  PASS --no-etag: no ETag, If-Range ignored, Range still 206 — status=206 bytes=10 etag=null
+  PASS throttle token bucket: measured <= rate*1.15 and not early — bytes=262144 elapsedMs=1020 measuredBps=257120 limitBps=262144 upperBound=301466
+  PASS HLS playlist: 200 mpegurl, 4 segments + ENDLIST — status=200 ctype=application/vnd.apple.mpegurl segs=4
+  PASS HLS segments: 4 x 2048 bytes deterministic synthetic content — total=8192
+  PASS HLS deterministic: playlist + segment repeated fetch equal
+  PASS HLS rejects bad segment/params (400) and supports HEAD — seg200=400 segments0=400 segSize0=400 head=200
+  PASS redirect: 302 Location -> 200 payload; hops=2 code=301 follows to target — location=/files/r.bin?size=100&seed=1 chainStatus=200 bytes=100
+  PASS redirect: rejects non-local targets (400) — abs=400 protoRel=400
+  PASS stall: 1024B then 600ms pause, body completes — bytes=65536 elapsedMs=606
+  PASS stall: client abort during stall logged (stall + aborted) — abort=AbortError hasStall=true hasAborted=true
+  PASS /fault/status 429 once + Retry-After: 7 -> second 200 — first=429 retry-after=7 second=200
+  FIXTURE-SELFTEST PASS checks=38 failures=0
+  
+RESULT: PASS fixture-selftest exit=0 elapsed=4.7s
+
+===== STEP runner-mock =====
+CMD: node mobile/tools/contract-runner/runner.mjs --cases mobile/contracts/cases/p1-chain.cases.json --adapter mock --json-out B:\Users\ZhenAn\Documents\deepseek-harness\default-workspace\XDownload\build\ci\20261220-213337\mock-runner.json
+TIMEOUT: 240s
+--- stdout ---
+  RUNNER PASS case=p1-chain adapter=mock steps=11/11 validations=45 events=9 seq=1..9 monotonic=true contiguous=true
+  RUNNER JSON B:\Users\ZhenAn\Documents\deepseek-harness\default-workspace\XDownload\build\ci\20261220-213337\mock-runner.json
+  
+RESULT: PASS runner-mock exit=0 elapsed=0.3s
+
+===== STEP unknown-event-selftest =====
+CMD: node mobile/tools/contract-runner/unknown-event.selftest.mjs
+TIMEOUT: 240s
+--- stdout ---
+  PASS mock baseline (no unknown event) exit 0 — exit=0
+  PASS subprocess adapter baseline exit 0 — exit=0
+  PASS unknown event without flag -> exit 1 (hard fail) — exit=1 hasNotInEnum=true
+  PASS --ignore-unknown-events -> exit 0, count=1, seq 1..10 contiguous — exit=0 count=1 seqLen=10
+  UNKNOWN-EVENT-SELFTEST PASS checks=4 failures=0
+  
+RESULT: PASS unknown-event-selftest exit=0 elapsed=1.6s
+
+===== STEP real-adapter-selftest =====
+CMD: node mobile/tools/contract-runner/adapters/xdengine-adapter.selftest.mjs
+TIMEOUT: 600s
+--- stdout ---
+  PASS go build (CGO_ENABLED=0) succeeds — exit=0 bin=C:\Users\ZhenAn\AppData\Local\Temp\xd-adapter-selftest-8xCwyp\xdengine-adapter.exe
+  PASS fixture-server listening — port=61668
+  --- positive runner stdout ---
+  RUNNER PASS case=p1-chain-real adapter="C:\Users\ZhenAn\AppData\Local\Temp\xd-adapter-selftest-8xCwyp\xdengine-adapter.exe" --data-dir "C:\Users\ZhenAn\AppData\Local\Temp\xd-adapter-selftest-8xCwyp\data-positive" steps=11/11 validations=53 events=13 seq=1..13 monotonic=true contiguous=true
+  RUNNER JSON C:\Users\ZhenAn\AppData\Local\Temp\xd-adapter-selftest-8xCwyp\result-positive.json
+  --- positive runner stderr ---
+  xdengine-adapter: dataDir=C:\Users\ZhenAn\AppData\Local\Temp\xd-adapter-selftest-8xCwyp\data-positive workDir=C:\Users\ZhenAn\AppData\Local\Temp\xd-adapter-selftest-8xCwyp\data-positive\work
+  PASS positive runner exit code 0 — exit=0
+  PASS positive runner prints RUNNER PASS
+  PASS positive result JSON written — C:\Users\ZhenAn\AppData\Local\Temp\xd-adapter-selftest-8xCwyp\result-positive.json
+  --- negative-A runner stdout ---
+  
+  --- negative-A runner stderr ---
+  xdengine-adapter: dataDir=C:\Users\ZhenAn\AppData\Local\Temp\xd-adapter-selftest-8xCwyp\data-negative workDir=C:\Users\ZhenAn\AppData\Local\Temp\xd-adapter-selftest-8xCwyp\data-negative\work
+  RUNNER FAIL case=p1-chain-real adapter="C:\Users\ZhenAn\AppData\Local\Temp\xd-adapter-selftest-8xCwyp\xdengine-adapter.exe" --data-dir "C:\Users\ZhenAn\AppData\Local\Temp\xd-adapter-selftest-8xCwyp\data-negative" steps=3/11 validations=18 failed=0 events=5
+  FAIL step=s04-upsert-downloading kind=expectEvent timeout after 10000ms waiting for event=task.upsert match={"type":"task.upsert","data.task.id":"82a22bc14dacbffa","data.task.state":"downloading","data.changed":{"includes":"state"}}; buffered=[task.upsert#4(failed),task.notify#5]
+  PASS negative-A runner exit code 1 — exit=1
+  PASS negative-A runner prints RUNNER FAIL
+  PASS raw protocol engine.start ok=true — {"type":"response","callId":"p-start","response":{"v":1,"ok":true,"result":{"state":"running"}}}
+  PASS raw protocol engine.info returns caps
+  PASS raw protocol task.add(ftp) -> E_UNSUPPORTED — {"code":"E_UNSUPPORTED","retryable":false,"detail":"kind ftp is P4; increment 1 enables http only"}
+  PASS raw protocol bad JSON -> error line — {"type":"error","message":"bad json: invalid character 'n' looking for beginning of object key string"}
+  PASS raw protocol shutdown exit 0 — exit=0
+  XDENGINE-ADAPTER-SELFTEST PASS checks=12 failures=0
+  
+RESULT: PASS real-adapter-selftest exit=0 elapsed=23.9s
+
+===== STEP real-adapter-cases =====
+CMD: node mobile/tools/ci/adapter-regression.mjs --out-dir B:\Users\ZhenAn\Documents\deepseek-harness\default-workspace\XDownload\build\ci\20261220-213337
+TIMEOUT: 600s
+--- stdout ---
+  PASS go build (CGO_ENABLED=0) succeeds - exit=0 elapsedMs=8795
+  PASS fixture-server listening - port=61742
+  --- positive runner stdout ---
+  RUNNER PASS case=p1-chain-real adapter="C:\Users\ZhenAn\AppData\Local\Temp\xd-adapter-ci-Py4WbX\xdengine-adapter.exe" --data-dir "C:\Users\ZhenAn\AppData\Local\Temp\xd-adapter-ci-Py4WbX\data-positive" steps=11/11 validations=51 events=12 seq=1..12 monotonic=true contiguous=true
+  RUNNER JSON B:\Users\ZhenAn\Documents\deepseek-harness\default-workspace\XDownload\build\ci\20261220-213337\p1-chain-real-positive.json
+  --- positive runner stderr ---
+  xdengine-adapter: dataDir=C:\Users\ZhenAn\AppData\Local\Temp\xd-adapter-ci-Py4WbX\data-positive workDir=C:\Users\ZhenAn\AppData\Local\Temp\xd-adapter-ci-Py4WbX\data-positive\work
+  PASS positive exit code 0 - exit=0
+  PASS positive prints RUNNER PASS
+  PASS positive JSON archived - B:\Users\ZhenAn\Documents\deepseek-harness\default-workspace\XDownload\build\ci\20261220-213337\p1-chain-real-positive.json
+  --- negative runner stdout ---
+  RUNNER JSON B:\Users\ZhenAn\Documents\deepseek-harness\default-workspace\XDownload\build\ci\20261220-213337\p1-chain-real-negative.json
+  --- negative runner stderr ---
+  xdengine-adapter: dataDir=C:\Users\ZhenAn\AppData\Local\Temp\xd-adapter-ci-Py4WbX\data-negative workDir=C:\Users\ZhenAn\AppData\Local\Temp\xd-adapter-ci-Py4WbX\data-negative\work
+  RUNNER FAIL case=p1-chain-real adapter="C:\Users\ZhenAn\AppData\Local\Temp\xd-adapter-ci-Py4WbX\xdengine-adapter.exe" --data-dir "C:\Users\ZhenAn\AppData\Local\Temp\xd-adapter-ci-Py4WbX\data-negative" steps=3/11 validations=18 failed=0 events=5
+  FAIL step=s04-upsert-downloading kind=expectEvent timeout after 10000ms waiting for event=task.upsert match={"type":"task.upsert","data.task.id":"80c2e831bf55216b","data.task.state":"downloading","data.changed":{"includes":"state"}}; buffered=[task.upsert#4(failed),task.notify#5]
+  PASS negative exit code 1 (expected) - exit=1
+  PASS negative prints RUNNER FAIL
+  PASS negative JSON archived - B:\Users\ZhenAn\Documents\deepseek-harness\default-workspace\XDownload\build\ci\20261220-213337\p1-chain-real-negative.json
+  REAL-ADAPTER-REGRESSION PASS checks=8 failures=0 out=B:\Users\ZhenAn\Documents\deepseek-harness\default-workspace\XDownload\build\ci\20261220-213337
+  
+RESULT: PASS real-adapter-cases exit=0 elapsed=23.6s
+
+===== STEP check-i18n =====
+CMD: powershell -NoProfile -NonInteractive -ExecutionPolicy Bypass -File mobile/android/scripts/check-i18n.ps1
+TIMEOUT: 240s
+--- stdout ---
+  I18N result=OK keys=226 locales=4
+  
+RESULT: PASS check-i18n exit=0 elapsed=5.3s
+
+===== STEP check-version =====
+CMD: powershell -NoProfile -NonInteractive -ExecutionPolicy Bypass -File mobile/android/scripts/check-version.ps1
+TIMEOUT: 240s
+--- stdout ---
+  VERSION result=OK versionName=2.0.0-dev versionCode=2000000 app=2.0.0 formal=2.0.0 candidate=0.2.2 stage=internal-alpha publicRelease=False
+  
+RESULT: PASS check-version exit=0 elapsed=3s
+
+===== STEP check-i18n-selftest =====
+CMD: powershell -NoProfile -NonInteractive -ExecutionPolicy Bypass -File mobile/android/scripts/check-i18n.ps1 -SelfTest
+TIMEOUT: 240s
+--- stdout ---
+  SELFTEST result=PASS pass=3 fail=0 total=3
+  
+RESULT: PASS check-i18n-selftest exit=0 elapsed=4.4s
+
+===== STEP check-version-selftest =====
+CMD: powershell -NoProfile -NonInteractive -ExecutionPolicy Bypass -File mobile/android/scripts/check-version.ps1 -SelfTest
+TIMEOUT: 240s
+--- stdout ---
+  SELFTEST result=PASS pass=4 fail=0 total=4
+  
+RESULT: PASS check-version-selftest exit=0 elapsed=3.5s
+
+===== STEP cha-s01-selftest =====
+CMD: powershell -NoProfile -NonInteractive -ExecutionPolicy Bypass -File mobile/android/scripts/cha-s01-nolisten-test.ps1 -SelfTest
+TIMEOUT: 240s
+--- stdout ---
+  SELFTEST result=PASS pass=26 fail=0 total=26
+  
+RESULT: PASS cha-s01-selftest exit=0 elapsed=5.6s
+
+===== STEP cha-d06-selftest =====
+CMD: powershell -NoProfile -NonInteractive -ExecutionPolicy Bypass -File mobile/android/scripts/cha-d06-test.ps1 -SelfTest
+TIMEOUT: 240s
+--- stdout ---
+  SCRIPT_SHA256=F53376255C7F15F29A163CB14B5031729420ABC07AD282766FC66795A34591A6 SCRIPT_BYTES=242955 SCRIPT_LINES=3638
+  [21:35:05.383] selftest-header-probe
+  [PASS] 01_sample_parse_root_package :: parsed=True root=com.android.permissioncontroller hasDialog=True
+  [PASS] 02_sample_notification_ready :: isNotification=True status=ready
+  [PASS] 03_sample_allow_bounds_center :: allowFound=True bounds=[589,2184][1068,2256] center=(828,2220)
+  [PASS] 04_sample_decision_allow :: action=allow status=ready
+  [PASS] 05_foreground_mismatch_skip :: action=skip status=foreground_mismatch
+  [PASS] 06_dialog_without_allow_skip :: allowFound=False action=skip status=present_without_allow
+  [PASS] 07_non_notification_permission_skip :: isNotification=False action=skip status=non_notification
+  [PASS] 08_root_package_mismatch_skip :: root=cn.xdownload.mobile.dev hasDialog=False action=skip status=no_permissioncontroller_dialog
+  [PASS] 09_malformed_xml_skip :: parsed=False action=skip status=parse_error
+  [PASS] 10_empty_xml_skip :: parsed=False action=skip status=empty_xml
+  [PASS] 11_allow_bounds_invalid_skip :: allowFound=True boundsValid=False action=skip status=allow_bounds_invalid
+  [PASS] 12_allow_disabled_skip :: clickable=False action=skip status=allow_not_clickable
+  [PASS] 13_focus_window_dump_last_match :: anr_then_launcher=com.huawei.android.launcher permissioncontroller=com.android.permissioncontroller
+  [PASS] 14_focus_activity_dump_parse :: activity_focus=com.android.permissioncontroller
+  [PASS] 15_target_ref_extra_passed :: args=--es xdP1Url 'http://127.0.0.1:18766/files/p1-chain.bin?size=6291456&seed=7' --es xdP1Target 'mediastore:downloads'
+  [PASS] 16_target_ref_extra_omitted_when_empty :: args=--es xdP1Url 'http://127.0.0.1:18766/files/p1-chain.bin?size=6291456&seed=7'
+  [PASS] 17_default_expected_hash_string :: hash=D65B2C1DF3CB7C8B5AAB9C61646E781A0EC1C80EF6762D3C9D793C7C6BF8B7BB
+  [PASS] 18_mediastore_query_parse_select :: parsed=2 selected=1 row=p1-chain.bin
+  [PASS] 19_pending_state_parse :: zero=0 one=1 unknown=unknown
+  [PASS] 20_public_path_resolution :: withData=2 noData=2 good=True bad=False
+  [PASS] 21_progress_notification_active_only :: hit=True miss=False settingsOnly=False
+  [PASS] 22_xdownload_package_filter :: packages=cn.xdownload.mobile,cn.xdownload.mobile.dev
+  [PASS] 23_private_direct_path_hit :: direct=True probeYes=True probeExit=False
+  [PASS] 24_private_host_stage_not_hit :: hostStage=False nested=False other=False probeNo=False
+  [PASS] 25_public_criteria_valid_three_proofs :: pass=True status=PASS
+  [PASS] 26_public_criteria_row_missing_fails :: pass=False criteria=public_media_row_missing,public_file_not_found
+  [PASS] 27_public_criteria_query_failed_fails :: pass=False criteria=public_media_query_failed_exit=7,public_media_row_missing
+  [PASS] 28_public_criteria_pending_nonzero_fails :: pass=False criteria=public_media_is_pending_1
+  [PASS] 29_public_criteria_pending_unknown_fails :: pass=False criteria=public_is_pending_unverified
+  [PASS] 30_public_criteria_sha_mismatch_fails :: pass=False criteria=public_file_sha256_mismatch
+  [PASS] 31_public_criteria_private_hit_fails :: pass=False criteria=private_dir_contains_public_file
+  [PASS] 32_public_wait_observation_states :: missing=public_media_row_missing pending1=public_media_is_pending_1 unknown=public_is_pending_unverified shaBad=public_file_sha256_mismatch ready=ready
+  [PASS] 33_public_poll_interval_timeout :: start=False/500 done=True near=False/100 timeout=True/True
+  [PASS] 34_preflight_failure_outcome_abort :: pre=ABORT/2 hostpre=ABORT/2 run=FAIL/1 fix=port_in_use,fixture_process_exited,fixture_server_not_ready,
+  [PASS] 35_reverse_port_precheck :: existing=True other=False empty=False block=False/reverse_port_in_use:tcp:18766 allow=True err=False/reverse_list_failed_exit=1
+  [PASS] 36_notification_permission_blocked_unverified :: effective=False blocked=True status=UNVERIFIED(permission) failure=False
+  [PASS] 37_notification_permission_granted_missing_fails :: allowed=True clear=True missingStatus=FAIL failure=True foundStatus=PASS
+  [PASS] 38_notification_permission_pkg_denied_unverified :: effective=False packageGranted=false
+  [PASS] 39_mediastore_underscore_size_parse :: rows=2 selected=1 size=6291456 _size=6291456 legacy=True
+  [PASS] 40_projection_uses_underscore_size_rejects_legacy :: with=_id:_display_name:relative_path:_size:_data:is_pending without=_id:_display_name:relative_path:_size:_data valid=True/True oldValid=False/False pendingOnly=True
+  [PASS] 41_preclean_empty_query_no_error_provider_error_detected :: empty= blank= sample= provider=provider_error=IllegalArgumentException: Invalid column size projection=_id:_display_name:relative_path:_size:_data exit=query_exit=7 projection=_id:_display_name:relative_path:_size:_data rows=0
+  [PASS] 42_pending_unknown_unverified_not_pass :: pass=False criteria=public_is_pending_unverified pendingVerification=UNVERIFIED validVerification=CONFIRMED
+  [PASS] 43_projection_stepwise_fallback_decision :: primary=False/primary/True fallback=True/fallback_without_is_pending/True failed=True/fallback_without_is_pending_failed/False
+  [PASS] 44_last_chain_state_parse :: paused=paused downloading=downloading terminal=completed empty=
+  [PASS] 45_progress_capture_retry_decision :: hit=progress_notification_found retry=retry_within_downloading max=attempt_limit ended=download_phase_ended
+  [PASS] 46_progress_observation_active_dev_keyword :: hit=True/1 noKeyword=False static=False/2 en=True settings=False/0
+  [PASS] 47_progress_observation_extracts_text_and_id :: hit=True record_id=1480851457 text=下载中 · 1 个任务 · 512 KB/s title=XDownload 下载器
+  [PASS] 48_r6a_pending_visibility_observation_fields :: empty=no_p1_chain_row/0/visible=True fail=query_failed/True pending=1/pendingSeen=True
+  [PASS] 49_r6b_same_name_variant_row_matching :: variants=3 exact=1 names=p1-chain.bin,p1-chain (1).bin,p1-chain (12).bin
+  [PASS] 50_r6b_same_name_assessment_pass_and_fail :: pass=PASS/p1-chain.bin,p1-chain (1).bin shaFail=same_name_renamed_sha256_mismatch oneRow=same_name_rows_after_not_2=1,same_name_renamed_row_missing noPass=same_name_second_run_not_pass queryFail=same_name_query_failed:provider_error=Invalid column,same_name_second_run_not_pass,same_name_rows_after_not_2=0,same_name_original_row_missing,same_name_renamed_row_missing
+  [PASS] 51_r6b_second_run_chain_log_segment :: firstLines=2 tailLines=4 starts2000=True resetEquals=True emptyTail=True
+  [PASS] 52_r6b_cleanup_targets_two_files :: ids=800,805 paths=/storage/emulated/0/Download/XDownload/p1-chain.bin|/storage/emulated/0/Download/XDownload/p1-chain (1).bin names=p1-chain.bin,p1-chain (1).bin
+  [PASS] 53_quote_remote_shell_path_variants :: plain='p1-chain.bin' paren='p1-chain (1).bin' space='my file (2).bin' quote='it'\''s.bin'
+  [PASS] 54_quote_remote_shell_path_device_paths :: sha=sha256sum '/storage/emulated/0/Download/XDownload/p1-chain (1).bin' rm=rm -f '/sdcard/Download/XDownload/p1-chain (1).bin' ls=ls -l '/storage/emulated/0/Download/XDownload/p1-chain (1).bin' uni='/sdcard/Download/XDownload/中文 目录/a\b (1).bin'
+  [PASS] 55_adb_timeout_parameter_parsing :: default=30000 install=60000 pull=60000 query=60000 pmPath=60000 getprop=60000 logcat=15000 dump=15000 dumpsys=15000 screencap=15000
+  [PASS] 56_adb_timeout_result_shape_and_text :: timeout=True/124/hasTIMEOUT=True normal=False/0/lines=1 startErr=-1
+  [PASS] 57_device_offline_short_circuit_decision :: online=True missing=False other=False offline=False unauthorized=False empty=False
+  [PASS] 58_win32_adb_argument_quoting :: one=-s two="p1-chain (1).bin" three="a b" four="x\"y" five="C:\dir with space\\" line=-s SERIAL shell "ls -l '/sdcard/Download/XDownload/p1-chain (1).bin'"
+  [PASS] 59_script_self_sha_identity :: sha=F53376255C7F15F29A163CB14B5031729420ABC07AD282766FC66795A34591A6 bytes=242955 lines=3638
+  [PASS] 60_result_summary_script_sha256_fields :: jsonField=True scriptPath=B:\Users\ZhenAn\Documents\deepseek-harness\default-workspace\XDownload\mobile\android\scripts\cha-d06-test.ps1 bytes=242955 lines=3638 firstRunLogLine=SCRIPT_SHA256=F53376255C7F15F29A163CB14B5031729420ABC07AD282766FC66795A34591A6 SCRIPT_BYTES=242955 SCRIPT_LINES=3638
+  [PASS] 61_default_apk_expectation_ffae :: apk=XDownload-Mobile-P2-e04ui-legacy-fix-debug.apk expected=FFAE2F8DD50B8A66CB539F30B79BC819407F57344F74868D65C08484B3EB58AA
+  [PASS] 62_quote_device_shell_arg :: url='http://127.0.0.1:18766/files/p1-chain.bin?size=6291456&seed=7' quote='it'\''s a (1).bin' empty=''
+  [PASS] 63_device_online_state_parse :: online=True offline=False unknown=False timeout=False fail=False
+  [PASS] 64_device_probe_serial_default_inherit :: scriptSerial=192.168.200.161:5555 default=192.168.200.161:5555 blank=192.168.200.161:5555 explicit=OTHER:5555
+  [PASS] 65_cleanup_decision_online_offline :: online=execute offline=manual_required
+  [PASS] 66_simulated_1752_cleanup_executes :: online=True serial=192.168.200.161:5555 decision=execute manualCmds=10 manualComplete=True
+  SELFTEST result=PASS pass=66 fail=0 total=66 sample=B:\Users\ZhenAn\Documents\deepseek-harness\default-workspace\XDownload\mobile\docs\p1\evidence\cha-chain-20261220-1031\dump-layout-fail.xml
+  
+RESULT: PASS cha-d06-selftest exit=0 elapsed=5s
+
+===== STEP cha-saf-ops-selftest =====
+CMD: powershell -NoProfile -NonInteractive -ExecutionPolicy Bypass -File mobile/android/scripts/cha-saf-ops-test.ps1 -SelfTest
+TIMEOUT: 240s
+--- stdout ---
+  SELFTEST result=PASS pass=32 fail=0 total=32
+  
+RESULT: PASS cha-saf-ops-selftest exit=0 elapsed=4.7s
+
+===== STEP cha-pre-review-selftest =====
+CMD: powershell -NoProfile -NonInteractive -ExecutionPolicy Bypass -File mobile/android/scripts/cha-pre-review-test.ps1 -SelfTest
+TIMEOUT: 240s
+--- stdout ---
+  SELFTEST result=PASS pass=49 fail=0 total=49
+  
+RESULT: PASS cha-pre-review-selftest exit=0 elapsed=5.5s
+
+===== CI SUMMARY =====
+PASS    contract-check             exit=0 elapsed=0.5s
+PASS    codegen-check              exit=0 elapsed=0.3s
+PASS    fixture-selftest           exit=0 elapsed=4.7s
+PASS    runner-mock                exit=0 elapsed=0.3s
+PASS    unknown-event-selftest     exit=0 elapsed=1.6s
+PASS    real-adapter-selftest      exit=0 elapsed=23.9s
+PASS    real-adapter-cases         exit=0 elapsed=23.6s
+PASS    check-i18n                 exit=0 elapsed=5.3s
+PASS    check-version              exit=0 elapsed=3s
+PASS    check-i18n-selftest        exit=0 elapsed=4.4s
+PASS    check-version-selftest     exit=0 elapsed=3.5s
+PASS    cha-s01-selftest           exit=0 elapsed=5.6s
+PASS    cha-d06-selftest           exit=0 elapsed=5s
+PASS    cha-saf-ops-selftest       exit=0 elapsed=4.7s
+PASS    cha-pre-review-selftest    exit=0 elapsed=5.5s
+RESULT: PASS run=15 pass=15 fail=0 skip=0 notrun=0 elapsed=96.5s
+FINISHED: 2026-12-20 21:35:16 +08:00

@@ -1,0 +1,62 @@
+12-20 16:07:48.495 18981 18981 D AndroidRuntime: Leaving RuntimeInit!
+12-20 16:07:48.496 18981 18981 D AndroidRuntime: Shutting down VM
+12-20 16:07:48.899  2779  3323 I ApplistMgr: mSmartOptimizeApps : [com.huawei.hifolder, com.huawei.android.tips, com.huawei.ohos.smarthome, com.huawei.harmonyupdater, com.huawei.ohos.soundrecorder, com.huawei.ar.measure, com.huawei.onekeylock.hmservice, com.huawei.mirror, com.petal.litegames, com.huawei.android.totemweather, com.huawei.android.findmyphone, com.huawei.hmos.compass, com.huawei.videoeditor, com.huawei.hms5gkit.agentservice, com.android.simappdialog, com.huawei.smarthome, com.tencent.mm, cn.easyssh.app, com.huawei.stylus.mpenzone, com.huawei.tips, cn.xdownload.mobile.dev, com.huawei.mycenter, com.huawei.calculator, com.huawei.gamebox, com.huawei.email, com.huawei.lives, com.huawei.soundrecorder, cn.easyrdp.client, com.huawei.hmos.himovie.fa, com.huawei.ohos.videoeditor, com.huawei.commonwallpaper, com.hicloud.android.clone, com.huawei.educenter, com.huawei.featurelayer.sharedfeature.xrkit, com.huawei.browser.fa, com.ss.android.ugc.aweme, com.tencent.mobileqq, com.android.localtransport, com.huawei.hwireader, com.huawei.wallet.facard, com.huawei.contactscamcard, com.huawei.himovie, com.huawei.compass, cn.xdownload.mobile, com.huawei.ohos.mms, com.huawei.ohos.suggestion, cn.jmail.app, com.larus.nova, com.vmall.client, com.huawei.android.remotecontroller, com.huawei.filemanager.fa, com.huawei.ohos.health, com.huawei.hidisk.fa, com.huawei.ohos.mirror, com.huawei.game.kitserver, com.huawei.hiskytone, com.dshmobile.app]
+12-20 16:07:50.322 19012 19012 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-20 16:07:50.327 19012 19012 I AndroidRuntime: Using default boot image
+12-20 16:07:50.327 19012 19012 I AndroidRuntime: Leaving lock profiling enabled
+12-20 16:07:50.435 19012 19012 D AndroidRuntime: Entered preForkInit.
+12-20 16:07:50.435 19012 19012 D AndroidRuntime: RuntimeInit: Starting tool
+12-20 16:07:50.435 19012 19012 D AndroidRuntime: Entered RuntimeInit!
+12-20 16:07:50.441 19012 19012 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-20 16:07:51.128  2779  3323 I Network_Firewall: background mode and task, list:[cn.xdownload.mobile.dev]
+12-20 16:07:51.575 19012 19012 D AndroidRuntime: Leaving RuntimeInit!
+12-20 16:07:51.575 19012 19012 D AndroidRuntime: Shutting down VM
+12-20 16:07:52.136  1809  1886 I NotificationService: enqueueNotificationInternal: pkg=cn.xdownload.mobile.dev id=1480851457 notification=Notification(channel=xd_engine shortcut=null contentView=null vibrate=null sound=null defaults=0x0 flags=0x4a color=0x00000000 vis=PRIVATE), enqueue time: 877113704
+12-20 16:07:52.143  1809  1886 I NotificationService: enqueueNotificationInternal Channel Info : pkg=cn.xdownload.mobile.dev id=1480851457 importance =2, notification= Notification(channel=xd_engine shortcut=null contentView=null vibrate=null sound=null defaults=0x0 flags=0x4a color=0x00000000 vis=PRIVATE)
+12-20 16:07:52.143  1809  1886 I HwNotificationService: shouldBlockByMediaController : pkgName =cn.xdownload.mobile.dev,isCustomNotification =false,isMediaNotification =false
+12-20 16:07:52.145  1809  1886 I [SECURITY]: [HPS][DEFAULT][PopupBackgroundWindowPermission]: newly added package: cn.xdownload.mobile.dev to shouldMonitorPackages
+12-20 16:07:52.165  1809  1886 D SEAPP_C_SecurityProfileManager: getRules: response=Response{code=200, message='OK', result=Bundle[{rules=[Bundle[{properties=Bundle[{appGalleryStrategy=0}], name=cn.xdownload.mobile.dev}]]}]}
+12-20 16:07:52.165  1809  1886 I [SECURITY]: [HPS][DEFAULT][PopupRuleParser]: parseFromRule: rule = Rule{name='cn.xdownload.mobile.dev', properties={appGalleryStrategy=0}}
+12-20 16:07:52.166  1809  1886 I HwNotificationService: isNeedInterceptStart true, interceptionState:BACKGROUND, callerPkg:cn.xdownload.mobile.dev, uid:10355
+12-20 16:07:52.167  1809  1809 E NotificationService: post notification snooze, pkg is cn.xdownload.mobile.dev snooze time 0
+12-20 16:07:52.167  1809  1809 E NotificationService: post notification snooze, pkg is cn.xdownload.mobile.dev contextId null
+12-20 16:07:52.168  1809 19035 I PackageManager: add normal request permission, package name:cn.xdownload.mobile.dev permission:com.huawei.permission.POPUP_BACKGROUND_WINDOW calling uid:1000 calling pid process:system_server
+12-20 16:07:52.168  1809 19035 I PackageManager: add requested permission: cn.xdownload.mobile.dev, perm: com.huawei.permission.POPUP_BACKGROUND_WINDOW
+12-20 16:07:52.169  1809 19035 I PackageManager: commit package change for cn.xdownload.mobile.dev
+12-20 16:07:52.170  1809 19035 I HwAppOpsServiceMgr: begin set hw operation mode, code:100000 uid:10355 package:cn.xdownload.mobile.dev mode:2 calling uid:1000 pid process:system_server
+12-20 16:07:52.176  5554  5928 I PushLog110125300: [AsyncSeqTask-37]send broadcast to push nc extension, pkg is cn.xdownload.mobile.dev, size is 1
+12-20 16:07:52.177  1809  1884 I HwNotificationManagerServiceEx: isPushControl push check result: config not exist, 0, 0|cn.xdownload.mobile.dev|1480851457|null|10355
+12-20 16:07:52.177  1809  1884 I HwNotificationManagerServiceEx: isPushControl update channelType: 1, key: 0|cn.xdownload.mobile.dev|1480851457|null|10355
+12-20 16:07:52.177  1809  1809 I HwNotificationManagerServiceEx: isPushControl is control interrupt: false, time: 10, 0|cn.xdownload.mobile.dev|1480851457|null|10355
+12-20 16:07:52.181  1809  1809 I HwNotificationDecisionCenter: getRemindDevice, isPhoneUsing=true, isHeadphoneAvailbale=false, isWatchAvailable=false, decision result=phone,record key=0|cn.xdownload.mobile.dev|1480851457|null|10355
+12-20 16:07:52.187  1809  1809 I SWAP_Scene: Entering notifySceneData notifySceneData. EventType:NOTIFICATION_RECEIVED pkg:cn.xdownload.mobile.dev uid:10355 pid:1480851457 proc: activity:null
+12-20 16:07:52.189  2779  2978 I AppManager: app:cn.xdownload.mobile.dev Notification update time:877123763
+12-20 16:07:52.189  2779  2978 I AppManager: app : cn.xdownload.mobile.dev add Notification persist:true now Ids:{1480851457}
+12-20 16:07:52.190  2779  3562 I PGServer: report state:10040 event type:1 pid:0 uid:0 pkg:cn.xdownload.mobile.dev to pid: 1809
+12-20 16:07:52.195  2454  2454 I NotificationListener: onNotificationPosted: StatusBarNotification(pkg=cn.xdownload.mobile.dev user=UserHandle{0} id=1480851457 tag=null key=0|cn.xdownload.mobile.dev|1480851457|null|10355: Notification(channel=xd_engine shortcut=null contentView=null vibrate=null sound=null defaults=0x0 flags=0x6a color=0x00000000 groupKey=ranker_group1480851457 vis=PRIVATE)) important=2, post=1797754072143, when=1797754062125,showWhen=true, vis=0, userid=0, hasFullScreenIntent=false,style=null, liveType: 0, channelType: 1, isUseSmallIcon: false, isFSWithoutSmallIcon:false
+12-20 16:07:52.227 19037 19037 I AndroidRuntime: RuntimeInit: Starting application from zygote
+12-20 16:07:52.227 19037 19037 D AndroidRuntime: Entered RuntimeInit!
+12-20 16:07:52.231 19037 19037 I AndroidRuntime: MethodAndArgsCaller run()
+12-20 16:07:52.233  2454  2454 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|cn.xdownload.mobile.dev|1480851457|null|10355
+12-20 16:07:52.233  2454  2454 I NotificationClickHandler: onPendingEntryAdded , key = 0|cn.xdownload.mobile.dev|1480851457|null|10355, hasFullScreenIntent = false
+12-20 16:07:52.234  2454  2454 D InterruptionStateProvider: No heads up: unimportant notification: 0|cn.xdownload.mobile.dev|1480851457|null|10355
+12-20 16:07:52.245  1809  2506 D HwActivityTaskManagerServiceEx: getVisibleTasks add visible task to list, topActivity : ActivityRecord{f9153ae u0 cn.xdownload.mobile.dev/cn.xdownload.mobile.MainActivity t466}
+12-20 16:07:52.250  2454  2454 E NotificationContentView: updateSingleLinePinnedState: new=false;old=false, entry:0|cn.xdownload.mobile.dev|1480851457|null|10355
+12-20 16:07:52.250  2454  2454 I NotifContentInflater: cancelContentViewFrees, key : 0|cn.xdownload.mobile.dev|1480851457|null|10355, contentViews : 3
+12-20 16:07:52.318  2454  5045 I HwNotificationEntry: loadAodIcon source:appIcon, key:0|cn.xdownload.mobile.dev|1480851457|null|10355
+12-20 16:07:52.331  2454  2454 W HwActivetableNotificationViewImpl: isHeadsup=false, headsupAndPanelshrink=false, 0|cn.xdownload.mobile.dev|1480851457|null|10355, false
+12-20 16:07:52.331  2454  2454 I HwNotificationContentInflater: startInflateViews entry inflate finish: 0|cn.xdownload.mobile.dev|1480851457|null|10355, 3, false
+12-20 16:07:52.331  2454  2454 I NotificationEntryMgr: getBucketForEntry :packageName:cn.xdownload.mobile.devtype:1
+12-20 16:07:52.884 19069 19069 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-20 16:07:52.889 19069 19069 I AndroidRuntime: Using default boot image
+12-20 16:07:52.889 19069 19069 I AndroidRuntime: Leaving lock profiling enabled
+12-20 16:07:53.004 19069 19069 D AndroidRuntime: Entered preForkInit.
+12-20 16:07:53.005 19069 19069 D AndroidRuntime: RuntimeInit: Starting tool
+12-20 16:07:53.005 19069 19069 D AndroidRuntime: Entered RuntimeInit!
+12-20 16:07:53.011 19069 19069 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-20 16:07:53.938 29757 19093 D AdBlock_AbsAdRequest: getPostRequestParam param: apps=%5B%7B%22pkgName%22%3A%22cn.xdownload.mobile.dev%22%2C%22versionCode%22%3A2000000%2C%22version%22%3A%222.0.0-dev%22%7D%5D&buildNumber=NOH-AN00+4.2.0.198%28C00E182R7P6%29&clientPackage=com.huawei.systemmanager&emuiVer=EmotionUI_14.2.0&firmwareVersion=12&locale=zh_CN&method=store.getControlStrategy&phoneType=NOH-AN00&resolution=1152x2376&sysBits=2&ts=1797754073928&version=14.0.0.800
+12-20 16:07:54.153 19069 19069 D AndroidRuntime: Leaving RuntimeInit!
+12-20 16:07:54.153 19069 19069 D AndroidRuntime: Shutting down VM
+12-20 16:07:54.398 18461 18476 W r:security_sca: ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~qYoNZP_e-bea8kKFRWlj3A==/cn.xdownload.mobile.dev-X-cWkvC1nx7_Fif4qzTGqw==/base.apk' with 1 weak references
+12-20 16:07:54.404 17354 17377 W ginbase:servic: ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~qYoNZP_e-bea8kKFRWlj3A==/cn.xdownload.mobile.dev-X-cWkvC1nx7_Fif4qzTGqw==/base.apk' with 1 weak references
+12-20 16:07:54.441  6696 17962 I keyringKit-UninstallAppReceiver: cn.xdownload.mobile.dev installed: true.

@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <!-- 语言: zh-TW；复用键来自 internal/webui/dist/locales/zh-TW.json，新增键为 W-09 页面文案。请勿手工改复用键。 -->
 <resources>
     <string name="app_name">XDownload 下載器</string>
@@ -23,6 +23,7 @@
     <string name="m_card_paused">已暫停</string>
     <string name="m_card_failed">失敗</string>
     <string name="m_card_retry">重試</string>
+    <string name="detail_retry_publish">重試發布</string>
     <string name="m_card_unknown">總大小未知</string>
     <string name="m_empty_hint">暫無任務，點 ＋ 新建</string>
     <string name="m_new_title">新增下載</string>

@@ -1,0 +1,21 @@
+12-20 10:00:34.605  2375  2401 W libc    : Access denied finding property "wifi.interface"
+12-20 10:00:37.065  2779  3323 I ApplistMgr: mSmartOptimizeApps : [com.huawei.hifolder, com.huawei.android.tips, com.huawei.ohos.smarthome, com.huawei.harmonyupdater, com.huawei.ohos.soundrecorder, com.huawei.ar.measure, com.huawei.onekeylock.hmservice, com.huawei.mirror, com.petal.litegames, com.huawei.android.totemweather, com.huawei.android.findmyphone, com.huawei.hmos.compass, com.huawei.videoeditor, com.huawei.hms5gkit.agentservice, com.android.simappdialog, com.huawei.smarthome, com.tencent.mm, cn.easyssh.app, com.huawei.stylus.mpenzone, com.huawei.tips, cn.xdownload.mobile.dev, com.huawei.mycenter, com.huawei.calculator, com.huawei.gamebox, com.huawei.email, com.huawei.lives, com.huawei.soundrecorder, cn.easyrdp.client, com.huawei.hmos.himovie.fa, com.huawei.ohos.videoeditor, com.huawei.commonwallpaper, com.hicloud.android.clone, com.huawei.educenter, com.huawei.featurelayer.sharedfeature.xrkit, com.huawei.browser.fa, com.ss.android.ugc.aweme, com.tencent.mobileqq, com.android.localtransport, com.huawei.hwireader, com.huawei.wallet.facard, com.huawei.contactscamcard, com.huawei.himovie, com.huawei.compass, cn.xdownload.mobile, com.huawei.ohos.mms, com.huawei.ohos.suggestion, cn.jmail.app, com.larus.nova, com.vmall.client, com.huawei.android.remotecontroller, com.huawei.filemanager.fa, com.huawei.ohos.health, com.huawei.hidisk.fa, com.huawei.ohos.mirror, com.huawei.game.kitserver, com.huawei.hiskytone, com.dshmobile.app]
+12-20 10:00:42.113 29757 20545 D AdBlock_AbsAdRequest: getPostRequestParam param: apps=%5B%7B%22pkgName%22%3A%22cn.xdownload.mobile.dev%22%2C%22versionCode%22%3A2000000%2C%22version%22%3A%222.0.0-dev%22%7D%5D&buildNumber=NOH-AN00+4.2.0.198%28C00E182R7P6%29&clientPackage=com.huawei.systemmanager&emuiVer=EmotionUI_14.2.0&firmwareVersion=12&locale=zh_CN&method=store.getControlStrategy&phoneType=NOH-AN00&resolution=1152x2376&sysBits=2&ts=1797732042103&version=14.0.0.800
+12-20 10:00:42.291  8496  8514 W r:security_sca: ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~HsXOB5mEbpbo9QWmZLFieQ==/cn.xdownload.mobile.dev-IJ9wejgOMjHf737HEuvAPg==/base.apk' with 1 weak references
+12-20 10:00:42.295  8628  8654 W ginbase:servic: ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~HsXOB5mEbpbo9QWmZLFieQ==/cn.xdownload.mobile.dev-IJ9wejgOMjHf737HEuvAPg==/base.apk' with 1 weak references
+12-20 10:00:42.345 20552 20552 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-20 10:00:42.353 20552 20552 I AndroidRuntime: Using default boot image
+12-20 10:00:42.353 20552 20552 I AndroidRuntime: Leaving lock profiling enabled
+12-20 10:00:42.353 20552 20552 W libc    : Access denied finding property "odsign.verification.success"
+12-20 10:00:42.458 20552 20552 W libc    : Access denied finding property "ro.config.hw_curved_side_disp"
+12-20 10:00:42.468 20552 20552 W libc    : Access denied finding property "ro.config.vol_steps"
+12-20 10:00:42.469 20552 20552 D AndroidRuntime: Entered preForkInit.
+12-20 10:00:42.470 20552 20552 D AndroidRuntime: RuntimeInit: Starting tool
+12-20 10:00:42.470 20552 20552 D AndroidRuntime: Entered RuntimeInit!
+12-20 10:00:42.476 20552 20552 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-20 10:00:42.477 20552 20552 W libc    : Access denied finding property "persist.arkinit.disable"
+12-20 10:00:42.524 27952 27963 W uawei.appmarke: ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~HsXOB5mEbpbo9QWmZLFieQ==/cn.xdownload.mobile.dev-IJ9wejgOMjHf737HEuvAPg==/base.apk' with 1 weak references
+12-20 10:00:43.512 20552 20552 W libc    : Access denied finding property "ro.config.hw_curved_side_disp"
+12-20 10:00:43.513 20552 20552 W libc    : Access denied finding property "ro.config.hw_curved_side_disp"
+12-20 10:00:43.615 20552 20552 D AndroidRuntime: Leaving RuntimeInit!
+12-20 10:00:43.616 20552 20552 D AndroidRuntime: Shutting down VM

@@ -1,0 +1,69 @@
+{
+    "result":  "FAIL",
+    "reason":  "The_term_\u0027Invoke-SegmentSafely\u0027_is_not_recognized_as_the_name_of_a_cmdlet,_function,_script_file,_or_operable_program._Check_the_spelling_of_the_name,_or_if_a_path_was_included,_verify_that_the_path_is_correct_and_try_again.",
+    "timestamp":  "2026-12-20T16:02:51.4749660+08:00",
+    "serial":  "192.168.200.161:5555",
+    "port":  18771,
+    "package":  "cn.xdownload.mobile.dev",
+    "realPackage":  "cn.xdownload.mobile",
+    "outDir":  "B:\\Users\\ZhenAn\\Documents\\deepseek-harness\\default-workspace\\XDownload\\mobile\\docs\\p1\\evidence\\cha-pre-review-20261220-1602",
+    "stage":  "preflight",
+    "apk":  "B:\\Users\\ZhenAn\\Documents\\deepseek-harness\\default-workspace\\XDownload\\mobile\\android\\build\\apk\\XDownload-Mobile-P2-e04ui-legacy-fix-debug.apk",
+    "apkSha256":  "FFAE2F8DD50B8A66CB539F30B79BC819407F57344F74868D65C08484B3EB58AA",
+    "apkSize":  69013246,
+    "scriptSha256":  "95BF67B10CC0AD650C309DC7E2CC04D25277A23EC325DB26C1CEE2739E621DBC",
+    "e04ui":  {
+                  "status":  "NOT_RUN",
+                  "failures":  [
+
+                               ],
+                  "settingsTargetUiPublic":  "NOT_RUN",
+                  "settingsTargetUiPrivate":  "NOT_RUN",
+                  "askDialogShown":  "NOT_RUN",
+                  "askRenameTaskDone":  "NOT_RUN",
+                  "askRenameFileBehavior":  "NOT_RUN",
+                  "askCancelNoSubmit":  "NOT_RUN",
+                  "conflictUrl":  "http://127.0.0.1:18771/files/e04ui-conflict.bin?size=4096\u0026seed=12",
+                  "renamedFileName":  "e04ui-conflict (1).bin",
+                  "renamedTaskId":  "",
+                  "preCancelTaskCount":  ""
+              },
+    "legacy":  {
+                   "status":  "NOT_RUN",
+                   "failures":  [
+
+                                ],
+                   "legacyScrub":  "NOT_RUN",
+                   "legacyBackupClean":  "NOT_RUN",
+                   "legacyRowPreserved":  "NOT_RUN",
+                   "legacyResumeEState":  "NOT_RUN",
+                   "reAddPass":  "NOT_RUN",
+                   "seedTaskId":  "e04a1e6ac0000001",
+                   "seedUrl":  "http://127.0.0.1:18771/files/e04ui-legacy.bin?size=65536\u0026seed=11",
+                   "probeRawCode":  "",
+                   "probeRawStatus":  "",
+                   "probeEnvOk":  "",
+                   "probeDetail":  "",
+                   "reAddUrl":  "http://127.0.0.1:18771/files/p1-chain.bin?size=6291456\u0026seed=7\u0026throttleBps=524288",
+                   "reAddTaskId":  "",
+                   "reAddKey":  ""
+               },
+    "failures":  [
+                     "The_term_\u0027Invoke-SegmentSafely\u0027_is_not_recognized_as_the_name_of_a_cmdlet,_function,_script_file,_or_operable_program._Check_the_spelling_of_the_name,_or_if_a_path_was_included,_verify_that_the_path_is_correct_and_try_again."
+                 ],
+    "cleanupIssues":  [
+
+                      ],
+    "resources":  {
+                      "apk":  "B:\\Users\\ZhenAn\\Documents\\deepseek-harness\\default-workspace\\XDownload\\mobile\\android\\build\\apk\\XDownload-Mobile-P2-e04ui-legacy-fix-debug.apk",
+                      "apkSha256":  "FFAE2F8DD50B8A66CB539F30B79BC819407F57344F74868D65C08484B3EB58AA",
+                      "apkSize":  69013246,
+                      "scriptSha256":  "95BF67B10CC0AD650C309DC7E2CC04D25277A23EC325DB26C1CEE2739E621DBC",
+                      "fixturePid":  21680,
+                      "deviceOffline":  false,
+                      "uninstalled":  true,
+                      "xdownloadPackagesAfterCleanup":  [
+                                                            "cn.xdownload.mobile"
+                                                        ]
+                  }
+}

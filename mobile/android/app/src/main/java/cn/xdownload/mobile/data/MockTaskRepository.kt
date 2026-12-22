@@ -230,6 +230,11 @@ class MockTaskRepository(
                     }
 
                     TaskAction.REMOVE -> null
+
+                    TaskAction.RE_TRIGGER_PUBLISH -> {
+                        // v2 S2b2 遗留项：目录发布失败重试发布（mock 无宿主 staging，任务状态不变）。
+                        task
+                    }
                 }
             }
         }

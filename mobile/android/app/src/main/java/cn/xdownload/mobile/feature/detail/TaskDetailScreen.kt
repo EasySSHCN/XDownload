@@ -62,6 +62,7 @@ import cn.xdownload.mobile.feature.tasks.formatTimestamp
 import cn.xdownload.mobile.feature.tasks.isActiveState
 import cn.xdownload.mobile.feature.tasks.progressFraction
 import cn.xdownload.mobile.feature.tasks.progressPercentText
+import cn.xdownload.mobile.feature.tasks.saveDirDisplay
 
 /**
  * 任务详情（主方案 §9.3 的 P1 轻量版）：
@@ -74,6 +75,7 @@ fun TaskDetailScreen(
     onPause: (String) -> Unit,
     onResume: (String) -> Unit,
     onRetry: (String) -> Unit,
+    onRetryPublish: (String) -> Unit,
     onRemove: (String) -> Unit,
     modifier: Modifier = Modifier,
     /** v2 task.get detail（include=connections → connectionList 活跃连接明细，LEAD 裁定③）。 */
@@ -84,15 +86,19 @@ fun TaskDetailScreen(
     // v2 活跃连接明细：进入详情页/任务变化时拉取一次 task.get include=connections；失败静默（空态展示）。
     var connectionList by remember(task?.id) { mutableStateOf<List<ConnectionEntry>?>(null) }
     var effectiveLimitBps by remember(task?.id) { mutableStateOf<Long?>(null) }
+    // v2 S2b2 遗留项：目录发布失败且私有 staging 完整 → 详情页展示「重试发布」。
+    var publishRetryable by remember(task?.id) { mutableStateOf<Boolean?>(null) }
     LaunchedEffect(task?.id, task?.rev) {
         val id = task?.id ?: return@LaunchedEffect
         try {
             val detail = detailProvider(id)
             connectionList = detail?.connectionList
             effectiveLimitBps = detail?.effectiveLimitBps
+            publishRetryable = detail?.publishRetryable
         } catch (_: Throwable) {
             connectionList = null
             effectiveLimitBps = null
+            publishRetryable = null
         }
     }
 
@@ -258,6 +264,21 @@ fun TaskDetailScreen(
                             )
                             Spacer(Modifier.width(XdSpacing.md))
                         }
+                        if (publishRetryable == true) {
+                            // S2b2 遗留项：发布失败收口后可重试发布（不重下）；资格由引擎
+                            // task.get publishRetryable 判定，动作错误经 TaskErrorText 呈现。
+                            OutlinedButton(
+                                onClick = { onRetryPublish(task.id) },
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .heightIn(min = XdMinTouchTarget),
+                                shape = RoundedCornerShape(XdRadius.md),
+                                border = BorderStroke(1.dp, xd.accent.copy(alpha = 0.6f)),
+                            ) {
+                                Text(stringResource(R.string.detail_retry_publish), color = xd.text)
+                            }
+                            Spacer(Modifier.width(XdSpacing.md))
+                        }
                         OutlinedButton(
                             onClick = { confirmDelete = true },
                             modifier = Modifier
@@ -336,7 +357,7 @@ fun TaskDetailScreen(
                     )
                     XdInfoRow(
                         label = stringResource(R.string.task_detail_dir),
-                        value = "${task.relPath}${task.name}",
+                        value = saveDirDisplay(task.relPath, task.name),
                     )
                     XdInfoRow(
                         label = stringResource(R.string.task_detail_created),

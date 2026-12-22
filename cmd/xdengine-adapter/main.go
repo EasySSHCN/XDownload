@@ -249,6 +249,22 @@ func main() {
 	dataDir := flag.String("data-dir", "", "engine data directory (default: a temp dir removed on exit)")
 	workDir := flag.String("work-dir", "", "download/staging directory (default: <data-dir>/work)")
 	version := flag.String("version", "", "engine.info version override")
+	// BT-LOOPFIX-20261222（真因链：mobile/docs/p4/bt-diag-ch-a-20261222/confirm.md
+	// DIAG-FORM=①）：昨晚 0.0.0.0 改绑批次把本 flag 默认误置 true，宿主侧
+	// （mobile/android 全树）不传该参数 ⇒ 真机 BT 永远只听回环、零拨号。
+	// 默认恢复 false（真实端口语义，Android 生产路径）；测试夹具 /
+	// contract-runner 调用点必须显式传 -bt-listen-loopback=true 保住改绑成果。
+	btLoopback := flag.Bool("bt-listen-loopback", false,
+		"bind BT listeners to loopback (test fixtures MUST pass -bt-listen-loopback=true explicitly)")
+	// HS-ADAPTER-20261222 DEBUG-ONLY：PC 回环复现/离线回归窗口用——生产构造器
+	// NewManagerWithUpload 路径上关 DHT（外呼仅本机回环红线）；真机/桌面生产
+	// 不传该 flag，默认 false 与真机 so 语义逐字节一致。
+	btNoDHT := flag.Bool("bt-no-dht", false,
+		"DEBUG-ONLY: disable DHT on the production BT manager path (loopback repro / offline regression only)")
+	// HS-ADAPTER-20261222 DEBUG-ONLY：PC 上把 anacrolix 客户端 Debug=true +
+	// Slogger→stderr，透出握手底层 err（真机由 diag 落盘承担同职责）。
+	btDebug := flag.Bool("bt-debug", false,
+		"DEBUG-ONLY: force anacrolix client Debug logging to stderr (handshake underlying err)")
 	flag.Parse()
 
 	dd := strings.TrimSpace(*dataDir)
@@ -267,7 +283,7 @@ func main() {
 		wd = filepath.Join(dd, "work")
 	}
 	out := &lineWriter{w: os.Stdout}
-	a, err := newAdapter(out, enginefacade.Options{DataDir: dd, WorkDir: wd, Version: *version})
+	a, err := newAdapter(out, enginefacade.Options{DataDir: dd, WorkDir: wd, Version: *version, BTLoopbackListen: *btLoopback, BTNoDHT: *btNoDHT, BTDebug: *btDebug})
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "xdengine-adapter: init engine: %v\n", err)
 		os.Exit(1)

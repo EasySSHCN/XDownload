@@ -1,0 +1,29 @@
+=== CH-D smoke-run1 2026-12-13 23:41:27 ===
+== PROC SNAPSHOT BEFORE ==
+
+== ARTIFACT BINDING ==
+SHA256=3ADFD7E3B287540DE4304BB3CD28026325A39A073B4431367D9D053CCEF99D19
+LENGTH=34234368
+== SMOKE RUN ==
+powershell.exe : -File 形式参数的实际参数“C:\Users\xmmaster\XD-2of9\scripts\smoke-gate.ps1”不存在。请提供现有“.ps1”文件的路径，作为 -File 形式参数的一个
+实际参数。
+所在位置 X:\Users\ZhenAn\Documents\deepseek-harness\default-workspace\XDownload\docs\chd-smoke-20261213\runner.ps1:15 字符: 8
++ $out = & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Pa ...
++        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (-File 形式参数的实际参数...le 形式参数的一个实际参数。:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+Windows PowerShell 
+版权所有 (C) 2016 Microsoft Corporation。保留所有权利。
+
+
+== CRITERIA ==
+EXIT=-196608
+PASSCOUNT=0
+PASSLINE=
+FAILCOUNT=0
+== PROC SNAPSHOT AFTER ==
+
+== TEMP xd-smoke LEFTOVER ==
+
+== END ==

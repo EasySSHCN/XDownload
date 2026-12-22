@@ -129,3 +129,18 @@ fun formatTimestamp(epochSec: Long): String {
     val format = SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.US)
     return format.format(Date(epochSec * 1000L))
 }
+
+/**
+ * 保存目录显示拼接（bt-e2e-r3 附带发现②修复）：
+ * 引擎 summary relPath = relDir/<容器名>（BT 任务容器名 download.bt，且 name 与容器同名）；
+ * 旧实现 "${relPath}${name}" 裸拼接产生 "download.btdownload.bt"。
+ * 规则：relPath 末段已含 name（BT 目录容器）→ 只显示 relPath；否则补 "/" 分隔。
+ */
+fun saveDirDisplay(relPath: String, name: String): String {
+    val dir = relPath.trim().trimEnd('/')
+    val base = name.trim().trim('/')
+    if (dir.isEmpty()) return base
+    if (base.isEmpty()) return dir
+    if (dir == base || dir.endsWith("/$base")) return dir
+    return "$dir/$base"
+}

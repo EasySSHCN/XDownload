@@ -1,0 +1,11 @@
+DIAG-FORM=①listen未建立（真因：引擎以 loopback 构造器启动，外部监听未建立；修复单行级，归修复棒）
+- 窗口：CH-A req-mxy2mhab-nqc41c，2026-12-22 10:15-10:35；设备 192.168.200.161:5555；APK 4443FD95…78062 装前核对一致。
+- 形态a ListenAddrs：bt-diag.log 全程未生成（run-as find 全沙箱 *diag* 零命中）——diag 钩子只在真实构造器 NewManagerWithUpload（bt.go:106 openDiag）里，未触发 ⇒ 引擎实际走 NewLoopbackManagerForTest（bt.go:167，ListenHost=127.0.0.1、NoDHT、无 diag）。静态根因：cmd/xdengine-adapter/main.go:255 `bt-listen-loopback` flag 默认 true，宿主侧（mobile/android 全树）不传该参数 ⇒ 恒 loopback。
+- 形态b x.pe：diag 文件缺失致引擎侧到达值不可观测（如实证）；间接证据：tasks.json uris 原样含 `x.pe=192.168.200.25:22345`（ui-prefill-sheet.xml、tasks.json），壳注入链路完好，丢失发生在壳→引擎之后不可能、被 loopback 构造器接管前已并入（add-magnet 行未落盘）。
+- 形态c anacrolix 错误桥接：无任何行（cfg.Slogger 桥接同依赖 openDiag，未启用）。
+- 形态d 超时终态：180s 后 tasks.json `state=error, metadata_state=failed, total=0`；设备 netstat t0/t1/final/retry 四次采样均无任何到 192.168.200.25:22345 的 socket（netstat-*.txt）；seedbox 侧 22345 TCP+UDP 监听正常（SEEDBOX_READY，magnet x.pe=192.168.200.25:22345）。
+- 对照：引擎目录 files/engine/bt 有 .torrent.db（10:17，client 已建）；logcat 引擎/路由行仍被 logd 压制（logcat-window/final/retry.txt 均无 CallRouter 行，与 bt-final 窗一致，静态为准）。
+- R3 J4：重试按钮（ui-task-detail.xml「重试」[285,1079][369,1128]）点击后 error→running/fetching（tasks.json），retry 行为级生效；v2 路由 logcat 佐证不可观测（压制），以既有静态核验（EngineCallRouter.kt:79 + EngineService.kt:121-123）为准。
+- R2 结论（不改码，归修复棒）：单行级修复 = xdengine-adapter `-bt-listen-loopback` 默认改 false（或宿主显式传 false），使真机走 NewManagerWithUpload（diag 落盘 + LAN listen）。-loopback 构造器仍仅供测试 init（facade_test/engineffi_test init）使用。
+- 产物：bt-diag 缺失本身即本窗核心证据（四形态判定依赖上述间接+静态链）；截图 step-01-after-add.png / step-02-retry.png、ui-*.xml、logcat-*.txt、netstat-*.txt、payload.bin。
+- 收尾：cn.xdownload.mobile.dev 已 uninstall Success（卸载测试包）；pm list 仅剩正式包 cn.xdownload.mobile；HOME 已回桌面；seedbox 进程/22345 端口清零；未 commit/push，未碰 website/coord 写目录（inbox 回执除外）。

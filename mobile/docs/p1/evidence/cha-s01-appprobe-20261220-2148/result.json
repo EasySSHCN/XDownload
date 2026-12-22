@@ -1,0 +1,246 @@
+{
+    "scriptSha256":  "AE411AB418FDAFE4B9D05A14E099C8FEBC1FCF94EB67E68EEB94A6097A6234CC",
+    "scriptPath":  "B:\\Users\\ZhenAn\\Documents\\deepseek-harness\\default-workspace\\XDownload\\mobile\\android\\scripts\\cha-s01-appprobe-test.ps1",
+    "scriptBytes":  87842,
+    "scriptLines":  1520,
+    "result":  "FAIL",
+    "reason":  "The property \u0027mainInode\u0027 cannot be found on this object. Verify that the property exists.",
+    "timestamp":  "2026-12-20T21:48:58.6647379+08:00",
+    "serial":  "192.168.200.161:5555",
+    "package":  "cn.xdownload.mobile.dev",
+    "realPackage":  "cn.xdownload.mobile",
+    "outDir":  "B:\\Users\\ZhenAn\\Documents\\deepseek-harness\\default-workspace\\XDownload\\mobile\\docs\\p1\\evidence\\cha-s01-appprobe-20261220-2148",
+    "stage":  "probe",
+    "apk":  "B:\\Users\\ZhenAn\\Documents\\deepseek-harness\\default-workspace\\XDownload\\mobile\\android\\build\\apk\\XDownload-Mobile-P2-s01probe-debug.apk",
+    "apkSha256":  "1EB47AADDAAFFC1F589F8E15F5DF9A429B791092683E11E198C9EEE12E903C85",
+    "apkSize":  69240030,
+    "mainProbe":  {
+                      "ok":  true,
+                      "rawFile":  "probe-main-raw.txt",
+                      "elapsedMs":  184,
+                      "lastError":  "",
+                      "parsed":  {
+                                     "proc":  "main",
+                                     "time":  "1797774532483",
+                                     "pid":  "29470",
+                                     "appUid":  "10363",
+                                     "processName":  "cn.xdownload.mobile.dev",
+                                     "model":  "NOH-AN00",
+                                     "sdkInt":  "31",
+                                     "netnsInode":  "4026532039",
+                                     "netnsRaw":  "net:[4026532039]",
+                                     "netnsMethod":  "readSymbolicLink",
+                                     "netnsPath":  "/proc/self/ns/net",
+                                     "netnsReadlinkOk":  "true",
+                                     "netnsReadlinkRaw":  "net:[4026532039]",
+                                     "netnsReadlinkError":  "-",
+                                     "netnsStatOk":  "false",
+                                     "netnsStatError":  "-",
+                                     "tcpReadOk":  "false",
+                                     "tcpReadError":  "FileNotFoundException: /proc/self/net/tcp: open failed: EACCES (Permission denied)",
+                                     "tcpPath":  "/proc/self/net/tcp",
+                                     "tcpRows":  "0",
+                                     "tcpHeaderOk":  "false",
+                                     "tcpParseOk":  "false",
+                                     "tcpParseReason":  "read_failed",
+                                     "tcpTotalListenCount":  "0",
+                                     "appUidRows":  "0",
+                                     "listenCount":  "0",
+                                     "otherUidRows":  "0",
+                                     "otherUidListenCount":  "0",
+                                     "tcp6ReadOk":  "false",
+                                     "tcp6ReadError":  "FileNotFoundException: /proc/self/net/tcp6: open failed: EACCES (Permission denied)",
+                                     "tcp6Path":  "/proc/self/net/tcp6",
+                                     "tcp6Rows":  "0",
+                                     "tcp6HeaderOk":  "false",
+                                     "tcp6ParseOk":  "false",
+                                     "tcp6ParseReason":  "read_failed",
+                                     "tcp6TotalListenCount":  "0",
+                                     "appUidRows6":  "0",
+                                     "tcp6ListenCount":  "0",
+                                     "otherUidRows6":  "0",
+                                     "otherUidListenCount6":  "0",
+                                     "error":  "tcp:FileNotFoundException: /proc/self/net/tcp: open failed: EACCES (Permission denied);tcp6:FileNotFoundException: /proc/self/net/tcp6: open failed: EACCES (Permission denied)",
+                                     "complete":  "1"
+                                 }
+                  },
+    "engineProbe":  {
+                        "ok":  true,
+                        "rawFile":  "probe-engine-raw.txt",
+                        "elapsedMs":  283,
+                        "lastError":  "",
+                        "parsed":  {
+                                       "proc":  "engine",
+                                       "time":  "1797774532487",
+                                       "pid":  "29533",
+                                       "appUid":  "10363",
+                                       "processName":  "cn.xdownload.mobile.dev:engine",
+                                       "model":  "NOH-AN00",
+                                       "sdkInt":  "31",
+                                       "netnsInode":  "4026532039",
+                                       "netnsRaw":  "net:[4026532039]",
+                                       "netnsMethod":  "readSymbolicLink",
+                                       "netnsPath":  "/proc/self/ns/net",
+                                       "netnsReadlinkOk":  "true",
+                                       "netnsReadlinkRaw":  "net:[4026532039]",
+                                       "netnsReadlinkError":  "-",
+                                       "netnsStatOk":  "false",
+                                       "netnsStatError":  "-",
+                                       "tcpReadOk":  "false",
+                                       "tcpReadError":  "FileNotFoundException: /proc/self/net/tcp: open failed: EACCES (Permission denied)",
+                                       "tcpPath":  "/proc/self/net/tcp",
+                                       "tcpRows":  "0",
+                                       "tcpHeaderOk":  "false",
+                                       "tcpParseOk":  "false",
+                                       "tcpParseReason":  "read_failed",
+                                       "tcpTotalListenCount":  "0",
+                                       "appUidRows":  "0",
+                                       "listenCount":  "0",
+                                       "otherUidRows":  "0",
+                                       "otherUidListenCount":  "0",
+                                       "tcp6ReadOk":  "false",
+                                       "tcp6ReadError":  "FileNotFoundException: /proc/self/net/tcp6: open failed: EACCES (Permission denied)",
+                                       "tcp6Path":  "/proc/self/net/tcp6",
+                                       "tcp6Rows":  "0",
+                                       "tcp6HeaderOk":  "false",
+                                       "tcp6ParseOk":  "false",
+                                       "tcp6ParseReason":  "read_failed",
+                                       "tcp6TotalListenCount":  "0",
+                                       "appUidRows6":  "0",
+                                       "tcp6ListenCount":  "0",
+                                       "otherUidRows6":  "0",
+                                       "otherUidListenCount6":  "0",
+                                       "error":  "tcp:FileNotFoundException: /proc/self/net/tcp: open failed: EACCES (Permission denied);tcp6:FileNotFoundException: /proc/self/net/tcp6: open failed: EACCES (Permission denied)",
+                                       "complete":  "1"
+                                   }
+                    },
+    "probeTrigger":  {
+                         "rawFile":  "probe-trigger-raw.txt",
+                         "parsed":  {
+                                        "time":  "1797774532482",
+                                        "proc":  "main",
+                                        "engineStartService":  "ok",
+                                        "engineStartError":  "-",
+                                        "complete":  "1"
+                                    }
+                     },
+    "shellNetns":  {
+                       "raw":  "net:[4026532039]",
+                       "inode":  "4026532039",
+                       "method":  "readlink",
+                       "exitCode":  0,
+                       "timedOut":  false
+                   },
+    "netns":  {
+
+              },
+    "gate":  {
+                 "pass":  false,
+                 "failures":  [
+                                  "main_tcp_read_failed",
+                                  "main_tcp6_read_failed",
+                                  "main_tcp_parse_failed",
+                                  "main_tcp6_parse_failed",
+                                  "main_other_uid_control_missing_tcp",
+                                  "main_other_uid_control_missing_tcp6",
+                                  "engine_tcp_read_failed",
+                                  "engine_tcp6_read_failed",
+                                  "engine_tcp_parse_failed",
+                                  "engine_tcp6_parse_failed",
+                                  "engine_other_uid_control_missing_tcp",
+                                  "engine_other_uid_control_missing_tcp6"
+                              ],
+                 "proxyExpectedUid":  10363
+             },
+    "processes":  [
+                      {
+                          "pid":  29470,
+                          "name":  "cn.xdownload.mobile.dev",
+                          "role":  "main"
+                      },
+                      {
+                          "pid":  29533,
+                          "name":  "cn.xdownload.mobile.dev:engine",
+                          "role":  "engine"
+                      }
+                  ],
+    "services":  {
+                     "present":  true,
+                     "created":  true,
+                     "foreground":  false,
+                     "component":  "cn.xdownload.mobile.dev/cn.xdownload.mobile.engine.EngineService",
+                     "processName":  "cn.xdownload.mobile.dev:engine",
+                     "matchedLine":  "* ServiceRecord{b0f8d89 u0 cn.xdownload.mobile.dev/cn.xdownload.mobile.engine.EngineService}"
+                 },
+    "permissions":  {
+                        "postNotificationsGranted":  true,
+                        "versionName":  "2.0.0-dev",
+                        "versionCode":  2000000,
+                        "userId":  10363
+                    },
+    "realPackageBaseline":  {
+                                "before":  {
+                                               "present":  true,
+                                               "versionName":  "1.4.17",
+                                               "versionCode":  1041700
+                                           },
+                                "after":  {
+                                              "present":  true,
+                                              "versionName":  "1.4.17",
+                                              "versionCode":  1041700,
+                                              "preserved":  true
+                                          }
+                            },
+    "cleanupIssues":  [
+
+                      ],
+    "cleanupDecision":  "execute",
+    "cleanupManualRequired":  false,
+    "deviceCleanupPending":  false,
+    "failures":  [
+                     "main_tcp_read_failed",
+                     "main_tcp6_read_failed",
+                     "main_tcp_parse_failed",
+                     "main_tcp6_parse_failed",
+                     "main_other_uid_control_missing_tcp",
+                     "main_other_uid_control_missing_tcp6",
+                     "engine_tcp_read_failed",
+                     "engine_tcp6_read_failed",
+                     "engine_tcp_parse_failed",
+                     "engine_tcp6_parse_failed",
+                     "engine_other_uid_control_missing_tcp",
+                     "engine_other_uid_control_missing_tcp6",
+                     "The property \u0027mainInode\u0027 cannot be found on this object. Verify that the property exists."
+                 ],
+    "resources":  {
+                      "apk":  "B:\\Users\\ZhenAn\\Documents\\deepseek-harness\\default-workspace\\XDownload\\mobile\\android\\build\\apk\\XDownload-Mobile-P2-s01probe-debug.apk",
+                      "apkSha256":  "1EB47AADDAAFFC1F589F8E15F5DF9A429B791092683E11E198C9EEE12E903C85",
+                      "apkSize":  69240030,
+                      "scriptSha256":  "AE411AB418FDAFE4B9D05A14E099C8FEBC1FCF94EB67E68EEB94A6097A6234CC",
+                      "scriptPath":  "B:\\Users\\ZhenAn\\Documents\\deepseek-harness\\default-workspace\\XDownload\\mobile\\android\\scripts\\cha-s01-appprobe-test.ps1",
+                      "scriptBytes":  87842,
+                      "scriptLines":  1520,
+                      "runLog":  "B:\\Users\\ZhenAn\\Documents\\deepseek-harness\\default-workspace\\XDownload\\mobile\\docs\\p1\\evidence\\cha-s01-appprobe-20261220-2148\\run.log",
+                      "engineReady":  {
+                                          "state":  "ready",
+                                          "reason":  "",
+                                          "elapsedMs":  1980,
+                                          "engineDir":  true,
+                                          "service":  {
+                                                          "present":  true,
+                                                          "created":  true,
+                                                          "foreground":  false,
+                                                          "processName":  "cn.xdownload.mobile.dev:engine"
+                                                      }
+                                      },
+                      "cleanupDecision":  "execute",
+                      "deviceOffline":  false,
+                      "cleanupDeviceSkipped":  false,
+                      "cleanupManualRequired":  false,
+                      "deviceCleanupPending":  false,
+                      "uninstalled":  true,
+                      "xdownloadPackagesAfterCleanup":  [
+                                                            "cn.xdownload.mobile"
+                                                        ]
+                  }
+}

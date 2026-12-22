@@ -1,0 +1,52 @@
+﻿== x19 cleanup 2026-12-13 00:08:01 ==
+FINAL page0 FormItem=0 
+FINAL page1 FormItem=2 FormItem_cn.xdownload.mobile_1478433430column bounds=[48,813][476,1241]; FormItem_cn.xdownload.mobile_1478433430 bounds=[48,813][476,1241]
+FINAL page2 FormItem=2 FormItem_cn.xdownload.mobile_1478433430column bounds=[48,813][476,1241]; FormItem_cn.xdownload.mobile_1478433430 bounds=[48,813][476,1241]
+CARD-PAGE-BEFORE-CLEAN: page=1 FormItem_cn.xdownload.mobile_1478433430column bounds=[48,813][476,1241]
+--- aa force-stop cn.xdownload.mobile ---
+force stop process successfully.
+No Error
+--- bm clean -n cn.xdownload.mobile -c ---
+clean bundle cache files successfully.
+--- bm clean -n cn.xdownload.mobile -d ---
+clean bundle data files successfully.
+--- hdc -t 192.168.200.218:39957 fport rm tcp:16800 tcp:16800 ---
+Remove forward ruler success, ruler:tcp:16800 tcp:16800
+=== readback after 8s 00:08:27 ===
+--- [R1] hdc -t 192.168.200.218:39957 fport ls ---
+[Empty]
+--- [R2] pidof cn.xdownload.mobile ---
+<empty = no process>
+--- [R3] bm dump -n cn.xdownload.mobile | findstr version ---
+"apiCompatibleVersion": 50101019,
+"apiTargetVersion": 50101019,
+"versionCode": 0,
+"versionName": ""
+"versionCode": 0,
+"versionName": ""
+"versionCode": 0,
+"versionName": ""
+"compatibleMinorVersion": 0,
+"compatiblePatchVersion": 0,
+"compileSdkVersion": "26.0.1.130",
+"minCompatibleVersionCode": 1041900,
+"targetMinorApiVersion": 0,
+"targetPatchApiVersion": 0,
+"versionCode": 1041900,
+"versionName": "1.4.19"
+"buildVersion": "",
+"compatibleMinorVersion": 0,
+"compatiblePatchVersion": 0,
+"compatibleVersion": 50101019,
+"versionCode": 1041900,
+"isNewVersion": true,
+"maxSdkVersion": -1,
+"minCompatibleVersionCode": 1041900,
+"minSdkVersion": -1,
+"targetMinorApiVersion": 0,
+"targetPatchApiVersion": 0,
+"targetVersion": 50101019,
+"versionCode": 1041900,
+"versionName": "1.4.19"
+--- [R4] bm dump -a | findstr xdownload (installed?) ---
+cn.xdownload.mobile

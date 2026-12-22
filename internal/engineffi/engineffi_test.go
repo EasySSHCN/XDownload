@@ -37,6 +37,10 @@ func parseEnvelope(t *testing.T, s string) envelope {
 	return env
 }
 
+// BT-PROBE-FIX-20261222（LB 2026-12-22 零容忍口径）：本包测试态 BT 监听一律
+// 回环（Create 经 facade 默认值生效），绝不绑 0.0.0.0。
+func init() { enginefacade.SetBTLoopbackListenDefault(true) }
+
 func newHandle(t *testing.T) uint64 {
 	t.Helper()
 	dir := t.TempDir()

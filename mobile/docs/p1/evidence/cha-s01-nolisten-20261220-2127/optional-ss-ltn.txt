@@ -1,0 +1,8 @@
+State       Recv-Q Send-Q Local Address:Port               Peer Address:Port              
+Cannot open netlink socket: Permission denied
+LISTEN      0      0      192.168.200.161:34519              0.0.0.0:*                  
+LISTEN      0      0      192.168.200.161:62110              0.0.0.0:*                  
+LISTEN      0      0      127.0.0.1:52587              0.0.0.0:*                  
+LISTEN      0      0      192.168.200.161:33999              0.0.0.0:*                  
+LISTEN      0      0      192.168.200.161:34195              0.0.0.0:*                  
+LISTEN      0      0            *:5555                     *:*                  

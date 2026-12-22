@@ -72,6 +72,11 @@ type Manager struct {
 	trackerOnce   sync.Once
 	trackers      []string
 	trackerHealth *TrackerHealth
+	// loopback BT-PROBE-FIX-20261222（LB 2026-12-22 零容忍口径）：测试态管理器
+	// ——clientForDir 建按目录客户端时同样回环监听 + 关 DHT（否则 dir 客户端
+	// 仍绑 0.0.0.0 TCP+DHT UDP，正是 2026-12-22 09:00 enginefacade.test.exe
+	// 防火墙弹窗根因）。仅由 NewLoopbackManagerForTest 置 true。
+	loopback bool
 }
 
 // NewManager 创建客户端；listenPort 0 = 随机端口。
@@ -82,7 +87,10 @@ func NewManager(dataDir string, listenPort int) (*Manager, error) {
 // NewManagerWithUpload 带上行限速创建（LIMIT-20261129-009）。
 // uploadKBPerSec KB/s，0 = 不限速；upnp=true 时后台为监听端口做 UPnP 映射
 // （P6 NATP R-20261129-013：纯增强，映射失败静默降级不影响 BT）。
-func NewManagerWithUpload(dataDir string, listenPort int, uploadKBPerSec int64, upnp bool) (*Manager, error) {
+// cfgTweaks（HS-ADAPTER-20261222 可选扩展）：调用方逐项覆写客户端配置；
+// 生产调用点不传 = 语义完全不变。PC 回环复现/离线回归用例用它注入
+// NoDHT/ListenHost 回环（红线：外呼仅本机回环），不影响真机 so 路径。
+func NewManagerWithUpload(dataDir string, listenPort int, uploadKBPerSec int64, upnp bool, cfgTweaks ...func(*torrent.ClientConfig)) (*Manager, error) {
 	m := &Manager{
 		defaultDir:  dataDir,
 		dirClients:  map[string]*torrent.Client{},
@@ -90,28 +98,120 @@ func NewManagerWithUpload(dataDir string, listenPort int, uploadKBPerSec int64, 
 	}
 	m.upLimitKB = uploadKBPerSec
 	m.applyUploadLimit()
+	// BT-LOOP2-20261222：bt 数据目录（含 diag 落盘与 torrent 持久化）确保存在。
+	os.MkdirAll(dataDir, 0o755)
 	cfg := torrent.NewDefaultClientConfig()
 	cfg.DataDir = dataDir
 	cfg.NoUpload = false
 	cfg.NoDHT = false
 	cfg.ListenPort = listenPort
 	m.applyUpload(cfg)
+	// P0-1 BT 零拨号诊断（diag.go）：android so 下打开落盘诊断 + 把客户端内部
+	// listen/dial/announce 错误接到 bt-diag.log（桌面不受影响）。
+	openDiag(dataDir)
+	applyDiagClientTweaks(cfg)
+	for _, tweak := range cfgTweaks { // HS-ADAPTER-20261222：诊断接入之后执行，允许覆写
+		if tweak != nil {
+			tweak(cfg)
+		}
+	}
 	client, err := torrent.NewClient(cfg)
 	if err != nil {
+		diagf("manager-init err=%v", err)
 		return nil, err
 	}
+	diagf("manager-init listen=%v nodht=%v port=%d", listenAddrs(client), cfg.NoDHT, cfg.ListenPort)
 	m.client = client
 	go m.natEnhance(listenPort, upnp) // P6 NATP：后台增强，不阻塞建客户端
 	return m, nil
 }
 
+// Close BT-PROBE-FIX-20261222：释放全部底层 torrent 客户端（默认客户端 + 按
+// 任务目录缓存的 dirClients；嵌入引擎关停时调用）。幂等，Close 后 Manager
+// 不再可用——调用方须在 scheduler.Shutdown 之后关闭。任一客户端关闭失败只
+// 回传第一个错误，其余仍逐个关闭。
+func (m *Manager) Close() error {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	var firstErr error
+	closeOne := func(c *torrent.Client) {
+		if c == nil {
+			return
+		}
+		errs := c.Close()
+		if firstErr == nil && len(errs) > 0 {
+			firstErr = errs[0]
+		}
+	}
+	closeOne(m.client)
+	m.client = nil
+	for _, c := range m.dirClients {
+		closeOne(c)
+	}
+	m.dirClients = map[string]*torrent.Client{}
+	diagClose()
+	return firstErr
+}
+
+// listenAddrs P0-1 诊断辅助：客户端监听地址快照（诊断关闭时零分配）。
+func listenAddrs(c *torrent.Client) []string {
+	if c == nil {
+		return nil
+	}
+	var out []string
+	for _, a := range c.ListenAddrs() {
+		out = append(out, a.String())
+	}
+	return out
+}
+
 // natEnhance P6 NATP 后台增强：UPnP 映射（可关）+ NAT 类型探测。
 // 任何失败只写日志，绝不触碰 BT 主链路（R-20261129-013 静默降级要求）。
+
+// NewLoopbackManagerForTest BT-PROBE-FIX-20261222（LB 2026-12-22 零容忍口径）：
+// 单元/mock 测试专用 BT 管理器——peer/UDP 监听一律绑回环地址（127.0.0.1/::1）、
+// DHT 关闭、不启动 NAT/UPnP 增强（不产生任何监听 0.0.0.0 或对网关的外呼）。
+// 真实引擎（桌面 cmd/XDownload / 移动嵌入引擎）不得使用本构造器。
+func NewLoopbackManagerForTest(dataDir string) (*Manager, error) {
+	// BT-LOOPBACK-MODE（BT-LOOPFIX-20261222 可观测补丁）：loopback 构造器路径
+	// 恒记一行（桌面/测试进程都记，不设 GOOS 门槛）——真机「零拨号」事故
+	// （bt-diag-ch-a-20261222 DIAG-FORM=①）正是生产路径静默落进本构造器，
+	// 事后无法从日志分辨；今后任何环境出现本行且非测试窗口即为异常信号。
+	log.Printf("BT-LOOPBACK-MODE constructor=NewLoopbackManagerForTest datadir=%s", dataDir)
+	m := &Manager{
+		defaultDir:  dataDir,
+		dirClients:  map[string]*torrent.Client{},
+		uploadLimit: rate.NewLimiter(rate.Inf, 0),
+		loopback:    true,
+	}
+	m.applyUploadLimit()
+	cfg := torrent.NewDefaultClientConfig()
+	cfg.DataDir = dataDir
+	cfg.NoUpload = false
+	cfg.NoDHT = true
+	cfg.ListenPort = 0
+	cfg.ListenHost = torrent.LoopbackListenHost
+	m.applyUpload(cfg)
+	client, err := torrent.NewClient(cfg)
+	if err != nil {
+		return nil, err
+	}
+	m.client = client
+	return m, nil
+}
 func (m *Manager) natEnhance(wantPort int, upnpOn bool) {
 	port := wantPort
 	if port <= 0 {
-		// 随机端口模式：从客户端实际监听地址解析端口再映射
-		for _, a := range m.client.ListenAddrs() {
+		// 随机端口模式：从客户端实际监听地址解析端口再映射。
+		// BT-PROBE-FIX-20261222：Close 可能并发把 client 置 nil——快照引用，
+		// 已关停（nil）则 NAT 增强直接放弃（纯增强，静默降级口径不变）。
+		m.mu.Lock()
+		client := m.client
+		m.mu.Unlock()
+		if client == nil {
+			return
+		}
+		for _, a := range client.ListenAddrs() {
 			if _, ps, err := net.SplitHostPort(a.String()); err == nil {
 				if v, e := strconv.Atoi(ps); e == nil && v > 0 {
 					port = v
@@ -237,11 +337,20 @@ func (m *Manager) clientForDir(dir string) (*torrent.Client, error) {
 	cfg.NoUpload = false
 	cfg.NoDHT = false
 	cfg.ListenPort = 0 // 随机端口，避免与默认客户端冲突
+	if m.loopback {
+		// LB 2026-12-22 零容忍口径：测试态按目录客户端同样回环监听 + 关 DHT，
+		// 绝不绑 0.0.0.0（TCP+DHT UDP 都不触发系统防火墙提示）。
+		cfg.NoDHT = true
+		cfg.ListenHost = torrent.LoopbackListenHost
+	}
 	m.applyUpload(cfg) // LIMIT-20261129-009: 上行限速
+	applyDiagClientTweaks(cfg) // BT-HS-DIAG-20261222：dir 客户端同样透出握手底层 err
 	c, err := torrent.NewClient(cfg)
 	if err != nil {
+		diagf("dir-client-init dir=%q err=%v", dir, err)
 		return nil, err
 	}
+	diagf("dir-client-init dir=%q listen=%v nodht=%v", dir, listenAddrs(c), cfg.NoDHT)
 	m.dirClients[dir] = c
 	return c, nil
 }
@@ -284,7 +393,16 @@ func (m *Manager) addIn(c *torrent.Client, uri string, onWaiting func(seeds, pee
 	}
 	t, err := c.AddMagnet(uri)
 	if err != nil {
+		diagf("add-magnet err=%v uri-hash=%s", err, hashHex(magnetHash)[:min(8, len(hashHex(magnetHash)))])
 		return nil, err
+	}
+	// P0-1 诊断：记录 x.pe 直连对端与 tracker 数量是否到达引擎（真机零拨号
+	// 定位关键证据：x.pe 空即壳/上层注入丢失，非空且零拨号即 dial 层被拒）。
+	if spec, serr := torrent.TorrentSpecFromMagnetUri(uri); serr == nil {
+		diagf("add-magnet hash=%s x.pe=%v trackers=%d info-bytes=%v",
+			hashHex(t.InfoHash())[:8], spec.PeerAddrs, len(spec.Trackers[0]), spec.InfoBytes != nil)
+	} else {
+		diagf("add-magnet hash=%s spec-parse-err=%v", hashHex(t.InfoHash())[:8], serr)
 	}
 	// BTPHASE-20261202：每秒统计已连接节点/做种并回报；超时文案带最终观测值。
 	var lastSeeds, lastPeers int = -1, -1
@@ -294,6 +412,7 @@ func (m *Manager) addIn(c *torrent.Client, uri string, onWaiting func(seeds, pee
 	for {
 		select {
 		case <-t.GotInfo():
+			diagf("metadata-ready hash=%s", hashHex(t.InfoHash())[:8])
 			// H-54：元数据到手即落盘（原子写）。写失败只记日志——元数据已在
 			// 内存，本次会话照常下载，绝不因为落盘失败影响任务。
 			mi := t.Metainfo()
@@ -303,6 +422,8 @@ func (m *Manager) addIn(c *torrent.Client, uri string, onWaiting func(seeds, pee
 			t.DownloadAll()
 			return &Torrent{T: t, Name: t.Name(), trackerURLs: trackerList, mgr: m}, nil
 		case <-timeout:
+			diagf("metadata-timeout hash=%s seeds=%d peers=%d listen=%v",
+				hashHex(t.InfoHash())[:8], lastSeeds, lastPeers, listenAddrs(c))
 			if lastSeeds < 0 || (lastPeers <= 0 && lastSeeds <= 0) {
 				return nil, fmt.Errorf("获取磁力元数据超时：180 秒内未连接到任何节点/做种（该磁力可能已无源，或本机 BT 网络受限）")
 			}

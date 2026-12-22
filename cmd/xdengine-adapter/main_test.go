@@ -134,6 +134,9 @@ func newTestAdapter(t *testing.T) (*adapter, *syncBuffer, string) {
 	a, err := newAdapter(&lineWriter{w: buf}, enginefacade.Options{
 		DataDir: dir,
 		WorkDir: filepath.Join(dir, "work"),
+		// BT-LOOPFIX-20261222：flag 默认改回 false 后，测试夹具必须显式
+		// 回环（-bt-listen-loopback=true 等价），保住 0.0.0.0 改绑成果。
+		BTLoopbackListen: true,
 	})
 	if err != nil {
 		t.Fatalf("newAdapter: %v", err)

@@ -1,0 +1,13 @@
+HANG_EVIDENCE time=2026-12-20 12:27:26
+reason=USB device disconnected during install; adb devices empty; install exit=1 empty error; script stuck in failure-evidence path adb logcat -d -t 600 (no timeout)
+adb_devices=List of devices attached | 
+--- adb child procs ---
+16272 ppid=18700 cmd=adb -L tcp:5037 fork-server server --reply-fd 568
+20560 ppid=1452 cmd="B:\dev\android-sdk\platform-tools\adb.exe" -s PQY0221128016894 logcat -d -t 600
+--- script proc ---
+pid=1452 cpu=9.796875 start=2026-12-20 12:22:53
+--- run.log tail ---
+[12:23:14.687] reverse pre-list exit=0 out=
+[12:23:14.732] reverse add exit=0 out=18766
+[12:23:15.363] install exit=1 out=Performing Streamed Install adb.exe: failed to install B:\Users\ZhenAn\Documents\deepseek-harness\default-workspace\XDownload\mobile\android\build\apk\XDownload-Mobile-P1-W10-hostops-fixed-debug.apk: 
+[12:23:15.440] dumpLayout tag=exception exit=1 text=adb.exe: device 'PQY0221128016894' not found

@@ -1,0 +1,17 @@
+post-run independent verification (runner, after script exit; no device actions after coord_release)
+serial=192.168.200.161:5555 (WiFi adb, NOH-AN00)
+pm list packages xdownload -> package:cn.xdownload.mobile (only)
+pm path cn.xdownload.mobile.dev -> empty (absent; test package uninstalled)
+dumpsys package cn.xdownload.mobile -> versionName=1.4.17 versionCode=1041700 firstInstallTime=2026-12-03 20:38:49 lastUpdateTime=2026-12-12 05:43:59
+real-package-before.txt vs real-package-after.txt -> firstInstallTime/lastUpdateTime identical; zero operation
+adb reverse --list -> empty
+ls /sdcard/xd-s01-perm.xml -> No such file or directory
+dumpsys window mCurrentFocus -> com.huawei.android.launcher/...UniHomeLauncher
+ps -A | grep -i xdownload -> empty (no processes)
+host Get-NetTCPConnection Listen ports 18700-18799 -> none; no fixture node process
+script cleanup.log -> force_stop_exit=0 keyevent_home_exit=0 pm_clear_exit=0 uninstall_exit=0 package_present_after_uninstall=False xdownload_packages_after_cleanup=cn.xdownload.mobile only_real_package=True
+result.json -> result=FAIL reason=The property 'mainInode' cannot be found on this object... gate.pass=false failures=12+exception cleanupIssues=[] cleanupManualRequired=false
+probe-main-raw.txt -> proc=main pid=29470 appUid=10363 netnsInode=4026532039 netnsMethod=readSymbolicLink tcpReadOk=false tcp6ReadOk=false complete=1; tcp/tcp6 error open failed: EACCES (Permission denied)
+probe-engine-raw.txt -> proc=engine pid=29533 appUid=10363 netnsInode=4026532039 netnsMethod=readSymbolicLink tcpReadOk=false tcp6ReadOk=false complete=1; tcp/tcp6 error open failed: EACCES (Permission denied)
+netns-shell.txt -> net:[4026532039]
+probe-trigger-raw.txt -> time=1797774532482 proc=main engineStartService=ok engineStartError=- complete=1

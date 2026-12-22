@@ -1,0 +1,42 @@
+--------- beginning of main
+12-22 08:52:06.656 I/XdCallRouter(24996): route=v1 two-arg method=task.list
+12-22 08:53:32.673 I/XdCallRouter(24996): route=v2 envelope method=task.add
+12-22 08:56:09.874 I/XdCallRouter(24996): route=v2 envelope method=task.get
+12-22 08:56:33.233 I/XdCallRouter(24996): route=v2 envelope method=task.get
+12-22 08:57:16.347 I/XdCallRouter(24996): route=v1 two-arg method=task.action
+12-22 08:57:16.384 I/XdCallRouter(24996): route=v2 envelope method=task.get
+12-22 08:57:16.416 I/XdCallRouter(24996): route=v2 envelope method=task.get
+12-22 09:00:16.737 I/XdCallRouter(24996): route=v2 envelope method=task.get
+12-22 09:18:58.870 I/XdCallRouter(28197): route=v1 two-arg method=task.list
+12-22 09:21:43.436 I/XdCallRouter(28197): route=v2 envelope method=task.add
+12-22 09:25:55.964 I/XdCallRouter(28197): route=v2 envelope method=task.get
+12-22 09:29:51.335 I/XdCallRouter(28197): route=v2 envelope method=task.action
+12-22 09:29:51.377 I/XdCallRouter(28197): route=v2 envelope method=task.get
+12-22 09:29:51.407 I/XdCallRouter(28197): route=v2 envelope method=task.get
+12-22 09:32:51.696 I/XdCallRouter(28197): route=v2 envelope method=task.get
+12-22 09:37:38.625 I/XdCallRouter(28197): route=v1 two-arg method=task.list
+12-22 09:38:44.390 I/XdCallRouter(28197): route=v2 envelope method=task.add
+12-22 10:17:57.695 I/XdCallRouter( 6891): route=v1 two-arg method=task.list
+12-22 10:19:58.197 I/XdCallRouter( 6891): route=v2 envelope method=task.add
+12-22 10:26:32.207 I/XdCallRouter( 6891): route=v2 envelope method=task.get
+12-22 10:26:48.079 I/XdCallRouter( 6891): route=v2 envelope method=task.action
+12-22 10:26:48.117 I/XdCallRouter( 6891): route=v2 envelope method=task.get
+12-22 10:40:44.901 I/XdCallRouter( 9775): route=v1 two-arg method=task.list
+12-22 10:44:18.078 I/XdCallRouter( 9775): route=v2 envelope method=task.add
+12-22 10:49:42.934 I/XdCallRouter( 9775): route=v2 envelope method=task.get
+12-22 10:50:03.577 I/XdCallRouter( 9775): route=v2 envelope method=task.action
+12-22 10:50:03.623 I/XdCallRouter( 9775): route=v2 envelope method=task.get
+12-22 10:50:03.654 I/XdCallRouter( 9775): route=v2 envelope method=task.get
+12-22 10:53:03.749 I/XdCallRouter( 9775): route=v2 envelope method=task.get
+12-22 11:09:22.845 I/XdCallRouter(14235): route=v1 two-arg method=task.list
+12-22 11:10:13.449 I/XdCallRouter(14665): route=v1 two-arg method=task.list
+12-22 11:12:12.875 I/XdCallRouter(14665): route=v2 envelope method=task.add
+12-22 11:14:26.412 I/XdCallRouter(14665): route=v2 envelope method=task.add
+12-22 11:55:39.148 I/XdCallRouter(19850): route=v1 two-arg method=task.list
+12-22 11:58:15.104 I/XdCallRouter(19850): route=v2 envelope method=task.add
+12-22 12:41:58.706 I/XdCallRouter(23998): route=v1 two-arg method=task.list
+12-22 12:43:57.705 I/XdCallRouter(23998): route=v2 envelope method=task.add
+12-22 12:47:45.404 I/XdCallRouter(23998): route=v2 envelope method=task.get
+12-22 12:48:48.900 I/XdCallRouter(23998): route=v2 envelope method=task.action
+12-22 12:48:48.941 I/XdCallRouter(23998): route=v2 envelope method=task.get
+12-22 12:48:48.962 I/XdCallRouter(23998): route=v2 envelope method=task.get

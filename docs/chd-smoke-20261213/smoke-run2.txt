@@ -1,0 +1,27 @@
+=== CH-D smoke-run1 2026-12-13 23:42:31 ===
+== PROC SNAPSHOT BEFORE ==
+== ARTIFACT BINDING ==
+SHA256=3ADFD7E3B287540DE4304BB3CD28026325A39A073B4431367D9D053CCEF99D19
+LENGTH=34234368
+== SMOKE RUN ==
+WARN: 本机运行违反 LB 2026-12-13 21:41 红线，仅在 CH-D/LB 授权场景使用
+SMOKE-PRECHECK=CLEAN
+  ? 产物存在: C:\Users\xmmaster\XD-2of9\dist\v1.4.19\XDownload-1.4.19-portable.exe (32.6 MB)
+  ? 嵌入标记校验通过（addUri/view-settings/titlebar/set-dl-dir）
+  ? 启动冒烟通过（单进程 + 16800 监听 + WebUI 200，已清理）
+SMOKE-RESULT=PASS
+冒烟门禁 PASS ? (v1.4.19)
+
+== CRITERIA ==
+EXIT=0
+PASSCOUNT=1
+
+== TEMP xd-smoke LEFTOVER ==
+
+Name          
+----          
+xd-smoke-11812
+
+
+
+== END ==

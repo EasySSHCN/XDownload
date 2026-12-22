@@ -200,6 +200,8 @@ enum class TaskAction(val wire: String) {
     RESUME("resume"),
     REMOVE("remove"),
     RETRY("retry"),
+    // v2 S2b2 遗留项（s2b2-retry-publish-20261222.md）：BT/magnet 目录发布失败重试发布。
+    RE_TRIGGER_PUBLISH("retrigger_publish"),
     ;
 
     companion object {

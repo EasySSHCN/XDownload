@@ -1,0 +1,405 @@
+{
+    "scriptSha256":  "26C2A49481C5D56F593525A46AF02587E98767C519B49966F8159557EC83C065",
+    "scriptPath":  "B:\\Users\\ZhenAn\\Documents\\deepseek-harness\\default-workspace\\XDownload\\mobile\\android\\scripts\\cha-s01-nolisten-test.ps1",
+    "scriptBytes":  105756,
+    "scriptLines":  1886,
+    "result":  "FAIL",
+    "reason":  "proc_net_read_failed",
+    "timestamp":  "2026-12-20T21:17:07.6143547+08:00",
+    "serial":  "192.168.200.161:5555",
+    "port":  0,
+    "portUsed":  false,
+    "package":  "cn.xdownload.mobile.dev",
+    "realPackage":  "cn.xdownload.mobile",
+    "outDir":  "B:\\Users\\ZhenAn\\Documents\\deepseek-harness\\default-workspace\\XDownload\\mobile\\docs\\p1\\evidence\\cha-s01-nolisten-20261220-2116",
+    "stage":  "evidence",
+    "apk":  "B:\\Users\\ZhenAn\\Documents\\deepseek-harness\\default-workspace\\XDownload\\mobile\\android\\build\\apk\\XDownload-Mobile-P2-e04ui-legacy-fix-debug.apk",
+    "apkSha256":  "FFAE2F8DD50B8A66CB539F30B79BC819407F57344F74868D65C08484B3EB58AA",
+    "apkSize":  69013246,
+    "pids":  {
+                 "status":  "FAIL",
+                 "appUid":  10361,
+                 "noListenPass":  false,
+                 "listenCount":  0,
+                 "tcp6ListenCount":  0,
+                 "main":  [
+                              {
+                                  "pid":  25593,
+                                  "name":  "cn.xdownload.mobile.dev",
+                                  "role":  "main"
+                              }
+                          ],
+                 "engine":  [
+                                {
+                                    "pid":  25649,
+                                    "name":  "cn.xdownload.mobile.dev:engine",
+                                    "role":  "engine"
+                                }
+                            ],
+                 "all":  [
+                             {
+                                 "pid":  25593,
+                                 "name":  "cn.xdownload.mobile.dev",
+                                 "role":  "main"
+                             },
+                             {
+                                 "pid":  25649,
+                                 "name":  "cn.xdownload.mobile.dev:engine",
+                                 "role":  "engine"
+                             }
+                         ],
+                 "tcpReads":  [
+                                  {
+                                      "pid":  25593,
+                                      "role":  "main",
+                                      "name":  "cn.xdownload.mobile.dev",
+                                      "ok":  false,
+                                      "listenCount":  0,
+                                      "tcp6ListenCount":  0,
+                                      "noListenPass":  false,
+                                      "tcpRead":  {
+                                                      "pid":  25593,
+                                                      "role":  "main",
+                                                      "name":  "cn.xdownload.mobile.dev",
+                                                      "family":  "tcp",
+                                                      "ok":  false,
+                                                      "reason":  "permission_denied",
+                                                      "source":  "run_as_self_net",
+                                                      "exitCode":  1,
+                                                      "timedOut":  false,
+                                                      "command":  "run-as cn.xdownload.mobile.dev sh -c \u0027cat /proc/self/net/tcp\u0027",
+                                                      "rawFile":  "proc-main-25593-tcp-self-fallback.txt",
+                                                      "stderr":  "cat: /proc/self/net/tcp: Permission denied\r\n",
+                                                      "primaryStderr":  "cat: /proc/25593/net/tcp: Permission denied\r\n",
+                                                      "primaryFailure":  "permission_denied:exit=1:timedOut=False",
+                                                      "listenCount":  0,
+                                                      "totalListenCount":  0,
+                                                      "otherUidListenCount":  0,
+                                                      "appSocketCount":  0,
+                                                      "listenRows":  [
+
+                                                                     ]
+                                                  },
+                                      "tcp6Read":  {
+                                                       "pid":  25593,
+                                                       "role":  "main",
+                                                       "name":  "cn.xdownload.mobile.dev",
+                                                       "family":  "tcp6",
+                                                       "ok":  false,
+                                                       "reason":  "permission_denied",
+                                                       "source":  "run_as_self_net",
+                                                       "exitCode":  1,
+                                                       "timedOut":  false,
+                                                       "command":  "run-as cn.xdownload.mobile.dev sh -c \u0027cat /proc/self/net/tcp6\u0027",
+                                                       "rawFile":  "proc-main-25593-tcp6-self-fallback.txt",
+                                                       "stderr":  "cat: /proc/self/net/tcp6: Permission denied\r\n",
+                                                       "primaryStderr":  "cat: /proc/25593/net/tcp6: Permission denied\r\n",
+                                                       "primaryFailure":  "permission_denied:exit=1:timedOut=False",
+                                                       "listenCount":  0,
+                                                       "totalListenCount":  0,
+                                                       "otherUidListenCount":  0,
+                                                       "appSocketCount":  0,
+                                                       "listenRows":  [
+
+                                                                      ]
+                                                   }
+                                  },
+                                  {
+                                      "pid":  25649,
+                                      "role":  "engine",
+                                      "name":  "cn.xdownload.mobile.dev:engine",
+                                      "ok":  false,
+                                      "listenCount":  0,
+                                      "tcp6ListenCount":  0,
+                                      "noListenPass":  false,
+                                      "tcpRead":  {
+                                                      "pid":  25649,
+                                                      "role":  "engine",
+                                                      "name":  "cn.xdownload.mobile.dev:engine",
+                                                      "family":  "tcp",
+                                                      "ok":  false,
+                                                      "reason":  "permission_denied",
+                                                      "source":  "run_as_self_net",
+                                                      "exitCode":  1,
+                                                      "timedOut":  false,
+                                                      "command":  "run-as cn.xdownload.mobile.dev sh -c \u0027cat /proc/self/net/tcp\u0027",
+                                                      "rawFile":  "proc-engine-25649-tcp-self-fallback.txt",
+                                                      "stderr":  "cat: /proc/self/net/tcp: Permission denied\r\n",
+                                                      "primaryStderr":  "cat: /proc/25649/net/tcp: Permission denied\r\n",
+                                                      "primaryFailure":  "permission_denied:exit=1:timedOut=False",
+                                                      "listenCount":  0,
+                                                      "totalListenCount":  0,
+                                                      "otherUidListenCount":  0,
+                                                      "appSocketCount":  0,
+                                                      "listenRows":  [
+
+                                                                     ]
+                                                  },
+                                      "tcp6Read":  {
+                                                       "pid":  25649,
+                                                       "role":  "engine",
+                                                       "name":  "cn.xdownload.mobile.dev:engine",
+                                                       "family":  "tcp6",
+                                                       "ok":  false,
+                                                       "reason":  "permission_denied",
+                                                       "source":  "run_as_self_net",
+                                                       "exitCode":  1,
+                                                       "timedOut":  false,
+                                                       "command":  "run-as cn.xdownload.mobile.dev sh -c \u0027cat /proc/self/net/tcp6\u0027",
+                                                       "rawFile":  "proc-engine-25649-tcp6-self-fallback.txt",
+                                                       "stderr":  "cat: /proc/self/net/tcp6: Permission denied\r\n",
+                                                       "primaryStderr":  "cat: /proc/25649/net/tcp6: Permission denied\r\n",
+                                                       "primaryFailure":  "permission_denied:exit=1:timedOut=False",
+                                                       "listenCount":  0,
+                                                       "totalListenCount":  0,
+                                                       "otherUidListenCount":  0,
+                                                       "appSocketCount":  0,
+                                                       "listenRows":  [
+
+                                                                      ]
+                                                   }
+                                  }
+                              ],
+                 "reads":  [
+                               {
+                                   "pid":  25593,
+                                   "role":  "main",
+                                   "name":  "cn.xdownload.mobile.dev",
+                                   "family":  "tcp",
+                                   "ok":  false,
+                                   "reason":  "permission_denied",
+                                   "source":  "run_as_self_net",
+                                   "exitCode":  1,
+                                   "timedOut":  false,
+                                   "command":  "run-as cn.xdownload.mobile.dev sh -c \u0027cat /proc/self/net/tcp\u0027",
+                                   "rawFile":  "proc-main-25593-tcp-self-fallback.txt",
+                                   "stderr":  "cat: /proc/self/net/tcp: Permission denied\r\n",
+                                   "primaryStderr":  "cat: /proc/25593/net/tcp: Permission denied\r\n",
+                                   "primaryFailure":  "permission_denied:exit=1:timedOut=False",
+                                   "listenCount":  0,
+                                   "totalListenCount":  0,
+                                   "otherUidListenCount":  0,
+                                   "appSocketCount":  0,
+                                   "listenRows":  [
+
+                                                  ]
+                               },
+                               {
+                                   "pid":  25593,
+                                   "role":  "main",
+                                   "name":  "cn.xdownload.mobile.dev",
+                                   "family":  "tcp6",
+                                   "ok":  false,
+                                   "reason":  "permission_denied",
+                                   "source":  "run_as_self_net",
+                                   "exitCode":  1,
+                                   "timedOut":  false,
+                                   "command":  "run-as cn.xdownload.mobile.dev sh -c \u0027cat /proc/self/net/tcp6\u0027",
+                                   "rawFile":  "proc-main-25593-tcp6-self-fallback.txt",
+                                   "stderr":  "cat: /proc/self/net/tcp6: Permission denied\r\n",
+                                   "primaryStderr":  "cat: /proc/25593/net/tcp6: Permission denied\r\n",
+                                   "primaryFailure":  "permission_denied:exit=1:timedOut=False",
+                                   "listenCount":  0,
+                                   "totalListenCount":  0,
+                                   "otherUidListenCount":  0,
+                                   "appSocketCount":  0,
+                                   "listenRows":  [
+
+                                                  ]
+                               },
+                               {
+                                   "pid":  25649,
+                                   "role":  "engine",
+                                   "name":  "cn.xdownload.mobile.dev:engine",
+                                   "family":  "tcp",
+                                   "ok":  false,
+                                   "reason":  "permission_denied",
+                                   "source":  "run_as_self_net",
+                                   "exitCode":  1,
+                                   "timedOut":  false,
+                                   "command":  "run-as cn.xdownload.mobile.dev sh -c \u0027cat /proc/self/net/tcp\u0027",
+                                   "rawFile":  "proc-engine-25649-tcp-self-fallback.txt",
+                                   "stderr":  "cat: /proc/self/net/tcp: Permission denied\r\n",
+                                   "primaryStderr":  "cat: /proc/25649/net/tcp: Permission denied\r\n",
+                                   "primaryFailure":  "permission_denied:exit=1:timedOut=False",
+                                   "listenCount":  0,
+                                   "totalListenCount":  0,
+                                   "otherUidListenCount":  0,
+                                   "appSocketCount":  0,
+                                   "listenRows":  [
+
+                                                  ]
+                               },
+                               {
+                                   "pid":  25649,
+                                   "role":  "engine",
+                                   "name":  "cn.xdownload.mobile.dev:engine",
+                                   "family":  "tcp6",
+                                   "ok":  false,
+                                   "reason":  "permission_denied",
+                                   "source":  "run_as_self_net",
+                                   "exitCode":  1,
+                                   "timedOut":  false,
+                                   "command":  "run-as cn.xdownload.mobile.dev sh -c \u0027cat /proc/self/net/tcp6\u0027",
+                                   "rawFile":  "proc-engine-25649-tcp6-self-fallback.txt",
+                                   "stderr":  "cat: /proc/self/net/tcp6: Permission denied\r\n",
+                                   "primaryStderr":  "cat: /proc/25649/net/tcp6: Permission denied\r\n",
+                                   "primaryFailure":  "permission_denied:exit=1:timedOut=False",
+                                   "listenCount":  0,
+                                   "totalListenCount":  0,
+                                   "otherUidListenCount":  0,
+                                   "appSocketCount":  0,
+                                   "listenRows":  [
+
+                                                  ]
+                               }
+                           ],
+                 "failureCodes":  [
+                                      "proc_net_read_failed"
+                                  ],
+                 "readFailures":  [
+                                      {
+                                          "pid":  25593,
+                                          "role":  "main",
+                                          "family":  "tcp",
+                                          "reason":  "permission_denied",
+                                          "rawFile":  "proc-main-25593-tcp-self-fallback.txt"
+                                      },
+                                      {
+                                          "pid":  25593,
+                                          "role":  "main",
+                                          "family":  "tcp6",
+                                          "reason":  "permission_denied",
+                                          "rawFile":  "proc-main-25593-tcp6-self-fallback.txt"
+                                      },
+                                      {
+                                          "pid":  25649,
+                                          "role":  "engine",
+                                          "family":  "tcp",
+                                          "reason":  "permission_denied",
+                                          "rawFile":  "proc-engine-25649-tcp-self-fallback.txt"
+                                      },
+                                      {
+                                          "pid":  25649,
+                                          "role":  "engine",
+                                          "family":  "tcp6",
+                                          "reason":  "permission_denied",
+                                          "rawFile":  "proc-engine-25649-tcp6-self-fallback.txt"
+                                      }
+                                  ],
+                 "listenRows":  [
+
+                                ]
+             },
+    "processes":  [
+                      {
+                          "pid":  25593,
+                          "name":  "cn.xdownload.mobile.dev",
+                          "role":  "main"
+                      },
+                      {
+                          "pid":  25649,
+                          "name":  "cn.xdownload.mobile.dev:engine",
+                          "role":  "engine"
+                      }
+                  ],
+    "services":  {
+                     "present":  true,
+                     "created":  true,
+                     "foreground":  true,
+                     "component":  "cn.xdownload.mobile.dev/cn.xdownload.mobile.engine.EngineService",
+                     "processName":  "cn.xdownload.mobile.dev:engine",
+                     "matchedLine":  "* ServiceRecord{640805c u0 cn.xdownload.mobile.dev/cn.xdownload.mobile.engine.EngineService}",
+                     "rawFile":  "dumpsys-activity-services.txt"
+                 },
+    "permissions":  {
+                        "versionName":  "2.0.0-dev",
+                        "versionCode":  2000000,
+                        "userId":  10361,
+                        "postNotificationsGranted":  true
+                    },
+    "realPackageBaseline":  {
+                                "before":  {
+                                               "present":  true,
+                                               "versionName":  "1.4.17",
+                                               "versionCode":  1041700
+                                           },
+                                "after":  {
+                                              "present":  true,
+                                              "versionName":  "1.4.17",
+                                              "versionCode":  1041700,
+                                              "preserved":  true
+                                          }
+                            },
+    "shellNet":  {
+                     "tcpOk":  true,
+                     "tcp6Ok":  true,
+                     "listenCount":  0,
+                     "tcp6ListenCount":  0,
+                     "note":  "reference_only_not_gate",
+                     "tcpReason":  "ok",
+                     "tcp6Reason":  "ok"
+                 },
+    "optionalEvidence":  {
+                             "netstatSaved":  true,
+                             "ssSaved":  true,
+                             "fdSaved":  [
+                                             "main:25593",
+                                             "engine:25649"
+                                         ],
+                             "unixSaved":  [
+                                               "main:25593",
+                                               "engine:25649"
+                                           ],
+                             "notes":  [
+
+                                       ]
+                         },
+    "cleanupIssues":  [
+
+                      ],
+    "cleanupDecision":  "execute",
+    "cleanupManualRequired":  false,
+    "deviceCleanupPending":  false,
+    "failures":  [
+                     "proc_net_read_failed"
+                 ],
+    "resources":  {
+                      "apk":  "B:\\Users\\ZhenAn\\Documents\\deepseek-harness\\default-workspace\\XDownload\\mobile\\android\\build\\apk\\XDownload-Mobile-P2-e04ui-legacy-fix-debug.apk",
+                      "apkSha256":  "FFAE2F8DD50B8A66CB539F30B79BC819407F57344F74868D65C08484B3EB58AA",
+                      "apkSize":  69013246,
+                      "scriptSha256":  "26C2A49481C5D56F593525A46AF02587E98767C519B49966F8159557EC83C065",
+                      "scriptPath":  "B:\\Users\\ZhenAn\\Documents\\deepseek-harness\\default-workspace\\XDownload\\mobile\\android\\scripts\\cha-s01-nolisten-test.ps1",
+                      "scriptBytes":  105756,
+                      "scriptLines":  1886,
+                      "portUsed":  false,
+                      "runLog":  "B:\\Users\\ZhenAn\\Documents\\deepseek-harness\\default-workspace\\XDownload\\mobile\\docs\\p1\\evidence\\cha-s01-nolisten-20261220-2116\\run.log",
+                      "engineReady":  {
+                                          "state":  "ready",
+                                          "reason":  "",
+                                          "elapsedMs":  707,
+                                          "engineDir":  true,
+                                          "service":  {
+                                                          "present":  true,
+                                                          "created":  true,
+                                                          "foreground":  true,
+                                                          "processName":  "cn.xdownload.mobile.dev:engine"
+                                                      }
+                                      },
+                      "noListen":  {
+                                       "listenCount":  0,
+                                       "tcp6ListenCount":  0,
+                                       "noListenPass":  false,
+                                       "appUid":  10361
+                                   },
+                      "cleanupDecision":  "execute",
+                      "deviceOffline":  false,
+                      "cleanupDeviceSkipped":  false,
+                      "cleanupManualRequired":  false,
+                      "deviceCleanupPending":  false,
+                      "uninstalled":  true,
+                      "xdownloadPackagesAfterCleanup":  [
+                                                            "cn.xdownload.mobile"
+                                                        ]
+                  }
+}

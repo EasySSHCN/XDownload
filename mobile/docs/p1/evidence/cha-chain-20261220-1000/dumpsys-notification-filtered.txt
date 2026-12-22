@@ -1,0 +1,4 @@
+      AppSettings: cn.xdownload.mobile.dev (10335)
+    12-20 09:55:20.193 config: cn.xdownload.mobile.dev|removeAutomaticZenRules no changes
+    12-20 09:55:20.204 set_zen_mode: off,cn.xdownload.mobile.dev|removeAutomaticZenRules
+      userId=0 value={com.xingin.xhs, cn.easyssh.app, com.android.camera2, cn.xdownload.mobile.dev, com.baidu.searchbox, com.wuba, com.huawei.hwread.dz, cn.easyrdp.client, cn.jmail.app.debug, com.tencent.mtt, com.xunmeng.pinduoduo, com.ss.android.article.news, com.netease.newsreader.activity, com.byd.carfilecleaner, com.ximalaya.ting.android, com.zhihu.android, com.Qunar, cn.jmail.app, com.jingdong.app.mall, com.autonavi.minimap, ctrip.android.view, com.sohu.newsclient, cn.xdownload.spike.android, com.tianyancha.skyeye, com.sina.weibo, com.smile.gifmaker, com.taobao.taobao, com.dshmobile.app, tv.danmaku.bili, com.eg.android.AlipayGphone, cn.wps.moffice_eng, com.achievo.vipshop}

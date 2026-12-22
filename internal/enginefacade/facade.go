@@ -9,8 +9,14 @@ import (
 	"strings"
 	"sync"
 	"sync/atomic"
+	"testing"
 	"time"
 
+	"log/slog"
+	"os"
+
+	"github.com/anacrolix/torrent"
+	"github.com/xdownload/xdownload/internal/core/bt"
 	"github.com/xdownload/xdownload/internal/core/scheduler"
 )
 
@@ -21,7 +27,30 @@ type Options struct {
 	WorkDir  string // default download/staging directory (defaults to <DataDir>/work)
 	LogLevel string // debug|info|warn|error (accepted, log sink not wired yet)
 	Version  string // engine.info version override
+	// BTLoopbackListen BT-PROBE-FIX-20261222（LB 2026-12-22 零容忍口径）：测试态
+	// BT 监听绑回环（127.0.0.1/::1）、DHT 关、无 NAT/UPnP。生产引擎恒 false；
+	// 测试默认值经 SetBTLoopbackListenDefault(true) 打开（见 *_test.go init）。
+	BTLoopbackListen bool
+	// BTNoDHT（HS-ADAPTER-20261222 DEBUG-ONLY）：生产构造器 NewManagerWithUpload
+	// 路径上关 DHT——仅 PC 回环复现/离线回归用例使用（外呼仅本机回环红线）；
+	// 生产（桌面 main.go / 真机 so）不传，默认 false 语义不变。
+	BTNoDHT bool
+	// BTDebug（HS-ADAPTER-20261222 DEBUG-ONLY）：生产构造器路径上把 anacrolix
+	// 客户端 Debug=true + Slogger→stderr（唯一携带握手底层 err 的日志行在
+	// client.go:1043 被 Debug 门禁）。仅 PC 回环复现窗口使用；生产默认 false。
+	BTDebug bool
 }
+
+// btLoopbackDefault 测试进程内全局默认（仅 *_test.go init 打开；生产二进制
+// 不含 *_test.go，恒 false——BT 监听保持正常端口语义）。
+var btLoopbackDefault atomic.Bool
+
+// SetBTLoopbackListenDefault 供测试 init 调用：此后 New/Start 创建的 BT 管理器
+// 一律回环监听（零容忍口径：单测不得在 0.0.0.0 触发系统防火墙提示）。
+// BT-LOOP2-20261222 硬化：全局默认仅在 go test 二进制内生效（testing.Testing()，
+// 先例 metalink guard.go:325）——任何生产 init 误调本函数都不再影响 so/adapter
+// 等真实引擎；显式 Options.BTLoopbackListen（测试夹具/contract-runner）不受影响。
+func SetBTLoopbackListenDefault(v bool) { btLoopbackDefault.Store(v && testing.Testing()) }
 
 type subscriber struct {
 	ticket uint64
@@ -37,10 +66,13 @@ type subscriber struct {
 type Engine struct {
 	lifecycleMu sync.Mutex
 
-	mu          sync.Mutex
-	opts        Options
-	state       string
-	sched       *scheduler.Scheduler
+	mu    sync.Mutex
+	opts  Options
+	state string
+	sched *scheduler.Scheduler
+	// btMgr BT-PROBE-FIX-20261222：嵌入引擎启动时注入的 BT/磁力子系统（与
+	// sched.BT 同一实例）；stopLocked 在 scheduler.Shutdown 后 Close 释放。
+	btMgr       *bt.Manager
 	dataDir     string
 	workDir     string
 	settings    SettingsValues
@@ -367,6 +399,40 @@ func (e *Engine) Start(raw json.RawMessage) (EngineStartResult, *Error) {
 	// cap; tasks without options.connections (or restored rows with 0) use it.
 	sched.SetDefaultConnections(sv.ConnectionsPerTask)
 
+	// BT-PROBE-FIX-20261222：嵌入引擎此前从未注入 BT 子系统（桌面 main.go 才建
+	// bt.Manager），magnet 任务（v2 task.add kind=bt/magnet）落到 scheduler 的
+	// HTTP 探查分支，以 "probe failed on all 1 uri(s): unsupported protocol
+	// scheme \"magnet\"" 失败（真机 bt-e2e-r2-20261222）。按 S0 裁定（探查仅
+	// http/hls/ftp，BT magnet-only）注入 BT 管理器，使 magnet 任务直接进入
+	// BT 引擎拉取元信息：监听端口 0=随机（避免与系统服务/多实例冲突）、UPnP
+	// 映射关闭（移动端网络环境不可控，NATP 为纯增强）。失败不阻断引擎启动
+	// （与桌面"BT 子系统失败不阻断 HTTP 引擎"同口径），此时磁力任务由
+	// scheduler.runTask 的防御分支给出明确错误而非伪 HTTP 探查错误。
+	var engineBT *bt.Manager
+	btLoopback := e.opts.BTLoopbackListen || btLoopbackDefault.Load() // LB 2026-12-22 零容忍口径
+	var btErr error
+	var btTweaks []func(*torrent.ClientConfig)
+	if e.opts.BTNoDHT {
+		// HS-ADAPTER-20261222 DEBUG-ONLY 离线口径：生产构造器 + NoDHT + 回环监听
+		//（外呼仅本机回环红线 + 测试态零 0.0.0.0 绑定）。生产不传 BTNoDHT 时零差异。
+		btTweaks = append(btTweaks, func(c *torrent.ClientConfig) {
+			c.NoDHT = true
+			c.ListenHost = torrent.LoopbackListenHost
+		})
+	}
+	if e.opts.BTDebug { // DEBUG-ONLY：底层握手 err 透出 stderr（复现窗口取证）
+		sl := slog.New(slog.NewTextHandler(os.Stderr, &slog.HandlerOptions{Level: slog.LevelDebug}))
+		btTweaks = append(btTweaks, func(c *torrent.ClientConfig) { c.Slogger = sl; c.Debug = true })
+	}
+	if btLoopback {
+		engineBT, btErr = bt.NewLoopbackManagerForTest(filepath.Join(dataDir, "bt"))
+	} else {
+		engineBT, btErr = bt.NewManagerWithUpload(filepath.Join(dataDir, "bt"), 0, 0, false, btTweaks...)
+	}
+	if btErr == nil {
+		sched.BT = engineBT
+	}
+
 	// H-03: tasks restored from tasks.json never carry ref-derived header /
 	// proxy plaintext; resolve their refs again through hostOps so a new
 	// process can continue them. Unresolvable tasks stay paused with an
@@ -377,6 +443,9 @@ func (e *Engine) Start(raw json.RawMessage) (EngineStartResult, *Error) {
 	if e.destroyed || e.state != StateStopped {
 		e.mu.Unlock()
 		sched.Shutdown()
+		if engineBT != nil {
+			_ = engineBT.Close() // BT-PROBE-FIX-20261222：启动被拒也要释放 BT 客户端
+		}
 		return EngineStartResult{}, errState("engine state changed during start")
 	}
 	if e.startedOnce {
@@ -397,6 +466,7 @@ func (e *Engine) Start(raw json.RawMessage) (EngineStartResult, *Error) {
 	e.settings = sv
 	e.settingsRev = rev
 	e.sched = sched
+	e.btMgr = engineBT
 	e.dataDir = dataDir
 	e.workDir = workDir
 	e.opts.DataDir = dataDir
@@ -454,6 +524,14 @@ func (e *Engine) stopLocked() (EngineStopResult, *Error) {
 	}
 	if sched != nil {
 		sched.Shutdown()
+	}
+	// BT-PROBE-FIX-20261222：scheduler.Shutdown 之后释放 BT 客户端（幂等）。
+	e.mu.Lock()
+	btMgr := e.btMgr
+	e.btMgr = nil
+	e.mu.Unlock()
+	if btMgr != nil {
+		_ = btMgr.Close()
 	}
 
 	e.mu.Lock()

@@ -49,6 +49,12 @@ class EngineJsonV2Test {
     }
 
     @Test
+    fun `v2 task action retrigger_publish synced`() {
+        assertEquals("retrigger_publish", TaskAction.RE_TRIGGER_PUBLISH.wire)
+        assertEquals(TaskAction.RE_TRIGGER_PUBLISH, TaskAction.fromWire("retrigger_publish"))
+    }
+
+    @Test
     fun `connection state enum matches v2 closed set`() {
         assertEquals(
             listOf("connecting", "active", "idle", "error"),

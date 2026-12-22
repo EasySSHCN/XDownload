@@ -1,0 +1,64 @@
+{
+    "result":  "FAIL",
+    "reason":  "legacy_resume_e_state_not_observed",
+    "timestamp":  "2026-12-20T15:42:51.9475395+08:00",
+    "serial":  "192.168.200.161:5555",
+    "port":  18771,
+    "package":  "cn.xdownload.mobile.dev",
+    "realPackage":  "cn.xdownload.mobile",
+    "outDir":  "B:\\Users\\ZhenAn\\Documents\\deepseek-harness\\default-workspace\\XDownload\\mobile\\docs\\p1\\evidence\\cha-pre-review-20261220-1543",
+    "stage":  "legacy_resume",
+    "apk":  "B:\\Users\\ZhenAn\\Documents\\deepseek-harness\\default-workspace\\XDownload\\mobile\\android\\build\\apk\\XDownload-Mobile-P2-e04ui-legacy-debug.apk",
+    "apkSha256":  "CEDD4B1D73E53774140DAD8D0CDDAA8B608D69DD154366EA2500F185F0B1CB10",
+    "apkSize":  69011174,
+    "scriptSha256":  "B2C15CEB686229F5626EF529DE005A02B06F516CE0FF9B74C49481D10C7B8142",
+    "e04ui":  {
+                  "status":  "NOT_RUN",
+                  "failures":  [
+
+                               ],
+                  "settingsTargetUiPublic":  "NOT_RUN",
+                  "settingsTargetUiPrivate":  "NOT_RUN",
+                  "askDialogShown":  "NOT_RUN",
+                  "askRenameTaskDone":  "NOT_RUN",
+                  "askRenameFileBehavior":  "NOT_RUN",
+                  "askCancelNoSubmit":  "NOT_RUN",
+                  "conflictUrl":  "http://127.0.0.1:18771/files/e04ui-conflict.bin?size=4096\u0026seed=12",
+                  "renamedFileName":  "e04ui-conflict (1).bin",
+                  "renamedTaskId":  "",
+                  "preCancelTaskCount":  ""
+              },
+    "legacy":  {
+                   "status":  "NOT_RUN",
+                   "failures":  [
+                                    "legacyResumeEState:code=OK"
+                                ],
+                   "legacyScrub":  "PASS",
+                   "legacyBackupClean":  "PASS",
+                   "legacyRowPreserved":  "PASS",
+                   "legacyResumeEState":  "FAIL",
+                   "seedTaskId":  "e04a1e6ac0000001",
+                   "seedUrl":  "http://127.0.0.1:18771/files/e04ui-legacy.bin?size=65536\u0026seed=11",
+                   "probeRawCode":  "OK",
+                   "probeRawStatus":  "raw"
+               },
+    "failures":  [
+                     "legacyResumeEState:code=OK",
+                     "legacy_resume_e_state_not_observed"
+                 ],
+    "cleanupIssues":  [
+
+                      ],
+    "resources":  {
+                      "apk":  "B:\\Users\\ZhenAn\\Documents\\deepseek-harness\\default-workspace\\XDownload\\mobile\\android\\build\\apk\\XDownload-Mobile-P2-e04ui-legacy-debug.apk",
+                      "apkSha256":  "CEDD4B1D73E53774140DAD8D0CDDAA8B608D69DD154366EA2500F185F0B1CB10",
+                      "apkSize":  69011174,
+                      "scriptSha256":  "B2C15CEB686229F5626EF529DE005A02B06F516CE0FF9B74C49481D10C7B8142",
+                      "fixturePid":  10652,
+                      "deviceOffline":  false,
+                      "uninstalled":  true,
+                      "xdownloadPackagesAfterCleanup":  [
+                                                            "cn.xdownload.mobile"
+                                                        ]
+                  }
+}

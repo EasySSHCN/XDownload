@@ -1,0 +1,301 @@
+﻿12-12 08:48:35.683 50962 50962 W A00000/cn.xdownload.mobile/xdownload-eng: tellActive failed: rpc parse failed
+12-12 08:48:38.805  3820  3820 I A01B01/com.ohos.sceneboard/HOME: DeliverUtil --> bundleName is not support anco. cn.xdownload.mobile
+12-12 08:48:38.807  3820  3820 I A01B09/com.ohos.sceneboard/RECENT: QuickSwitchRaiseTopAlarm: do onAlarm immediately undefined, container session name: EntryAbility/cn.xdownload.mobile/entry/0(persistentId: 403)(containerId: 140).
+12-12 08:48:38.807  3820  3820 I A01B09/com.ohos.sceneboard/RECENT: QuickSwitchRaiseTopAlarm: do onAlarm container session name : EntryAbility/cn.xdownload.mobile/entry/0(persistentId: 403)(containerId: 140)
+12-12 08:48:38.823  3820  3820 I A04200/com.ohos.sceneboard/WMS: changeState EntryAbility/cn.xdownload.mobile/entry/0(persistentId: 403)(containerId: 140) from: HIDDEN, to: HIDDEN
+12-12 08:48:38.824  3820  3820 I A01B01/com.ohos.sceneboard/HOME: SCBSPVM: [SCBMain]minimizeAllScene gesture into home start, name EntryAbility/cn.xdownload.mobile/entry/0(persistentId: 403)(containerId: 140)
+12-12 08:48:38.828  3820  3820 I A0420A/com.ohos.sceneboard/WMSLife: [DFX]requestBackground, invokerTag: transitionOut, name: EntryAbility/cn.xdownload.mobile/entry/0(persistentId: 403)(containerId: 140)
+12-12 08:48:38.828  3820  3820 W A0420A/com.ohos.sceneboard/WMSLife: requestSceneBackground, name: EntryAbility/cn.xdownload.mobile/entry/0(persistentId: 403)(containerId: 140) isToDeskTop:true isDelegator:false isSaveSnapshot:undefined
+12-12 08:48:38.828  3820  3820 I A04200/com.ohos.sceneboard/WMS: SCBSCS --> [SCBSCS] set enableToggleHome from true to false. reason: requestSceneBackground, extra: EntryAbility/cn.xdownload.mobile/entry/0(persistentId: 403)(containerId: 140)
+12-12 08:48:38.828  3820  3820 I A04200/com.ohos.sceneboard/WMS: modifyPersistentMap, bundleName: cn.xdownload.mobile
+12-12 08:48:38.830  3820  3820 I A04223/com.ohos.sceneboard/SCBMain: requestSceneSessionBackground: name: EntryAbility/cn.xdownload.mobile/entry/0(persistentId: 403)
+12-12 08:48:38.831  3820  3820 W A01A00/com.ohos.sceneboard/SYS_UI: QuickBackIconVm --> callback: e:1-from:-fw:0-tw: 1,to:cn.xdownload.mobile frompId: 0-topId: 403-fromIdx: 0-toidx: 0-reason:0-isback:false-sId:0-0
+12-12 08:48:38.835  3820  3820 I A01B01/com.ohos.sceneboard/HOME: SCBSPVM: exitApp isCombination: false, bundleName is: cn.xdownload.mobile
+12-12 08:48:38.835  3820  3820 I A01B01/com.ohos.sceneboard/HOME: SCBSPVM: exitApp bundleName is:cn.xdownload.mobile, currentBundleName is:cn.xdownload.mobile
+12-12 08:48:38.835  3820  3820 W A01C05/com.ohos.sceneboard/FORM: FormVisualEffectManager --> cn.xdownload.mobile is not system app
+12-12 08:48:38.835  3820  3820 I A04444/com.ohos.sceneboard/WMSOTHER: SCBTM --> findTransitionController. bundleName: cn.xdownload.mobile, overlayBundleName: undefined
+12-12 08:48:38.835  3820  3820 W A01B01/com.ohos.sceneboard/HOME: PageDesktopModel: getExitAppData bundleName: cn.xdownload.mobile, abilityName: EntryAbility, startType: 1, formCardId: 361607006, cardId: 361607006, extraId: undefined, appIndex: 0, shortcutId: undefined
+12-12 08:48:38.835  3820  3820 W A04444/com.ohos.sceneboard/WMSOTHER: SCBTM --> Find controller success ? true, findData: {"bundleName":"cn.xdownload.mobile","abilityName":"EntryAbility","appIndex":0,"appIconId":"","iconRadius":0,"appIconNumber":0,"cardId":"361607006","startAppType":1}
+12-12 08:48:38.835  3820  3820 W A01B01/com.ohos.sceneboard/HOME: SCBSPVM: setTransitionAnimCancel reason: requestSceneContainerBackgroundWithTransition, appIconId: FormItem_cn.xdownload.mobile_361607006
+12-12 08:48:38.836  3820  3820 I A01A00/com.ohos.sceneboard/SYS_UI: SwipeAppToCapsuleAnimation: checkIsApp2Capsule bundleName cn.xdownload.mobile appIndex 0
+12-12 08:48:38.836  3820  3820 I A01A00/com.ohos.sceneboard/SYS_UI: SwipeAppToCapsuleAnimation: Check SwipeAppToCapsule, bundleName: cn.xdownload.mobile, appIndex: 0, result: false
+12-12 08:48:38.836  3820  3820 W A01B01/com.ohos.sceneboard/HOME: SCBScenePanelAnimator: ExitAppAnimation start sceneContainerTransitionOut, bundleName=cn.xdownload.mobile, abilityName=EntryAbility, moduleName=entry, current Screen=Port
+12-12 08:48:38.836  3820  3820 W A04200/com.ohos.sceneboard/WMS: SCBSCS --> [SCBSCS] border radius from topLeft: 0, topRight: 0, bottomLeft: 0, bottomRight: 0 to 36. reason: sceneContainerTransitionOut, extra: EntryAbility/cn.xdownload.mobile/entry/0(persistentId: 403)(containerId: 140)
+12-12 08:48:38.837  3820  3820 W A04200/com.ohos.sceneboard/WMS: SCBSCS --> initCompanionIconInfo companionIconInfo: cn.xdownload.mobile, EntryAbility, entry, iconId: FormItem_cn.xdownload.mobile_361607006; persistentId: 403
+12-12 08:48:38.837  3820  3820 W A01B01/com.ohos.sceneboard/HOME: QuitAppRectViewModel --> buildAppExitInfoInExit iconId FormItem_cn.xdownload.mobile_361607006
+12-12 08:48:38.837  3820  3820 W A01B01/com.ohos.sceneboard/HOME: QuitAppRectViewModel --> startAppType 1, iconId FormItem_cn.xdownload.mobile_361607006
+12-12 08:48:38.839 50962 50962 D A04510/cn.xdownload.mobile/chromium: [../../ohos_nweb/src/cef_delegate/nweb_delegate.cc:3597] NWebDelegate::OnBlur, nweb_id = 1
+12-12 08:48:38.839 50962 50962 I A04510/cn.xdownload.mobile/chromium: [../../ohos_nweb/src/cef_delegate/nweb_delegate.cc:3605] NWebDelegate::OnBlur set web blur, nweb_id = 1
+12-12 08:48:38.839 50962 50962 I A04510/cn.xdownload.mobile/cef: [../../cef/libcef/browser/osr/render_widget_host_view_osr.cc:1793] CefRenderWidgetHostViewOSR::SetFocus:0
+12-12 08:48:38.839  3820  3820 W A01B01/com.ohos.sceneboard/HOME: PageDesktopModel: findAppInCurrentShowingPage bundleName: cn.xdownload.mobileabilityName: EntryAbility, moduleName: entry;startAppType: 1; cardId: 361607006 appIndex: 0, shortcutId: undefined
+12-12 08:48:38.839 50962 50962 I A04510/cn.xdownload.mobile/chromium: [../../ohos_nweb/src/nweb_inputmethod_handler.cc:615] NWebInputMethodHandler::HideTextInput, isAttached_: 0
+12-12 08:48:38.839 50962 50962 I A04510/cn.xdownload.mobile/chromium: [../../ohos_nweb/src/nweb_inputmethod_handler.cc:638] not from switch front and background, ingnore
+12-12 08:48:38.840  3820  3820 W A01B01/com.ohos.sceneboard/HOME: PageDesktopModel: buildAppExitInfo iconId: FormItem_cn.xdownload.mobile_361607006, isInScreen: false
+12-12 08:48:38.841  3820  3820 W A01B01/com.ohos.sceneboard/HOME: QuitAppRectViewModel --> getCompanionIconInfo bundleName:cn.xdownload.mobile, abilityName:EntryAbility, moduleName:entry, appIndex:0, shortcutId:
+12-12 08:48:38.841  3820  3820 I A01B01/com.ohos.sceneboard/HOME: LaunchLayoutCacheManager: getDesktopAppByKeyNameAndFolder keyName:cn.xdownload.mobileEntryAbilityentry0, folderId:undefined
+12-12 08:48:38.844  3820  3820 I A01B01/com.ohos.sceneboard/HOME: LaunchLayoutCacheManager: appInfo keyName:cn.xdownload.mobileEntryAbilityentry0, apppage:0, approw:6, appcolumn:3
+12-12 08:48:38.844  3820  3820 W A01B01/com.ohos.sceneboard/HOME: QuitAppRectViewModel --> calculateDesktopAppRect iconId:AppIcon_Image_cn.xdownload.mobileEntryAbilityentry0_undefined_0
+12-12 08:48:38.845  3820  3820 W A01C06/com.ohos.sceneboard/ICON: CompanionIcon: loadIconWithCache {"bundleName":"cn.xdownload.mobile","abilityName":"EntryAbility","moduleName":"entry","iconId":"AppIcon_Image_cn.xdownload.mobileEntryAbilityentry0_undefined_0","iconNumber":361607006,"iconRadius":17.107137789130125,"startAppType":0,"cardId":"361607006","cardAlign":0,"appIndex":0,"shortcutId":"","isSameLocation":false}
+12-12 08:48:38.845  3820  3820 I A01C06/com.ohos.sceneboard/ICON: AppIconModel --> bundleName: cn.xdownload.mobile, not in dynamicIconList.
+12-12 08:48:38.845  3820  3820 I A01B00/com.ohos.sceneboard/SCB: IconResourceManager: getCombIcon is penglai false, **.xdownload.mobile, entry, EntryAbility, 0, CompanionIcon, false, false
+12-12 08:48:38.845  3820  3820 I A01B00/com.ohos.sceneboard/SCB: MemoryCache --> getCacheIconPicTypeSync cn.xdownload.mobile
+12-12 08:48:38.845  3820  3820 I A01B00/com.ohos.sceneboard/SCB: IconResourceManager: isAdaptiveIcon: bundleName cn.xdownload.mobile, isAdaptiveIcon false
+12-12 08:48:38.845  3820  3820 W A01C06/com.ohos.sceneboard/ICON: CompanionIcon: checkIsAdaptiveIcon, bundleName:cn.xdownload.mobile, isAdaptive:false
+12-12 08:48:38.845  3820  3820 I A01B00/com.ohos.sceneboard/SCB: MemoryCache --> getCacheIconPicTypeSync cn.xdownload.mobile
+12-12 08:48:38.845  3820  3820 I A01B00/com.ohos.sceneboard/SCB: IconResourceManager: isAdaptiveIcon: bundleName cn.xdownload.mobile, isAdaptiveIcon false
+12-12 08:48:38.845  3820  3820 W A01C06/com.ohos.sceneboard/ICON: CompanionIcon: checkIsAdaptiveIcon, bundleName:cn.xdownload.mobile, isAdaptive:false
+12-12 08:48:38.845  3820  3820 W A01C06/com.ohos.sceneboard/ICON: CompanionIcon: start calcCardAnimParams componentId: AppIcon_Image_cn.xdownload.mobileEntryAbilityentry0_undefined_0
+12-12 08:48:38.845  3820  3820 W A01C06/com.ohos.sceneboard/ICON: CompanionIcon: companionIconInfo.iconRect is null, getRectById:AppIcon_Image_cn.xdownload.mobileEntryAbilityentry0_undefined_0
+12-12 08:48:38.847 50962 50962 I A00000/cn.xdownload.mobile/xdownload: XDownload EntryAbility onBackground
+12-12 08:48:38.848 50962 50962 D A04510/cn.xdownload.mobile/cef: [../../cef/ohos_cef_ext/libcef/browser/osr/arkweb_render_widget_host_view_osr_ext.cc:2197] ArkWebRenderWidgetHostViewOSRExt::SetVirtualKeyBoardArg ; width = 1260height = 2720keyboard = 0
+12-12 08:48:38.848 50962 50962 D A04510/cn.xdownload.mobile/chromium: [../../ohos_nweb/src/nweb_impl.cc:8917] NWebImpl::SetVisibility nwebid:1, visible:0
+12-12 08:48:38.848  3820  3820 W A04444/com.ohos.sceneboard/WMSOTHER: SCBTM --> Find controller success ? false, appData: {"bundleName":"cn.xdownload.mobile","abilityName":"EntryAbility","appIconId":"AppIcon_Image_cn.xdownload.mobileEntryAbilityentry0_undefined_0","iconRadius":12.185185185185185,"appIconNumber":16777222,"startAppType":0,"appIndex":0,"shortcutId":""}
+12-12 08:48:38.848  3820  3820 I A01C05/com.ohos.sceneboard/FORM: FormComponentEvent-361607006 --> onInactive bundleName:cn.xdownload.mobile
+12-12 08:48:38.848 50962 50962 D A04510/cn.xdownload.mobile/chromium: [../../arkweb/chromium_ext/content/browser/web_contents/web_contents_impl_ext.cc:1589] WebContentsImplExt::SetPageVisibility, is_page_visible_:0
+12-12 08:48:38.849  3820  3820 W A01B01/com.ohos.sceneboard/HOME: SCBSPVM: setTransitionAnimCancel reason: updateControllerByCompanionIconInfo, appIconId: AppIcon_Image_cn.xdownload.mobileEntryAbilityentry0_undefined_0
+12-12 08:48:38.849  3820  3820 I A01B00/com.ohos.sceneboard/SCB: IconResourceManager: getCachedCombIconSync, bundleName: cn.xdownload.mobile, entry, EntryAbility, undefined, undefined
+12-12 08:48:38.849  3820  3820 I A01B00/com.ohos.sceneboard/SCB: MemoryCache --> getCombIconSync cacheKey cn.xdownload.mobile#entryEntryAbility0
+12-12 08:48:38.849  3820  3820 W A01B00/com.ohos.sceneboard/SCB: IconResourceManager: getCachedCombIconSync combIcon is empty: false, bundleName: cn.xdownload.mobile
+12-12 08:48:38.850 50962 52668 D A04510/cn.xdownload.mobile/chromium: [../../arkweb/chromium_ext/base/ohos/ltpo/src/dynamic_frame_rate_decision.cc:274] SetWebComponentVisibleImpl nweb_id=1 visible=0
+12-12 08:48:38.851 50962 50962 D A04510/cn.xdownload.mobile/chromium: [nweb_impl.cc:4334] NWebImpl::OnRenderToBackground
+12-12 08:48:38.851 50962 50962 I A04510/cn.xdownload.mobile/chromium: [../../ohos_nweb/src/cef_delegate/nweb_delegate.cc:2307] NWebDelegate::OnWindowHide, nweb id = 1
+12-12 08:48:38.851 50962 50962 D A04510/cn.xdownload.mobile/cef: [../../cef/ohos_cef_ext/libcef/browser/alloy/alloy_browser_host_impl_ext.cc:1739] AlloyBrowserHostImplExt::OnWindowHide
+12-12 08:48:38.851 50962 50962 D A04510/cn.xdownload.mobile/cef: [../../cef/ohos_cef_ext/libcef/browser/alloy/render_process_state_handler.cc:67] RenderProcessStateHandler::UpdateRenderProcessState: item.nweb_id: 1 state: 0
+12-12 08:48:38.851 50962 50962 I A04510/cn.xdownload.mobile/cef: [../../cef/ohos_cef_ext/libcef/browser/alloy/render_process_state_handler.cc:100] RenderProcessStateHandler::UpdateRenderProcessState: ReportRenderProcessStatus render_id: 52698 report_background_state: 1
+12-12 08:48:38.852 50962 50962 I A04510/cn.xdownload.mobile/cef: [../../cef/ohos_cef_ext/libcef/browser/alloy/alloy_browser_host_impl_ext.cc:1905] AlloyBrowserHostImplExt::SetVisible nweb_id: 1, visible 0
+12-12 08:48:38.852 50962 50962 D A04510/cn.xdownload.mobile/chromium: [../../ohos_nweb/src/cef_delegate/nweb_delegate.cc:2251] NWebDelegate::OnPause, nweb_id = 1
+12-12 08:48:38.852 50962 50962 D A04510/cn.xdownload.mobile/chromium: [../../ohos_nweb/src/cef_delegate/nweb_delegate.cc:2267] NWebDelegate::OnPause set hidden, nweb_id = 1
+12-12 08:48:38.852 50962 50962 D A04510/cn.xdownload.mobile/cef: [../../cef/libcef/browser/alloy/alloy_browser_host_impl.cc:399] web was hidden:1
+12-12 08:48:38.852 50962 50962 I A04510/cn.xdownload.mobile/cef: [../../cef/ohos_cef_ext/libcef/browser/alloy/alloy_browser_host_impl_ext.cc:1866] AlloyBrowserHostImplExt::ReportWindowStatus: Nweb: 1, window: 403, pid: 52698 ,rph_unique_id: 3
+12-12 08:48:38.852 50962 52668 D A04510/cn.xdownload.mobile/chromium: [../../arkweb/chromium_ext/base/ohos/ltpo/src/dynamic_frame_rate_decision.cc:237] visible web component size is: 0
+12-12 08:48:38.852 50962 52668 D A04510/cn.xdownload.mobile/chromium: [../../arkweb/chromium_ext/base/ohos/ltpo/src/dynamic_frame_rate_decision.cc:243] SetFrameRateLinkerEnable 0
+12-12 08:48:38.852 50962 50962 I A04510/cn.xdownload.mobile/cef: [../../cef/ohos_cef_ext/libcef/browser/osr/arkweb_touch_selection_controller_client_osr_ext.cc:206] Close Quick Menu And Hide Hanles.
+12-12 08:48:38.853 50962 50962 I A04510/cn.xdownload.mobile/chromium: [../../ohos_nweb/browser/performance_manager/policies/background_task_policy.cc:133] [BGTASKPOLICY]OnIsVisibleChanged media avsession IsVisibleChanged: false, visible_page_num: 0
+12-12 08:48:38.853 50962 50962 I A04510/cn.xdownload.mobile/chromium: [../../ohos_nweb/browser/performance_manager/policies/background_task_policy.cc:214] BackgroundTaskPolicy::MaybeChangeBackgroundTask  page_node hash=2cf54711249417e4 visible_page_num_: 0 media_playing_num_: 0 audio_state_num_: 0 is_request_background_task_: 0
+12-12 08:48:38.853 52698     9 I A04511/cn.xdownload.mobile:render/chromium: [../../third_party/blink/renderer/platform/widget/input/main_thread_event_queue.cc:766] MainThreadEventQueue::PostTaskToMainThread will post task
+12-12 08:48:38.853 50962 50962 I A04510/cn.xdownload.mobile/chromium: [../../ohos_nweb/browser/performance_manager/policies/background_task_policy.cc:247] [BGTASKPOLICY] no change return
+12-12 08:48:38.853 50962 50962 I A04510/cn.xdownload.mobile/chromium: [../../ohos_nweb/src/nweb_inputmethod_handler.cc:615] NWebInputMethodHandler::HideTextInput, isAttached_: 0
+12-12 08:48:38.853 50962 50962 D A04510/cn.xdownload.mobile/chromium: [nweb_impl.cc:4312] NWebImpl::OnWebviewHide
+12-12 08:48:38.853 52698     1 I A04511/cn.xdownload.mobile:render/chromium: [../../third_party/blink/renderer/platform/widget/input/main_thread_event_queue.cc:620] MainThreadEventQueue::DispatchEvents
+12-12 08:48:38.854  3820  3820 I A01B00/com.ohos.sceneboard/SCB: MemoryCache --> getCacheIconPicTypeSync cn.xdownload.mobile
+12-12 08:48:38.854  3820  3820 I A01B00/com.ohos.sceneboard/SCB: IconResourceManager: isAdaptiveIcon: bundleName cn.xdownload.mobile, isAdaptiveIcon false
+12-12 08:48:38.854  3820  3820 I A01B09/com.ohos.sceneboard/RECENT: RecentGestureEventManager: reportEventForRSSIfNeed event:6 args:cn.xdownload.mobile
+12-12 08:48:38.857  3820  3820 I A01B00/com.ohos.sceneboard/SCB: MemoryCache --> getCombIcon cacheKey cn.xdownload.mobile#entryEntryAbility0
+12-12 08:48:38.857  3820  3820 W A01B00/com.ohos.sceneboard/SCB: IconResourceManager: combIcon is empty: false, bundleName: **.xdownload.mobile
+12-12 08:48:38.857  4112  4112 I A06666/com.huawei.hmos.aidataservice/170005394: AppUsageAbility: publishAbilityUsage abilityUsage {"timestamp":1797036518857,"dataName":"AbilityUsage","bundleName":"cn.xdownload.mobile","moduleName":"entry","abilityName":"EntryAbility","appUid":20020296,"state":"OUT","suitName":"cn.xdownload.mobile##entry##EntryAbility","installationFree":false,"hasIcon":true,"startTime":1797036387418,"duration":131439}
+12-12 08:48:38.860  3820  3820 I A01B00/com.ohos.sceneboard/SCB: MemoryCache --> getCacheIconPicTypeSync cn.xdownload.mobile
+12-12 08:48:38.860  3820  3820 I A01B00/com.ohos.sceneboard/SCB: IconResourceManager: isAdaptiveIcon: bundleName cn.xdownload.mobile, isAdaptiveIcon false
+12-12 08:48:38.860  3820  3820 W A04200/com.ohos.sceneboard/WMS: SCBSCS --> onTransitionActiveToRect, bundleName:cn.xdownload.mobile, isAdaptive:false
+12-12 08:48:38.860  3820  3820 W A04200/com.ohos.sceneboard/WMS: SCBSCS --> [SCBSCS] setTranslateXWithDfx from 0 to 75.49999999999997. reason: startCard, extra: EntryAbility/cn.xdownload.mobile/entry/0(persistentId: 403)(containerId: 140)
+12-12 08:48:38.860  3820  3820 W A04200/com.ohos.sceneboard/WMS: SCBSCS --> [SCBSCS] setTranslateYWithDfx from 0 to 418.61538461538464. reason: startCard, extra: EntryAbility/cn.xdownload.mobile/entry/0(persistentId: 403)(containerId: 140)
+12-12 08:48:38.861  3820  3820 I A04200/com.ohos.sceneboard/WMS: SCBSCS --> [SCBSCS] scaleX from 1 to 0.12142857142857148. reason: startCard, extra: EntryAbility/cn.xdownload.mobile/entry/0(persistentId: 403)(containerId: 140)
+12-12 08:48:38.861  3820  3820 I A04200/com.ohos.sceneboard/WMS: SCBSCS --> [SCBSCS] scaleY from 1 to 0.12142857142857148. reason: startCard, extra: EntryAbility/cn.xdownload.mobile/entry/0(persistentId: 403)(containerId: 140)
+12-12 08:48:38.861  3820  3820 W A04200/com.ohos.sceneboard/WMS: SCBSCS --> [SCBSCS] border radius from topLeft: 36, topRight: 36, bottomLeft: 36, bottomRight: 36 to 100.3485838779956. reason: startCard, extra: EntryAbility/cn.xdownload.mobile/entry/0(persistentId: 403)(containerId: 140)
+12-12 08:48:38.866  3820  3820 W A01C06/com.ohos.sceneboard/ICON: AppIconCommonEvent --> onActive bundleName:cn.xdownload.mobile, [SCBTM] set icon from show to [hidden], caller: notifySceneTransitionOut, extra info: undefined.
+12-12 08:48:38.866  3820  3820 W A01C06/com.ohos.sceneboard/ICON: AppIconData --> [SCBTM] set icon opacity from [1] to [0], caller: notifySceneTransitionOut, extra: undefined, iconId: AppIcon_Image_cn.xdownload.mobileEntryAbilityentry0_undefined_0
+12-12 08:48:38.870  3820  3820 W A04200/com.ohos.sceneboard/WMS: SCBSCS --> [SCBScenePanelViewModel] sceneAlpha from 1 to 0. reason: sceneContainerTransitionOut, extra: EntryAbility/cn.xdownload.mobile/entry/0(persistentId: 403)(containerId: 140)
+12-12 08:48:38.871 50962 52699 I A04510/cn.xdownload.mobile/chromium: [../../ui/gl/gl_surface_egl.cc:484] supports_post_sub_buffer = 0
+12-12 08:48:38.881  3820  3820 I A01B0A/com.ohos.sceneboard/GESTURE: GestureDockPreferenceUtil --> onSceneStateChange,isForegroud:false,bundleName:cn.xdownload.mobile,appIndex:0 sceneInfo.abilityName:EntryAbility
+12-12 08:48:38.881  3820  3820 I A01B09/com.ohos.sceneboard/RECENT: RecentGestureEventManager: onSceneStateChange,isForegroud:false,bundleName:cn.xdownload.mobile abilityName:EntryAbility
+12-12 08:48:38.882  3820  3820 I A01B09/com.ohos.sceneboard/RECENT: RecentGestureEventManager: isActiveContainerFollowing EntryAbility/cn.xdownload.mobile/entry/0(persistentId: 403)(containerId: 140)
+12-12 08:48:38.882  3820  3820 I A01B0A/com.ohos.sceneboard/GESTURE: CeliaCollectGuideManager --> onForeGroundAppChange is not whiteList app bundleName: cn.xdownload.mobile
+12-12 08:48:38.883  3820  3820 I A01A00/com.ohos.sceneboard/SYS_UI: PhoneAppManager: ability[cn.xdownload.mobile|undefined|EntryAbility] state change to 2
+12-12 08:48:38.883  3820  3820 I A01A00/com.ohos.sceneboard/SYS_UI: PhoneAppManager: ability[cn.xdownload.mobile|undefined|EntryAbility] state change to 4
+12-12 08:48:38.883  3820  3820 I A01A00/com.ohos.sceneboard/SYS_UI: PhoneAppManager: checkAbilityForegroundChange change: 4, cn.xdownload.mobile
+12-12 08:48:38.883  3820  3820 I A01A00/com.ohos.sceneboard/SYS_UI: AppLifeCycleManager: Ability state changed, uid: 20020296, key: cn.xdownload.mobile_entry_EntryAbility_50962, isForeground: false, state 4
+12-12 08:48:38.883  3820  3820 W A01A00/com.ohos.sceneboard/SYS_UI: LiveCapsuleListVm: onAppForegroundStateChange foreground: false, uid: 20020296, bundleName: cn.xdownload.mobile, orientation: 0
+12-12 08:48:38.885  3820  3820 I A01A00/com.ohos.sceneboard/SYS_UI: SignalComponent-StackSignalIcon --> refreshNetworkState operatorName
+12-12 08:48:38.885  3820  3820 W A01A00/com.ohos.sceneboard/SYS_UI: SignalComponent-StackSignalIcon --> refreshCelluarDisplay: 0, 4, false， 9
+12-12 08:48:38.885  3820  3820 W A01A00/com.ohos.sceneboard/SYS_UI: SignalComponent-SignalIcon --> refreshCelluarDisplay: 0, 13, false, true, 4, 125836478
+12-12 08:48:38.885  3820  3820 W A01A00/com.ohos.sceneboard/SYS_UI: SignalComponent-SignalIcon --> refreshCelluarDisplay: 0, 13, false, true, 4, 125836478
+12-12 08:48:38.885  3820  3820 I A01A00/com.ohos.sceneboard/SYS_UI: SignalComponent-StackSignalIcon --> refreshNetworkState operatorName
+12-12 08:48:38.886  3820  3820 W A01A00/com.ohos.sceneboard/SYS_UI: SignalComponent-StackSignalIcon --> refreshCelluarDisplay: 1, 4, false， 9
+12-12 08:48:38.886  3820  3820 W A01A00/com.ohos.sceneboard/SYS_UI: SignalComponent-SignalIcon --> refreshCelluarDisplay: 1, 13, false, true, 4, 125836478
+12-12 08:48:38.886  3820  3820 W A01A00/com.ohos.sceneboard/SYS_UI: SignalComponent-SignalIcon --> refreshCelluarDisplay: 1, 13, false, true, 4, 125836478
+12-12 08:48:38.886  3820  3820 I A01A00/com.ohos.sceneboard/SYS_UI: SignalComponent-StackSignalIcon --> refreshNetworkState operatorName
+12-12 08:48:38.886  3820  3820 W A01A00/com.ohos.sceneboard/SYS_UI: SignalComponent-StackSignalIcon --> refreshCelluarDisplay: 0, 4, false， 9
+12-12 08:48:38.886  3820  3820 W A01A00/com.ohos.sceneboard/SYS_UI: SignalComponent-SignalIcon --> refreshCelluarDisplay: 0, 13, false, true, 4, 125836478
+12-12 08:48:38.886  3820  3820 W A01A00/com.ohos.sceneboard/SYS_UI: SignalComponent-SignalIcon --> refreshCelluarDisplay: 0, 13, false, true, 4, 125836478
+12-12 08:48:38.886  3820  3820 I A01A00/com.ohos.sceneboard/SYS_UI: SignalComponent-StackSignalIcon --> refreshNetworkState operatorName
+12-12 08:48:38.886  3820  3820 W A01A00/com.ohos.sceneboard/SYS_UI: SignalComponent-StackSignalIcon --> refreshCelluarDisplay: 1, 4, false， 9
+12-12 08:48:38.886  3820  3820 W A01A00/com.ohos.sceneboard/SYS_UI: SignalComponent-SignalIcon --> refreshCelluarDisplay: 1, 13, false, true, 4, 125836478
+12-12 08:48:38.887  3820  3820 W A01A00/com.ohos.sceneboard/SYS_UI: SignalComponent-SignalIcon --> refreshCelluarDisplay: 1, 13, false, true, 4, 125836478
+12-12 08:48:38.888  3820  3820 I A01A00/com.ohos.sceneboard/SYS_UI: SCBStatusBarView: refreshStatusBarRegion width 387.6923076923077 height 58
+12-12 08:48:39.598  3820  3820 I A01B09/com.ohos.sceneboard/RECENT: RecentGestureEventManager: reportEventForRSSIfNeed event:7 args:cn.xdownload.mobile
+12-12 08:48:39.602  3820  3820 W A01C06/com.ohos.sceneboard/ICON: AppIconCommonEvent --> onInactive bundleName:cn.xdownload.mobile, [SCBTM] set icon from hidden to [show], caller: reduceStartExitAnimationCount, extra info: undefined.
+12-12 08:48:39.602  3820  3820 W A01C06/com.ohos.sceneboard/ICON: AppIconData --> [SCBTM] set icon opacity from [0] to [1], caller: reduceStartExitAnimationCount, extra: undefined, iconId: AppIcon_Image_cn.xdownload.mobileEntryAbilityentry0_undefined_0
+12-12 08:48:39.603  3820  3820 I A04444/com.ohos.sceneboard/WMSOTHER: SCBTM --> cleanTransition isCurrentController:true, updateAnimSwipe: true, appIconId:AppIcon_Image_cn.xdownload.mobileEntryAbilityentry0_undefined_0
+12-12 08:48:39.603  3820  3820 W A04200/com.ohos.sceneboard/WMS: SCBSCS --> [SCBSCS] setTranslateXWithDfx from 75.49999999999997 to 0. reason: init, extra: EntryAbility/cn.xdownload.mobile/entry/0(persistentId: 403)(containerId: 140)
+12-12 08:48:39.603  3820  3820 W A04200/com.ohos.sceneboard/WMS: SCBSCS --> [SCBSCS] setTranslateYWithDfx from 418.61538461538464 to 0. reason: init, extra: EntryAbility/cn.xdownload.mobile/entry/0(persistentId: 403)(containerId: 140)
+12-12 08:48:39.604  3820  3820 I A04200/com.ohos.sceneboard/WMS: SCBSCS --> [SCBSCS] scaleX from 0.12142857142857148 to 1. reason: init, extra: EntryAbility/cn.xdownload.mobile/entry/0(persistentId: 403)(containerId: 140)
+12-12 08:48:39.604  3820  3820 I A04200/com.ohos.sceneboard/WMS: SCBSCS --> [SCBSCS] scaleY from 0.12142857142857148 to 1. reason: init, extra: EntryAbility/cn.xdownload.mobile/entry/0(persistentId: 403)(containerId: 140)
+12-12 08:48:39.604  3820  3820 W A04200/com.ohos.sceneboard/WMS: SCBSCS --> [SCBSCS] border radius from topLeft: 100.3485838779956, topRight: 100.3485838779956, bottomLeft: 100.3485838779956, bottomRight: 100.3485838779956 to 36. reason: init, extra: EntryAbility/cn.xdownload.mobile/entry/0(persistentId: 403)(containerId: 140)
+12-12 08:48:39.604  3820  3820 W A04200/com.ohos.sceneboard/WMS: SCBSCS --> [SCBSCS] sceneAlpha from 0 to 1. reason: init, extra: EntryAbility/cn.xdownload.mobile/entry/0(persistentId: 403)(containerId: 140)
+12-12 08:48:39.605  3820  3820 W A01C06/com.ohos.sceneboard/ICON: AppIconCommonEvent --> onInactive bundleName:cn.xdownload.mobile, [SCBSPVM] set icon from show to [show], caller: inactiveController, extra info: undefined.
+12-12 08:48:39.605  3820  3820 W A01B01/com.ohos.sceneboard/HOME: SCBSceneContainer: [SCBMain] EntryAbility/cn.xdownload.mobile/entry/0(persistentId: 403)(containerId: 140) enableShow change from true to false. Detail:isPrebuildStageEnableShow:false, showInRecent:false, sceneContainerSession.enableShow:false, showInScrolling:false
+12-12 08:48:39.612  3820  3820 I A01B01/com.ohos.sceneboard/HOME: SCBSceneHolder --> aboutToDisappear EntryAbility/cn.xdownload.mobile/entry/0(persistentId: 403)
+12-12 08:48:39.617  3820  3820 I A0421D/com.ohos.sceneboard/WMSRotation: [wrapRotationEntryCallback] rotateFuncType: 1, reason:2, containerSession:EntryAbility/cn.xdownload.mobile/entry/0(persistentId: 403)(containerId: 140), needAnimation:false, isFromRecent:false, fromUser:false
+12-12 08:48:39.617  3820  3820 E A01C06/com.ohos.sceneboard/ICON: CloseAppManager --> deleteCardCache AppIcon_Image_cn.xdownload.mobileEntryAbilityentry0_undefined_0 is not touched card
+12-12 08:48:39.618  3820  3820 W A01B09/com.ohos.sceneboard/RECENT: RecentPanelViewModel: sceneContainerTransitionOut EntryAbility/cn.xdownload.mobile/entry/0(persistentId: 403)(containerId: 140) notShowSessionDestroy
+12-12 08:48:39.632 50962 50962 I A04510/cn.xdownload.mobile/chromium: [../../ohos_nweb/browser/performance_manager/mechanisms/background_task_holder.cc:59] BackgroundStateChangeCallback::NotifyApplicationBackground is called.
+12-12 08:48:39.646  4112  4112 I A06666/com.huawei.hmos.aidataservice/170005394: AppUsageAbility: publishAppUsage appUsage {"timestamp":1797036519646,"dataName":"AppUsage","bundleName":"cn.xdownload.mobile","appUid":20020296,"state":"OUT","installationFree":false,"hasIcon":true,"isSplitScreenMode":false,"isFloatingWindowMode":false,"isSplit":false,"startTime":1797036387419,"duration":132227}
+12-12 08:48:39.650  4112 52939 I A00F00/com.huawei.hmos.aidataservice/CA170005394: [ForegroundAppAbility:424]: triggerBundleName:cn.xdownload.mobile, whiteList:["com.luna.hm.music","com.huawei.hmsapp.music","com.hiby.music.hm"]
+12-12 08:48:39.650  4112 52939 I A00F00/com.huawei.hmos.aidataservice/CA170005394: [ForegroundAppAbility:424]: triggerBundleName:cn.xdownload.mobile, whiteList:["com.huawei.hmos.maps.app","com.amap.hmapp","com.baidu.hmmap","com.tencent.mapohos"]
+12-12 08:48:39.652 50962 50962 W A04510/cn.xdownload.mobile/chromium: [../../ohos_nweb/src/nweb_impl.cc:4260] The memory level >= kMemoryLevelMax(3), not supported
+12-12 08:48:40.919 50962 50962 W A00000/cn.xdownload.mobile/xdownload-eng: tellActive failed: rpc parse failed
+12-12 08:48:52.705  3820  3820 W A01C06/com.ohos.sceneboard/ICON: AppIconCommonEvent --> onInactive bundleName:cn.xdownload.mobile, [SCBSPVM] set icon from show to [show], caller: sceneContainerTransitionReset, extra info: undefined.
+12-12 08:48:52.706  3820  3820 W A04200/com.ohos.sceneboard/WMS: SCBSCS --> [SCBSPVM] sceneAlpha from 1 to 0. reason: sceneContainerTransitionReset, extra: EntryAbility/cn.xdownload.mobile/entry/0(persistentId: 403)(containerId: 140)
+12-12 08:48:52.706  3820  3820 W A04200/com.ohos.sceneboard/WMS: SCBSCS --> [SCBSCS] sceneAlpha from 0 to 1. reason: init, extra: EntryAbility/cn.xdownload.mobile/entry/0(persistentId: 403)(containerId: 140)
+12-12 08:48:58.643  3820  3820 W A01C06/com.ohos.sceneboard/ICON: AppIconCommonEvent --> onInactive bundleName:cn.xdownload.mobile, [SCBSPVM] set icon from show to [show], caller: sceneContainerTransitionReset, extra info: undefined.
+12-12 08:48:58.644  3820  3820 W A04200/com.ohos.sceneboard/WMS: SCBSCS --> [SCBSPVM] sceneAlpha from 1 to 0. reason: sceneContainerTransitionReset, extra: EntryAbility/cn.xdownload.mobile/entry/0(persistentId: 403)(containerId: 140)
+12-12 08:48:58.645  3820  3820 W A04200/com.ohos.sceneboard/WMS: SCBSCS --> [SCBSCS] sceneAlpha from 0 to 1. reason: init, extra: EntryAbility/cn.xdownload.mobile/entry/0(persistentId: 403)(containerId: 140)
+12-12 08:49:00.012  5644  5868 W A03D00/com.ohos.formrenderservice/JSAPP: ClockCardSharedState markRefresh form=1762590449848-WeatherCardOneMulFourClockTag,source=tick,interval=59996ms
+12-12 08:49:05.324  3820  3820 W A01C06/com.ohos.sceneboard/ICON: AppIconCommonEvent --> onInactive bundleName:cn.xdownload.mobile, [SCBSPVM] set icon from show to [show], caller: sceneContainerTransitionReset, extra info: undefined.
+12-12 08:49:05.324  3820  3820 W A04200/com.ohos.sceneboard/WMS: SCBSCS --> [SCBSPVM] sceneAlpha from 1 to 0. reason: sceneContainerTransitionReset, extra: EntryAbility/cn.xdownload.mobile/entry/0(persistentId: 403)(containerId: 140)
+12-12 08:49:05.325  3820  3820 W A04200/com.ohos.sceneboard/WMS: SCBSCS --> [SCBSCS] sceneAlpha from 0 to 1. reason: init, extra: EntryAbility/cn.xdownload.mobile/entry/0(persistentId: 403)(containerId: 140)
+12-12 08:49:18.818  3820  3820 W A01B01/com.ohos.sceneboard/HOME: ExposureManager --> desktop exposure save data: {desktopPageIndex:0,exposureTime:53353,exposureCount:92,desktopAppInfoList:[{bundleName:com.huawei.hmos.health,coordinate:{column:4,row:4},station:desktop},{bundleName:com.huawei.hmos.camera,coordinate:{column:2,row:4},station:desktop},{bundleName:com.sinocare.ican,coordinate:{column:0,row:5},station:desktop},{bundleName:com.ss.hm.ugc.aweme,coordinate:{column:4,row:5},station:desktop},{bundleName:com.meituan.takeaway,coordinate:{column:0,row:4},station:desktop},{bundleName:com.jd.hm.mall,coordinate:{column:1,row:4},station:desktop},{bundleName:com.huawei.hmos.smartcare,coordinate:{column:2,row:5},station:desktop},{bundleName:com.xiaomi.smarthome,coordinate:{column:3,row:4},station:desktop},{bundleName:com.tencent.mqq,coordinate:{column:3,row:5},station:desktop},{bundleName:com.tencent.wechat,coordinate:{column:1,row:5},station:desktop},{bundleName:cn.xdownload.mobile,coordinate:{column:3,row:6},station:desktop},{bundleName:cn.easyssh.app,coordinate:{column:1,row:6},station:desktop},{bundleName:cn.easyrdp.client,coordinate:{column:0,row:6},station:desktop},{bundleName:com.jmail.app,coordinate:{column:4,row:6},station:desktop},{bundleName:com.ohos.contacts,coordinate:{column:0,row:0},station:dock},{bundleName:com.ohos.mms,coordinate:{column:1,row:0},station:dock},{bundleName:com.zzy.bossmailQNew,coordinate:{column:2,row:0},station:dock},{bundleName:com.tencent.wechat,coordinate:{column:3,row:0},station:dock},{bundleName:com.tencent.mqq,coordinate:{column:4,row:0},station:dock},],desktopFolderInfoList:[{folderId:1762590449858,isBigFolder:false,bigFolderDisplayAppList:[],coordinate:{column:0,row:2},station:desktop},{folderId:1762590449862,isBigFolder:false,bigFolderDisplayAppList:[],coordinate:{column:1,row:2},station:desktop},{folderId:1762590449867,isBigFolder:false,bigFolderDisplayAppList:[],coordinate:{column:2,row:2},station:desktop},{folderId:1762590449868,isBigFolder:false,bigFolderDisplayAppList:[],coordinate:{column:3,row:2},station:desktop},{folderId:1762590449869,isBigFolder:false,bigFolderDisplayAppList:[],coordinate:{column:0,row:3},station:desktop},{folderId:1762590449870,isBigFolder:false,bigFolderDisplayAppList:[],coordinate:{column:1,row:3},station:desktop},{folderId:1762590449873,isBigFolder:false,bigFolderDisplayAppList:[],coordinate:{column:4,row:2},station:desktop},{folderId:1762590449874,isBigFolder:false,bigFolderDisplayAppList:[],coordinate:{column:4,row:3},station:desktop},{folderId:1762850822438,isBigFolder:false,bigFolderDisplayAppList:[],coordinate:{column:3,row:3},station:desktop},],desktopCardInfoList:[{cardName:OneMulFourClockCard,coordinate:{column:0,row:0}},],desktopStackInfoList:[]}
+12-12 08:49:18.825  3820  3820 W A01C05/com.ohos.sceneboard/FORM: FormHostService: formHost notifyVisibleForms success, cardInfo: 361607006_cn.xdownload.mobile_1_0_0
+12-12 08:49:20.829  1487 64214 I C01301/foundation/form_visibility_adapter.cpp: [UpdateProviderInfoToHost:438]formId:1762590449848,needRefresh:0,formVisibleType:2,isTimerRefresh:0,refreshWantMapSize:0,isHostRefresh:0
+12-12 08:49:29.019 48324 53233 I C02D07/com.sinocare.ican/Config: refresh free size=166341517382
+12-12 08:49:31.419  4112  4112 I A06666/com.huawei.hmos.aidataservice/170005394: InnerSubMgr: {"senderName":"ContextAwareness","subscribeId":"HandleFrameworkData","namespace":"DataAccess"} has subscribed same domain, don't need re-subscribe, will refresh args
+12-12 08:49:41.304   594 51513 I C02DA0/hiview/NativeLeakDetector: InsertProcessToAllList: process:cn.xdownload.mobile:50962 type:app_default insert AllList
+12-12 08:50:00.016  5644  5868 W A03D00/com.ohos.formrenderservice/JSAPP: ClockCardSharedState markRefresh form=1762590449848-WeatherCardOneMulFourClockTag,source=tick,interval=60004ms
+12-12 08:50:06.226 53348 53348 I C01303/aa/AATool: [ability_command.cpp786]Bundle name cn.xdownload.mobile
+12-12 08:50:06.226  1487 64094 I C01336/foundation/AMS: [ABMS9382]Kill process, bundleName: cn.xdownload.mobile, clearPageStack: 0callingUid: 2000, callingPid: 53348
+12-12 08:50:06.226  1487 64094 I C01311/foundation/AppMS: [AMSCHE394]bundleName = cn.xdownload.mobile, clearPageStack = 0
+12-12 08:50:06.239   976  1168 I C01713/resource_schedule_service/SUSPEND_MANAGER: [a92abc9a3d977c1 0 0]ProcTransitThawSuccess, Thaw 20020296_cn.xdownload.mobile, C_[(0,0,0,0,0,0,1,0,1)], T_0, R_0_0, S_0, pT_0, eT_[255], cC_0, [50962_0_0,52698_0_0][], THAW_BY_BINDER_CALL_ASYNC
+12-12 08:50:06.242 52698     2 E C057C6/cn.xdownload.mobile:render/BinderInvoker: TransactWithDriver: fail, result:-1 time:177362664495853
+12-12 08:50:06.242 52698     2 E C057C6/cn.xdownload.mobile:render/BinderInvoker: StartWorkLoop: returned unexpected error:-1, aborting
+12-12 08:50:06.242 52698     2 E C057C6/cn.xdownload.mobile:render/BinderInvoker: TransactWithDriver: fail, result:-1 time:177362664665644
+12-12 08:50:06.242 52698     2 E C057C6/cn.xdownload.mobile:render/BinderInvoker: FlushCommands: failed, error:-1 time:177362664690644
+12-12 08:50:06.242 52698     2 E C057C6/cn.xdownload.mobile:render/BinderInvoker: TransactWithDriver: fail, result:-1 time:177362664745853
+12-12 08:50:06.242 52698     2 W C057C6/cn.xdownload.mobile:render/BinderInvoker: FlushCommands: error:-1, left data size:4
+12-12 08:50:06.242 52698     2 E C057C6/cn.xdownload.mobile:render/BinderInvoker: PrintParcelData: parcel name:input_, size:4, readpos:4, writepos:0, data:12,114,0,0,
+12-12 08:50:06.242 52698     2 E C057C6/cn.xdownload.mobile:render/BinderInvoker: PrintParcelData: parcel name:output_, size:4, readpos:0, writepos:4, data:13,99,0,0,
+12-12 08:50:06.245 50962 52771 I C01D02/cn.xdownload.mobile/accessibility_asacfwk: [(NotifyStateChanged:771)]observers size is 1
+12-12 08:50:06.246 50962 52771 I C01D02/cn.xdownload.mobile/accessibility_asacfwk: [(NotifyStateChanged:771)]observers size is 1
+12-12 08:50:06.247 50962 52771 I C01D02/cn.xdownload.mobile/accessibility_asacfwk: [(NotifyStateChanged:771)]observers size is 1
+12-12 08:50:06.247 50962 52771 I C01D02/cn.xdownload.mobile/accessibility_asacfwk: [(NotifyStateChanged:771)]observers size is 1
+12-12 08:50:06.247 50962 52771 I C01D02/cn.xdownload.mobile/accessibility_asacfwk: [(NotifyStateChanged:771)]observers size is 1
+12-12 08:50:06.247 50962 52771 I C01D02/cn.xdownload.mobile/accessibility_asacfwk: [(NotifyStateChanged:771)]observers size is 1
+12-12 08:50:06.248 50962 52771 I C01D02/cn.xdownload.mobile/accessibility_asacfwk: [(NotifyStateChanged:771)]observers size is 1
+12-12 08:50:06.248 50962 52771 I C01D02/cn.xdownload.mobile/accessibility_asacfwk: [(NotifyStateChanged:771)]observers size is 1
+12-12 08:50:06.248 50962 52065 I C02D06/cn.xdownload.mobile/XCollie: checker thread may be blocked, reset next tick time.now:177362667 expect:177279779 interval:3000
+12-12 08:50:06.248 50962 52771 I C01D02/cn.xdownload.mobile/accessibility_asacfwk: [(NotifyStateChanged:771)]observers size is 1
+12-12 08:50:06.249 50962 52771 I C01D02/cn.xdownload.mobile/accessibility_asacfwk: [(NotifyStateChanged:771)]observers size is 1
+12-12 08:50:06.249 50962 52771 I C01D02/cn.xdownload.mobile/accessibility_asacfwk: [(NotifyStateChanged:771)]observers size is 1
+12-12 08:50:06.249 50962 52771 I C01D02/cn.xdownload.mobile/accessibility_asacfwk: [(NotifyStateChanged:771)]observers size is 1
+12-12 08:50:06.249 50962 52771 I C01D02/cn.xdownload.mobile/accessibility_asacfwk: [(NotifyStateChanged:771)]observers size is 1
+12-12 08:50:06.249 50962 52771 I C01D02/cn.xdownload.mobile/accessibility_asacfwk: [(NotifyStateChanged:771)]observers size is 1
+12-12 08:50:06.263 50962 52658 I A04510/cn.xdownload.mobile/chromium: [../../arkweb/ohos_nweb_ex/overrides/chromium/net/nqe/network_quality_estimator_nweb_ex.cc:35] [WebNetwork] NetworkQualityEstimator NQE:182ms,184ms,2658kbps,4G
+12-12 08:50:06.241 52698     3 E C057C6/cn.xdownload.mobile:render/BinderInvoker: TransactWithDriver: fail, result:-1 time:177362663975540
+12-12 08:50:06.271 52698     3 E C057C6/cn.xdownload.mobile:render/BinderInvoker: StartWorkLoop: returned unexpected error:-1, aborting
+12-12 08:50:06.271 52698     3 E C057C6/cn.xdownload.mobile:render/BinderInvoker: TransactWithDriver: fail, result:-1 time:177362693992728
+12-12 08:50:06.271 52698     3 E C057C6/cn.xdownload.mobile:render/BinderInvoker: FlushCommands: failed, error:-1 time:177362694034915
+12-12 08:50:06.271 52698     3 E C057C6/cn.xdownload.mobile:render/BinderInvoker: TransactWithDriver: fail, result:-1 time:177362694089082
+12-12 08:50:06.271 52698     3 W C057C6/cn.xdownload.mobile:render/BinderInvoker: FlushCommands: error:-1, left data size:4
+12-12 08:50:06.271 52698     3 E C057C6/cn.xdownload.mobile:render/BinderInvoker: PrintParcelData: parcel name:input_, size:72, readpos:72, writepos:0, data:12,114,0,0,2,114,64,128,0,173,222,10,90,0,0,0,64,175,13,8,90,0,0,0,1,0,0,0,17,0,0,0,207,5,0,0,147,21,0,0,148,0,0,0,0,0,0,0,24,0,0,0,0,0,0,0,0,160,245,11,90,0,0,0,152,160,245,11,90,0,0,0,
+12-12 08:50:06.271 52698     3 E C057C6/cn.xdownload.mobile:render/BinderInvoker: PrintParcelData: parcel name:output_, size:4, readpos:0, writepos:4, data:13,99,0,0,
+12-12 08:50:06.303 50962 53353 W C057C1/cn.xdownload.mobile/IPCWorkThread: ThreadHandler: proto:0 policy:0 name:OS_IPC_5_53353 invoker:1090567808
+12-12 08:50:06.309 50962 52063 D A04510/cn.xdownload.mobile/chromium: [a92abc9a3d977c1 0 0][native_display_manager_adapter_impl.cpp:303] DisplayManagerAdapter::GetDefaultDisplayId.
+12-12 08:50:06.311 52698     2 I C02D11/cn.xdownload.mobile:render/DfxUnwinder: UnwindLocal:: fpUnwind: 0
+12-12 08:50:06.317 50962 52771 I C01D02/cn.xdownload.mobile/accessibility_asacfwk: [(NotifyStateChanged:771)]observers size is 1
+12-12 08:50:06.317 50962 52771 I C01D02/cn.xdownload.mobile/accessibility_asacfwk: [(NotifyStateChanged:771)]observers size is 1
+12-12 08:50:06.318 50962 52771 I C01D02/cn.xdownload.mobile/accessibility_asacfwk: [(NotifyStateChanged:771)]observers size is 1
+12-12 08:50:06.318 50962 52771 I C01D02/cn.xdownload.mobile/accessibility_asacfwk: [(NotifyStateChanged:771)]observers size is 1
+12-12 08:50:06.318 50962 52063 I C01D02/cn.xdownload.mobile/accessibility_asacfwk: [(NotifyStateChanged:771)]observers size is 1
+12-12 08:50:06.318 50962 52063 I C01D02/cn.xdownload.mobile/accessibility_asacfwk: [(NotifyStateChanged:771)]observers size is 1
+12-12 08:50:06.326 52698     2 E C02D11/cn.xdownload.mobile:render/DfxUtil: Source is empty
+12-12 08:50:06.332 52698     2 I C02D11/cn.xdownload.mobile:render/DfxBacktrace: GetBacktrace elapsed time: 89 ms
+12-12 08:50:06.332 52698     2 W C057C6/cn.xdownload.mobile:render/BinderInvoker: FlushCommands: backtrace info:
+12-12 08:50:06.332 52698     2 W C057C6/cn.xdownload.mobile:render/BinderInvoker: Tid:2, Name:
+12-12 08:50:06.332 52698     2 W C057C6/cn.xdownload.mobile:render/BinderInvoker: #00 pc 000000000007a0d0 /system/lib64/platformsdk/libipc_single.z.so(OHOS::BinderInvoker::FlushCommands(OHOS::IRemoteObject*)+612)(b3bbf50c20be3ee85cec7512514cd255)
+12-12 08:50:06.332 52698     2 W C057C6/cn.xdownload.mobile:render/BinderInvoker: #01 pc 000000000007d398 /system/lib64/platformsdk/libipc_single.z.so(OHOS::BinderInvoker::JoinThread(bool)+112)(b3bbf50c20be3ee85cec7512514cd255)
+12-12 08:50:06.332 52698     2 W C057C6/cn.xdownload.mobile:render/BinderInvoker: #02 pc 0000000000071af4 /system/lib64/platformsdk/libipc_single.z.so(OHOS::IPCWorkThread::ThreadHandler(void*)+1168)(b3bbf50c20be3ee85cec7512514cd255)
+12-12 08:50:06.332 52698     2 W C057C6/cn.xdownload.mobile:render/BinderInvoker: #03 pc 00000000001e40a0 /system/lib/ld-musl-aarch64.so.1(77fdad51201a81dfa2fcf24f95b652bb)
+12-12 08:50:06.332 52698     2 W C057C6/cn.xdownload.mobile:render/BinderInvoker: #04 pc 00000000000b7858 /system/lib/ld-musl-aarch64.so.1(77fdad51201a81dfa2fcf24f95b652bb)
+12-12 08:50:06.332 52698     2 I C057C1/cn.xdownload.mobile:render/IPCWorkThread: ThreadHandler: exit, proto:0 policy:1 name:OS_IPC_0_2 invoker:205555328
+12-12 08:50:06.333 52698     2 E C057C6/cn.xdownload.mobile:render/BinderInvoker: TransactWithDriver: fail, result:-1 time:177362755408353
+12-12 08:50:06.333 52698     2 E C057C6/cn.xdownload.mobile:render/BinderInvoker: FlushCommands: failed, error:-1 time:177362755451061
+12-12 08:50:06.333 52698     2 E C057C6/cn.xdownload.mobile:render/BinderInvoker: TransactWithDriver: fail, result:-1 time:177362755506790
+12-12 08:50:06.333 52698     2 W C057C6/cn.xdownload.mobile:render/BinderInvoker: FlushCommands: error:-1, left data size:4
+12-12 08:50:06.333 52698     2 E C057C6/cn.xdownload.mobile:render/BinderInvoker: PrintParcelData: parcel name:input_, size:4, readpos:4, writepos:0, data:12,114,0,0,
+12-12 08:50:06.333 52698     2 E C057C6/cn.xdownload.mobile:render/BinderInvoker: PrintParcelData: parcel name:output_, size:4, readpos:0, writepos:4, data:13,99,0,0,
+12-12 08:50:06.335 50962 50962 W C01317/cn.xdownload.mobile/AppKit: [JAS292]Not found AbilityStage.js
+12-12 08:50:06.335 50962 50962 W C01321/cn.xdownload.mobile/JsRuntime: [js_runtime.cpp1742]invalid nativeRef
+12-12 08:50:06.342 50962 50962 E C01317/cn.xdownload.mobile/AppKit: [MTHRD4427]null assertThread
+12-12 08:50:06.344   976  1168 I C01713/resource_schedule_service/SUSPEND_MANAGER: [a92abd9a3e37ba4 0 0]RemoveRecordByPid, 20020296_cn.xdownload.mobile_50962, processNum: 1
+12-12 08:50:06.351 52698     3 I C02D11/cn.xdownload.mobile:render/DfxUnwinder: UnwindLocal:: fpUnwind: 0
+12-12 08:50:06.357  1469  1469 I C01406/render_service/RSMainThread: RSMainThread::CleanResources START pid=50962 forRefresh=0
+12-12 08:50:06.358  1469  1469 I C01406/render_service/RSMainThread: RSMainThread::CleanResources END pid=50962 forRefresh=0
+12-12 08:50:06.363  1487 51300 I C01336/foundation/AMS: [ABMS9298]On ability died: cn.xdownload.mobile/EntryAbility, 6515, 6515
+12-12 08:50:06.363  1487 51300 I C01336/foundation/AMS: [UALM4166]canceling PrepareTerminate cn.xdownload.mobile/entry/EntryAbility
+12-12 08:50:06.363  1469  1469 I C01406/render_service/RSMainThread: RSMainThread::CleanResources START pid=50962 forRefresh=0
+12-12 08:50:06.363  1469  1469 I C01406/render_service/RSMainThread: RSMainThread::CleanResources END pid=50962 forRefresh=0
+12-12 08:50:06.363  1491  2390 I C01610/distributeddata/KvStoreDataService: NotifyClientDie: appId: cn.xdownload.mobile uid:20020296 tokenId:537559942
+12-12 08:50:06.364  1491  2390 I C01654/distributeddata/DSched_Service: OnAppExit: ObjectServiceImpl::OnAppExit uid=20020296, pid=50962, tokenId=537559942, bundleName=cn.xdownload.mobile
+12-12 08:50:06.364  1491  2390 I C01651/distributeddata/DataShareServiceImpl: OnAppExit: AppExit uid=20020296, pid=50962, tokenId=0x200a8386, bundleName=cn.xdownload.mobile
+12-12 08:50:06.364  1487 53362 I C01311/foundation/AppMS: [ARM795]pname: cn.xdownload.mobile, pid: 50962
+12-12 08:50:06.364  1491  2390 I C01610/distributeddata/KVDBServiceImpl: OnAppExit: pid:50962 uid:20020296 appId:cn.xdownload.mobile
+12-12 08:50:06.368  1487 53362 W C01311/foundation/AppMS: [AMSI6516]hisysevent write result=0, send event [FRAMEWORK,PROCESS_KILL], pid=50962, processName=cn.xdownload.mobile, msg=, reason=InvalidKillId, FOREGROUND=0, appRunningUniqueId=2338744332505612873, killId=-1
+12-12 08:50:06.375   976  1168 I C01713/resource_schedule_service/SUSPEND_MANAGER: [a92abe9a3e53e4a 0 0]RemoveRecordByPid, 20020296_cn.xdownload.mobile_52698, processNum: 0
+12-12 08:50:06.375  3820  4031 I C0420A/com.ohos.sceneboard/WMSLife: OnSessionException: bundleName=cn.xdownload.mobile, abilityName=EntryAbility, startFail=0
+12-12 08:50:06.379   976 64255 I C01710/resource_schedule_service/BUNDLE_ACTIVE: [OnAbilityStateChanged:73]OnAbilityStateChanged userid is 100, bundle name is cn.xdownload.mobile, uid is 20020296, event is 4, timestamp is 206278107
+12-12 08:50:06.381   976  1156 I C01718/resource_schedule_service/StandbyService: [OnProcessStatusChanged:938] process status change, uid: 20020296, pid: 50962, name: cn.xdownload.mobile, alive: 0
+12-12 08:50:06.381   976 53360 I C01731/resource_schedule_service/SUSPEND_MSG: [a92ab29a3e5cef7 0 0]20020296_cn.xdownload.mobile_50962 died
+12-12 08:50:06.381   976 52982 I C01705/resource_schedule_service/EXACT_PREREAD: [a92ab29a3e5cef7 0 0][(HandleResetPrereadApp):273] Preread app cn.xdownload.mobile uid:20020296 pid:50962 died
+12-12 08:50:06.384   883 35116 I C02699/memmgrservice/MM: OnProcessDied u=20020296,p=50962,pN=cn.xdownload.mobile,bN=cn.xdownload.mobile
+12-12 08:50:06.384  1232  5123 I C02220/msdp/SocketSessionManager: in OnProcessDied, 'cn.xdownload.mobile' died, pid:50962
+12-12 08:50:06.385  4112  4112 I A06666/com.huawei.hmos.aidataservice/170005394: AppUsageAbility: process died, bundleName: cn.xdownload.mobile
+12-12 08:50:06.386   976 53354 I C01731/resource_schedule_service/SUSPEND_MSG: [a92ab39a3e5e377 0 0]20020296_cn.xdownload.mobile_52698 died
+12-12 08:50:06.388   976  1156 I C01718/resource_schedule_service/StandbyService: [OnProcessStatusChanged:938] process status change, uid: 20020296, pid: 52698, name: cn.xdownload.mobile, alive: 0
+12-12 08:50:06.388  1232  5123 I C02220/msdp/SocketSessionManager: in OnProcessDied, 'cn.xdownload.mobile' died, pid:52698
+12-12 08:50:06.388   883 35116 I C02699/memmgrservice/MM: OnProcessDied u=20020296,p=52698,pN=cn.xdownload.mobile:render,bN=cn.xdownload.mobile
+12-12 08:50:06.389  4112  4112 I A06666/com.huawei.hmos.aidataservice/170005394: AppUsageAbility: process died, bundleName: cn.xdownload.mobile
+12-12 08:50:06.391   976 53359 I C01724/resource_schedule_service/TASK_DETECTION: [a92ab49a3e5f5a5 0 0][OnAppStopped:965]uid: 20020296 bundleName: cn.xdownload.mobile app stopped
+12-12 08:50:06.391  3820  3820 W A01B01/com.ohos.sceneboard/HOME: SCBSPVM: [SCBMain]onTerminateScene EntryAbility/cn.xdownload.mobile/entry/0(persistentId: 403)(containerId: 140), isActive=false callerPersistentId=0 isFloat=false isSplit=false isMidScene=false needRemoveSession=false isForceClean=false
+12-12 08:50:06.392  3820  3820 W A01B01/com.ohos.sceneboard/HOME: SCBSPVM: [SCBMain]onTerminateSceneFromBackgroundOrRecent immediately name:EntryAbility/cn.xdownload.mobile/entry/0(persistentId: 403)(containerId: 140) needRemoveSession:false
+12-12 08:50:06.392  3820  3820 I A0420A/com.ohos.sceneboard/WMSLife: [DFX]requestDestruction, invokerTag: onTerminateSceneFromBackgroundOrRecent, name: EntryAbility/cn.xdownload.mobile/entry/0(persistentId: 403)(containerId: 140)
+12-12 08:50:06.392  3820  3820 W A0420A/com.ohos.sceneboard/WMSLife: Request scene container session destruction, name: EntryAbility/cn.xdownload.mobile/entry/0(persistentId: 403)(containerId: 140) delete: false needClearData: true isSaveSnapshot: undefined isForceClean: false
+12-12 08:50:06.394  3820  3820 I A04223/com.ohos.sceneboard/SCBMain: requestSceneSessionDestruction name: EntryAbility/cn.xdownload.mobile/entry/0(persistentId: 403) isDeletePersistentMap: false isSaveSnapshot: undefined isForceClean: false terminateReason: 2
+12-12 08:50:06.394  3820  3820 W A01A00/com.ohos.sceneboard/SYS_UI: QuickBackIconVm --> callback: e:2-from:-fw:0-tw: 1,to:cn.xdownload.mobile frompId: 0-topId: 403-fromIdx: 0-toidx: 0-reason:0-isback:false-sId:0-0
+12-12 08:50:06.394  1046  4904 I C015B5/netmanager/NetMgrEnhanced: NotifyAppStopped appName:cn.xdownload.mobile uid:20020296 pid:50962 state:5
+12-12 08:50:06.395  3820  4031 I C04201/com.ohos.sceneboard/DMS: Notify ability EntryAbility bundle cn.xdownload.mobile update toScreen id: 0
+12-12 08:50:06.395   594 51513 I C02DA0/hiview/FaultLeakDetectorManager: NotifyProcessDied: NotifyProcessDied process:cn.xdownload.mobile:50962
+12-12 08:50:06.395  3820  4031 I C0420A/com.ohos.sceneboard/WMSLife: operator(): start notify listeners, bundleName:cn.xdownload.mobile, Id:403, state:5, reason: 0
+12-12 08:50:06.395  3820  4031 I C04201/com.ohos.sceneboard/DMS: Notify ability EntryAbility bundle cn.xdownload.mobile update toScreen id: 0
+12-12 08:50:06.396  3820  4031 I C0420A/com.ohos.sceneboard/WMSLife: operator(): start notify listeners, bundleName:cn.xdownload.mobile, Id:403, state:0, reason: 0
+12-12 08:50:06.397  3820  4031 I C0420A/com.ohos.sceneboard/WMSLife: operator(): notify listeners, bundleName:cn.xdownload.mobile, Id:403, event:1, reason: 2
+12-12 08:50:06.397  3820  3820 W A01C06/com.ohos.sceneboard/ICON: AppIconCommonEvent --> onInactive bundleName:cn.xdownload.mobile, [SCBSCS] set icon from show to [show], caller: resetTransitionController, extra info: undefined.
+12-12 08:50:06.397  1419 18992 W C02F0B/dlp_hide_service_sa/DLP_HIDE: [HandleBackgroundEvent]:Background sensitive app: bundleName=cn.xdownload.mobile
+12-12 08:50:06.398  3820 52447 I C0420A/com.ohos.sceneboard/WMSLife: RecordLifeCycleExceptionEvent: window life cycle exception: life cycle is abnormal: bundleName: cn.xdownload.mobile, windowName: mobile0, windowType: 1, errCode: 1007, reason: close ability failed, retCode: 22;
+12-12 08:50:06.398  3820  3820 I A01A00/com.ohos.sceneboard/SYS_UI: PhoneAppManager: ability[cn.xdownload.mobile|undefined|EntryAbility] state change to 5
+12-12 08:50:06.399  3820  3820 W A01A00/com.ohos.sceneboard/SYS_UI: AppLifeCycleManager: Ability state trtminated, uid: 20020296, key: cn.xdownload.mobile_entry_EntryAbility_50962
+12-12 08:50:06.399  3820  3820 W A01A00/com.ohos.sceneboard/SYS_UI: AppLifeCycleManager: onProcessDied, uid: 20020296, bundleName: cn.xdownload.mobile, pid: 50962
+12-12 08:50:06.399  3820  3820 W A01A00/com.ohos.sceneboard/SYS_UI: AppLifeCycleManager: onProcessDied, uid: 20020296, bundleName: cn.xdownload.mobile, pid: 52698
+12-12 08:50:06.406   594 43967 I C02DA0/hiview/FaultLeakDetectorManager: NotifyProcessDied: NotifyProcessDied process:cn.xdownload.mobile:render:52698
+12-12 08:50:06.410   594  2902 E C02DA0/hiview/FaultLeakDetectorManager: ReportKillReason: uid: 20020296, bundleName: cn.xdownload.mobile, reason: InvalidKillId, appRunningUniqueId: 2338744332505612873
+12-12 08:50:06.415  3820  3820 I A01B0A/com.ohos.sceneboard/GESTURE: GestureDockPreferenceUtil --> onSceneStateChange,isForegroud:false,bundleName:cn.xdownload.mobile,appIndex:0 sceneInfo.abilityName:EntryAbility
+12-12 08:50:06.415  3820  3820 I A01B09/com.ohos.sceneboard/RECENT: RecentGestureEventManager: onSceneStateChange,isForegroud:false,bundleName:cn.xdownload.mobile abilityName:EntryAbility
+12-12 08:50:06.416   897  2510 W C02801/multimodalinput/MMIService: [|811]Enter, session desc:fd = 50, programName = cn.xdownload.mobile, moduleType = 0, opened, uid = 20020296, pid = 50962, tokenType = -1
+12-12 08:50:06.416  3820  3820 I A01B09/com.ohos.sceneboard/RECENT: RecentGestureEventManager: isActiveContainerFollowing EntryAbility/cn.xdownload.mobile/entry/0(persistentId: 403)(containerId: 140)
+12-12 08:50:06.416  3820  3820 I A01B0A/com.ohos.sceneboard/GESTURE: CeliaCollectGuideManager --> onForeGroundAppChange is not whiteList app bundleName: cn.xdownload.mobile
+12-12 08:50:06.421   596   596 W C02C11/appspawn/APPSPAWN: [appspawn_service.c:144]cn.xdownload.mobile with pid 50962 exit with code:0
+12-12 08:50:06.428  3353  3353 W C02C11/nwebspawn/APPSPAWN: [appspawn_service.c:140]cn.xdownload.mobile with pid 52698 exit with signal:9
+12-12 08:50:06.428  3353  3353 I C02C11/nwebspawn/APPSPAWN: [appspawn_appmgr.c:204]ProcessAppDied cn.xdownload.mobile, pid=52698
+12-12 08:50:07.192  1487 64094 I C01120/foundation/BMS: [a92ab29a3f2eedd 0 0][bundle_mgr_host_impl.cpp(CleanBundleCacheFiles:2223)]start -n cn.xdownload.mobile -u 100 -i 0
+12-12 08:50:07.390   883 53369 I C02699/memmgrservice/MM: HandleAppDied bN=cn.xdownload.mobile,u=20020296
+12-12 08:50:07.672  1487 55391 I C01311/foundation/AppMS: [AMSI3864]bundleName: cn.xdownload.mobile, uId: 100, appIndex: 0
+12-12 08:50:07.698  1487 55391 I C01120/foundation/BMS: EXT BackupBundleData -n cn.xdownload.mobile -u 100 -i 0
+12-12 08:50:07.764  1487 55391 I C01120/foundation/BMS: [bundle_data_mgr.cpp(GetBundleType:3990)]bundle cn.xdownload.mobile Type is 0
+12-12 08:50:07.765  1491  1251 I C01651/distributeddata/DataShareServiceImpl: OnClearAppStorage: ClearAppStorage user=100, index=0, token:0x200a8386, bundleName=cn.xdownload.mobile
+12-12 08:50:07.766  1491  1251 I C01610/distributeddata/KvStoreDataService: ClearAppStorage: StoreMetaData data cleared bundleName:cn.xdownload.mobile, stordId:nwe***ats, appIndex:0
+12-12 08:50:07.779  1491  1251 I C01610/distributeddata/KvStoreDataService: ClearAppStorage: StoreMetaData data cleared bundleName:cn.xdownload.mobile, stordId:web***hot, appIndex:0
+12-12 08:50:07.787  1487 55391 I C01311/foundation/AppMS: [AMSI7148]NotifyAppStatusByCallerUid call, bundle name: cn.xdownload.mobile, userId: 100, event: usual.event.PACKAGE_DATA_CLEARED
+12-12 08:50:07.796  1487 55391 I C01120/foundation/BMS: EXT BackupBundleData -n cn.xdownload.mobile -u 100 -i 0
+12-12 08:50:08.345  3820  3820 W A04200/com.ohos.sceneboard/WMS: SCBSCS --> [SCBSPVM] sceneAlpha from 1 to 0. reason: sceneContainerTransitionReset, extra: EntryAbility/cn.xdownload.mobile/entry/0(persistentId: 403)(containerId: 140)
+12-12 08:50:08.348  3820  3820 W A04200/com.ohos.sceneboard/WMS: SCBSCS --> [SCBSCS] sceneAlpha from 0 to 1. reason: init, extra: EntryAbility/cn.xdownload.mobile/entry/0(persistentId: 403)(containerId: 140)
+12-12 08:50:09.174  3820  3820 W A01B01/com.ohos.sceneboard/HOME: ExposureManager --> desktop exposure save data: {desktopPageIndex:0,exposureTime:53403,exposureCount:93,desktopAppInfoList:[{bundleName:com.huawei.hmos.health,coordinate:{column:4,row:4},station:desktop},{bundleName:com.huawei.hmos.camera,coordinate:{column:2,row:4},station:desktop},{bundleName:com.sinocare.ican,coordinate:{column:0,row:5},station:desktop},{bundleName:com.ss.hm.ugc.aweme,coordinate:{column:4,row:5},station:desktop},{bundleName:com.meituan.takeaway,coordinate:{column:0,row:4},station:desktop},{bundleName:com.jd.hm.mall,coordinate:{column:1,row:4},station:desktop},{bundleName:com.huawei.hmos.smartcare,coordinate:{column:2,row:5},station:desktop},{bundleName:com.xiaomi.smarthome,coordinate:{column:3,row:4},station:desktop},{bundleName:com.tencent.mqq,coordinate:{column:3,row:5},station:desktop},{bundleName:com.tencent.wechat,coordinate:{column:1,row:5},station:desktop},{bundleName:cn.xdownload.mobile,coordinate:{column:3,row:6},station:desktop},{bundleName:cn.easyssh.app,coordinate:{column:1,row:6},station:desktop},{bundleName:cn.easyrdp.client,coordinate:{column:0,row:6},station:desktop},{bundleName:com.jmail.app,coordinate:{column:4,row:6},station:desktop},{bundleName:com.ohos.contacts,coordinate:{column:0,row:0},station:dock},{bundleName:com.ohos.mms,coordinate:{column:1,row:0},station:dock},{bundleName:com.zzy.bossmailQNew,coordinate:{column:2,row:0},station:dock},{bundleName:com.tencent.wechat,coordinate:{column:3,row:0},station:dock},{bundleName:com.tencent.mqq,coordinate:{column:4,row:0},station:dock},],desktopFolderInfoList:[{folderId:1762590449858,isBigFolder:false,bigFolderDisplayAppList:[],coordinate:{column:0,row:2},station:desktop},{folderId:1762590449862,isBigFolder:false,bigFolderDisplayAppList:[],coordinate:{column:1,row:2},station:desktop},{folderId:1762590449867,isBigFolder:false,bigFolderDisplayAppList:[],coordinate:{column:2,row:2},station:desktop},{folderId:1762590449868,isBigFolder:false,bigFolderDisplayAppList:[],coordinate:{column:3,row:2},station:desktop},{folderId:1762590449869,isBigFolder:false,bigFolderDisplayAppList:[],coordinate:{column:0,row:3},station:desktop},{folderId:1762590449870,isBigFolder:false,bigFolderDisplayAppList:[],coordinate:{column:1,row:3},station:desktop},{folderId:1762590449873,isBigFolder:false,bigFolderDisplayAppList:[],coordinate:{column:4,row:2},station:desktop},{folderId:1762590449874,isBigFolder:false,bigFolderDisplayAppList:[],coordinate:{column:4,row:3},station:desktop},{folderId:1762850822438,isBigFolder:false,bigFolderDisplayAppList:[],coordinate:{column:3,row:3},station:desktop},],desktopCardInfoList:[{cardName:OneMulFourClockCard,coordinate:{column:0,row:0}},],desktopStackInfoList:[]}
+12-12 08:50:09.182  1487 64094 I C01301/foundation/form_visibility_adapter.cpp: [UpdateProviderInfoToHost:438]formId:1762590449848,needRefresh:0,formVisibleType:1,isTimerRefresh:0,refreshWantMapSize:0,isHostRefresh:0
+12-12 08:50:11.186  1487 64094 I C01301/foundation/form_visibility_adapter.cpp: [UpdateProviderInfoToHost:438]formId:361607006,needRefresh:0,formVisibleType:2,isTimerRefresh:0,refreshWantMapSize:0,isHostRefresh:0
+12-12 08:50:11.208  5644  5720 I C01304/com.ohos.formrenderservice/AbilityManagerService: [form_render_service_mgr.cpp(SetVisibleChange:435)]formId:361607006,uid:100cn.xdownload.mobile

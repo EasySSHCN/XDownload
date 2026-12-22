@@ -128,7 +128,7 @@ async function main() {
 
     const positiveUrl = `http://127.0.0.1:${port}/files/sample.bin?size=65536&seed=7&slowStart=120&throttleBps=65536`;
     const positiveJson = path.join(opts.outDir, 'p1-chain-real-positive.json');
-    const pos = runRunner(`"${binPath}" --data-dir "${path.join(tmpRoot, 'data-positive')}"`, positiveUrl, positiveJson);
+    const pos = runRunner(`"${binPath}" --bt-listen-loopback=true --data-dir "${path.join(tmpRoot, 'data-positive')}"`, positiveUrl, positiveJson);
     console.log('--- positive runner stdout ---');
     console.log(pos.stdout.trim());
     if (pos.stderr.trim()) console.log(`--- positive runner stderr ---\n${pos.stderr.trim()}`);
@@ -138,7 +138,7 @@ async function main() {
 
     const negativeUrl = `http://127.0.0.1:${port}/files/sample.bin?size=65536&seed=7&fault=503`;
     const negativeJson = path.join(opts.outDir, 'p1-chain-real-negative.json');
-    const neg = runRunner(`"${binPath}" --data-dir "${path.join(tmpRoot, 'data-negative')}"`, negativeUrl, negativeJson);
+    const neg = runRunner(`"${binPath}" --bt-listen-loopback=true --data-dir "${path.join(tmpRoot, 'data-negative')}"`, negativeUrl, negativeJson);
     console.log('--- negative runner stdout ---');
     console.log(neg.stdout.trim());
     if (neg.stderr.trim()) console.log(`--- negative runner stderr ---\n${neg.stderr.trim()}`);

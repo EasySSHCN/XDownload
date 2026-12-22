@@ -91,6 +91,9 @@ type TaskDetail struct {
 	ElapsedSec     *int64             `json:"elapsedSec,omitempty"`
 	SourceUrls     []string           `json:"sourceUrls,omitempty"`
 	Truncated      []string           `json:"truncated,omitempty"`
+	// S2b2 遗留项：BT/magnet 目录发布失败且私有 staging 完整时为 true
+	// （task.action retrigger_publish 的资格面；其余任务缺席）。
+	PublishRetryable *bool `json:"publishRetryable,omitempty"`
 }
 
 type FileEntry struct {

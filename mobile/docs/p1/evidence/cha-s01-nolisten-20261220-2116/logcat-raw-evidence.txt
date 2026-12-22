@@ -1,0 +1,1517 @@
+--------- beginning of main
+12-20 21:17:00.803 27952 27976 W HiApp.AppInstalledUpdateChange: ApkObtainTask-0{410} invalid info
+12-20 21:17:00.860 27952 25618 I NK_PolicyService: HASDK-OnReport-2124|httpclient.excutor.ProcessPolicyNetworkService|19|options = {"metric_policy":1}
+12-20 21:17:00.862 27952 25618 I NK_RealHttpClient: HASDK-OnReport-2124|httpclient.g|93|request: ConnectTimeout:, ConcurrentConnectDelay:，request firstIpv6ClientConcurrentConnectDelay：httpclient: ConnectTimeout:15000, ConcurrentConnectDelay:，httpclient firstIpv6ClientConcurrentConnectDelay：
+12-20 21:17:00.863 27952 25618 I NK_CountryCodeBean: HASDK-OnReport-2124|network.grs.local.model.CountryCodeBean|15|get issue_country code from VENDOR_COUNTRY
+12-20 21:17:00.864 27952 25618 I NK_OkReqTsk: HASDK-OnReport-2124|httpclient.okhttp.g|295|the request has used the okhttp! 
+12-20 21:17:00.879 25776 25776 D HiTraceC: entered HiTraceInit, Log Registered: 1
+12-20 21:17:00.881  1809  3247 I PackageManager: Start dump, calling from : pid=25776,ppid=28215, uid=2000
+12-20 21:17:00.889  1809  3247 I PackageManager: Finish dump , calling from : pid=25776, ppid=28215, uid=2000
+12-20 21:17:00.923  1809  2348 I HwBackgroundDexOptServiceEx: configPidProcess pid: -1
+12-20 21:17:00.924 27952 25038 I NK_Netdiag: HASDK-OnReport-2124 ->NK_netdiag_126|netdiag.tools.NetDetectAndPolicy|50|the time count will reset!
+12-20 21:17:00.925 27952 25618 I NK_InterceptorExecutor: HASDK-OnReport-2124|httpclient.excutor.a|424|response code:200
+12-20 21:17:00.925 27952 25618 I FormalHASDK: SendTask==> send event type: maint, tag: _default_config_tag, resultCode: 200, reqID: c579c06f65bfcb74f8358d66a94bf452
+12-20 21:17:00.953 10131 10782 D LogUtil_LogConfig: getLogFile(): logFilePath = /data/user/0/com.huawei.health/files/com.huawei.health/com.huawei.health_DaemonService/
+--------- beginning of system
+12-20 21:17:00.954  1809  1876 I ShortcutService: begin to save shortcuts for user 0
+12-20 21:17:00.983  1809  1876 I ShortcutService: begin to backup the packages directory for user 0
+12-20 21:17:01.183 25785 25785 W cat     : type=1400 audit(0.0:131550): avc: denied { read } for name="tcp" dev="proc" ino=4026532385 scontext=u:r:runas_app:s0:c105,c257,c512,c768 tcontext=u:object_r:proc_net_tcp_udp:s0 tclass=file permissive=0 app=cn.xdownload.mobile.dev
+12-20 21:17:01.213  2734  3084 I ConnCureStateMonitor: handleMessage: msg[4]
+12-20 21:17:01.215  2734  3084 I ConnCureStateMonitor: canPerformConnCure: network is not in service.
+12-20 21:17:01.215  2734  3084 D ConnCureConfigUtil: isCaredApp: input = cn.xdownload.mobile.dev
+12-20 21:17:01.215  2734  3084 I ConnCureStateMonitor: isCaredApp:false,isAllowed:true,isDataEnabled:true
+12-20 21:17:01.222  2734 26257 D HwCommBoosterService: reportBoosterPara enter
+12-20 21:17:01.222  2734 26257 D HwCommBoosterManager: reportBoosterPara enter
+12-20 21:17:01.222  2734 26257 D HwCommBoosterManager: pluginId: 2
+12-20 21:17:01.222  2734  3084 D HwCommBoosterManager: handleBoosterMessageSendModuleDataToPlugin enter
+12-20 21:17:01.242 16198 16258 D LogUtil_LogConfig: getLogFile(): logFilePath = /data/user/0/com.huawei.health/files/com.huawei.health/com.huawei.health_PhoneService/
+12-20 21:17:01.243 16198 16258 D LogUtil_LogConfig: acquireMaxLogFileLengthContainsOffset describe: com.huawei.health:PhoneService result:10485760
+12-20 21:17:01.256  2734  4777 I Booster_Qoe: Ada,index:8,NisPsSlow:0,NProba:312,rsrp(rssi):-42,rsrq(noise):-80,rtt(chload):249,BFH(uldelay):0,BFC(rtt):0 Real:0,0,0,0,0
+12-20 21:17:01.256  2734  4777 I Booster_Qoe: Ada,index:2,NisPsSlow:0,NProba:312,rsrp(rssi):-42,rsrq(noise):-80,rtt(chload):249,BFH(uldelay):0,BFC(rtt):37 Real:0,0,37,0,0
+12-20 21:17:01.256  2734  3084 D BoosterUtil: convertSubIdToSlotId, subId invalid: -1
+12-20 21:17:01.256  2734  3084 D BoosterUtil: getDefaultDataSlotId failed, invalid slotId:-1, subId:-1
+12-20 21:17:01.257  2734  3084 E Booster_BroadcastProxy: [isDebugModemEnabled]get package info fail.
+12-20 21:17:01.258  1809  2372 I WiFi_PRO_WifiProStateMachine: APP_SERVICE_QOE_NOTIFY Qoe info 10361,4,0,312,1,2,4,0,312,1921500,2401900,10,10,0,1397,388,0 CID 2 mMasterWifiRssi -42 mMasterCardAmbr 1048576 mSlaveCardAmbr 1048576
+12-20 21:17:01.258  1809  2372 V HwWifiServiceFactory: get AllImpl object = com.android.server.wifi.HwWifiServiceFactoryImpl@3d1cff3
+12-20 21:17:01.259  1809  2372 I HwWifiProServiceProxy: ctrlHwWifiNetwork pkgName: WIFIPRO_SERVICE interfaceId: 9
+12-20 21:17:01.259  1809  2372 I WiFi_PRO_WifiProStateMachine: isWifi2WifiProcess = false, mIsNeedIgnoreQoeUpdate = false, mIsAppInBlacklist = false, mIsAppInBlacklistFullScreen = false, mIsWiFiNoInternet false, screen on = true, full screen = false, isLandscapeMode = false, mNotifyWifiLinkPoorReason = -1
+12-20 21:17:01.259  1809  2372 I WiFi_PRO_WifiProStateMachine: mChannelQoeBadCnt = 0, mAppQoeBadCnt = 0, mNetworkSlowReason = 0, mNetworkSlowChannelBadCnt = 0
+12-20 21:17:01.259  1809  2372 V HwWifiServiceFactory: get AllImpl object = com.android.server.wifi.HwWifiServiceFactoryImpl@3d1cff3
+12-20 21:17:01.259  1809  2372 E WiFi_PROHumanFactorRecommend: isEconomicTrafficUser, invalid slotId=-1
+12-20 21:17:01.359 25788 25788 W cat     : type=1400 audit(0.0:131551): avc: denied { read } for name="tcp" dev="proc" ino=4026532385 scontext=u:r:runas_app:s0:c105,c257,c512,c768 tcontext=u:object_r:proc_net_tcp_udp:s0 tclass=file permissive=0 app=com.huawei.appmarket
+12-20 21:17:01.483 25791 25791 W cat     : type=1400 audit(0.0:131552): avc: denied { read } for name="tcp6" dev="proc" ino=4026532757 scontext=u:r:runas_app:s0:c105,c257,c512,c768 tcontext=u:object_r:proc_net_tcp_udp:s0 tclass=file permissive=0 app=cn.xdownload.mobile.dev
+12-20 21:17:01.522  1809  3247 I HwConnectivityServiceEx: set 10226, metered: false, value: false
+12-20 21:17:01.557   896  1014 I VSyncReactor: still confirming period
+12-20 21:17:01.573   896  1014 I VSyncPredictor: setPeriod: 16666666
+12-20 21:17:01.607 25794 25794 W cat     : type=1400 audit(0.0:131553): avc: denied { read } for name="tcp6" dev="proc" ino=4026532757 scontext=u:r:runas_app:s0:c105,c257,c512,c768 tcontext=u:object_r:proc_net_tcp_udp:s0 tclass=file permissive=0
+12-20 21:17:01.747 25797 25797 W cat     : type=1400 audit(0.0:131554): avc: denied { read } for name="tcp" dev="proc" ino=4026532385 scontext=u:r:runas_app:s0:c105,c257,c512,c768 tcontext=u:object_r:proc_net_tcp_udp:s0 tclass=file permissive=0 app=cn.xdownload.mobile.dev
+12-20 21:17:01.805  1809  3247 I HwSfpPolicyManager: getLabel: the input parameter context is null!
+12-20 21:17:01.805  1809  3247 D iudf_xattr: Begin GetLabel.
+12-20 21:17:01.807  1809  3247 D fbe_sdp_common: GetRealPath: real path is: /data/system/trustspace.xml.
+12-20 21:17:01.807  1809  3247 D fbe_sdp_common: IsFilePath: it's a file
+12-20 21:17:01.807  1809  3247 D fbe_sdp_common: GetValueFromXattr: the value of xattr is  and length is 0.
+12-20 21:17:01.807  1809  3247 E fbe_sdp_common: GetValueFromXattr: the process has no access to this attribute.
+12-20 21:17:01.807  1809  3247 E fbe_sdp_label: GetLabelAndPolicy: getxattr failed!
+12-20 21:17:01.807  1809  3247 E iudf_xattr: Call native method getLabelAndPolicy failed, ret is: -12
+12-20 21:17:01.808  1809  3247 I HwSfpPolicyManager: setLabelInner: the input parameter context is null!
+12-20 21:17:01.808  1809  3247 D iudf_xattr: Begin SetLabel.
+12-20 21:17:01.809  1809  3247 D fbe_sdp_common: GetRealPath: real path is: /data/system/trustspace.xml.
+12-20 21:17:01.809  1809  3247 D fbe_sdp_common: IsFilePath: it's a file
+12-20 21:17:01.810  1809  3247 D fbe_sdp_common: IsFilePath: it's a file
+12-20 21:17:01.810  1809  3247 D fbe_sdp_label: GetContextValue: file is an DE file.
+12-20 21:17:01.810  1809  3247 D fbe_sdp_common: CheckSetLabelToXattr: The xattr key=user.securitylevel, value=, ret=-1, errno=61
+12-20 21:17:01.810  1809  3247 I fbe_sdp_label: SetLabelAndPolicyInner: begin to check and set policy!
+12-20 21:17:01.810  1809  3247 I fbe_sdp_label: SetPolicyWithCheck: no need to set policy!
+12-20 21:17:01.810  1809  3247 D fbe_sdp_common: TransSecurityLevelToXattrValue: xattrValue = s1
+12-20 21:17:01.810  1809  3247 I fbe_sdp_common: SetLabelToXattr: setxattr succ!
+12-20 21:17:01.810  1809  3247 I fbe_sdp_label: SetLabelAndPolicyInner: set policy and label success!
+12-20 21:17:01.810  1809  3247 I fbe_sdp_label: SetLabelAndPolicy: SetLabel success!
+12-20 21:17:01.811  1809  3247 I HwSfpPolicyManager: eventId : 992740301, result code : 0
+12-20 21:17:01.811  1809  3247 E HwSfpPolicyManager: The context is null!
+12-20 21:17:01.811  1809  3247 I HwSfpPolicyUtil: setLabel, result is: 0
+12-20 21:17:01.817  1809  3247 I SEAPP_S_PolicyCore: set runtime policy: pureModeBlockPolicy
+12-20 21:17:01.828  1809  3247 I SEAPP_S_PolicyCore: onPolicyChanged: call back count= 4
+12-20 21:17:01.829  1809 24950 I [SECURITY]: [HPS][DEFAULT][PolicyManagerAdapter]: onPolicyReplaced: pureModeBlockPolicy
+12-20 21:17:01.830 25149 25228 D SEAPP_C_SecurityProfileManager: setPolicy: response=Response{code=200, message='OK', result=Bundle[{}]}
+12-20 21:17:01.831  1809  3247 I HwActivityManagerServiceEx: provider is prevented for not-prevent
+12-20 21:17:01.832  1809  2283 I TrafficMonitor: update:rxPkts:354,txPkts:833,rxBytes:53663,txBytes:829058
+12-20 21:17:01.832  1809  2283 I TrafficMonitor: no expired. level:3
+12-20 21:17:01.832  1809  2283 I TrafficMonitor: gettimer:interval=2000
+12-20 21:17:01.832  1809  2283 I TrafficMonitor: during_ms:2008,period_ms:2000
+12-20 21:17:01.832  1809  2283 I TrafficMonitor: count:593,rx_sum:354,tx_sum:833,rxBytes:53663,during_ms:2008,rx_speed:26724.6015936255,tx_speed:412877.49003984063,rto:0.4249699879951981
+12-20 21:17:01.832  1809  2283 I HuaweiWifiWatchdogStateMachine: Get speed information rx_speed = 26724 ,tx_speed = 412877 ,isSpeedOk = true ,mBestSpeedInPeriod = 26724
+12-20 21:17:01.832  1809  3247 I ContentProviderHelper: Successfully start provider ContentProviderRecord{7aca29d u0 com.huawei.systemmanager/com.huawei.antivirus.preferenceprovider.SharedPreferenceProvider} launchingApp=null caller pid= 25149
+12-20 21:17:01.849 25149 25228 W ContextImpl: Calling a method in the system process without a qualified user: android.app.ContextImpl.bindService:2040 android.content.ContextWrapper.bindService:810 com.huawei.aiprotection.AiProtectionPlugin.bindService:54 com.huawei.aiprotection.AiProtectionPlugin.checkStatus:14 com.huawei.aiprotection.AiProtectionPlugin.setStaticVirusScanResult:3 
+12-20 21:17:01.855  1809  3247 I HwActivityManagerServiceEx: provider is prevented for not-prevent
+12-20 21:17:01.855  1809  3247 I ContentProviderHelper: Successfully start provider ContentProviderRecord{a1286f8 u0 com.huawei.systemmanager/com.huawei.library.valueprefer.ValueContentProvider} launchingApp=ProcessRecord{fdaaf89 2892:com.huawei.systemmanager:service/1000} caller pid= 25149
+12-20 21:17:01.860  2892  3935 W ContextImpl: Calling a method in the system process without a qualified user: android.app.ContextImpl.bindService:2040 com.huawei.antivirus.features.plugin.PluginAntivirusEngineConnection.bindPluginService:34 com.huawei.antivirus.features.plugin.PluginAntivirusEngineConnection.init:7 com.huawei.aiprotection.AiPluginConnectionProxy.init:8 com.huawei.android.security.inspection.CloudQueryHelper.loadCloudClients:30 
+12-20 21:17:01.863  1809  2283 I WifiNl80211Manager: Noise: -83, Snr: 24, Chload: 190, rssi: -41, txBitrate: 1921, rxBitrate: 2401, frequency: 5180, UlDelay: 0, currentTxBytes: 299812465, currentTxPackets: 842079, currentTxFailed: 17, currentRxBytes: 1624348635, currentRxPackets: 1169348
+12-20 21:17:01.864  1809  1891 W libprocessgroup: Failed to open /dev/stune/foreground/cgroup.procs: No such file or directory
+12-20 21:17:01.864  1809  5518 I ActivityManager: power push bindservice callingPkg:com.huawei.systemmanager, pkg:com.huawei.securitypluginbase, callerApp pid:2892, pid:25278
+12-20 21:17:01.864  1809  2283 V HwWifiServiceFactory: get AllImpl object = com.android.server.wifi.HwWifiServiceFactoryImpl@3d1cff3
+12-20 21:17:01.864  1809  1891 W libprocessgroup: ExecuteForProcess failed for aggregate profile: No such file or directory
+12-20 21:17:01.865   892  2320 D AudioPolicyService: getUidState(10128) !cacheIter->second.first, return PROCESS_STATE_UNKNOWN
+12-20 21:17:01.866   892  2320 D AudioPolicyService: getUidState(10128) cacheIter->second.first, return cacheIter->second.second(-1)
+12-20 21:17:01.869 25278 25310 D QihooCloudClient: setOption: countryCode = CN
+12-20 21:17:01.870 25278 25310 D QihooCloudClient: setOption: chipType = kirin9000
+12-20 21:17:01.871  1809  2512 I HwConnectivityServiceEx: set 10128, metered: false, value: false
+12-20 21:17:01.872  1809  5518 I HwActivityManagerServiceEx: provider is prevented for not-prevent
+12-20 21:17:01.874  1809  5518 I ContentProviderHelper: Successfully start provider ContentProviderRecord{3b1afa0 u0 com.huawei.systemmanager/com.huawei.securitycenter.antivirus.db.keyvalue.KeyValueDatabaseProvider} launchingApp=null caller pid= 2892
+12-20 21:17:01.874  1809  1891 W libprocessgroup: Failed to open /dev/stune/foreground/cgroup.procs: No such file or directory
+12-20 21:17:01.874  1809  1891 W libprocessgroup: ExecuteForProcess failed for aggregate profile: No such file or directory
+12-20 21:17:02.043  1809  2348 I HwBackgroundDexOptServiceEx: configPidProcess pid: -1
+12-20 21:17:02.086  2734  3084 I OllieMsgCenter: publishEvt=2135097353
+12-20 21:17:02.224  2734 26257 D HwCommBoosterService: reportBoosterPara enter
+12-20 21:17:02.224  2734 26257 D HwCommBoosterManager: reportBoosterPara enter
+12-20 21:17:02.224  2734 26257 D HwCommBoosterManager: pluginId: 2
+12-20 21:17:02.224  2734  3084 D HwCommBoosterManager: handleBoosterMessageSendModuleDataToPlugin enter
+12-20 21:17:02.229  1809  2512 I HwConnectivityServiceEx: set 10128, metered: true, value: false
+12-20 21:17:02.231   785 25810 I resolv  : resolv_getaddrinfo: explore_fqdn(): ai_family=2 ai_socktype=1 ai_protocol=6
+12-20 21:17:02.231   785 25811 I resolv  : doQuery: netid: 104 pid: 25278 uid: 10128 type: A
+12-20 21:17:02.231   785 25811 I resolv  : resolv_cache_lookup: FOUND IN CACHE entry=0xb40000760e266500
+12-20 21:17:02.233  1809  2298 D HwConnectivityManagerImpl: getNetworkPolicyFlag flagStr null
+12-20 21:17:02.231 25807 25807 W cat     : type=1400 audit(0.0:131556): avc: denied { read } for name="tcp6" dev="proc" ino=4026532757 scontext=u:r:runas_app:s0:c105,c257,c512,c768 tcontext=u:object_r:proc_net_tcp_udp:s0 tclass=file permissive=0 app=cn.xdownload.mobile.dev
+12-20 21:17:02.278  2734  4777 I Booster_Qoe: Ada,index:8,NisPsSlow:0,NProba:312,rsrp(rssi):-41,rsrq(noise):-83,rtt(chload):190,BFH(uldelay):0,BFC(rtt):0 Real:0,0,0,0,0
+12-20 21:17:02.279  2734  4777 I Booster_Qoe: Ada,index:2,NisPsSlow:0,NProba:312,rsrp(rssi):-41,rsrq(noise):-83,rtt(chload):190,BFH(uldelay):0,BFC(rtt):14 Real:0,0,14,0,0
+12-20 21:17:02.280  2734  3084 I NetworkQoeProxy: channelId:2 upRate:5435, downRate655
+12-20 21:17:02.280  2734  3084 D BoosterUtil: convertSubIdToSlotId, subId invalid: -1
+12-20 21:17:02.280  2734  3084 D BoosterUtil: getDefaultDataSlotId failed, invalid slotId:-1, subId:-1
+12-20 21:17:02.281  2734  3084 E Booster_BroadcastProxy: [isDebugModemEnabled]get package info fail.
+12-20 21:17:02.282  1809  2372 I WiFi_PRO_WifiProStateMachine: APP_SERVICE_QOE_NOTIFY Qoe info 10361,4,0,312,1,2,4,0,312,1921500,2401900,10,10,0,5435,655,0 CID 2 mMasterWifiRssi -41 mMasterCardAmbr 1048576 mSlaveCardAmbr 1048576
+12-20 21:17:02.282  1809  2372 V HwWifiServiceFactory: get AllImpl object = com.android.server.wifi.HwWifiServiceFactoryImpl@3d1cff3
+12-20 21:17:02.283  1809  2372 I HwWifiProServiceProxy: ctrlHwWifiNetwork pkgName: WIFIPRO_SERVICE interfaceId: 9
+12-20 21:17:02.283  1809  2372 I WiFi_PRO_WifiProStateMachine: isWifi2WifiProcess = false, mIsNeedIgnoreQoeUpdate = false, mIsAppInBlacklist = false, mIsAppInBlacklistFullScreen = false, mIsWiFiNoInternet false, screen on = true, full screen = false, isLandscapeMode = false, mNotifyWifiLinkPoorReason = -1
+12-20 21:17:02.283  1809  2372 I WiFi_PRO_WifiProStateMachine: ignore app qoe info update, because current wifi link rate is good
+12-20 21:17:02.320 25278 25310 I qvs-i   : Destroy handle: -5476376667033431552
+12-20 21:17:02.385  2779  2978 I AppTypeRecogManager: Update app type name:cn.xdownload.mobile.dev type:65535
+12-20 21:17:02.386  2779  2978 I AppTypeRecogManager: Update app type by self. name:cn.xdownload.mobile.dev type:65535
+12-20 21:17:02.383 25814 25814 W cat     : type=1400 audit(0.0:131557): avc: denied { read } for name="tcp6" dev="proc" ino=4026532757 scontext=u:r:runas_app:s0:c105,c257,c512,c768 tcontext=u:object_r:proc_net_tcp_udp:s0 tclass=file permissive=0
+12-20 21:17:02.405  1809 24919 I SEAPP_S_PolicyStorage: writeNoEncryptDatabaseImpl end
+12-20 21:17:02.405  1809 25815 I [SECURITY]: [HPS][gtoken_log][InsertComponent]: requestGTokenAsync:pms_add
+12-20 21:17:02.409  1809 25815 I PackageManager: getInstalledPackages cost 3 ms, flags: 134217728, userId: 0, callingUid: 1000, callingPid: 1809
+12-20 21:17:02.410  1809 25815 I [SECURITY]: [HPS][gtoken_log][InsertComponent]: requestGTokenAsync:1
+12-20 21:17:02.410  1809 25815 I [SECURITY]: [HPS][gtoken_log][BaseRequestComponent]: Update request all size:1
+12-20 21:17:02.411  1809 25815 I [SECURITY]: [HPS][gtoken_log][BaseRequestComponent]: requestGtoken result success
+12-20 21:17:02.411  1809 25815 I [SECURITY]: [HPS][gtoken_log][GTokenHandler]: ArgumentCheckHandler start task pms_add_1797772622411
+12-20 21:17:02.411  1809 25815 I [SECURITY]: [HPS][gtoken_log][GTokenHandler]: ArgumentCheckHandler end task pms_add_1797772622411
+12-20 21:17:02.411  1809 25815 I [SECURITY]: [HPS][gtoken_log][GTokenHandler]: RequestGTokenHandler start task pms_add_1797772622411
+12-20 21:17:02.413  1809 25815 I [SECURITY]: [HPS][gtoken_log][RequestGTokenHandler]: request gtoken json:175
+12-20 21:17:02.413  1809 25815 I HsdrSDK : Receive queryCurrentInfo request.
+12-20 21:17:02.413  1809 25815 D HsdrSDK : Start to bind hsdr service.
+12-20 21:17:02.414  1809 25815 I ActivityManager: startProcess: name=com.huawei.security.hsdr app=null knownToBeDead=true thread=null pid=-1 preloadStatus=-1
+12-20 21:17:02.415  1809 25815 D CompatibilityChangeReporter: Compat change id reported: 135634846; UID 10017; state: DISABLED
+12-20 21:17:02.415  1809 25815 D CompatibilityChangeReporter: Compat change id reported: 177438394; UID 10017; state: DISABLED
+12-20 21:17:02.415  1809 25815 D CompatibilityChangeReporter: Compat change id reported: 135772972; UID 10017; state: DISABLED
+12-20 21:17:02.415  1809 25815 D CompatibilityChangeReporter: Compat change id reported: 135754954; UID 10017; state: ENABLED
+12-20 21:17:02.415  1809 25815 I ActivityManager: Posting procStart msg for 0:com.huawei.security.hsdr/u0a17
+12-20 21:17:02.415  1809 25815 I ActivityManager: power push bindservice callingPkg:android, pkg:com.huawei.security.hsdr, callerApp pid:1809, pid:0
+12-20 21:17:02.415  1809  1887 I ActivityManager: startProcess: asking zygote to start proc ProcessRecord{91225cc 0:com.huawei.security.hsdr/u0a17}
+12-20 21:17:02.416  1809  1887 D CompatibilityChangeReporter: Compat change id reported: 143937733; UID 10017; state: ENABLED
+12-20 21:17:02.416  1809  1887 W ActivityManager: Unknown package:com.google.android.gms
+12-20 21:17:02.416  1809  1887 W ActivityManager: Unknown package:com.huawei.hwid.tv
+12-20 21:17:02.416  1809  1887 W ActivityManager: Unknown package:com.huawei.hms
+12-20 21:17:02.416  1809  1887 I ZygoteProcess: Zygote use usap: false
+12-20 21:17:02.417  2779  2978 I AppManager: add dependency: EventID=166 Pkg=com.huawei.security.hsdr Value1=1809 Value2=0 Value3=10017 Pid=1809
+12-20 21:17:02.433  2797  4417 I HiAdKit.DC.AppDataCollectionManager:  report third
+12-20 21:17:02.434   786   786 D Zygote  : Forked child process 25818
+12-20 21:17:02.434  1809  1887 I ActivityManager: Start proc 25818:com.huawei.security.hsdr/u0a17 for service {com.huawei.security.hsdr/com.huawei.security.hsdr.HsdrService}
+12-20 21:17:02.435  1809  1887 I SWAP_Scene: Entering notifySceneData notifySceneData. EventType:PROCESS_CREATE pkg:com.huawei.security.hsdr uid:10017 pid:25818 proc: activity:null
+12-20 21:17:02.435  1809  1887 I HwActivityManagerServiceEx: notifyProcessStatusChange::pkg:com.huawei.security.hsdr pid:25818 uid:10017
+12-20 21:17:02.437 25818 25818 I SELinux : system_file lable set found!!!!!
+12-20 21:17:02.437 25818 25818 I SELinux : value : u:object_r:system_data_file:s0
+12-20 21:17:02.437 25818 25818 I SELinux : path : /data/user
+12-20 21:17:02.437 25818 25818 I SELinux : system_file lable set found!!!!!
+12-20 21:17:02.437 25818 25818 I SELinux : value : u:object_r:system_data_file:s0
+12-20 21:17:02.437 25818 25818 I SELinux : path : /data/data
+12-20 21:17:02.437 25818 25818 I SELinux : system_file lable set found!!!!!
+12-20 21:17:02.437 25818 25818 I SELinux : value : u:object_r:system_data_file:s0
+12-20 21:17:02.437 25818 25818 I SELinux : path : /data/user_de/0
+12-20 21:17:02.437 25818 25818 I SELinux : system_file lable set found!!!!!
+12-20 21:17:02.437 25818 25818 I SELinux : value : u:object_r:system_data_file:s0
+12-20 21:17:02.437 25818 25818 I SELinux : path : /data/user_de
+12-20 21:17:02.438  2797  4417 W fwkit_kims: [fwkit KIMSServiceController.java:61] Can't find the specific package.
+12-20 21:17:02.435 25818 25818 W main    : type=1400 audit(0.0:131558): avc: denied { write } for name="tasks" dev="tmpfs" ino=1464 scontext=u:r:zygote:s0 tcontext=u:object_r:device:s0 tclass=file permissive=0 app=com.huawei.security.hsdr
+12-20 21:17:02.439 27873 25816 I HiBoard_14.1.32.310_FaInstallManager: getAppInfo, com.huawei.android.remotecontroller appName: 智能遥控
+12-20 21:17:02.439 27873 25816 I AbilityFormProxy-031: getFormsInfo transact  proxyType = 2, code = 52
+12-20 21:17:02.440 27873 25816 I AbilityFormProxy-031: getFormsInfo transact  proxyType = 1, code = 3028
+12-20 21:17:02.442 27873 25816 E AbilityFormProxy-031: get forms error, code -1
+12-20 21:17:02.442  2797  4417 I NetworkSdk_CountryCodeBean: [HMSCore NetworkLog.java:1] pps-msg-queue|network.grs.local.model.CountryCodeBean|16|get issue_country code from VENDOR_COUNTRY
+12-20 21:17:02.442 27873 25816 I HiBoard_14.1.32.310_FaInstallManager: getAppInfo, com.huawei.android.thememanager appName: 主题
+12-20 21:17:02.442 27873 25816 I AbilityFormProxy-031: getFormsInfo transact  proxyType = 2, code = 52
+12-20 21:17:02.443 25818 25818 I i.security.hsd: Reinit property: dalvik.vm.checkjni= false
+12-20 21:17:02.443 25818 25818 I i.security.hsd: ReInitProperties: persist.vm.debug.dumpapi= false
+12-20 21:17:02.444 27873 25816 I AbilityFormProxy-031: getFormsInfo transact  proxyType = 1, code = 3028
+12-20 21:17:02.444  1809  2512 I HwConnectivityServiceEx: set 10106, metered: false, value: false
+12-20 21:17:02.444  2797  4417 I HiAdKit.DC.NetworkUtil:  multicard device
+12-20 21:17:02.445 27873 25816 E AbilityFormProxy-031: get forms error, code -1
+12-20 21:17:02.446 27873 25816 I HiBoard_14.1.32.310_FaInstallManager: getAppInfo, com.huawei.android.tips appName: 玩机技巧
+12-20 21:17:02.446 27873 25816 I AbilityFormProxy-031: getFormsInfo transact  proxyType = 2, code = 52
+12-20 21:17:02.447 27873 25816 I AbilityFormProxy-031: getFormsInfo transact  proxyType = 1, code = 3028
+12-20 21:17:02.447 25818 25818 E i.security.hsd: Not starting debugger since process cannot load the jdwp agent.
+12-20 21:17:02.448 27873 25816 E AbilityFormProxy-031: get forms error, code -1
+12-20 21:17:02.448 25818 25818 I AndroidRuntime: RuntimeInit: Starting application from zygote
+12-20 21:17:02.449 27873 25816 I HiBoard_14.1.32.310_FaInstallManager: getAppInfo, com.huawei.android.totemweather appName: 天气
+12-20 21:17:02.449 25818 25818 D AndroidRuntime: Entered RuntimeInit!
+12-20 21:17:02.449 27873 25816 I AbilityFormProxy-031: getFormsInfo transact  proxyType = 2, code = 52
+12-20 21:17:02.449  2797  4417 I HiAdKit.DC.CommonSystemUtil:  hasPermissions true
+12-20 21:17:02.450  2797 24963 I HiAdKit.DC.AtcPopupChecker:  cloud cfg hms ver:null
+12-20 21:17:02.450  2797  4417 I HiAdKit.DC.CommonSystemUtil:  hasPermissions true
+12-20 21:17:02.451 27873 25816 I AbilityFormProxy-031: getFormsInfo transact  proxyType = 1, code = 3028
+12-20 21:17:02.451  2797 24963 I HiAdKit.DC.AtcPopupChecker:  cloud cfg hms ver:null
+12-20 21:17:02.452 25818 25818 I AndroidRuntime: MethodAndArgsCaller run()
+12-20 21:17:02.453  2797  4417 I HiAdKit.DC.CommonSystemUtil:  isDeviceProvisioned: true
+12-20 21:17:02.453 27873 25816 E AbilityFormProxy-031: get forms error, code -1
+12-20 21:17:02.453 27873 25816 I HiBoard_14.1.32.310_FaInstallManager: getAppInfo, com.huawei.audioaccessorymanager appName: 音频管家
+12-20 21:17:02.454 27873 25816 I AbilityFormProxy-031: getFormsInfo transact  proxyType = 2, code = 52
+12-20 21:17:02.454  2797 25143 I HiAdKit.DC.ADCP:  addAppDataCollectionToCache - cache valide time: 7200 expireTime: 1797340622454
+12-20 21:17:02.454 27873 25816 I AbilityFormProxy-031: getFormsInfo transact  proxyType = 1, code = 3028
+12-20 21:17:02.455 27873 25816 E AbilityFormProxy-031: get forms error, code -1
+12-20 21:17:02.455 27873 25816 I HiBoard_14.1.32.310_FaInstallManager: queryLocalFaApp: isEntryInstallationFree is true originName: com.huawei.browser.fa
+12-20 21:17:02.456 27873 25816 I HiBoard_14.1.32.310_FaInstallManager: getAppInfo, com.huawei.calendar appName: 日历
+12-20 21:17:02.456 27873 25816 I AbilityFormProxy-031: getFormsInfo transact  proxyType = 2, code = 52
+12-20 21:17:02.457 25818 25818 D ActivityThread: Attach thread to application
+12-20 21:17:02.457 27873 25816 I AbilityFormProxy-031: getFormsInfo transact  proxyType = 1, code = 3028
+12-20 21:17:02.458 27873 25816 E AbilityFormProxy-031: get forms error, code -1
+12-20 21:17:02.458 27873 25816 I HiBoard_14.1.32.310_FaInstallManager: getAppInfo, com.huawei.contacts appName: 联系人
+12-20 21:17:02.458 27873 25816 I AbilityFormProxy-031: getFormsInfo transact  proxyType = 2, code = 52
+12-20 21:17:02.458 27873 25816 I AbilityFormProxy-031: getFormsInfo transact  proxyType = 1, code = 3028
+12-20 21:17:02.459  1809  5518 D CompatibilityChangeReporter: Compat change id reported: 168419799; UID 10017; state: DISABLED
+12-20 21:17:02.459 27873 25816 E AbilityFormProxy-031: get forms error, code -1
+12-20 21:17:02.460 27873 25816 I HiBoard_14.1.32.310_FaInstallManager: getAppInfo, com.huawei.deskclock appName: 时钟
+12-20 21:17:02.460 27873 25816 I AbilityFormProxy-031: getFormsInfo transact  proxyType = 2, code = 52
+12-20 21:17:02.460 27873 25816 I AbilityFormProxy-031: getFormsInfo transact  proxyType = 1, code = 3028
+12-20 21:17:02.460   892  2320 D AudioPolicyService: getUidState(10017) !cacheIter->second.first, return PROCESS_STATE_UNKNOWN
+12-20 21:17:02.461 27873 25816 E AbilityFormProxy-031: get forms error, code -1
+12-20 21:17:02.461  1809  2638 W ActivityManager: Sending non-protected broadcast com.huawei.android.APPSTARTUP_CHANGED from system 1809:system/1000 pkg android
+12-20 21:17:02.461 27873 25816 I HiBoard_14.1.32.310_FaInstallManager: getAppInfo, com.huawei.email appName: 电子邮件
+12-20 21:17:02.461 27873 25816 I AbilityFormProxy-031: getFormsInfo transact  proxyType = 2, code = 52
+12-20 21:17:02.461   892  2320 D AudioPolicyService: getUidState(10017) cacheIter->second.first, return cacheIter->second.second(-1)
+12-20 21:17:02.462 27873 25816 I AbilityFormProxy-031: getFormsInfo transact  proxyType = 1, code = 3028
+12-20 21:17:02.462  2779  2978 D ApplistMgr: handle apps optimize changed
+12-20 21:17:02.462 25818 25818 D CompatibilityChangeReporter: Compat change id reported: 171979766; UID 10017; state: ENABLED
+12-20 21:17:02.462 27873 25816 E AbilityFormProxy-031: get forms error, code -1
+12-20 21:17:02.462 27873 25816 I HiBoard_14.1.32.310_FaInstallManager: queryLocalFaApp: isEntryInstallationFree is true originName: com.huawei.filemanager.fa
+12-20 21:17:02.463  2779  2978 I ApplistMgr: mNeverOptimizeApps : [com.huawei.localBackup, com.huawei.appmarket]
+12-20 21:17:02.463  5554  5554 I PushLog110125300: [main-1]action is com.huawei.android.APPSTARTUP_CHANGED
+12-20 21:17:02.463  2779  2978 I ApplistMgr: mNeverOptimizeHideApps: [com.huawei.hwid]
+12-20 21:17:02.463 27873 25816 I HiBoard_14.1.32.310_FaInstallManager: getAppInfo, com.huawei.gamebox appName: 游戏中心
+12-20 21:17:02.463 27873 25816 I AbilityFormProxy-031: getFormsInfo transact  proxyType = 2, code = 52
+12-20 21:17:02.463  2779  2978 W ApplistMgr: get alwaysOptimizeApps null
+12-20 21:17:02.463 27873 25816 I AbilityFormProxy-031: getFormsInfo transact  proxyType = 1, code = 3028
+12-20 21:17:02.463  2779  2978 I ApplistMgr: mSmartOptimizeApps : [com.huawei.hifolder, com.huawei.android.tips, com.huawei.ohos.smarthome, com.huawei.harmonyupdater, com.huawei.ohos.soundrecorder, com.huawei.ar.measure, com.huawei.onekeylock.hmservice, com.huawei.mirror, com.petal.litegames, com.huawei.android.totemweather, com.huawei.android.findmyphone, com.huawei.hmos.compass, com.huawei.videoeditor, com.huawei.hms5gkit.agentservice, com.android.simappdialog, com.huawei.smarthome, com.tencent.mm, cn.easyssh.app, com.huawei.stylus.mpenzone, com.huawei.tips, cn.xdownload.mobile.dev, com.huawei.mycenter, com.huawei.calculator, com.huawei.gamebox, com.huawei.email, com.huawei.lives, com.huawei.soundrecorder, cn.easyrdp.client, com.huawei.hmos.himovie.fa, com.huawei.ohos.videoeditor, com.huawei.commonwallpaper, com.hicloud.android.clone, com.huawei.educenter, com.huawei.featurelayer.sharedfeature.xrkit, com.huawei.browser.fa, com.ss.android.ugc.aweme, com.tencent.mobileqq, com.android.localtransport, com.huawei.hwireader, com.huawei.wallet.facard, com.huawei.contactscamcard, com.huawei.himovie, com.huawei.compass, cn.xdownload.mobile, com.huawei.ohos.mms, com.huawei.ohos.suggestion, cn.jmail.app, com.larus.nova, com.vmall.client, com.huawei.android.remotecontroller, com.huawei.filemanager.fa, com.huawei.ohos.health, com.huawei.hidisk.fa, com.huawei.ohos.mirror, com.huawei.game.kitserver, com.huawei.hiskytone, com.dshmobile.app]
+12-20 21:17:02.464 25818 25834 I ActivityThread: Init compatible state: true
+12-20 21:17:02.464 25818 25834 D HwFrameworkSecurityPartsFactory: HwFrameworkSecurityPartsFactory in.
+12-20 21:17:02.464 25818 25834 I HwFrameworkSecurityPartsFactory: add HwFrameworkSecurityPartsFactory to memory.
+12-20 21:17:02.464 25818 25834 D BehaviorCollectManager: hook process for AI virus second
+12-20 21:17:02.464 27873 25816 E AbilityFormProxy-031: get forms error, code -1
+12-20 21:17:02.464 27873 25816 I HiBoard_14.1.32.310_FaInstallManager: queryLocalFaApp: isEntryInstallationFree is true originName: com.huawei.harmonyupdater
+12-20 21:17:02.464 27873 25816 I HiBoard_14.1.32.310_FaInstallManager: queryLocalFaApp: isEntryInstallationFree is true originName: com.huawei.hidisk.fa
+12-20 21:17:02.464 27873 25816 I HiBoard_14.1.32.310_FaInstallManager: queryLocalFaApp: isEntryInstallationFree is true originName: com.huawei.hmos.compass
+12-20 21:17:02.464  2779  2978 I AppFasManager: delay set fas when optimize changed , delay : 10000
+12-20 21:17:02.464 27873 25816 I HiBoard_14.1.32.310_FaInstallManager: queryLocalFaApp: isEntryInstallationFree is true originName: com.huawei.hmos.himovie.fa
+12-20 21:17:02.464 25818 25818 I Typeface: fontManager.getInitFontWeightScale:1.0
+12-20 21:17:02.464 25818 25834 I BehaviorCollectManager: bindAnalyzerService: huawei.android.security.IAppBehaviorDataAnalyzer$Stub$Proxy@eae1bd2 pid:25818
+12-20 21:17:02.464  2779  3323 I ash_r   : request wkp pkgs: [com.huawei.localBackup, com.huawei.appmarket, com.huawei.hwid] reason: nerver_opt_apps
+12-20 21:17:02.465 27873 25816 I HiBoard_14.1.32.310_FaInstallManager: getAppInfo, com.huawei.hwireader appName: 阅读
+12-20 21:17:02.465 27873 25816 I AbilityFormProxy-031: getFormsInfo transact  proxyType = 2, code = 52
+12-20 21:17:02.465 27873 25816 I AbilityFormProxy-031: getFormsInfo transact  proxyType = 1, code = 3028
+12-20 21:17:02.466 27873 25816 E AbilityFormProxy-031: get forms error, code -1
+12-20 21:17:02.466 25818 25818 I LoadedApk: createSharedLibrariesLoaders::sharedLibraries is null
+12-20 21:17:02.466  5554  5911 W PushLog110125300: [ReceiverDispatcher-36]get forbid list failed
+12-20 21:17:02.466 27873 25816 I HiBoard_14.1.32.310_FaInstallManager: getAppInfo, com.huawei.meetime appName: 畅连
+12-20 21:17:02.466 27873 25816 I AbilityFormProxy-031: getFormsInfo transact  proxyType = 2, code = 52
+12-20 21:17:02.467 27873 25816 I AbilityFormProxy-031: getFormsInfo transact  proxyType = 1, code = 3028
+12-20 21:17:02.467 27873 25816 E AbilityFormProxy-031: get forms error, code -1
+12-20 21:17:02.468 27873 25816 I HiBoard_14.1.32.310_FaInstallManager: getAppInfo, com.huawei.music appName: 华为音乐
+12-20 21:17:02.468 27873 25816 I AbilityFormProxy-031: getFormsInfo transact  proxyType = 2, code = 52
+12-20 21:17:02.469 27873 25816 I AbilityFormProxy-031: getFormsInfo transact  proxyType = 1, code = 3028
+12-20 21:17:02.470 27873 25816 E AbilityFormProxy-031: get forms error, code -1
+12-20 21:17:02.470 27873 25816 I HiBoard_14.1.32.310_FaInstallManager: getAppInfo, com.huawei.notepad appName: 备忘录
+12-20 21:17:02.470 27873 25816 I AbilityFormProxy-031: getFormsInfo transact  proxyType = 2, code = 52
+12-20 21:17:02.470 27873 27881 W wei.intelligen: Reducing the number of considered missed Gc histogram windows from 558 to 100
+12-20 21:17:02.471 27873 25816 I AbilityFormProxy-031: getFormsInfo transact  proxyType = 1, code = 3028
+12-20 21:17:02.471 27873 25816 E AbilityFormProxy-031: get forms error, code -1
+12-20 21:17:02.471 27873 25816 I HiBoard_14.1.32.310_FaInstallManager: queryLocalFaApp: getEntryModuleName is null
+12-20 21:17:02.472 27873 25816 I HiBoard_14.1.32.310_FaInstallManager: getAppInfo, com.huawei.ohos.famanager appName: 服务中心
+12-20 21:17:02.472 25818 25834 I HwApiCacheMangerEx: apicache path=/storage/emulated/0 state=mounted key=com.huawei.security.hsdr#10017#256
+12-20 21:17:02.472 25818 25834 I HwApiCacheMangerEx: need clear apicache,because volumes changed,oldCnt=0 newCnt=1
+12-20 21:17:02.472 27873 25816 I AbilityFormProxy-031: getFormsInfo transact  proxyType = 2, code = 52
+12-20 21:17:02.472 25818 25818 V GraphicsEnvironment: ANGLE Developer option for 'com.huawei.security.hsdr' set to: 'default'
+12-20 21:17:02.472 25818 25818 V GraphicsEnvironment: Neither updatable production driver nor prerelease driver is supported.
+12-20 21:17:02.472 25818 25834 I HwApiCacheMangerEx: apicache path=/storage/emulated/0 state=mounted key=com.huawei.security.hsdr#10017#0
+12-20 21:17:02.472 25818 25834 I HwApiCacheMangerEx: need clear apicache,because volumes changed,oldCnt=1 newCnt=1
+12-20 21:17:02.472 27873 25816 I AbilityFormProxy-031: getFormsInfo transact  proxyType = 1, code = 3028
+12-20 21:17:02.473 25818 25818 D NetworkSecurityConfig: No Network Security Config specified, using platform default
+12-20 21:17:02.473 25818 25818 D NetworkSecurityConfig: No Network Security Config specified, using platform default
+12-20 21:17:02.473 25818 25818 I HwViewStackScaleFactory: add android.view.HwViewStackScaleFactory@4e5d3a0 to memory.
+12-20 21:17:02.473 27873 25816 E AbilityFormProxy-031: get forms error, code -1
+12-20 21:17:02.473 27873 25816 I HiBoard_14.1.32.310_FaInstallManager: queryLocalFaApp: isEntryInstallationFree is true originName: com.huawei.ohos.health
+12-20 21:17:02.473 27873 25816 I HiBoard_14.1.32.310_FaInstallManager: queryLocalFaApp: isEntryInstallationFree is true originName: com.huawei.ohos.mirror
+12-20 21:17:02.473 27873 25816 I HiBoard_14.1.32.310_FaInstallManager: queryLocalFaApp: isEntryInstallationFree is true originName: com.huawei.ohos.mms
+12-20 21:17:02.473 27873 25816 I HiBoard_14.1.32.310_FaInstallManager: queryLocalFaApp: getEntryModuleName is null
+12-20 21:17:02.474 27873 25816 I HiBoard_14.1.32.310_FaInstallManager: getAppInfo, com.huawei.ohos.search appName: 全局搜索数据服务
+12-20 21:17:02.474 27873 25816 I AbilityFormProxy-031: getFormsInfo transact  proxyType = 2, code = 52
+12-20 21:17:02.474 27873 25816 I AbilityFormProxy-031: getFormsInfo transact  proxyType = 1, code = 3028
+12-20 21:17:02.475 27873 25816 E AbilityFormProxy-031: get forms error, code -1
+12-20 21:17:02.475 27873 25816 E HiBoard_14.1.32.310_FaFormInfoManager: formsInfos is empty
+12-20 21:17:02.475 27873 25816 I HiBoard_14.1.32.310_FaInstallManager: queryLocalFaApp: isEntryInstallationFree is true originName: com.huawei.ohos.security.privacycenter
+12-20 21:17:02.475 27873 25816 I HiBoard_14.1.32.310_FaInstallManager: queryLocalFaApp: isEntryInstallationFree is true originName: com.huawei.ohos.smarthome
+12-20 21:17:02.475 27873 25816 I HiBoard_14.1.32.310_FaInstallManager: queryLocalFaApp: isEntryInstallationFree is true originName: com.huawei.ohos.soundrecorder
+12-20 21:17:02.475 25818 25834 I AwareBitmapCacher: init processName:com.huawei.security.hsdr pid=25818 uid=10017
+12-20 21:17:02.475 27873 25816 I HiBoard_14.1.32.310_FaInstallManager: getAppInfo, com.huawei.ohos.suggestion appName: 小艺建议
+12-20 21:17:02.475 27873 25816 I AbilityFormProxy-031: getFormsInfo transact  proxyType = 2, code = 52
+12-20 21:17:02.477 27873 25816 I AbilityFormProxy-031: getFormsInfo transact  proxyType = 1, code = 3028
+12-20 21:17:02.477 25818 25818 I HMSSDK_AutoInit: Push init start
+12-20 21:17:02.477 25818 25818 I AGConnectProvider: AGConnectInitializeProvider#onCreate
+12-20 21:17:02.477 27873 25816 E AbilityFormProxy-031: get forms error, code -1
+12-20 21:17:02.477 25818 25818 I AGConnectInstance: AGConnectInstance#initialize
+12-20 21:17:02.477 27873 25816 I HiBoard_14.1.32.310_FaInstallManager: queryLocalFaApp: isEntryInstallationFree is true originName: com.huawei.ohos.videoeditor
+12-20 21:17:02.477 27873 25816 I HiBoard_14.1.32.310_FaInstallManager: queryLocalFaApp: isEntryInstallationFree is true originName: com.huawei.onekeylock.hmservice
+12-20 21:17:02.477 25818 25818 W AGC_Instance: agc sdk initialize
+12-20 21:17:02.477 27873 25816 I HiBoard_14.1.32.310_FaInstallManager: queryLocalFaApp: isEntryInstallationFree is true originName: com.huawei.wallet.facard
+12-20 21:17:02.478 27873 25816 E HiBoard_14.1.32.310_FaInstallManager: getAppInfo, ohos.global.systemres error : ohos.global.systemres
+12-20 21:17:02.478 27873 25816 I HiBoard_14.1.32.310_FaInstallManager: queryLocalFaApp: getAppInfo is null
+12-20 21:17:02.478 27873 25816 I HiBoard_14.1.32.310_FaInstallManager: queryLocalFaApp: set size :17 resultData size: 17
+12-20 21:17:02.478 25818 25818 I AGC_Registrar: getServices
+12-20 21:17:02.478 27873 25816 I HiBoard_14.1.32.310_FaLocalAppObservable: All match
+12-20 21:17:02.478 25818 25818 I AGC_Registrar: services:0
+12-20 21:17:02.478 25818 25818 D AGC_Instance: AGConnectInstanceImpl init
+12-20 21:17:02.478 25818 25818 D AGC_ServiceRepository: addService start
+12-20 21:17:02.478 25818 25818 D AGC_ServiceRepository: addService end
+12-20 21:17:02.478 25818 25818 D AGC_ServiceRepository: addService start
+12-20 21:17:02.478 25818 25818 D AGC_Instance: AGConnectInstanceImpl init end
+12-20 21:17:02.478 25818 25818 I AGC_Instance: initFinish callback start
+12-20 21:17:02.478 25818 25818 I AGC_Instance: AGC SDK initialize end
+12-20 21:17:02.479  1809  3247 I ContentProviderHelper: publishContentProviders app: ProcessRecord{91225cc 25818:com.huawei.security.hsdr/u0a17}, providers.size: 3
+12-20 21:17:02.480 25818 25840 I HMSSDK_l: The local secret is already in separate file mode.
+12-20 21:17:02.480 25818 25818 I HwTypeface: updateFont: scale=1.0
+12-20 21:17:02.480 25818 25818 I HwTypeface: size is 0, use default font family
+12-20 21:17:02.481 25818 25818 I ActivityThread: finishPreloaded preloadStatus 0
+12-20 21:17:02.481 25818 25818 I HwViewRootImpl: Add sceneId 1 topId: 0
+12-20 21:17:02.481 25818 25818 I ActivityThread: handleBindApplication cost: 19
+12-20 21:17:02.481 25818 25818 I HwHSDR  : HsdrService:onCreate start
+12-20 21:17:02.482 25818 25818 I HwHSDR  : HsdrService:onBind start
+12-20 21:17:02.482 25818 25818 I HwHSDR  : OobeUtil:Start isOobeStatus
+12-20 21:17:02.482  1809  3247 I HwActivityManagerServiceEx: provider is prevented for not-prevent
+12-20 21:17:02.482  1809  3247 I ContentProviderHelper: Successfully start provider ContentProviderRecord{ef7eb47 u0 com.android.providers.settings/.hwext.HwSettingsProvider} launchingApp=null caller pid= 25818
+12-20 21:17:02.483  1336  1404 I dubaid  : [DubaiStorage.cpp] DoFlushEntriesBuffer# Flush all entries into database: /data/log/dubai/dubai.db
+12-20 21:17:02.483  2779  2978 E NumberUtils: Number Format err! str: 
+12-20 21:17:02.483 25818 25818 D HwHSDR  : OobeUtil:oobe status is:false
+12-20 21:17:02.483 25818 25818 I HwHSDR  : HsdrService:not oobe, init start
+12-20 21:17:02.483 25818 25818 I HwHSDR  : GrsHelper:startSynGetGrsUrl start
+12-20 21:17:02.484 25818 25840 I HMSSDK_HMSPackageManager: signature V3 check success
+12-20 21:17:02.484 25818 25840 I HMSSDK_HMSPackageManager: aidlService pkgName: com.huawei.hwid
+12-20 21:17:02.484 25818 25840 I HMSSDK_HMSPackageManager: Enter getHMSPackageNameForMultiService
+12-20 21:17:02.485 25818 25818 I NetworkKit_GrsClientImpl: main|GrsClientImpl.java|com.huawei.networkit.grs.GrsClientImpl|<init>|163|GrsClient Instance is init, GRS SDK version: 6.0.1.300, GrsBaseInfoParam: app_name=null, reg_country=CN, ser_country=CN, issue_country=CN
+12-20 21:17:02.485 25818 25840 I HMSSDK_HMSPackageManager: <initHmsPackageInfoForMultiService> Succeed to find HMS apk: com.huawei.hwid version: 61604372
+12-20 21:17:02.486 25818 25842 I NetworkKit_GrsPreferences: main -->NetworkKit_GRS_GrsClient-Init_0|GrsPreferences.java|com.huawei.networkit.grs.cache.GrsPreferences|initVersionInfo|69|ContextHolder.getAppContext() from GRS is:null
+12-20 21:17:02.486 25818 25840 I HMSSDK_HMSPackageManager: Enter getHMSPackageNameForMultiService
+12-20 21:17:02.486 25818 25845 I HMSSDK_HMSPackageManager: enter asyncOnceCheckMDMState
+12-20 21:17:02.486 25818 25840 D AGC_ConfigImpl: initConfigReader
+12-20 21:17:02.486 25818 25842 I NetworkKit_GrsPreferences: main -->NetworkKit_GRS_GrsClient-Init_0|GrsPreferences.java|com.huawei.networkit.grs.cache.GrsPreferences|initVersionInfo|69|ContextHolder.getAppContext() from GRS is:null
+12-20 21:17:02.486 25818 25845 I HMSSDK_HMSPackageManager: enter checkHmsIsSpoof
+12-20 21:17:02.486 25818 25840 D AGC_FlexibleDecrypt: init
+12-20 21:17:02.487 25818 25840 D AGC_Keys: build aes key, iterationCount:1
+12-20 21:17:02.487 25818 25840 D AGC_Keys: build aes key end
+12-20 21:17:02.489 25818 25842 I NetworkKit_LocalManagerProxy: main -->NetworkKit_GRS_GrsClient-Init_0|LocalManagerProxy.java|com.huawei.networkit.grs.local.LocalManagerProxy|initLocalManager|188|appConfigName is: null
+12-20 21:17:02.489 25818 25840 I HMSSDK_HianalyticsExist: In isHianalyticsExist, Failed to find class HiAnalyticsConfig.
+12-20 21:17:02.490 25818 25840 I HMSSDK_HianalyticsExist: hianalytics exist: false
+12-20 21:17:02.490  1336  1404 I dubaid  : [DubaiStorage.cpp] DoFlushEntriesBuffer# Flush all entries into database: /data/log/dubai/dubai.db
+12-20 21:17:02.490 25818 25840 I HMSSDK_HMSBIInitializer: Builder->biInitFlag :false
+12-20 21:17:02.490 25818 25842 I NetworkKit_AbstractLocalManager: main -->NetworkKit_GRS_GrsClient-Init_0|AbstractLocalManager.java|com.huawei.networkit.grs.local.AbstractLocalManager|getBatchLoadSdkSuccessFlag|177|load SDK_CONFIG_FILE: grs_sdk_global_route_config_hsdr.json, sucess.
+12-20 21:17:02.490 25818 25842 I NetworkKit_AbstractLocalManager: main -->NetworkKit_GRS_GrsClient-Init_0|AbstractLocalManager.java|com.huawei.networkit.grs.local.AbstractLocalManager|getBatchLoadSdkSuccessFlag|177|load SDK_CONFIG_FILE: grs_sdk_global_route_config_hwcloud.json, sucess.
+12-20 21:17:02.491 25818 25842 I NetworkKit_GrsRequestInfo: main -->NetworkKit_GRS_GrsClient-Init_0|GrsRequestInfo.java|com.huawei.networkit.grs.requestremote.model.GrsRequestInfo|creatJsonString|113|post service list is:{"services":["com.huawei.configserver","com.huawei.harmonysecuritycloud.hsdr"]}
+12-20 21:17:02.491 25818 25840 I NetworkKit_CountryCodeBean: Thread-2||com.huawei.hms.framework.network.grs.local.model.CountryCodeBean|getVendorCountryCode|40|countryCode by ro.hw.country is: cn
+12-20 21:17:02.491 25818 25840 I NetworkKit_CountryCodeBean: Thread-2||com.huawei.hms.framework.network.grs.local.model.CountryCodeBean|init|16|get issue_country code from VENDOR_COUNTRY
+12-20 21:17:02.491 25818 25840 I HMSSDK_HMSBIInitializer: Builder->biInitFlag : start initHaSDK
+12-20 21:17:02.491 25818 25842 I NetworkKit_GrsClientImpl: main -->NetworkKit_GRS_GrsClient-Init_0|GrsClientImpl.java|com.huawei.networkit.grs.GrsClientImpl$1|call|143|postList is:{*s*r*i*e*"*[*c*m*h*a*e*.*o*f*g*e*v*r*,*c*m*h*a*e*.*a*m*n*s*c*r*t*c*o*d*h*d*"*}
+12-20 21:17:02.491 25818 25842 I NetworkKit_GrsClientImpl: main -->NetworkKit_GRS_GrsClient-Init_0|GrsClientImpl.java|com.huawei.networkit.grs.GrsClientImpl$1|call|144|currentServices:{*s*r*i*e*"*[*c*m*h*a*e*.*o*f*g*e*v*r*,*c*m*h*a*e*.*a*m*n*s*c*r*t*c*o*d*h*d*"*}
+12-20 21:17:02.491 25818 25840 I NetworkKit_CountryCodeBean: Thread-2||com.huawei.hms.framework.network.grs.local.model.CountryCodeBean|getVendorCountryCode|40|countryCode by ro.hw.country is: cn
+12-20 21:17:02.491 25818 25842 I NetworkKit_PLSharedPreferences: main -->NetworkKit_GRS_GrsClient-Init_0|PLSharedPreferences.java|com.huawei.networkit.grs.common.PLSharedPreferences|getAll|234|sp size 1
+12-20 21:17:02.491 25818 25840 I NetworkKit_CountryCodeBean: Thread-2||com.huawei.hms.framework.network.grs.local.model.CountryCodeBean|init|16|get issue_country code from VENDOR_COUNTRY
+12-20 21:17:02.491 25818 25845 I HMSSDK_ReadApkFileUtil: verifyMDMSignatureV3 verify successful!
+12-20 21:17:02.492 25818 25840 I HMSSDK_Util: available exist: true
+12-20 21:17:02.492 25818 25849 I HMSSDK_HMSBIInitializer: Start to query GRS
+12-20 21:17:02.492 25818 25840 I HMSSDK_Util: available exist: true
+12-20 21:17:02.492 25818 25818 I NetworkKit_Route: main|Route.java|com.huawei.networkit.grs.local.Route|getCountryByRouteType|126|current route_by is serCountry and routerCountry is: CN
+12-20 21:17:02.492 25818 25849 I NetworkKit_GrsClientManager: AsyncTask #1||com.huawei.hms.framework.network.grs.d|a|90|grsClientImpl == null, and new GrsClientImpl
+12-20 21:17:02.492 25818 25840 I HMSSDK_AvailableUtil: asyncCheckHmsUpdateInfo, not need to check
+12-20 21:17:02.492 25818 25840 I HMSSDK_HMSPackageManager: Enter getHMSPackageNameForMultiService
+12-20 21:17:02.493  1809  3162 I HwConnectivityServiceEx: set 10017, metered: false, value: false
+12-20 21:17:02.493 25818 25849 I NetworkKit_c: AsyncTask #1||com.huawei.hms.framework.network.grs.c|<init>|1|GrsClient Instance is init, GRS SDK version: 6.0.11.300, GrsBaseInfoParam: app_name=null, reg_country=null, ser_country=null, issue_country=CN ,queryTimeout=-1
+12-20 21:17:02.494 25818 25852 I NetworkKit_c: AsyncTask #1 -->NetworkKit_GRS_GrsClient-Init_0||com.huawei.hms.framework.network.grs.e.c|a|3|ContextHolder.getAppContext() from GRS is:null
+12-20 21:17:02.494 25818 25852 I NetworkKit_c: AsyncTask #1 -->NetworkKit_GRS_GrsClient-Init_0||com.huawei.hms.framework.network.grs.e.c|a|3|ContextHolder.getAppContext() from GRS is:null
+12-20 21:17:02.494 25818 25840 I HMSSDK_HMSPackageManager: Enter getHMSPackageNameForMultiService
+12-20 21:17:02.494 25818 25852 W NetworkKit_c: AsyncTask #1 -->NetworkKit_GRS_GrsClient-Init_0||com.huawei.hms.framework.network.grs.h.c|a|107|local config file is not exist.filename is {grs_route_config_files_list.txt}
+12-20 21:17:02.495 25818 25852 W NetworkKit_IOUtil: AsyncTask #1 -->NetworkKit_GRS_GrsClient-Init_0|IoUtils.java|com.huawei.hms.framework.common.IoUtils|closeSecure|7|closeable is null
+12-20 21:17:02.495 25818 25852 I NetworkKit_LocalManagerProxy: AsyncTask #1 -->NetworkKit_GRS_GrsClient-Init_0||com.huawei.hms.framework.network.grs.f.b|a|5|Io.getConfigContent timeCost:1
+12-20 21:17:02.495 25818 25852 I NetworkKit_LocalManagerProxy: AsyncTask #1 -->NetworkKit_GRS_GrsClient-Init_0||com.huawei.hms.framework.network.grs.f.b|a|5|initLocalManager configFileListContent:
+12-20 21:17:02.495 25818 25852 I NetworkKit_LocalManagerProxy: AsyncTask #1 -->NetworkKit_GRS_GrsClient-Init_0||com.huawei.hms.framework.network.grs.f.b|a|5|Get config files list by AssetsManager
+12-20 21:17:02.495 25818 25857 I NetworkKit_RequestCallableV2: NetworkKit_GRS_RequestController-Task_2 -->NetworkKit_GRS_RequestController-Task_3|RequestCallableV2.java|com.huawei.networkit.grs.requestremote.RequestCallableV2|call|66|Post call execute
+12-20 21:17:02.496 25818 25852 I NetworkKit_LocalManagerProxy: AsyncTask #1 -->NetworkKit_GRS_GrsClient-Init_0||com.huawei.hms.framework.network.grs.f.b|a|5|list timeCost:1
+12-20 21:17:02.496 25818 25857 W NetworkKit_IOUtil: NetworkKit_GRS_RequestController-Task_2 -->NetworkKit_GRS_RequestController-Task_3|IoUtils.java|com.huawei.networkit.grs.common.IoUtils|closeSecure|95|closeable is null
+12-20 21:17:02.496 25818 25852 I NetworkKit_LocalManagerProxy: AsyncTask #1 -->NetworkKit_GRS_GrsClient-Init_0||com.huawei.hms.framework.network.grs.f.b|a|5|appConfigName is: null
+12-20 21:17:02.496 25818 25852 I NetworkKit_LocalManagerProxy: AsyncTask #1 -->NetworkKit_GRS_GrsClient-Init_0||com.huawei.hms.framework.network.grs.f.b|a|5|contains APP_20_CONFIG_FILE_NAME: false
+12-20 21:17:02.497 25818 25840 I HMSSDK_HMSPackageManager: Enter getHMSPackageNameForMultiService
+12-20 21:17:02.497 25818 25852 I NetworkKit_AbstractLocalManager: AsyncTask #1 -->NetworkKit_GRS_GrsClient-Init_0||com.huawei.hms.framework.network.grs.f.a|a|8|load SDK_CONFIG_FILE: dialects.xml, skipped.
+12-20 21:17:02.497 25818 25856 W NetworkKit_GrsRequest: NetworkKit_GRS_RequestController-Task_1 -->NetworkKit_GRS_RequestController-Task_2|GrsRequest.java|com.huawei.networkit.grs.requestremote.GrsRequest|requestServer|244|the computation threw an ExecutionException
+12-20 21:17:02.497 25818 25856 W NetworkKit_GrsRequest: java.util.concurrent.ExecutionException: j*v*.*a*g*A*s*r*i*n*r*o*:*j*v*.*o*F*l*N*t*o*n*E*c*p*i*n* *u*w*i*g*s*s*.*k*
+12-20 21:17:02.497 25818 25856 W NetworkKit_GrsRequest: 	at java.util.concurrent.FutureTask.report(FutureTask.java:123)
+12-20 21:17:02.497 25818 25856 W NetworkKit_GrsRequest: 	at java.util.concurrent.FutureTask.get(FutureTask.java:207)
+12-20 21:17:02.497 25818 25856 W NetworkKit_GrsRequest: 	at com.huawei.networkit.grs.requestremote.GrsRequest.requestServer(GrsRequest.java:232)
+12-20 21:17:02.497 25818 25856 W NetworkKit_GrsRequest: 	at com.huawei.networkit.grs.requestremote.GrsRequest.submitExcutorTask(GrsRequest.java:175)
+12-20 21:17:02.497 25818 25856 W NetworkKit_GrsRequest: 	at com.huawei.networkit.grs.requestremote.GrsRequest.access$000(GrsRequest.java:47)
+12-20 21:17:02.497 25818 25856 W NetworkKit_GrsRequest: 	at com.huawei.networkit.grs.requestremote.GrsRequest$1.call(GrsRequest.java:153)
+12-20 21:17:02.497 25818 25856 W NetworkKit_GrsRequest: 	at com.huawei.networkit.grs.requestremote.GrsRequest$1.call(GrsRequest.java:150)
+12-20 21:17:02.497 25818 25856 W NetworkKit_GrsRequest: 	at java.util.concurrent.FutureTask.run(FutureTask.java:266)
+12-20 21:17:02.497 25818 25856 W NetworkKit_GrsRequest: 	at com.huawei.networkit.grs.common.RunnableEnhance.run(RunnableEnhance.java:30)
+12-20 21:17:02.497 25818 25856 W NetworkKit_GrsRequest: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+12-20 21:17:02.497 25818 25856 W NetworkKit_GrsRequest: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+12-20 21:17:02.497 25818 25856 W NetworkKit_GrsRequest: 	at java.lang.Thread.run(Thread.java:933)
+12-20 21:17:02.497 25818 25856 W NetworkKit_GrsRequest: Caused by: java.lang.AssertionError: j*v*.*o*F*l*N*t*o*n*E*c*p*i*n* *u*w*i*g*s*s*.*k*
+12-20 21:17:02.497 25818 25856 W NetworkKit_GrsRequest: 	at com.huawei.networkit.grs.utils.ssl.SSLSocketFactoryHelper.getSecuritySDKSocketFactory(SSLSocketFactoryHelper.java:43)
+12-20 21:17:02.497 25818 25856 W NetworkKit_GrsRequest: 	at com.huawei.networkit.grs.utils.network.URLConnectionHelper.getUnionHttpsURLConnection(URLConnectionHelper.java:54)
+12-20 21:17:02.497 25818 25856 W NetworkKit_GrsRequest: 	at com.huawei.networkit.grs.requestremote.RequestCallableV2.call(RequestCallableV2.java:71)
+12-20 21:17:02.497 25818 25856 W NetworkKit_GrsRequest: 	at com.huawei.networkit.grs.requestremote.RequestCallableV2.call(RequestCallableV2.java:34)
+12-20 21:17:02.497 25818 25856 W NetworkKit_GrsRequest: 	... 5 more
+12-20 21:17:02.497 25818 25856 W NetworkKit_GrsRequest: Caused by: java.io.FileNotFoundException: h*a*e*/*r*_*p*b*s
+12-20 21:17:02.497 25818 25856 W NetworkKit_GrsRequest: 	at android.content.res.AssetManager.nativeOpenAsset(Native Method)
+12-20 21:17:02.497 25818 25856 W NetworkKit_GrsRequest: 	at android.content.res.AssetManager.open(AssetManager.java:1048)
+12-20 21:17:02.497 25818 25856 W NetworkKit_GrsRequest: 	at android.content.res.AssetManager.open(AssetManager.java:1025)
+12-20 21:17:02.497 25818 25856 W NetworkKit_GrsRequest: 	at com.huawei.networkit.grs.utils.ssl.SecureX509TrustManager.<init>(SecureX509TrustManager.java:69)
+12-20 21:17:02.497 25818 25856 W NetworkKit_GrsRequest: 	at com.huawei.networkit.grs.utils.ssl.SecureSSLSocketFactory.<init>(SecureSSLSocketFactory.java:70)
+12-20 21:17:02.497 25818 25856 W NetworkKit_GrsRequest: 	at com.huawei.networkit.grs.utils.ssl.SecureSSLSocketFactory.getInstance(SecureSSLSocketFactory.java:94)
+12-20 21:17:02.497 25818 25856 W NetworkKit_GrsRequest: 	at com.huawei.networkit.grs.utils.ssl.SSLSocketFactoryHelper.getSecuritySDKSocketFactory(SSLSocketFactoryHelper.java:41)
+12-20 21:17:02.497 25818 25856 W NetworkKit_GrsRequest: 	at com.huawei.networkit.grs.utils.network.URLConnectionHelper.getUnionHttpsURLConnection(URLConnectionHelper.java:54)
+12-20 21:17:02.497 25818 25852 I NetworkKit_AbstractLocalManager: AsyncTask #1 -->NetworkKit_GRS_GrsClient-Init_0||com.huawei.hms.framework.network.grs.f.a|a|8|load SDK_CONFIG_FILE: feature, skipped.
+12-20 21:17:02.497 25818 25857 I NetworkKit_RequestCallableV2: NetworkKit_GRS_RequestController-Task_2 -->NetworkKit_GRS_RequestController-Task_3|RequestCallableV2.java|com.huawei.networkit.grs.requestremote.RequestCallableV2|call|66|Post call execute
+12-20 21:17:02.497 25818 25852 I NetworkKit_AbstractLocalManager: AsyncTask #1 -->NetworkKit_GRS_GrsClient-Init_0||com.huawei.hms.framework.network.grs.f.a|a|8|load SDK_CONFIG_FILE: grs_networkprobe_server_config.json, skipped.
+12-20 21:17:02.497 25818 25857 W NetworkKit_IOUtil: NetworkKit_GRS_RequestController-Task_2 -->NetworkKit_GRS_RequestController-Task_3|IoUtils.java|com.huawei.networkit.grs.common.IoUtils|closeSecure|95|closeable is null
+12-20 21:17:02.498 25818 25856 W NetworkKit_GrsRequest: NetworkKit_GRS_RequestController-Task_1 -->NetworkKit_GRS_RequestController-Task_2|GrsRequest.java|com.huawei.networkit.grs.requestremote.GrsRequest|requestServer|244|the computation threw an ExecutionException
+12-20 21:17:02.498 25818 25856 W NetworkKit_GrsRequest: java.util.concurrent.ExecutionException: j*v*.*a*g*A*s*r*i*n*r*o*:*j*v*.*o*F*l*N*t*o*n*E*c*p*i*n* *u*w*i*g*s*s*.*k*
+12-20 21:17:02.498 25818 25856 W NetworkKit_GrsRequest: 	at java.util.concurrent.FutureTask.report(FutureTask.java:123)
+12-20 21:17:02.498 25818 25856 W NetworkKit_GrsRequest: 	at java.util.concurrent.FutureTask.get(FutureTask.java:207)
+12-20 21:17:02.498 25818 25856 W NetworkKit_GrsRequest: 	at com.huawei.networkit.grs.requestremote.GrsRequest.requestServer(GrsRequest.java:232)
+12-20 21:17:02.498 25818 25856 W NetworkKit_GrsRequest: 	at com.huawei.networkit.grs.requestremote.GrsRequest.submitExcutorTask(GrsRequest.java:175)
+12-20 21:17:02.498 25818 25856 W NetworkKit_GrsRequest: 	at com.huawei.networkit.grs.requestremote.GrsRequest.access$000(GrsRequest.java:47)
+12-20 21:17:02.498 25818 25856 W NetworkKit_GrsRequest: 	at com.huawei.networkit.grs.requestremote.GrsRequest$1.call(GrsRequest.java:153)
+12-20 21:17:02.498 25818 25856 W NetworkKit_GrsRequest: 	at com.huawei.networkit.grs.requestremote.GrsRequest$1.call(GrsRequest.java:150)
+12-20 21:17:02.498 25818 25856 W NetworkKit_GrsRequest: 	at java.util.concurrent.FutureTask.run(FutureTask.java:266)
+12-20 21:17:02.498 25818 25856 W NetworkKit_GrsRequest: 	at com.huawei.networkit.grs.common.RunnableEnhance.run(RunnableEnhance.java:30)
+12-20 21:17:02.498 25818 25856 W NetworkKit_GrsRequest: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+12-20 21:17:02.498 25818 25856 W NetworkKit_GrsRequest: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+12-20 21:17:02.498 25818 25856 W NetworkKit_GrsRequest: 	at java.lang.Thread.run(Thread.java:933)
+12-20 21:17:02.498 25818 25856 W NetworkKit_GrsRequest: Caused by: java.lang.AssertionError: j*v*.*o*F*l*N*t*o*n*E*c*p*i*n* *u*w*i*g*s*s*.*k*
+12-20 21:17:02.498 25818 25856 W NetworkKit_GrsRequest: 	at com.huawei.networkit.grs.utils.ssl.SSLSocketFactoryHelper.getSecuritySDKSocketFactory(SSLSocketFactoryHelper.java:43)
+12-20 21:17:02.498 25818 25856 W NetworkKit_GrsRequest: 	at com.huawei.networkit.grs.utils.network.URLConnectionHelper.getUnionHttpsURLConnection(URLConnectionHelper.java:54)
+12-20 21:17:02.498 25818 25856 W NetworkKit_GrsRequest: 	at com.huawei.networkit.grs.requestremote.RequestCallableV2.call(RequestCallableV2.java:71)
+12-20 21:17:02.498 25818 25856 W NetworkKit_GrsRequest: 	at com.huawei.networkit.grs.requestremote.RequestCallableV2.call(RequestCallableV2.java:34)
+12-20 21:17:02.498 25818 25856 W NetworkKit_GrsRequest: 	... 5 more
+12-20 21:17:02.498 25818 25856 W NetworkKit_GrsRequest: Caused by: java.io.FileNotFoundException: h*a*e*/*r*_*p*b*s
+12-20 21:17:02.498 25818 25856 W NetworkKit_GrsRequest: 	at android.content.res.AssetManager.nativeOpenAsset(Native Method)
+12-20 21:17:02.498 25818 25856 W NetworkKit_GrsRequest: 	at android.content.res.AssetManager.open(AssetManager.java:1048)
+12-20 21:17:02.498 25818 25856 W NetworkKit_GrsRequest: 	at android.content.res.AssetManager.open(AssetManager.java:1025)
+12-20 21:17:02.498 25818 25856 W NetworkKit_GrsRequest: 	at com.huawei.networkit.grs.utils.ssl.SecureX509TrustManager.<init>(SecureX509TrustManager.java:69)
+12-20 21:17:02.498 25818 25856 W NetworkKit_GrsRequest: 	at com.huawei.networkit.grs.utils.ssl.SecureSSLSocketFactory.<init>(SecureSSLSocketFactory.java:70)
+12-20 21:17:02.498 25818 25856 W NetworkKit_GrsRequest: 	at com.huawei.networkit.grs.utils.ssl.SecureSSLSocketFactory.getInstance(SecureSSLSocketFactory.java:94)
+12-20 21:17:02.498 25818 25856 W NetworkKit_GrsRequest: 	at com.huawei.networkit.grs.utils.ssl.SSLSocketFactoryHelper.getSecuritySDKSocketFactory(SSLSocketFactoryHelper.java:41)
+12-20 21:17:02.498 25818 25856 W NetworkKit_GrsRequest: 	at com.huawei.networkit.grs.utils.network.URLConnectionHelper.getUnionHttpsURLConnection(URLConnectionHelper.java:54)
+12-20 21:17:02.498 25818 25857 I NetworkKit_RequestCallableV2: NetworkKit_GRS_RequestController-Task_2 -->NetworkKit_GRS_RequestController-Task_3|RequestCallableV2.java|com.huawei.networkit.grs.requestremote.RequestCallableV2|call|66|Post call execute
+12-20 21:17:02.498 25818 25852 I NetworkKit_AbstractLocalManager: AsyncTask #1 -->NetworkKit_GRS_GrsClient-Init_0||com.huawei.hms.framework.network.grs.f.a|a|8|load SDK_CONFIG_FILE: grs_sdk_global_route_config_opendevicesdk.json, sucess.
+12-20 21:17:02.498 25818 25857 W NetworkKit_IOUtil: NetworkKit_GRS_RequestController-Task_2 -->NetworkKit_GRS_RequestController-Task_3|IoUtils.java|com.huawei.networkit.grs.common.IoUtils|closeSecure|95|closeable is null
+12-20 21:17:02.499 25818 25856 W NetworkKit_GrsRequest: NetworkKit_GRS_RequestController-Task_1 -->NetworkKit_GRS_RequestController-Task_2|GrsRequest.java|com.huawei.networkit.grs.requestremote.GrsRequest|requestServer|244|the computation threw an ExecutionException
+12-20 21:17:02.499 25818 25856 W NetworkKit_GrsRequest: java.util.concurrent.ExecutionException: j*v*.*a*g*A*s*r*i*n*r*o*:*j*v*.*o*F*l*N*t*o*n*E*c*p*i*n* *u*w*i*g*s*s*.*k*
+12-20 21:17:02.499 25818 25856 W NetworkKit_GrsRequest: 	at java.util.concurrent.FutureTask.report(FutureTask.java:123)
+12-20 21:17:02.499 25818 25856 W NetworkKit_GrsRequest: 	at java.util.concurrent.FutureTask.get(FutureTask.java:207)
+12-20 21:17:02.499 25818 25856 W NetworkKit_GrsRequest: 	at com.huawei.networkit.grs.requestremote.GrsRequest.requestServer(GrsRequest.java:232)
+12-20 21:17:02.499 25818 25856 W NetworkKit_GrsRequest: 	at com.huawei.networkit.grs.requestremote.GrsRequest.submitExcutorTask(GrsRequest.java:175)
+12-20 21:17:02.499 25818 25856 W NetworkKit_GrsRequest: 	at com.huawei.networkit.grs.requestremote.GrsRequest.access$000(GrsRequest.java:47)
+12-20 21:17:02.499 25818 25856 W NetworkKit_GrsRequest: 	at com.huawei.networkit.grs.requestremote.GrsRequest$1.call(GrsRequest.java:153)
+12-20 21:17:02.499 25818 25856 W NetworkKit_GrsRequest: 	at com.huawei.networkit.grs.requestremote.GrsRequest$1.call(GrsRequest.java:150)
+12-20 21:17:02.499 25818 25856 W NetworkKit_GrsRequest: 	at java.util.concurrent.FutureTask.run(FutureTask.java:266)
+12-20 21:17:02.499 25818 25856 W NetworkKit_GrsRequest: 	at com.huawei.networkit.grs.common.RunnableEnhance.run(RunnableEnhance.java:30)
+12-20 21:17:02.499 25818 25856 W NetworkKit_GrsRequest: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+12-20 21:17:02.499 25818 25856 W NetworkKit_GrsRequest: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+12-20 21:17:02.499 25818 25856 W NetworkKit_GrsRequest: 	at java.lang.Thread.run(Thread.java:933)
+12-20 21:17:02.499 25818 25856 W NetworkKit_GrsRequest: Caused by: java.lang.AssertionError: j*v*.*o*F*l*N*t*o*n*E*c*p*i*n* *u*w*i*g*s*s*.*k*
+12-20 21:17:02.499 25818 25856 W NetworkKit_GrsRequest: 	at com.huawei.networkit.grs.utils.ssl.SSLSocketFactoryHelper.getSecuritySDKSocketFactory(SSLSocketFactoryHelper.java:43)
+12-20 21:17:02.499 25818 25856 W NetworkKit_GrsRequest: 	at com.huawei.networkit.grs.utils.network.URLConnectionHelper.getUnionHttpsURLConnection(URLConnectionHelper.java:54)
+12-20 21:17:02.499 25818 25856 W NetworkKit_GrsRequest: 	at com.huawei.networkit.grs.requestremote.RequestCallableV2.call(RequestCallableV2.java:71)
+12-20 21:17:02.499 25818 25856 W NetworkKit_GrsRequest: 	at com.huawei.networkit.grs.requestremote.RequestCallableV2.call(RequestCallableV2.java:34)
+12-20 21:17:02.499 25818 25856 W NetworkKit_GrsRequest: 	... 5 more
+12-20 21:17:02.499 25818 25856 W NetworkKit_GrsRequest: Caused by: java.io.FileNotFoundException: h*a*e*/*r*_*p*b*s
+12-20 21:17:02.499 25818 25856 W NetworkKit_GrsRequest: 	at android.content.res.AssetManager.nativeOpenAsset(Native Method)
+12-20 21:17:02.499 25818 25856 W NetworkKit_GrsRequest: 	at android.content.res.AssetManager.open(AssetManager.java:1048)
+12-20 21:17:02.499 25818 25856 W NetworkKit_GrsRequest: 	at android.content.res.AssetManager.open(AssetManager.java:1025)
+12-20 21:17:02.499 25818 25856 W NetworkKit_GrsRequest: 	at com.huawei.networkit.grs.utils.ssl.SecureX509TrustManager.<init>(SecureX509TrustManager.java:69)
+12-20 21:17:02.499 25818 25856 W NetworkKit_GrsRequest: 	at com.huawei.networkit.grs.utils.ssl.SecureSSLSocketFactory.<init>(SecureSSLSocketFactory.java:70)
+12-20 21:17:02.499 25818 25856 W NetworkKit_GrsRequest: 	at com.huawei.networkit.grs.utils.ssl.SecureSSLSocketFactory.getInstance(SecureSSLSocketFactory.java:94)
+12-20 21:17:02.499 25818 25856 W NetworkKit_GrsRequest: 	at com.huawei.networkit.grs.utils.ssl.SSLSocketFactoryHelper.getSecuritySDKSocketFactory(SSLSocketFactoryHelper.java:41)
+12-20 21:17:02.499 25818 25856 W NetworkKit_GrsRequest: 	at com.huawei.networkit.grs.utils.network.URLConnectionHelper.getUnionHttpsURLConnection(URLConnectionHelper.java:54)
+12-20 21:17:02.499 25818 25852 I NetworkKit_AbstractLocalManager: AsyncTask #1 -->NetworkKit_GRS_GrsClient-Init_0||com.huawei.hms.framework.network.grs.f.a|a|8|load SDK_CONFIG_FILE: grs_sdk_global_route_config_opensdkService.json, sucess.
+12-20 21:17:02.499 25818 25857 I NetworkKit_RequestCallableV2: NetworkKit_GRS_RequestController-Task_2 -->NetworkKit_GRS_RequestController-Task_3|RequestCallableV2.java|com.huawei.networkit.grs.requestremote.RequestCallableV2|call|66|Post call execute
+12-20 21:17:02.499 25818 25852 I NetworkKit_AbstractLocalManager: AsyncTask #1 -->NetworkKit_GRS_GrsClient-Init_0||com.huawei.hms.framework.network.grs.f.a|a|8|load SDK_CONFIG_FILE: grs_sdk_server_config.json, skipped.
+12-20 21:17:02.499 25818 25857 W NetworkKit_IOUtil: NetworkKit_GRS_RequestController-Task_2 -->NetworkKit_GRS_RequestController-Task_3|IoUtils.java|com.huawei.networkit.grs.common.IoUtils|closeSecure|95|closeable is null
+12-20 21:17:02.499 25818 25852 I NetworkKit_AbstractLocalManager: AsyncTask #1 -->NetworkKit_GRS_GrsClient-Init_0||com.huawei.hms.framework.network.grs.f.a|a|8|load SDK_CONFIG_FILE: grs_sp.bks, skipped.
+12-20 21:17:02.499 25818 25852 I NetworkKit_AbstractLocalManager: AsyncTask #1 -->NetworkKit_GRS_GrsClient-Init_0||com.huawei.hms.framework.network.grs.f.a|a|8|load SDK_CONFIG_FILE: hmsincas.bks, skipped.
+12-20 21:17:02.499 25818 25856 W NetworkKit_GrsRequest: NetworkKit_GRS_RequestController-Task_1 -->NetworkKit_GRS_RequestController-Task_2|GrsRequest.java|com.huawei.networkit.grs.requestremote.GrsRequest|requestServer|244|the computation threw an ExecutionException
+12-20 21:17:02.499 25818 25856 W NetworkKit_GrsRequest: java.util.concurrent.ExecutionException: j*v*.*a*g*A*s*r*i*n*r*o*:*j*v*.*o*F*l*N*t*o*n*E*c*p*i*n* *u*w*i*g*s*s*.*k*
+12-20 21:17:02.499 25818 25856 W NetworkKit_GrsRequest: 	at java.util.concurrent.FutureTask.report(FutureTask.java:123)
+12-20 21:17:02.499 25818 25856 W NetworkKit_GrsRequest: 	at java.util.concurrent.FutureTask.get(FutureTask.java:207)
+12-20 21:17:02.499 25818 25856 W NetworkKit_GrsRequest: 	at com.huawei.networkit.grs.requestremote.GrsRequest.requestServer(GrsRequest.java:232)
+12-20 21:17:02.499 25818 25856 W NetworkKit_GrsRequest: 	at com.huawei.networkit.grs.requestremote.GrsRequest.submitExcutorTask(GrsRequest.java:175)
+12-20 21:17:02.499 25818 25856 W NetworkKit_GrsRequest: 	at com.huawei.networkit.grs.requestremote.GrsRequest.access$000(GrsRequest.java:47)
+12-20 21:17:02.499 25818 25856 W NetworkKit_GrsRequest: 	at com.huawei.networkit.grs.requestremote.GrsRequest$1.call(GrsRequest.java:153)
+12-20 21:17:02.499 25818 25856 W NetworkKit_GrsRequest: 	at com.huawei.networkit.grs.requestremote.GrsRequest$1.call(GrsRequest.java:150)
+12-20 21:17:02.499 25818 25856 W NetworkKit_GrsRequest: 	at java.util.concurrent.FutureTask.run(FutureTask.java:266)
+12-20 21:17:02.499 25818 25856 W NetworkKit_GrsRequest: 	at com.huawei.networkit.grs.common.RunnableEnhance.run(RunnableEnhance.java:30)
+12-20 21:17:02.499 25818 25856 W NetworkKit_GrsRequest: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+12-20 21:17:02.499 25818 25856 W NetworkKit_GrsRequest: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+12-20 21:17:02.499 25818 25856 W NetworkKit_GrsRequest: 	at java.lang.Thread.run(Thread.java:933)
+12-20 21:17:02.499 25818 25856 W NetworkKit_GrsRequest: Caused by: java.lang.AssertionError: j*v*.*o*F*l*N*t*o*n*E*c*p*i*n* *u*w*i*g*s*s*.*k*
+12-20 21:17:02.499 25818 25856 W NetworkKit_GrsRequest: 	at com.huawei.networkit.grs.utils.ssl.SSLSocketFactoryHelper.getSecuritySDKSocketFactory(SSLSocketFactoryHelper.java:43)
+12-20 21:17:02.499 25818 25856 W NetworkKit_GrsRequest: 	at com.huawei.networkit.grs.utils.network.URLConnectionHelper.getUnionHttpsURLConnection(URLConnectionHelper.java:54)
+12-20 21:17:02.499 25818 25856 W NetworkKit_GrsRequest: 	at com.huawei.networkit.grs.requestremote.RequestCallableV2.call(RequestCallableV2.java:71)
+12-20 21:17:02.499 25818 25856 W NetworkKit_GrsRequest: 	at com.huawei.networkit.grs.requestremote.RequestCallableV2.call(RequestCallableV2.java:34)
+12-20 21:17:02.499 25818 25856 W NetworkKit_GrsRequest: 	... 5 more
+12-20 21:17:02.499 25818 25856 W NetworkKit_GrsRequest: Caused by: java.io.FileNotFoundException: h*a*e*/*r*_*p*b*s
+12-20 21:17:02.499 25818 25856 W NetworkKit_GrsRequest: 	at android.content.res.AssetManager.nativeOpenAsset(Native Method)
+12-20 21:17:02.499 25818 25856 W NetworkKit_GrsRequest: 	at android.content.res.AssetManager.open(AssetManager.java:1048)
+12-20 21:17:02.499 25818 25856 W NetworkKit_GrsRequest: 	at android.content.res.AssetManager.open(AssetManager.java:1025)
+12-20 21:17:02.499 25818 25856 W NetworkKit_GrsRequest: 	at com.huawei.networkit.grs.utils.ssl.SecureX509TrustManager.<init>(SecureX509TrustManager.java:69)
+12-20 21:17:02.499 25818 25856 W NetworkKit_GrsRequest: 	at com.huawei.networkit.grs.utils.ssl.SecureSSLSocketFactory.<init>(SecureSSLSocketFactory.java:70)
+12-20 21:17:02.499 25818 25856 W NetworkKit_GrsRequest: 	at com.huawei.networkit.grs.utils.ssl.SecureSSLSocketFactory.getInstance(SecureSSLSocketFactory.java:94)
+12-20 21:17:02.499 25818 25856 W NetworkKit_GrsRequest: 	at com.huawei.networkit.grs.utils.ssl.SSLSocketFactoryHelper.getSecuritySDKSocketFactory(SSLSocketFactoryHelper.java:41)
+12-20 21:17:02.499 25818 25856 W NetworkKit_GrsRequest: 	at com.huawei.networkit.grs.utils.network.URLConnectionHelper.getUnionHttpsURLConnection(URLConnectionHelper.java:54)
+12-20 21:17:02.499 25818 25852 I NetworkKit_AbstractLocalManager: AsyncTask #1 -->NetworkKit_GRS_GrsClient-Init_0||com.huawei.hms.framework.network.grs.f.a|a|8|load SDK_CONFIG_FILE: hmsrootcas.bks, skipped.
+12-20 21:17:02.500 25818 25857 I NetworkKit_RequestCallableV2: NetworkKit_GRS_RequestController-Task_2 -->NetworkKit_GRS_RequestController-Task_3|RequestCallableV2.java|com.huawei.networkit.grs.requestremote.RequestCallableV2|call|66|Post call execute
+12-20 21:17:02.500 25818 25857 W NetworkKit_IOUtil: NetworkKit_GRS_RequestController-Task_2 -->NetworkKit_GRS_RequestController-Task_3|IoUtils.java|com.huawei.networkit.grs.common.IoUtils|closeSecure|95|closeable is null
+12-20 21:17:02.500 25818 25852 I NetworkKit_AbstractLocalManager: AsyncTask #1 -->NetworkKit_GRS_GrsClient-Init_0||com.huawei.hms.framework.network.grs.f.a|a|8|load SDK_CONFIG_FILE: hsdrConfig.json, skipped.
+12-20 21:17:02.500 25818 25856 W NetworkKit_GrsRequest: NetworkKit_GRS_RequestController-Task_1 -->NetworkKit_GRS_RequestController-Task_2|GrsRequest.java|com.huawei.networkit.grs.requestremote.GrsRequest|requestServer|244|the computation threw an ExecutionException
+12-20 21:17:02.500 25818 25856 W NetworkKit_GrsRequest: java.util.concurrent.ExecutionException: j*v*.*a*g*A*s*r*i*n*r*o*:*j*v*.*o*F*l*N*t*o*n*E*c*p*i*n* *u*w*i*g*s*s*.*k*
+12-20 21:17:02.500 25818 25856 W NetworkKit_GrsRequest: 	at java.util.concurrent.FutureTask.report(FutureTask.java:123)
+12-20 21:17:02.500 25818 25856 W NetworkKit_GrsRequest: 	at java.util.concurrent.FutureTask.get(FutureTask.java:207)
+12-20 21:17:02.500 25818 25856 W NetworkKit_GrsRequest: 	at com.huawei.networkit.grs.requestremote.GrsRequest.requestServer(GrsRequest.java:232)
+12-20 21:17:02.500 25818 25856 W NetworkKit_GrsRequest: 	at com.huawei.networkit.grs.requestremote.GrsRequest.submitExcutorTask(GrsRequest.java:175)
+12-20 21:17:02.500 25818 25856 W NetworkKit_GrsRequest: 	at com.huawei.networkit.grs.requestremote.GrsRequest.access$000(GrsRequest.java:47)
+12-20 21:17:02.500 25818 25856 W NetworkKit_GrsRequest: 	at com.huawei.networkit.grs.requestremote.GrsRequest$1.call(GrsRequest.java:153)
+12-20 21:17:02.500 25818 25856 W NetworkKit_GrsRequest: 	at com.huawei.networkit.grs.requestremote.GrsRequest$1.call(GrsRequest.java:150)
+12-20 21:17:02.500 25818 25856 W NetworkKit_GrsRequest: 	at java.util.concurrent.FutureTask.run(FutureTask.java:266)
+12-20 21:17:02.500 25818 25856 W NetworkKit_GrsRequest: 	at com.huawei.networkit.grs.common.RunnableEnhance.run(RunnableEnhance.java:30)
+12-20 21:17:02.500 25818 25856 W NetworkKit_GrsRequest: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+12-20 21:17:02.500 25818 25856 W NetworkKit_GrsRequest: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+12-20 21:17:02.500 25818 25856 W NetworkKit_GrsRequest: 	at java.lang.Thread.run(Thread.java:933)
+12-20 21:17:02.500 25818 25856 W NetworkKit_GrsRequest: Caused by: java.lang.AssertionError: j*v*.*o*F*l*N*t*o*n*E*c*p*i*n* *u*w*i*g*s*s*.*k*
+12-20 21:17:02.500 25818 25856 W NetworkKit_GrsRequest: 	at com.huawei.networkit.grs.utils.ssl.SSLSocketFactoryHelper.getSecuritySDKSocketFactory(SSLSocketFactoryHelper.java:43)
+12-20 21:17:02.500 25818 25856 W NetworkKit_GrsRequest: 	at com.huawei.networkit.grs.utils.network.URLConnectionHelper.getUnionHttpsURLConnection(URLConnectionHelper.java:54)
+12-20 21:17:02.500 25818 25856 W NetworkKit_GrsRequest: 	at com.huawei.networkit.grs.requestremote.RequestCallableV2.call(RequestCallableV2.java:71)
+12-20 21:17:02.500 25818 25856 W NetworkKit_GrsRequest: 	at com.huawei.networkit.grs.requestremote.RequestCallableV2.call(RequestCallableV2.java:34)
+12-20 21:17:02.500 25818 25856 W NetworkKit_GrsRequest: 	... 5 more
+12-20 21:17:02.500 25818 25856 W NetworkKit_GrsRequest: Caused by: java.io.FileNotFoundException: h*a*e*/*r*_*p*b*s
+12-20 21:17:02.500 25818 25856 W NetworkKit_GrsRequest: 	at android.content.res.AssetManager.nativeOpenAsset(Native Method)
+12-20 21:17:02.500 25818 25856 W NetworkKit_GrsRequest: 	at android.content.res.AssetManager.open(AssetManager.java:1048)
+12-20 21:17:02.500 25818 25856 W NetworkKit_GrsRequest: 	at android.content.res.AssetManager.open(AssetManager.java:1025)
+12-20 21:17:02.500 25818 25856 W NetworkKit_GrsRequest: 	at com.huawei.networkit.grs.utils.ssl.SecureX509TrustManager.<init>(SecureX509TrustManager.java:69)
+12-20 21:17:02.500 25818 25856 W NetworkKit_GrsRequest: 	at com.huawei.networkit.grs.utils.ssl.SecureSSLSocketFactory.<init>(SecureSSLSocketFactory.java:70)
+12-20 21:17:02.500 25818 25856 W NetworkKit_GrsRequest: 	at com.huawei.networkit.grs.utils.ssl.SecureSSLSocketFactory.getInstance(SecureSSLSocketFactory.java:94)
+12-20 21:17:02.500 25818 25856 W NetworkKit_GrsRequest: 	at com.huawei.networkit.grs.utils.ssl.SSLSocketFactoryHelper.getSecuritySDKSocketFactory(SSLSocketFactoryHelper.java:41)
+12-20 21:17:02.500 25818 25856 W NetworkKit_GrsRequest: 	at com.huawei.networkit.grs.utils.network.URLConnectionHelper.getUnionHttpsURLConnection(URLConnectionHelper.java:54)
+12-20 21:17:02.500 25818 25852 I NetworkKit_AbstractLocalManager: AsyncTask #1 -->NetworkKit_GRS_GrsClient-Init_0||com.huawei.hms.framework.network.grs.f.a|a|8|load SDK_CONFIG_FILE: huawei, skipped.
+12-20 21:17:02.500 25818 25852 I NetworkKit_AbstractLocalManager: AsyncTask #1 -->NetworkKit_GRS_GrsClient-Init_0||com.huawei.hms.framework.network.grs.f.a|a|8|load SDK_CONFIG_FILE: hw_desktop_multiwindow_apps.xml, skipped.
+12-20 21:17:02.500 25818 25856 W NetworkKit_GrsRequest: NetworkKit_GRS_RequestController-Task_1 -->NetworkKit_GRS_RequestController-Task_2|GrsRequest.java|com.huawei.networkit.grs.requestremote.GrsRequest|checkResponse|276|{checkResponse} when check result, find ExecutionException, check others
+12-20 21:17:02.500 25818 25856 W NetworkKit_GrsRequest: java.util.concurrent.ExecutionException: j*v*.*a*g*A*s*r*i*n*r*o*:*j*v*.*o*F*l*N*t*o*n*E*c*p*i*n* *u*w*i*g*s*s*.*k*
+12-20 21:17:02.500 25818 25856 W NetworkKit_GrsRequest: 	at java.util.concurrent.FutureTask.report(FutureTask.java:123)
+12-20 21:17:02.500 25818 25856 W NetworkKit_GrsRequest: 	at java.util.concurrent.FutureTask.get(FutureTask.java:207)
+12-20 21:17:02.500 25818 25856 W NetworkKit_GrsRequest: 	at com.huawei.networkit.grs.requestremote.GrsRequest.checkResponse(GrsRequest.java:272)
+12-20 21:17:02.500 25818 25856 W NetworkKit_GrsRequest: 	at com.huawei.networkit.grs.requestremote.GrsRequest.requestServer(GrsRequest.java:260)
+12-20 21:17:02.500 25818 25856 W NetworkKit_GrsRequest: 	at com.huawei.networkit.grs.requestremote.GrsRequest.submitExcutorTask(GrsRequest.java:175)
+12-20 21:17:02.500 25818 25856 W NetworkKit_GrsRequest: 	at com.huawei.networkit.grs.requestremote.GrsRequest.access$000(GrsRequest.java:47)
+12-20 21:17:02.500 25818 25856 W NetworkKit_GrsRequest: 	at com.huawei.networkit.grs.requestremote.GrsRequest$1.call(GrsRequest.java:153)
+12-20 21:17:02.500 25818 25856 W NetworkKit_GrsRequest: 	at com.huawei.networkit.grs.requestremote.GrsRequest$1.call(GrsRequest.java:150)
+12-20 21:17:02.500 25818 25856 W NetworkKit_GrsRequest: 	at java.util.concurrent.FutureTask.run(FutureTask.java:266)
+12-20 21:17:02.500 25818 25856 W NetworkKit_GrsRequest: 	at com.huawei.networkit.grs.common.RunnableEnhance.run(RunnableEnhance.java:30)
+12-20 21:17:02.500 25818 25856 W NetworkKit_GrsRequest: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+12-20 21:17:02.500 25818 25856 W NetworkKit_GrsRequest: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+12-20 21:17:02.500 25818 25856 W NetworkKit_GrsRequest: 	at java.lang.Thread.run(Thread.java:933)
+12-20 21:17:02.500 25818 25856 W NetworkKit_GrsRequest: Caused by: java.lang.AssertionError: j*v*.*o*F*l*N*t*o*n*E*c*p*i*n* *u*w*i*g*s*s*.*k*
+12-20 21:17:02.500 25818 25856 W NetworkKit_GrsRequest: 	at com.huawei.networkit.grs.utils.ssl.SSLSocketFactoryHelper.getSecuritySDKSocketFactory(SSLSocketFactoryHelper.java:43)
+12-20 21:17:02.500 25818 25856 W NetworkKit_GrsRequest: 	at com.huawei.networkit.grs.utils.network.URLConnectionHelper.getUnionHttpsURLConnection(URLConnectionHelper.java:54)
+12-20 21:17:02.500 25818 25856 W NetworkKit_GrsRequest: 	at com.huawei.networkit.grs.requestremote.RequestCallableV2.call(RequestCallableV2.java:71)
+12-20 21:17:02.500 25818 25856 W NetworkKit_GrsRequest: 	at com.huawei.networkit.grs.requestremote.RequestCallableV2.call(RequestCallableV2.java:34)
+12-20 21:17:02.500 25818 25856 W NetworkKit_GrsRequest: 	... 5 more
+12-20 21:17:02.500 25818 25856 W NetworkKit_GrsRequest: Caused by: java.io.FileNotFoundException: h*a*e*/*r*_*p*b*s
+12-20 21:17:02.500 25818 25856 W NetworkKit_GrsRequest: 	at android.content.res.AssetManager.nativeOpenAsset(Native Method)
+12-20 21:17:02.500 25818 25856 W NetworkKit_GrsRequest: 	at android.content.res.AssetManager.open(AssetManager.java:1048)
+12-20 21:17:02.500 25818 25856 W NetworkKit_GrsRequest: 	at android.content.res.AssetManager.open(AssetManager.java:1025)
+12-20 21:17:02.500 25818 25856 W NetworkKit_GrsRequest: 	at com.huawei.networkit.grs.utils.ssl.SecureX509TrustManager.<init>(SecureX509TrustManager.java:69)
+12-20 21:17:02.500 25818 25856 W NetworkKit_GrsRequest: 	at com.huawei.networkit.grs.utils.ssl.SecureSSLSocketFactory.<init>(SecureSSLSocketFactory.java:70)
+12-20 21:17:02.500 25818 25856 W NetworkKit_GrsRequest: 	at com.huawei.networkit.grs.utils.ssl.SecureSSLSocketFactory.getInstance(SecureSSLSocketFactory.java:94)
+12-20 21:17:02.500 25818 25856 W NetworkKit_GrsRequest: 	at com.huawei.networkit.grs.utils.ssl.SSLSocketFactoryHelper.getSecuritySDKSocketFactory(SSLSocketFactoryHelper.java:41)
+12-20 21:17:02.500 25818 25856 W NetworkKit_GrsRequest: 	at com.huawei.networkit.grs.utils.network.URLConnectionHelper.getUnionHttpsURLConnection(URLConnectionHelper.java:54)
+12-20 21:17:02.500 25818 25852 I NetworkKit_AbstractLocalManager: AsyncTask #1 -->NetworkKit_GRS_GrsClient-Init_0||com.huawei.hms.framework.network.grs.f.a|a|8|load SDK_CONFIG_FILE: hw_pc_white_apps.xml, skipped.
+12-20 21:17:02.500 25818 25862 I HMSSDK_HMSPackageManager: Enter getHMSPackageNameForMultiService
+12-20 21:17:02.500 25818 25852 I NetworkKit_AbstractLocalManager: AsyncTask #1 -->NetworkKit_GRS_GrsClient-Init_0||com.huawei.hms.framework.network.grs.f.a|a|8|load SDK_CONFIG_FILE: hw_pc_white_apps_pad.xml, skipped.
+12-20 21:17:02.501 25818 25852 I NetworkKit_AbstractLocalManager: AsyncTask #1 -->NetworkKit_GRS_GrsClient-Init_0||com.huawei.hms.framework.network.grs.f.a|a|8|load SDK_CONFIG_FILE: images, skipped.
+12-20 21:17:02.501 25818 25856 W NetworkKit_GrsRequest: NetworkKit_GRS_RequestController-Task_1 -->NetworkKit_GRS_RequestController-Task_2|GrsRequest.java|com.huawei.networkit.grs.requestremote.GrsRequest|checkResponse|276|{checkResponse} when check result, find ExecutionException, check others
+12-20 21:17:02.501 25818 25856 W NetworkKit_GrsRequest: java.util.concurrent.ExecutionException: j*v*.*a*g*A*s*r*i*n*r*o*:*j*v*.*o*F*l*N*t*o*n*E*c*p*i*n* *u*w*i*g*s*s*.*k*
+12-20 21:17:02.501 25818 25856 W NetworkKit_GrsRequest: 	at java.util.concurrent.FutureTask.report(FutureTask.java:123)
+12-20 21:17:02.501 25818 25856 W NetworkKit_GrsRequest: 	at java.util.concurrent.FutureTask.get(FutureTask.java:207)
+12-20 21:17:02.501 25818 25856 W NetworkKit_GrsRequest: 	at com.huawei.networkit.grs.requestremote.GrsRequest.checkResponse(GrsRequest.java:272)
+12-20 21:17:02.501 25818 25856 W NetworkKit_GrsRequest: 	at com.huawei.networkit.grs.requestremote.GrsRequest.requestServer(GrsRequest.java:260)
+12-20 21:17:02.501 25818 25856 W NetworkKit_GrsRequest: 	at com.huawei.networkit.grs.requestremote.GrsRequest.submitExcutorTask(GrsRequest.java:175)
+12-20 21:17:02.501 25818 25856 W NetworkKit_GrsRequest: 	at com.huawei.networkit.grs.requestremote.GrsRequest.access$000(GrsRequest.java:47)
+12-20 21:17:02.501 25818 25856 W NetworkKit_GrsRequest: 	at com.huawei.networkit.grs.requestremote.GrsRequest$1.call(GrsRequest.java:153)
+12-20 21:17:02.501 25818 25856 W NetworkKit_GrsRequest: 	at com.huawei.networkit.grs.requestremote.GrsRequest$1.call(GrsRequest.java:150)
+12-20 21:17:02.501 25818 25856 W NetworkKit_GrsRequest: 	at java.util.concurrent.FutureTask.run(FutureTask.java:266)
+12-20 21:17:02.501 25818 25856 W NetworkKit_GrsRequest: 	at com.huawei.networkit.grs.common.RunnableEnhance.run(RunnableEnhance.java:30)
+12-20 21:17:02.501 25818 25856 W NetworkKit_GrsRequest: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+12-20 21:17:02.501 25818 25856 W NetworkKit_GrsRequest: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+12-20 21:17:02.501 25818 25856 W NetworkKit_GrsRequest: 	at java.lang.Thread.run(Thread.java:933)
+12-20 21:17:02.501 25818 25856 W NetworkKit_GrsRequest: Caused by: java.lang.AssertionError: j*v*.*o*F*l*N*t*o*n*E*c*p*i*n* *u*w*i*g*s*s*.*k*
+12-20 21:17:02.501 25818 25856 W NetworkKit_GrsRequest: 	at com.huawei.networkit.grs.utils.ssl.SSLSocketFactoryHelper.getSecuritySDKSocketFactory(SSLSocketFactoryHelper.java:43)
+12-20 21:17:02.501 25818 25856 W NetworkKit_GrsRequest: 	at com.huawei.networkit.grs.utils.network.URLConnectionHelper.getUnionHttpsURLConnection(URLConnectionHelper.java:54)
+12-20 21:17:02.501 25818 25856 W NetworkKit_GrsRequest: 	at com.huawei.networkit.grs.requestremote.RequestCallableV2.call(RequestCallableV2.java:71)
+12-20 21:17:02.501 25818 25856 W NetworkKit_GrsRequest: 	at com.huawei.networkit.grs.requestremote.RequestCallableV2.call(RequestCallableV2.java:34)
+12-20 21:17:02.501 25818 25856 W NetworkKit_GrsRequest: 	... 5 more
+12-20 21:17:02.501 25818 25856 W NetworkKit_GrsRequest: Caused by: java.io.FileNotFoundException: h*a*e*/*r*_*p*b*s
+12-20 21:17:02.501 25818 25856 W NetworkKit_GrsRequest: 	at android.content.res.AssetManager.nativeOpenAsset(Native Method)
+12-20 21:17:02.501 25818 25856 W NetworkKit_GrsRequest: 	at android.content.res.AssetManager.open(AssetManager.java:1048)
+12-20 21:17:02.501 25818 25856 W NetworkKit_GrsRequest: 	at android.content.res.AssetManager.open(AssetManager.java:1025)
+12-20 21:17:02.501 25818 25856 W NetworkKit_GrsRequest: 	at com.huawei.networkit.grs.utils.ssl.SecureX509TrustManager.<init>(SecureX509TrustManager.java:69)
+12-20 21:17:02.501 25818 25856 W NetworkKit_GrsRequest: 	at com.huawei.networkit.grs.utils.ssl.SecureSSLSocketFactory.<init>(SecureSSLSocketFactory.java:70)
+12-20 21:17:02.501 25818 25856 W NetworkKit_GrsRequest: 	at com.huawei.networkit.grs.utils.ssl.SecureSSLSocketFactory.getInstance(SecureSSLSocketFactory.java:94)
+12-20 21:17:02.501 25818 25856 W NetworkKit_GrsRequest: 	at com.huawei.networkit.grs.utils.ssl.SSLSocketFactoryHelper.getSecuritySDKSocketFactory(SSLSocketFactoryHelper.java:41)
+12-20 21:17:02.501 25818 25856 W NetworkKit_GrsRequest: 	at com.huawei.networkit.grs.utils.network.URLConnectionHelper.getUnionHttpsURLConnection(URLConnectionHelper.java:54)
+12-20 21:17:02.501 25818 25862 I HMSSDK_HuaweiApi: No setInnerHms, hms pkg name is com.huawei.hwid
+12-20 21:17:02.501 25818 25852 I NetworkKit_AbstractLocalManager: AsyncTask #1 -->NetworkKit_GRS_GrsClient-Init_0||com.huawei.hms.framework.network.grs.f.a|a|8|load SDK_CONFIG_FILE: notification_decision_tree.xml, skipped.
+12-20 21:17:02.501 25818 25852 I NetworkKit_AbstractLocalManager: AsyncTask #1 -->NetworkKit_GRS_GrsClient-Init_0||com.huawei.hms.framework.network.grs.f.a|a|8|load SDK_CONFIG_FILE: pfw, skipped.
+12-20 21:17:02.501 25818 25856 W NetworkKit_GrsRequest: NetworkKit_GRS_RequestController-Task_1 -->NetworkKit_GRS_RequestController-Task_2|GrsRequest.java|com.huawei.networkit.grs.requestremote.GrsRequest|checkResponse|276|{checkResponse} when check result, find ExecutionException, check others
+12-20 21:17:02.501 25818 25856 W NetworkKit_GrsRequest: java.util.concurrent.ExecutionException: j*v*.*a*g*A*s*r*i*n*r*o*:*j*v*.*o*F*l*N*t*o*n*E*c*p*i*n* *u*w*i*g*s*s*.*k*
+12-20 21:17:02.501 25818 25856 W NetworkKit_GrsRequest: 	at java.util.concurrent.FutureTask.report(FutureTask.java:123)
+12-20 21:17:02.501 25818 25856 W NetworkKit_GrsRequest: 	at java.util.concurrent.FutureTask.get(FutureTask.java:207)
+12-20 21:17:02.501 25818 25856 W NetworkKit_GrsRequest: 	at com.huawei.networkit.grs.requestremote.GrsRequest.checkResponse(GrsRequest.java:272)
+12-20 21:17:02.501 25818 25856 W NetworkKit_GrsRequest: 	at com.huawei.networkit.grs.requestremote.GrsRequest.requestServer(GrsRequest.java:260)
+12-20 21:17:02.501 25818 25856 W NetworkKit_GrsRequest: 	at com.huawei.networkit.grs.requestremote.GrsRequest.submitExcutorTask(GrsRequest.java:175)
+12-20 21:17:02.501 25818 25856 W NetworkKit_GrsRequest: 	at com.huawei.networkit.grs.requestremote.GrsRequest.access$000(GrsRequest.java:47)
+12-20 21:17:02.501 25818 25856 W NetworkKit_GrsRequest: 	at com.huawei.networkit.grs.requestremote.GrsRequest$1.call(GrsRequest.java:153)
+12-20 21:17:02.501 25818 25856 W NetworkKit_GrsRequest: 	at com.huawei.networkit.grs.requestremote.GrsRequest$1.call(GrsRequest.java:150)
+12-20 21:17:02.501 25818 25856 W NetworkKit_GrsRequest: 	at java.util.concurrent.FutureTask.run(FutureTask.java:266)
+12-20 21:17:02.501 25818 25856 W NetworkKit_GrsRequest: 	at com.huawei.networkit.grs.common.RunnableEnhance.run(RunnableEnhance.java:30)
+12-20 21:17:02.501 25818 25856 W NetworkKit_GrsRequest: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+12-20 21:17:02.501 25818 25856 W NetworkKit_GrsRequest: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+12-20 21:17:02.501 25818 25856 W NetworkKit_GrsRequest: 	at java.lang.Thread.run(Thread.java:933)
+12-20 21:17:02.501 25818 25856 W NetworkKit_GrsRequest: Caused by: java.lang.AssertionError: j*v*.*o*F*l*N*t*o*n*E*c*p*i*n* *u*w*i*g*s*s*.*k*
+12-20 21:17:02.501 25818 25856 W NetworkKit_GrsRequest: 	at com.huawei.networkit.grs.utils.ssl.SSLSocketFactoryHelper.getSecuritySDKSocketFactory(SSLSocketFactoryHelper.java:43)
+12-20 21:17:02.501 25818 25856 W NetworkKit_GrsRequest: 	at com.huawei.networkit.grs.utils.network.URLConnectionHelper.getUnionHttpsURLConnection(URLConnectionHelper.java:54)
+12-20 21:17:02.501 25818 25856 W NetworkKit_GrsRequest: 	at com.huawei.networkit.grs.requestremote.RequestCallableV2.call(RequestCallableV2.java:71)
+12-20 21:17:02.501 25818 25856 W NetworkKit_GrsRequest: 	at com.huawei.networkit.grs.requestremote.RequestCallableV2.call(RequestCallableV2.java:34)
+12-20 21:17:02.501 25818 25856 W NetworkKit_GrsRequest: 	... 5 more
+12-20 21:17:02.501 25818 25856 W NetworkKit_GrsRequest: Caused by: java.io.FileNotFoundException: h*a*e*/*r*_*p*b*s
+12-20 21:17:02.501 25818 25856 W NetworkKit_GrsRequest: 	at android.content.res.AssetManager.nativeOpenAsset(Native Method)
+12-20 21:17:02.501 25818 25856 W NetworkKit_GrsRequest: 	at android.content.res.AssetManager.open(AssetManager.java:1048)
+12-20 21:17:02.501 25818 25856 W NetworkKit_GrsRequest: 	at android.content.res.AssetManager.open(AssetManager.java:1025)
+12-20 21:17:02.501 25818 25856 W NetworkKit_GrsRequest: 	at com.huawei.networkit.grs.utils.ssl.SecureX509TrustManager.<init>(SecureX509TrustManager.java:69)
+12-20 21:17:02.501 25818 25856 W NetworkKit_GrsRequest: 	at com.huawei.networkit.grs.utils.ssl.SecureSSLSocketFactory.<init>(SecureSSLSocketFactory.java:70)
+12-20 21:17:02.501 25818 25856 W NetworkKit_GrsRequest: 	at com.huawei.networkit.grs.utils.ssl.SecureSSLSocketFactory.getInstance(SecureSSLSocketFactory.java:94)
+12-20 21:17:02.501 25818 25856 W NetworkKit_GrsRequest: 	at com.huawei.networkit.grs.utils.ssl.SSLSocketFactoryHelper.getSecuritySDKSocketFactory(SSLSocketFactoryHelper.java:41)
+12-20 21:17:02.501 25818 25856 W NetworkKit_GrsRequest: 	at com.huawei.networkit.grs.utils.network.URLConnectionHelper.getUnionHttpsURLConnection(URLConnectionHelper.java:54)
+12-20 21:17:02.501 25818 25862 I HMSSDK_HuaweiApi: sendRequest
+12-20 21:17:02.501 25818 25852 I NetworkKit_AbstractLocalManager: AsyncTask #1 -->NetworkKit_GRS_GrsClient-Init_0||com.huawei.hms.framework.network.grs.f.a|a|8|load SDK_CONFIG_FILE: sfpconfig.json, skipped.
+12-20 21:17:02.501 25818 25852 I NetworkKit_AbstractLocalManager: AsyncTask #1 -->NetworkKit_GRS_GrsClient-Init_0||com.huawei.hms.framework.network.grs.f.a|a|8|load SDK_CONFIG_FILE: softap_channels_policy.xml, skipped.
+12-20 21:17:02.501 25818 25856 W NetworkKit_GrsRequest: NetworkKit_GRS_RequestController-Task_1 -->NetworkKit_GRS_RequestController-Task_2|GrsRequest.java|com.huawei.networkit.grs.requestremote.GrsRequest|checkResponse|276|{checkResponse} when check result, find ExecutionException, check others
+12-20 21:17:02.501 25818 25856 W NetworkKit_GrsRequest: java.util.concurrent.ExecutionException: j*v*.*a*g*A*s*r*i*n*r*o*:*j*v*.*o*F*l*N*t*o*n*E*c*p*i*n* *u*w*i*g*s*s*.*k*
+12-20 21:17:02.501 25818 25856 W NetworkKit_GrsRequest: 	at java.util.concurrent.FutureTask.report(FutureTask.java:123)
+12-20 21:17:02.501 25818 25856 W NetworkKit_GrsRequest: 	at java.util.concurrent.FutureTask.get(FutureTask.java:207)
+12-20 21:17:02.501 25818 25856 W NetworkKit_GrsRequest: 	at com.huawei.networkit.grs.requestremote.GrsRequest.checkResponse(GrsRequest.java:272)
+12-20 21:17:02.501 25818 25856 W NetworkKit_GrsRequest: 	at com.huawei.networkit.grs.requestremote.GrsRequest.requestServer(GrsRequest.java:260)
+12-20 21:17:02.501 25818 25856 W NetworkKit_GrsRequest: 	at com.huawei.networkit.grs.requestremote.GrsRequest.submitExcutorTask(GrsRequest.java:175)
+12-20 21:17:02.501 25818 25856 W NetworkKit_GrsRequest: 	at com.huawei.networkit.grs.requestremote.GrsRequest.access$000(GrsRequest.java:47)
+12-20 21:17:02.501 25818 25856 W NetworkKit_GrsRequest: 	at com.huawei.networkit.grs.requestremote.GrsRequest$1.call(GrsRequest.java:153)
+12-20 21:17:02.501 25818 25856 W NetworkKit_GrsRequest: 	at com.huawei.networkit.grs.requestremote.GrsRequest$1.call(GrsRequest.java:150)
+12-20 21:17:02.501 25818 25856 W NetworkKit_GrsRequest: 	at java.util.concurrent.FutureTask.run(FutureTask.java:266)
+12-20 21:17:02.501 25818 25856 W NetworkKit_GrsRequest: 	at com.huawei.networkit.grs.common.RunnableEnhance.run(RunnableEnhance.java:30)
+12-20 21:17:02.501 25818 25856 W NetworkKit_GrsRequest: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+12-20 21:17:02.501 25818 25856 W NetworkKit_GrsRequest: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+12-20 21:17:02.501 25818 25856 W NetworkKit_GrsRequest: 	at java.lang.Thread.run(Thread.java:933)
+12-20 21:17:02.501 25818 25856 W NetworkKit_GrsRequest: Caused by: java.lang.AssertionError: j*v*.*o*F*l*N*t*o*n*E*c*p*i*n* *u*w*i*g*s*s*.*k*
+12-20 21:17:02.501 25818 25856 W NetworkKit_GrsRequest: 	at com.huawei.networkit.grs.utils.ssl.SSLSocketFactoryHelper.getSecuritySDKSocketFactory(SSLSocketFactoryHelper.java:43)
+12-20 21:17:02.501 25818 25856 W NetworkKit_GrsRequest: 	at com.huawei.networkit.grs.utils.network.URLConnectionHelper.getUnionHttpsURLConnection(URLConnectionHelper.java:54)
+12-20 21:17:02.501 25818 25856 W NetworkKit_GrsRequest: 	at com.huawei.networkit.grs.requestremote.RequestCallableV2.call(RequestCallableV2.java:71)
+12-20 21:17:02.501 25818 25856 W NetworkKit_GrsRequest: 	at com.huawei.networkit.grs.requestremote.RequestCallableV2.call(RequestCallableV2.java:34)
+12-20 21:17:02.501 25818 25856 W NetworkKit_GrsRequest: 	... 5 more
+12-20 21:17:02.501 25818 25856 W NetworkKit_GrsRequest: Caused by: java.io.FileNotFoundException: h*a*e*/*r*_*p*b*s
+12-20 21:17:02.501 25818 25856 W NetworkKit_GrsRequest: 	at android.content.res.AssetManager.nativeOpenAsset(Native Method)
+12-20 21:17:02.501 25818 25856 W NetworkKit_GrsRequest: 	at android.content.res.AssetManager.open(AssetManager.java:1048)
+12-20 21:17:02.501 25818 25856 W NetworkKit_GrsRequest: 	at android.content.res.AssetManager.open(AssetManager.java:1025)
+12-20 21:17:02.501 25818 25856 W NetworkKit_GrsRequest: 	at com.huawei.networkit.grs.utils.ssl.SecureX509TrustManager.<init>(SecureX509TrustManager.java:69)
+12-20 21:17:02.501 25818 25856 W NetworkKit_GrsRequest: 	at com.huawei.networkit.grs.utils.ssl.SecureSSLSocketFactory.<init>(SecureSSLSocketFactory.java:70)
+12-20 21:17:02.501 25818 25856 W NetworkKit_GrsRequest: 	at com.huawei.networkit.grs.utils.ssl.SecureSSLSocketFactory.getInstance(SecureSSLSocketFactory.java:94)
+12-20 21:17:02.501 25818 25856 W NetworkKit_GrsRequest: 	at com.huawei.networkit.grs.utils.ssl.SSLSocketFactoryHelper.getSecuritySDKSocketFactory(SSLSocketFactoryHelper.java:41)
+12-20 21:17:02.501 25818 25856 W NetworkKit_GrsRequest: 	at com.huawei.networkit.grs.utils.network.URLConnectionHelper.getUnionHttpsURLConnection(URLConnectionHelper.java:54)
+12-20 21:17:02.501 25818 25862 I HMSSDK_HMSPackageManager: Enter getHMSPackageName
+12-20 21:17:02.501 25818 25852 I NetworkKit_AbstractLocalManager: AsyncTask #1 -->NetworkKit_GRS_GrsClient-Init_0||com.huawei.hms.framework.network.grs.f.a|a|8|load SDK_CONFIG_FILE: trustlist.json, skipped.
+12-20 21:17:02.501 25818 25852 I NetworkKit_AbstractLocalManager: AsyncTask #1 -->NetworkKit_GRS_GrsClient-Init_0||com.huawei.hms.framework.network.grs.f.a|a|8|load SDK_CONFIG_FILE: ukeyapp.xml, skipped.
+12-20 21:17:02.501 25818 25856 W NetworkKit_GrsRequest: NetworkKit_GRS_RequestController-Task_1 -->NetworkKit_GRS_RequestController-Task_2|GrsRequest.java|com.huawei.networkit.grs.requestremote.GrsRequest|checkResponse|276|{checkResponse} when check result, find ExecutionException, check others
+12-20 21:17:02.501 25818 25856 W NetworkKit_GrsRequest: java.util.concurrent.ExecutionException: j*v*.*a*g*A*s*r*i*n*r*o*:*j*v*.*o*F*l*N*t*o*n*E*c*p*i*n* *u*w*i*g*s*s*.*k*
+12-20 21:17:02.501 25818 25856 W NetworkKit_GrsRequest: 	at java.util.concurrent.FutureTask.report(FutureTask.java:123)
+12-20 21:17:02.501 25818 25856 W NetworkKit_GrsRequest: 	at java.util.concurrent.FutureTask.get(FutureTask.java:207)
+12-20 21:17:02.501 25818 25856 W NetworkKit_GrsRequest: 	at com.huawei.networkit.grs.requestremote.GrsRequest.checkResponse(GrsRequest.java:272)
+12-20 21:17:02.501 25818 25856 W NetworkKit_GrsRequest: 	at com.huawei.networkit.grs.requestremote.GrsRequest.requestServer(GrsRequest.java:260)
+12-20 21:17:02.501 25818 25856 W NetworkKit_GrsRequest: 	at com.huawei.networkit.grs.requestremote.GrsRequest.submitExcutorTask(GrsRequest.java:175)
+12-20 21:17:02.501 25818 25856 W NetworkKit_GrsRequest: 	at com.huawei.networkit.grs.requestremote.GrsRequest.access$000(GrsRequest.java:47)
+12-20 21:17:02.501 25818 25856 W NetworkKit_GrsRequest: 	at com.huawei.networkit.grs.requestremote.GrsRequest$1.call(GrsRequest.java:153)
+12-20 21:17:02.501 25818 25856 W NetworkKit_GrsRequest: 	at com.huawei.networkit.grs.requestremote.GrsRequest$1.call(GrsRequest.java:150)
+12-20 21:17:02.501 25818 25856 W NetworkKit_GrsRequest: 	at java.util.concurrent.FutureTask.run(FutureTask.java:266)
+12-20 21:17:02.501 25818 25856 W NetworkKit_GrsRequest: 	at com.huawei.networkit.grs.common.RunnableEnhance.run(RunnableEnhance.java:30)
+12-20 21:17:02.501 25818 25856 W NetworkKit_GrsRequest: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+12-20 21:17:02.501 25818 25856 W NetworkKit_GrsRequest: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+12-20 21:17:02.501 25818 25856 W NetworkKit_GrsRequest: 	at java.lang.Thread.run(Thread.java:933)
+12-20 21:17:02.501 25818 25856 W NetworkKit_GrsRequest: Caused by: java.lang.AssertionError: j*v*.*o*F*l*N*t*o*n*E*c*p*i*n* *u*w*i*g*s*s*.*k*
+12-20 21:17:02.501 25818 25856 W NetworkKit_GrsRequest: 	at com.huawei.networkit.grs.utils.ssl.SSLSocketFactoryHelper.getSecuritySDKSocketFactory(SSLSocketFactoryHelper.java:43)
+12-20 21:17:02.501 25818 25856 W NetworkKit_GrsRequest: 	at com.huawei.networkit.grs.utils.network.URLConnectionHelper.getUnionHttpsURLConnection(URLConnectionHelper.java:54)
+12-20 21:17:02.501 25818 25856 W NetworkKit_GrsRequest: 	at com.huawei.networkit.grs.requestremote.RequestCallableV2.call(RequestCallableV2.java:71)
+12-20 21:17:02.501 25818 25856 W NetworkKit_GrsRequest: 	at com.huawei.networkit.grs.requestremote.RequestCallableV2.call(RequestCallableV2.java:34)
+12-20 21:17:02.501 25818 25856 W NetworkKit_GrsRequest: 	... 5 more
+12-20 21:17:02.501 25818 25856 W NetworkKit_GrsRequest: Caused by: java.io.FileNotFoundException: h*a*e*/*r*_*p*b*s
+12-20 21:17:02.501 25818 25856 W NetworkKit_GrsRequest: 	at android.content.res.AssetManager.nativeOpenAsset(Native Method)
+12-20 21:17:02.501 25818 25856 W NetworkKit_GrsRequest: 	at android.content.res.AssetManager.open(AssetManager.java:1048)
+12-20 21:17:02.501 25818 25856 W NetworkKit_GrsRequest: 	at android.content.res.AssetManager.open(AssetManager.java:1025)
+12-20 21:17:02.501 25818 25856 W NetworkKit_GrsRequest: 	at com.huawei.networkit.grs.utils.ssl.SecureX509TrustManager.<init>(SecureX509TrustManager.java:69)
+12-20 21:17:02.501 25818 25856 W NetworkKit_GrsRequest: 	at com.huawei.networkit.grs.utils.ssl.SecureSSLSocketFactory.<init>(SecureSSLSocketFactory.java:70)
+12-20 21:17:02.501 25818 25856 W NetworkKit_GrsRequest: 	at com.huawei.networkit.grs.utils.ssl.SecureSSLSocketFactory.getInstance(SecureSSLSocketFactory.java:94)
+12-20 21:17:02.501 25818 25856 W NetworkKit_GrsRequest: 	at com.huawei.networkit.grs.utils.ssl.SSLSocketFactoryHelper.getSecuritySDKSocketFactory(SSLSocketFactoryHelper.java:41)
+12-20 21:17:02.501 25818 25856 W NetworkKit_GrsRequest: 	at com.huawei.networkit.grs.utils.network.URLConnectionHelper.getUnionHttpsURLConnection(URLConnectionHelper.java:54)
+12-20 21:17:02.501 25818 25852 I NetworkKit_AbstractLocalManager: AsyncTask #1 -->NetworkKit_GRS_GrsClient-Init_0||com.huawei.hms.framework.network.grs.f.a|a|8|load SDK_CONFIG_FILE: water.frag, skipped.
+12-20 21:17:02.501 25818 25852 I NetworkKit_AbstractLocalManager: AsyncTask #1 -->NetworkKit_GRS_GrsClient-Init_0||com.huawei.hms.framework.network.grs.f.a|a|8|load SDK_CONFIG_FILE: water.vert, skipped.
+12-20 21:17:02.502 25818 25852 I NetworkKit_AbstractLocalManager: AsyncTask #1 -->NetworkKit_GRS_GrsClient-Init_0||com.huawei.hms.framework.network.grs.f.a|a|8|load SDK_CONFIG_FILE: webkit, skipped.
+12-20 21:17:02.502 25818 25818 W NetworkKit_GrsApiManager: main|GrsApiManager.java|com.huawei.networkit.grs.GrsApiManager|getServiceNameUrls|433|isSpExpire jsonValue from server is null.
+12-20 21:17:02.502 25818 25818 I NetworkKit_GrsApiManager: main|GrsApiManager.java|com.huawei.networkit.grs.GrsApiManager|synGetGrsUrl|105|get expired cache localUrl
+12-20 21:17:02.502 25818 25852 I NetworkKit_AbstractLocalManager: AsyncTask #1 -->NetworkKit_GRS_GrsClient-Init_0||com.huawei.hms.framework.network.grs.f.a|a|8|load SDK_CONFIG_FILE: wifi_policy.xml, skipped.
+12-20 21:17:02.502 25818 25818 I NetworkKit_GrsApiManager: main|GrsApiManager.java|com.huawei.networkit.grs.GrsApiManager|synGetGrsUrl|107|synGetGrsUrl: h*t*s*/*h*r*o*y*e*u*i*y*o*e*-*p*-*r*n*e*u*.*b*n*c*o*d*c*
+12-20 21:17:02.502 25818 25852 I NetworkKit_AbstractLocalManager: AsyncTask #1 -->NetworkKit_GRS_GrsClient-Init_0||com.huawei.hms.framework.network.grs.f.a|a|8|load SDK_CONFIG_FILE: wifipro_regexlist.xml, skipped.
+12-20 21:17:02.502 25818 25818 I NetworkKit_Route: main|Route.java|com.huawei.networkit.grs.local.Route|getCountryByRouteType|126|current route_by is serCountry and routerCountry is: CN
+12-20 21:17:02.502 25818 25852 I NetworkKit_LocalManagerProxy: AsyncTask #1 -->NetworkKit_GRS_GrsClient-Init_0||com.huawei.hms.framework.network.grs.f.b|a|5|on initLocalManager finish, check appGrs: false
+12-20 21:17:02.502 25818 25862 I HMSSDK_HMSPackageManager: signature V3 check success
+12-20 21:17:02.502 25818 25852 I NetworkKit_GrsRequestInfo: AsyncTask #1 -->NetworkKit_GRS_GrsClient-Init_0||com.huawei.hms.framework.network.grs.g.j.c|e|73|post service list is:{"services":["com.huawei.hms.opendevicesdk","com.huawei.cloud.opensdkhianalytics"]}
+12-20 21:17:02.502 25818 25818 W NetworkKit_GrsApiManager: main|GrsApiManager.java|com.huawei.networkit.grs.GrsApiManager|getServiceNameUrls|433|isSpExpire jsonValue from server is null.
+12-20 21:17:02.502 25818 25852 I NetworkKit_c: AsyncTask #1 -->NetworkKit_GRS_GrsClient-Init_0||com.huawei.hms.framework.network.grs.c$a|call|1|postList is:{*s*r*i*e*"*[*c*m*h*a*e*.*m*.*p*n*e*i*e*d*"*"*o*.*u*w*i*c*o*d*o*e*s*k*i*n*l*t*c*"*}
+12-20 21:17:02.502 25818 25862 I HMSSDK_HMSPackageManager: <initHmsPackageInfo> Succeed to find HMS apk: com.huawei.hwid version: 61604372
+12-20 21:17:02.502 25818 25818 I NetworkKit_GrsApiManager: main|GrsApiManager.java|com.huawei.networkit.grs.GrsApiManager|synGetGrsUrl|105|get expired cache localUrl
+12-20 21:17:02.502 25818 25852 I NetworkKit_c: AsyncTask #1 -->NetworkKit_GRS_GrsClient-Init_0||com.huawei.hms.framework.network.grs.c$a|call|1|currentServices:{*s*r*i*e*"*[*c*m*h*a*e*.*m*.*p*n*e*i*e*d*"*"*o*.*u*w*i*c*o*d*o*e*s*k*i*n*l*t*c*"*}
+12-20 21:17:02.502 25818 25818 I NetworkKit_GrsApiManager: main|GrsApiManager.java|com.huawei.networkit.grs.GrsApiManager|synGetGrsUrl|107|synGetGrsUrl: h*t*s*/*c*n*i*s*r*e*.*i*l*u*.*o*
+12-20 21:17:02.502 25818 25852 I NetworkKit_c: AsyncTask #1 -->NetworkKit_GRS_GrsClient-Init_0||com.huawei.hms.framework.network.grs.c$a|call|1|Try to clear unUsed sp data.
+12-20 21:17:02.502 25818 25852 I NetworkKit_PLSharedPreferences: AsyncTask #1 -->NetworkKit_GRS_GrsClient-Init_0|PLSharedPreferences.java|com.huawei.hms.framework.common.PLSharedPreferences|getAll|38|sp size 4
+12-20 21:17:02.502 25818 25862 I HMSSDK_HuaweiApi: isConnected:false.
+12-20 21:17:02.503 25818 25818 D HwHSDR  : TaskManager:initTimerTask
+12-20 21:17:02.503 25818 25862 I HMSSDK_BaseHmsClient: ====== HMSSDK version: 61100302 ======
+12-20 21:17:02.503 25818 25852 I NetworkKit_a: AsyncTask #1 -->NetworkKit_GRS_GrsClient-Init_0||com.huawei.hms.framework.network.grs.e.a|b|2|Cache size is: 1
+12-20 21:17:02.503 25818 25862 I HMSSDK_BaseHmsClient: Enter connect, Connection Status: 1
+12-20 21:17:02.503 25818 25845 I HMSSDK_HMSPackageManager: quit checkHmsIsSpoof state: SUCCESS
+12-20 21:17:02.503 25818 25818 D HwHSDR  : TaskManager:timerStart
+12-20 21:17:02.503 25818 25862 I HMSSDK_BaseHmsClient: connect minVersion:30000000 packageName:com.huawei.hwid
+12-20 21:17:02.503 25818 25849 I NetworkKit_e: AsyncTask #1||com.huawei.hms.framework.network.grs.h.e|a|1|isSpExpire false.
+12-20 21:17:02.503 25818 25845 I HMSSDK_HMSPackageManager: quit asyncOnceCheckMDMState
+12-20 21:17:02.503 25818 25849 I NetworkKit_a: AsyncTask #1||com.huawei.hms.framework.network.grs.a|a|7|GrsClientManager.getUrlsLocal: Get URL from GRS Server Cache
+12-20 21:17:02.503 25818 25862 I HMSSDK_Util: available exist: true
+12-20 21:17:02.503 25818 25849 I NetworkKit_a: AsyncTask #1||com.huawei.hms.framework.network.grs.a|a|11|GrsClientManager.ayncGetGrsUrl：Return [com.huawei.cloud.opensdkhianalytics][ROOTV2] Url: h*t*s*/*m*t*i*s*-*r*n*d*.*b*n*c*o*d*c*:*4*
+12-20 21:17:02.503 25818 25864 I HwHSDR  : HsdrManager:uploadPushToken start
+12-20 21:17:02.504 25818 25864 I HwHSDR  : ReportPushTokenTask:start reportPushToken
+12-20 21:17:02.504 25818 25864 I AGConnectInstance: AGConnectInstance#initialize
+12-20 21:17:02.504 25818 25818 I HMSSDK_HMSPackageManager: Enter getHMSPackageNameForMultiService
+12-20 21:17:02.504 25818 25862 I HMSSDK_HMSPackageManager: enter checkHmsIsSpoof
+12-20 21:17:02.504 25818 25864 W AGC_Instance: agc sdk initialize
+12-20 21:17:02.504 25818 25864 W AGC_Instance: Repeated invoking initialize
+12-20 21:17:02.504 25818 25818 D AGC_FlexibleDecrypt: init
+12-20 21:17:02.504 25818 25862 I HMSSDK_HMSPackageManager: quit checkHmsIsSpoof cached state: SUCCESS
+12-20 21:17:02.504 25818 25864 I HMSSDK_l: secretKeyCache not empty.
+12-20 21:17:02.504 25818 25818 D AGC_Keys: build aes key, iterationCount:1
+12-20 21:17:02.504 25818 25864 I HMSSDK_l: The local secret is already in separate file mode.
+12-20 21:17:02.504 25818 25818 D AGC_Keys: build aes key end
+12-20 21:17:02.504 25818 25862 I HMSSDK_HMSPackageManager: Enter getHMSPackageName
+12-20 21:17:02.504 25818 25862 I HMSSDK_HMSPackageManager: current versionCode:61604372, minimum version requirements: 30000000
+12-20 21:17:02.505 25818 25818 D AGC_Instance: AGConnectInstanceImpl init
+12-20 21:17:02.505 25818 25818 D AGC_ServiceRepository: addService start
+12-20 21:17:02.505 25818 25818 D AGC_ServiceRepository: addService end
+12-20 21:17:02.505 25818 25818 D AGC_ServiceRepository: addService start
+12-20 21:17:02.505 25818 25818 D AGC_ServiceRepository: addService start
+12-20 21:17:02.505 25818 25818 D AGC_ServiceRepository: addService end
+12-20 21:17:02.505 25818 25818 D AGC_Instance: AGConnectInstanceImpl init end
+12-20 21:17:02.505 25818 25862 I HMSSDK_HMSPackageManager: Enter getHMSPackageName
+12-20 21:17:02.505 25818 25864 I HMSSDK_HMSPackageManager: Enter getHMSPackageNameForMultiService
+12-20 21:17:02.505 25818 25862 I HMSSDK_HMSPackageManager: Enter getHMSPackageName
+12-20 21:17:02.505 25818 25864 D AGC_FlexibleDecrypt: init
+12-20 21:17:02.505 25818 25818 I HMSSDK_HMSBIInitializer: Builder->biInitFlag :false
+12-20 21:17:02.505 25818 25862 I HMSSDK_HMSPackageManager: MinApkVersion is disabled.
+12-20 21:17:02.505 25818 25864 D AGC_Keys: build aes key, iterationCount:1
+12-20 21:17:02.505 25818 25864 D AGC_Keys: build aes key end
+12-20 21:17:02.505 25818 25862 I HMSSDK_BaseHmsClient: check available result: 0
+12-20 21:17:02.506 25818 25818 I HMSSDK_HMSBIInitializer: Builder->biInitFlag : start initHaSDK
+12-20 21:17:02.506 25818 25862 I HMSSDK_BaseHmsClient: enter bindCoreService, packageName is com.huawei.hwid, serviceAction is com.huawei.hms.core.aidlservice
+12-20 21:17:02.506 25818 25818 I HMSSDK_Util: available exist: true
+12-20 21:17:02.506 25818 25818 I HMSSDK_AvailableUtil: asyncCheckHmsUpdateInfo, not need to check
+12-20 21:17:02.506 25818 25864 I HMSSDK_HMSBIInitializer: Builder->biInitFlag :false
+12-20 21:17:02.506 25818 25862 I HMSSDK_OuterBinderAdapter: OuterBinderAdapter getInstance.
+12-20 21:17:02.506 25818 25864 I HMSSDK_HMSBIInitializer: Builder->biInitFlag : start initHaSDK
+12-20 21:17:02.506 25818 25864 I HMSSDK_Util: available exist: true
+12-20 21:17:02.506 25818 25849 I HMSSDK_HMSBIInitializer: BI URL acquired successfully
+12-20 21:17:02.507 25818 25864 I HMSSDK_AvailableUtil: asyncCheckHmsUpdateInfo, not need to check
+12-20 21:17:02.507 25818 25849 I HMSSDK_AnalyticsCacheManager: execCacheBi: cache size: 2
+12-20 21:17:02.507 25818 25818 D HwHSDR  : TaskManager:initTimerTask
+12-20 21:17:02.507 25818 25849 I FormalHASDK: hmsSdk=> onEvent. TAG: _hms_config_tag, TYPE: 0, eventId : HMS_SDK_KIT_API_CALLED
+12-20 21:17:02.507 25818 25864 I HMSSDK_HMSPackageManager: Enter getHMSPackageNameForMultiService
+12-20 21:17:02.507 25818 25849 I FormalHASDK: hmsSdk=> onEvent. TAG: _hms_config_tag, TYPE: 1, eventId : HMS_SDK_KIT_API_CALLED
+12-20 21:17:02.507 25818 25849 I FormalHASDK: hmsSdk=> onEvent. TAG: _hms_config_tag, TYPE: 0, eventId : HMS_SDK_BASE_API_CALLED
+12-20 21:17:02.508 25818 25849 I FormalHASDK: hmsSdk=> onEvent. TAG: _hms_config_tag, TYPE: 1, eventId : HMS_SDK_BASE_API_CALLED
+12-20 21:17:02.508  1809  3162 I ActivityManager: power push bindservice callingPkg:com.huawei.security.hsdr, pkg:com.huawei.hwid, callerApp pid:25818, pid:2797
+12-20 21:17:02.508  1809 29126 I HsdrSDK : Service connected.
+12-20 21:17:02.508  1809 25815 W Binder  : Outgoing transactions from this process must be FLAG_ONEWAY
+12-20 21:17:02.508  1809 25815 W Binder  : java.lang.Throwable
+12-20 21:17:02.508  1809 25815 W Binder  : 	at android.os.BinderProxy.transact(BinderProxy.java:558)
+12-20 21:17:02.508  1809 25815 W Binder  : 	at com.huawei.security.hsdr.IHsdr$Stub$Proxy.queryCurrentInfo(IHsdr.java:205)
+12-20 21:17:02.508  1809 25815 W Binder  : 	at com.huawei.security.hsdr.HsdrManager.queryCurrentInfo(HsdrManager.java:83)
+12-20 21:17:02.508  1809 25815 W Binder  : 	at com.huawei.server.security.securityprofile.gtoken.handler.RequestGTokenHandler.handle(RequestGTokenHandler.java:68)
+12-20 21:17:02.508  1809 25815 W Binder  : 	at com.huawei.server.security.securityprofile.gtoken.handler.GTokenHandler.lambda$handleSafely$0$GTokenHandler(GTokenHandler.java:64)
+12-20 21:17:02.508  1809 25815 W Binder  : 	at com.huawei.server.security.securityprofile.gtoken.handler.GTokenHandler$$ExternalSyntheticLambda0.run(Unknown Source:6)
+12-20 21:17:02.508  1809 25815 W Binder  : 	at java.util.concurrent.CompletableFuture$AsyncRun.run(CompletableFuture.java:1663)
+12-20 21:17:02.508  1809 25815 W Binder  : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+12-20 21:17:02.508  1809 25815 W Binder  : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+12-20 21:17:02.508  1809 25815 W Binder  : 	at java.lang.Thread.run(Thread.java:933)
+12-20 21:17:02.508  1809  1884 D ActivityManager: setPrivilegeType serviceRecord: ServiceRecord{e5099fc u0 com.huawei.security.hsdr/.HsdrService}, interfaceDescriptor: com.huawei.security.hsdr.IHsdr, shouldSetPrivType: false
+12-20 21:17:02.509 25818 25869 I SecurityComp10200303: GCMKS: load key
+12-20 21:17:02.509 25818 25835 I HwHSDR  : HsdrBinder:Enter queryCurrentInfo.
+12-20 21:17:02.509 25818 25835 I HwHSDR  : OobeUtil:Start isOobeStatus
+12-20 21:17:02.509  2779  9698 I KStateManager: send binder call message, called pid:25818, calling pid:[1809]
+12-20 21:17:02.509 25818 25818 I HMSSDK_BinderAdapter: BinderAdapter Enter onServiceConnected.
+12-20 21:17:02.509 25818 25864 I HMSSDK_HMSPackageManager: Enter getHMSPackageNameForMultiService
+12-20 21:17:02.509 25818 25835 D HwHSDR  : OobeUtil:oobe status is:false
+12-20 21:17:02.509 25818 25818 I HMSSDK_BaseHmsClient: Enter onServiceConnected.
+12-20 21:17:02.510 25818 25862 I HMSSDK_RequestManager: RequestManager handleMessage.
+12-20 21:17:02.510 25818 25874 D HwHSDR  : TaskManager:startOrRestartTimerTask
+12-20 21:17:02.510   602 13933 I keystore2: keystore2::service: keystore serives get_key_entry caller_uid:10017 
+12-20 21:17:02.510  1809 25815 I [SECURITY]: [HPS][gtoken_log][GTokenHandler]: RequestGTokenHandler end task pms_add_1797772622411
+12-20 21:17:02.510 25818 25874 I HwHSDR  : DeviceCloudChannelTask:Start establishChannel.
+12-20 21:17:02.510 25818 25874 I HwHSDR  : DeviceCloudChannelTask:Start checkDeviceUuid.
+12-20 21:17:02.510 25818 25862 I HMSSDK_BaseHmsClient: getAdapter:isInner:false, mInnerBinderAdapter:null, mOuterBinderAdapter:com.huawei.hms.adapter.OuterBinderAdapter@b9f19a
+12-20 21:17:02.510 25818 25864 I FormalHASDK: hmsSdk=> onEvent. TAG: _hms_config_tag, TYPE: 0, eventId : HMS_SDK_KIT_API_CALLED
+12-20 21:17:02.510 25818 25864 I FormalHASDK: hmsSdk=> onEvent. TAG: _hms_config_tag, TYPE: 1, eventId : HMS_SDK_KIT_API_CALLED
+12-20 21:17:02.510 25818 25862 I HMSSDK_HuaweiApi: onConnected
+12-20 21:17:02.510 25818 25862 I HMSSDK_RequestManager: addToConnectedReqMap
+12-20 21:17:02.510 25818 25874 I HwHSDR  : DeviceCloudChannelTask:The device-cloud channel has been established.
+12-20 21:17:02.511 25818 25864 I FormalHASDK: hmsSdk=> onEvent. TAG: _hms_config_tag, TYPE: 0, eventId : HMS_SDK_BASE_API_CALLED
+12-20 21:17:02.511 25818 25864 I FormalHASDK: hmsSdk=> onEvent. TAG: _hms_config_tag, TYPE: 1, eventId : HMS_SDK_BASE_API_CALLED
+12-20 21:17:02.511 25818 25862 I HMSSDK_HmsClient: post msg api_name:push.gettoken, app_id:108015263|, pkg_name:com.huawei.security.hsdr, sdk_version:61100302, session_id:*, transaction_id:108015263ttoken20261220211702498517992, kitSdkVersion:61200300, apiLevel:1
+12-20 21:17:02.511 25818 25862 I HMSSDK_HmsClient: Activity is null for 108015263
+12-20 21:17:02.511 25818 25874 I HwHSDR  : b:Start install.
+12-20 21:17:02.512   602 13933 I keystore2: keystore2::security_level: keystore security_level create_operation caller_uid:10017
+12-20 21:17:02.512 25818 25862 I HMSSDK_BaseAdapter: In constructor, WeakReference is java.lang.ref.WeakReference@ff7d59f
+12-20 21:17:02.512   602 13933 I keystore2: beginkeystore KeyMintDevice begin
+12-20 21:17:02.512   604   604 I TEEKeyMaster: BeginKm start
+12-20 21:17:02.512   604   604 I TEEKeyMaster: Disable the enhanced crypto!
+12-20 21:17:02.512 25818 25862 I HMSSDK_BaseAdapter: in baseRequest + uri is :push.gettoken, transactionId is : 108015263ttoken20261220211702498517992
+12-20 21:17:02.512 25818 25862 I FormalHASDK: hmsSdk=> onEvent. TAG: _hms_config_tag, TYPE: 0, eventId : HMS_SDK_BASE_CALL_AIDL
+12-20 21:17:02.512 25818 25862 I FormalHASDK: hmsSdk=> onEvent. TAG: _hms_config_tag, TYPE: 1, eventId : HMS_SDK_BASE_CALL_AIDL
+12-20 21:17:02.513 25818 25862 I HMSSDK_PendingResultImpl: init uri:push.gettoken
+12-20 21:17:02.513  2660 27722 I KEYSTORE_SERVICE_IMPL: keyName : 0/10017_USRPKEY_H****lias
+12-20 21:17:02.513  2660 27722 I KEYSTORE_SERVICE_IMPL: contains result:1, rc:-1000
+12-20 21:17:02.513 25818 25862 I HMSSDK_PendingResultImpl: setResultCallback
+12-20 21:17:02.513 25818 25874 I HwKeystoreManager: contains return true, uid:-1
+12-20 21:17:02.513 25818 25874 I HwKeystoreManager: getKeyCharacteristics
+12-20 21:17:02.513  2660 27722 E KeystoreService: ReadKeymasterBlob: invalid parameter!
+12-20 21:17:02.513  2660 27722 E KeystoreService: ReadKeymasterBlob: invalid parameter!
+12-20 21:17:02.513  2660 27722 I KEYSTORE_SERVICE_IMPL: getKeyCharacteristics enter
+12-20 21:17:02.513  2660 27722 I KEYSTORE_SERVICE_IMPL: Enter SetCAMap
+12-20 21:17:02.513  2660 27722 I KEYSTORE_SERVICE_IMPL: keyName : 0/10017_USRPKEY_H****lias
+12-20 21:17:02.513  2660 27722 I PKIKeymaster: no need to add app info!
+12-20 21:17:02.513  2660 27722 I PKIKeymaster: TeecGetKeyCharacteristics
+12-20 21:17:02.514   608 16075 D LibteecGlobal@3.0: invokeCommandHidl: getCallingPid=2660
+12-20 21:17:02.514   608 16075 D LibteecGlobal@3.0: AddTidData: tid 16075 is sending command to TEE
+12-20 21:17:02.514 25818 25862 I HMSSDK_HMSPackageManager: Enter getHMSPackageNameForMultiService
+12-20 21:17:02.514  2797 20374 I AIDLInvoke: [HMSCore AIDLInvoke.java:135] <apirouter>Request, URI: push.gettoken
+12-20 21:17:02.514 25818 25862 I HMSSDK_HuaweiApi: No setInnerHms, hms pkg name is com.huawei.hwid
+12-20 21:17:02.514  2797 20374 I PackageUtils: [HMSCore PackageUtils.java:28] uid:10017, packageName:com.huawei.security.hsdr
+12-20 21:17:02.514 25818 25862 I HMSSDK_HuaweiApi: sendRequest
+12-20 21:17:02.515 25818 25862 I HMSSDK_HMSPackageManager: Enter getHMSPackageName
+12-20 21:17:02.515 25818 25862 I HMSSDK_HuaweiApi: isConnected:true.
+12-20 21:17:02.515 25818 25862 I HMSSDK_BaseHmsClient: getAdapter:isInner:false, mInnerBinderAdapter:null, mOuterBinderAdapter:com.huawei.hms.adapter.OuterBinderAdapter@b9f19a
+12-20 21:17:02.515  2797 25876 I ScopeCache: [HMSCore ScopeCache.java:78] getAppScope: appId = 108015263; hostAppId = 
+12-20 21:17:02.515 25818 25862 I HMSSDK_RequestManager: addToConnectedReqMap
+12-20 21:17:02.515  2797 25876 I AppScope: [HMSCore AppScope.java:6] permission not exist:108015263/com.huawei.hms.appservice.cps
+12-20 21:17:02.515  2797 25876 I fwkit_ApiRuleEngine: [fwkit ApiRuleEngine.java:48] bgRules, apiName: push.gettoken appId: 108015263 permission: null business:Default
+12-20 21:17:02.515 25818 25862 I HMSSDK_HmsClient: post msg api_name:push.gettoken, app_id:108015263|, pkg_name:com.huawei.security.hsdr, sdk_version:61100302, session_id:*, transaction_id:108015263ttoken20261220211702509201377, kitSdkVersion:61200300, apiLevel:1
+12-20 21:17:02.515 25818 25862 I HMSSDK_HmsClient: Activity is null for 108015263
+12-20 21:17:02.516  2797 25876 E HwVrServiceManagerImpl: client service is not alive.
+12-20 21:17:02.516  2797 25876 I fwkit_sdk_apiRouter: newApiName is push.gettoken
+12-20 21:17:02.516  2797 25876 I RuleEngineService: [HMSCore RuleEngineService.java:84] AIDLRequest modify route info,oldApiName:push.gettoken, newApiName:push.gettoken
+12-20 21:17:02.516  2797 25876 I AIDLInvoke: [HMSCore AIDLInvoke.java:81] push.gettoken->push.gettoken
+12-20 21:17:02.516 25818 25862 I HMSSDK_BaseAdapter: In constructor, WeakReference is java.lang.ref.WeakReference@79696ec
+12-20 21:17:02.516 25818 25862 I HMSSDK_BaseAdapter: in baseRequest + uri is :push.gettoken, transactionId is : 108015263ttoken20261220211702509201377
+12-20 21:17:02.516  2797 25876 I AIDLInvoke: [HMSCore AIDLInvoke.java:60] push apiLvl:-1,1
+12-20 21:17:02.516  2797 25876 I fwkit_sdk_fd: createRequestFromMessageCenter uri: push.gettoken
+12-20 21:17:02.516 25818 25862 I FormalHASDK: hmsSdk=> onEvent. TAG: _hms_config_tag, TYPE: 0, eventId : HMS_SDK_BASE_CALL_AIDL
+12-20 21:17:02.516  2797 25876 I fwkit_kims_apidispatcher_fdi: [fwkit DispatcherImpl.java:10] MessageCenter uri: push.gettoken appId: 108015263 hostAppId: 108015263 apiLevel: 1 runtime api level: 28
+12-20 21:17:02.516 25818 25862 I FormalHASDK: hmsSdk=> onEvent. TAG: _hms_config_tag, TYPE: 1, eventId : HMS_SDK_BASE_CALL_AIDL
+12-20 21:17:02.516  2797 25876 W fwkit_kit_breaker: [fwkit KitBreaker.java:89] infos invalid
+12-20 21:17:02.516  2797 25876 I fwkit_kims_RequestFactory: [fwkit RequestFactory.java:56] No uri matched, choose proxy request as default.
+12-20 21:17:02.516 25818 25862 I HMSSDK_PendingResultImpl: init uri:push.gettoken
+12-20 21:17:02.516  2797 25876 I KitMessageCenter: [HMSCore KitMessageCenter.java:146] Find makeRequest uri:push.gettoken cost time: 0ms
+12-20 21:17:02.516  2797 25876 I AIDLInvoke: [HMSCore AIDLInvoke.java:97] Request, URI: push.gettoken, clientId: {appId: 108015263, hostAppID: 108015263, packageName: com.huawei.security.hsdr, sdkVersion: 61100302, uid: 10017, transactionId: 108015263ttoken20261220211702498517992, apiLevel: 1, uri: push.gettoken, kitSdkVersion: 61200300}
+12-20 21:17:02.517   604   604 I TEEKeyMaster: out_params_buffer_len = 4096
+12-20 21:17:02.517   604   604 I TEEKeyMaster: BeginKm success
+12-20 21:17:02.517   602 13933 I keystore2: beginkeystore KeyMintDevice begin end
+12-20 21:17:02.517  2797 25876 I fwkit_kims: [fwkit KIMSServiceController.java:127] getKitInfo S: :push
+12-20 21:17:02.517  2797 25876 I fwkit_kams_stubmanager: [fwkit StubManagerService.java:35] getSPNByComponent:com.huawei.hms.push, com.huawei.hms.push, false
+12-20 21:17:02.517  2797 25876 I fwkit_kams_scheduler: [fwkit ProcessScheduler.java:32] RC:com.huawei.hwid.core
+12-20 21:17:02.517 25818 25862 I HMSSDK_PendingResultImpl: setResultCallback
+12-20 21:17:02.517  2797 25876 I fwkit_kams: [fwkit KAMSServiceController.java:209] Assign com.huawei.hwid.core for push/com.huawei.hms.push/com.huawei.hms.push cost 0ms
+12-20 21:17:02.517  2797 25876 I fwkit_kams_stubmanager: [fwkit StubManagerService.java:35] getSPNByComponent:com.huawei.hms.push, com.huawei.hms.push, false
+12-20 21:17:02.517  2797  5871 E fwkit_presetUtil: getSystemApp flag error for com.google.android.gms:NameNotFoundException
+12-20 21:17:02.517  2797 25876 I fwkit_kams_scheduler: [fwkit ProcessScheduler.java:32] RC:com.huawei.hwid.core
+12-20 21:17:02.517  2797 25876 I fwkit_msg_request_proxy: [fwkit AIDLRequestLocalProxy.java:34] request:9522858a-3efe-4535-a220-b354fadbda52/push.gettoken
+12-20 21:17:02.518   602 13933 I keystore2: updatekeystore KeyMintDevice update
+12-20 21:17:02.518  2797 20374 I AIDLInvoke: [HMSCore AIDLInvoke.java:135] <apirouter>Request, URI: push.gettoken
+12-20 21:17:02.518   604   604 I TEEKeyMaster: UpdateKm start
+12-20 21:17:02.518   604   604 I TEEKeyMaster: Disable the enhanced crypto!
+12-20 21:17:02.518  2797 20374 I PackageUtils: [HMSCore PackageUtils.java:28] uid:10017, packageName:com.huawei.security.hsdr
+12-20 21:17:02.518  2797  5871 I FormalHASDK: HAImpl==> onEvent. tag:HmsProfiler, type:0, eventId:HMS_API_CALLED
+12-20 21:17:02.518  2797 25877 I fwkit_msg_invoke_remote: [fwkit AIDLInvokeRemote.java:124] execute requestId:9522858a-3efe-4535-a220-b354fadbda52 uri:push.gettoken transactionId:108015263ttoken20261220211702498517992
+12-20 21:17:02.518  2797 25877 I fwkit_msg_fr: [fwkit FinderRemote.java:64] findRequest uri: push.gettoken apiLevel: 1
+12-20 21:17:02.518  2797 25877 I fwkit_kac_kitloader: [fwkit KitLoaderManager.java:134] kit loaded push_61700300 already exits, cost :0 ms
+12-20 21:17:02.518  2797 25878 I ScopeCache: [HMSCore ScopeCache.java:78] getAppScope: appId = 108015263; hostAppId = 
+12-20 21:17:02.518  2797 25878 I AppScope: [HMSCore AppScope.java:6] permission not exist:108015263/com.huawei.hms.appservice.cps
+12-20 21:17:02.518  2797 25877 I fwkit_msg_aidl_request: [fwkit AIDLRequest.java:9] execute:108015263ttoken20261220211702498517992
+12-20 21:17:02.519  2797 25878 I fwkit_ApiRuleEngine: [fwkit ApiRuleEngine.java:48] bgRules, apiName: push.gettoken appId: 108015263 permission: null business:Default
+12-20 21:17:02.519  2797 25878 E HwVrServiceManagerImpl: client service is not alive.
+12-20 21:17:02.519  2797 25878 I fwkit_sdk_apiRouter: newApiName is push.gettoken
+12-20 21:17:02.519  2797 25878 I RuleEngineService: [HMSCore RuleEngineService.java:84] AIDLRequest modify route info,oldApiName:push.gettoken, newApiName:push.gettoken
+12-20 21:17:02.519  2797 25878 I AIDLInvoke: [HMSCore AIDLInvoke.java:81] push.gettoken->push.gettoken
+12-20 21:17:02.519  2797 25877 I ScopeManager: [HMSCore ScopeManager.java:31] checkCF 108015263/com.huawei.security.hsdr
+12-20 21:17:02.519  2797 25878 I AIDLInvoke: [HMSCore AIDLInvoke.java:60] push apiLvl:-1,1
+12-20 21:17:02.519  2797 25878 I fwkit_sdk_fd: createRequestFromMessageCenter uri: push.gettoken
+12-20 21:17:02.519  2797 25878 I fwkit_kims_apidispatcher_fdi: [fwkit DispatcherImpl.java:10] MessageCenter uri: push.gettoken appId: 108015263 hostAppId: 108015263 apiLevel: 1 runtime api level: 28
+12-20 21:17:02.519  2797 25878 W fwkit_kit_breaker: [fwkit KitBreaker.java:89] infos invalid
+12-20 21:17:02.519  2797 25878 I fwkit_kims_RequestFactory: [fwkit RequestFactory.java:56] No uri matched, choose proxy request as default.
+12-20 21:17:02.519  2797 25877 I fwkit_ScopeManager: getScope:  appId = 108015263 hostAppId = 
+12-20 21:17:02.519  2797 25878 I KitMessageCenter: [HMSCore KitMessageCenter.java:146] Find makeRequest uri:push.gettoken cost time: 0ms
+12-20 21:17:02.519   604   604 I TEEKeyMaster: UpdateKm success
+12-20 21:17:02.519  2797 25877 I ScopeCache: [HMSCore ScopeCache.java:78] getAppScope: appId = 108015263; hostAppId = 
+12-20 21:17:02.519  2797 25878 I AIDLInvoke: [HMSCore AIDLInvoke.java:97] Request, URI: push.gettoken, clientId: {appId: 108015263, hostAppID: 108015263, packageName: com.huawei.security.hsdr, sdkVersion: 61100302, uid: 10017, transactionId: 108015263ttoken20261220211702509201377, apiLevel: 1, uri: push.gettoken, kitSdkVersion: 61200300}
+12-20 21:17:02.519   602 13933 I keystore2: updatekeystore KeyMintDevice update end
+12-20 21:17:02.519  2797 25877 I ScopeCache: [HMSCore ScopeCache.java:78] getAppScope: appId = 108015263; hostAppId = 
+12-20 21:17:02.520  2797 25877 I ScopeUtil: [HMSCore ScopeUtil.java:26] isV2Enable:null
+12-20 21:17:02.520   602 13933 I keystore2: finishkeystore KeyMintDevice finish
+12-20 21:17:02.520  2797 25877 W ScopeUtil: [HMSCore ScopeUtil.java:37] scope switch is false, not need report
+12-20 21:17:02.520   604   604 I TEEKeyMaster: FinishKm start
+12-20 21:17:02.520   604   604 I TEEKeyMaster: Disable the enhanced crypto!
+12-20 21:17:02.520  2797 25878 I fwkit_kims: [fwkit KIMSServiceController.java:127] getKitInfo S: :push
+12-20 21:17:02.520  2797 25877 I fwkit_scope_mgr: [fwkit ScopeManager.java:204] checkCertFingerprint result: 0
+12-20 21:17:02.520  2797  5871 E fwkit_presetUtil: getSystemApp flag error for com.google.android.gms:NameNotFoundException
+12-20 21:17:02.520  2797 25878 I fwkit_kams_stubmanager: [fwkit StubManagerService.java:35] getSPNByComponent:com.huawei.hms.push, com.huawei.hms.push, false
+12-20 21:17:02.520  2797 25877 I fwkit_msg_aidl_request: [fwkit AIDLRequest.java:39] permission: com.huawei.android.hms.push.manageToken
+12-20 21:17:02.520  2797  5871 I FormalHASDK: HAImpl==> onEvent. tag:HmsProfiler, type:0, eventId:HMS_API_CALLED
+12-20 21:17:02.520  2797 25878 I fwkit_kams_scheduler: [fwkit ProcessScheduler.java:32] RC:com.huawei.hwid.core
+12-20 21:17:02.520  2797 25878 I fwkit_kams: [fwkit KAMSServiceController.java:209] Assign com.huawei.hwid.core for push/com.huawei.hms.push/com.huawei.hms.push cost 1ms
+12-20 21:17:02.520  2797 25878 I fwkit_kams_stubmanager: [fwkit StubManagerService.java:35] getSPNByComponent:com.huawei.hms.push, com.huawei.hms.push, false
+12-20 21:17:02.520  2797 25877 I ScopeCache: [HMSCore ScopeCache.java:78] getAppScope: appId = 108015263; hostAppId = 
+12-20 21:17:02.520  2797 25878 I fwkit_kams_scheduler: [fwkit ProcessScheduler.java:32] RC:com.huawei.hwid.core
+12-20 21:17:02.520  2797 25878 I fwkit_msg_request_proxy: [fwkit AIDLRequestLocalProxy.java:34] request:a64536d3-6461-415f-bd3a-d246f70e9158/push.gettoken
+12-20 21:17:02.520  2797 25877 I ScopeUtil: [HMSCore ScopeUtil.java:26] isV2Enable:null
+12-20 21:17:02.520  2797 25877 W ScopeUtil: [HMSCore ScopeUtil.java:37] scope switch is false, not need report
+12-20 21:17:02.520  2797 25877 I fwkit_scope_mgr: [fwkit ScopeManager.java:202] checkPermission result: 0
+12-20 21:17:02.521  2797 25877 D HMSPushLog61700300: [PushKit SourceFile:98] get CurUserId:0
+12-20 21:17:02.521  2797 25877 I HMSPushLog61700300: [PushKit SourceFile:9] TokenReq{ pkgName: com.huawei.security.hsdr,isFirstTime: false,scope: HCM,appId: 108015263,userId: 0},transactionId:108015263ttoken20261220211702498517992
+12-20 21:17:02.521  2797 25879 I fwkit_msg_invoke_remote: [fwkit AIDLInvokeRemote.java:124] execute requestId:a64536d3-6461-415f-bd3a-d246f70e9158 uri:push.gettoken transactionId:108015263ttoken20261220211702509201377
+12-20 21:17:02.521  2797 25877 D HMSPushLog61700300: [PushKit SourceFile:23] existFrameworkPush:1
+12-20 21:17:02.521  2797 25879 I fwkit_msg_fr: [fwkit FinderRemote.java:64] findRequest uri: push.gettoken apiLevel: 1
+12-20 21:17:02.521  2797 25877 D HMSPushLog61700300: [PushKit SourceFile:23] existFrameworkPush:1
+12-20 21:17:02.521  2797 25877 I HMSPushLog61700300: [PushKit SourceFile:1] await
+12-20 21:17:02.521  2797 25879 I fwkit_kac_kitloader: [fwkit KitLoaderManager.java:134] kit loaded push_61700300 already exits, cost :0 ms
+12-20 21:17:02.521  2797 25877 I HMSPushLog61700300: [PushKit SourceFile:15] awaitOnAnyThread timeout:10 unit:SECONDS
+12-20 21:17:02.521  2797 25879 I fwkit_msg_aidl_request: [fwkit AIDLRequest.java:9] execute:108015263ttoken20261220211702509201377
+12-20 21:17:02.521  2797 25879 I ScopeManager: [HMSCore ScopeManager.java:31] checkCF 108015263/com.huawei.security.hsdr
+12-20 21:17:02.522  2797 25879 I fwkit_ScopeManager: getScope:  appId = 108015263 hostAppId = 
+12-20 21:17:02.522  2797 25880 W fwkit_kims: [fwkit KIMSServiceController.java:61] Can't find the specific package.
+12-20 21:17:02.522  2797 25879 I ScopeCache: [HMSCore ScopeCache.java:78] getAppScope: appId = 108015263; hostAppId = 
+12-20 21:17:02.522   604   604 I TEEKeyMaster: output data size=0
+12-20 21:17:02.522   604   604 I TEEKeyMaster: FinishKm success
+12-20 21:17:02.522   602 13933 I keystore2: finishkeystore KeyMintDevice finish end
+12-20 21:17:02.522  2797 25879 I ScopeCache: [HMSCore ScopeCache.java:78] getAppScope: appId = 108015263; hostAppId = 
+12-20 21:17:02.522  2797 25879 I ScopeUtil: [HMSCore ScopeUtil.java:26] isV2Enable:null
+12-20 21:17:02.522  2797 25879 W ScopeUtil: [HMSCore ScopeUtil.java:37] scope switch is false, not need report
+12-20 21:17:02.522  2797 25879 I fwkit_scope_mgr: [fwkit ScopeManager.java:204] checkCertFingerprint result: 0
+12-20 21:17:02.522  2797 25879 I fwkit_msg_aidl_request: [fwkit AIDLRequest.java:39] permission: com.huawei.android.hms.push.manageToken
+12-20 21:17:02.522  5554 25881 I PushLog110125300: [IO-pool-426-6951]TokenReq{ pkgName: com.huawei.security.hsdr,subjectId: null,userId: 0,isMultiSender: false},transactionId:108015263ttoken20261220211702498517992
+12-20 21:17:02.522  2797 25879 I ScopeCache: [HMSCore ScopeCache.java:78] getAppScope: appId = 108015263; hostAppId = 
+12-20 21:17:02.522  2797 25879 I ScopeUtil: [HMSCore ScopeUtil.java:26] isV2Enable:null
+12-20 21:17:02.523  2797 25879 W ScopeUtil: [HMSCore ScopeUtil.java:37] scope switch is false, not need report
+12-20 21:17:02.523  2797 25879 I fwkit_scope_mgr: [fwkit ScopeManager.java:202] checkPermission result: 0
+12-20 21:17:02.523 25818 25869 E SecurityComp10200303: EncryptUtil: exception : Failed resolution of: Lorg/bouncycastle/crypto/engines/AESEngine; , you should implementation bcprov-jdk15on library
+12-20 21:17:02.523  2797 25879 D HMSPushLog61700300: [PushKit SourceFile:98] get CurUserId:0
+12-20 21:17:02.523  2797 25879 I HMSPushLog61700300: [PushKit SourceFile:9] TokenReq{ pkgName: com.huawei.security.hsdr,isFirstTime: false,scope: HCM,appId: 108015263,userId: 0},transactionId:108015263ttoken20261220211702509201377
+12-20 21:17:02.523  2797 25879 D HMSPushLog61700300: [PushKit SourceFile:23] existFrameworkPush:1
+12-20 21:17:02.523  2797 25879 D HMSPushLog61700300: [PushKit SourceFile:23] existFrameworkPush:1
+12-20 21:17:02.523  2797 25879 I HMSPushLog61700300: [PushKit SourceFile:1] await
+12-20 21:17:02.523  5554 25881 I PushLog110125300: [IO-pool-426-6951]send msg to server:0x48, subCmdId:0xFF
+12-20 21:17:02.523  2797 25879 I HMSPushLog61700300: [PushKit SourceFile:15] awaitOnAnyThread timeout:10 unit:SECONDS
+12-20 21:17:02.523  5554 25881 I PushLog110125300: [IO-pool-426-6951]enter AlarmTools:setExactAlarm(action:com.huawei.android.push.intent.RESPONSE_FAIL interval:30000ms expectTriggerTime:1797772652523
+12-20 21:17:02.524  2797 25231 W fwkit_kims: [fwkit KIMSServiceController.java:61] Can't find the specific package.
+12-20 21:17:02.524  1809  3247 D CompatibilityChangeReporter: Compat change id reported: 171306433; UID 1000; state: ENABLED
+12-20 21:17:02.524  1809  3247 I AlarmManager: set(PendingIntent{175492e: PendingIntentRecord{40b1c84 android broadcastIntent}}) : type=0 triggerAtTime=1797772652523 win=0 tElapsed=895704097 maxElapsed=895704097 interval=0 flags=0x9 at=+29999ms uid=1000 count=47 callingClass=<bottom of call stack> 
+12-20 21:17:02.524  5554 25884 I PushLog110125300: [IO-pool-427-6953]TokenReq{ pkgName: com.huawei.security.hsdr,subjectId: null,userId: 0,isMultiSender: false},transactionId:108015263ttoken20261220211702509201377
+12-20 21:17:02.524  5554 25884 I PushLog110125300: [IO-pool-427-6953]Since last channel detect less than 1 min, need not detect.
+12-20 21:17:02.524  1809  3162 I HwConnectivityServiceEx: set 1000, metered: false, value: false
+12-20 21:17:02.524  1809  3247 I HwAlarmManagerService: hwSetRtcAlarm start
+12-20 21:17:02.525  5554 25884 I PushLog110125300: [IO-pool-427-6953]trs ipv6 not enabled or v6 not provisioned
+12-20 21:17:02.525  5554 25884 I PushLog110125300: [IO-pool-427-6953]config still valid, need not query TRS
+12-20 21:17:02.525  5554 25881 I PushLog110125300: [IO-pool-426-6951]trs ipv6 not enabled or v6 not provisioned
+12-20 21:17:02.525  5554 25881 I PushLog110125300: [IO-pool-426-6951]config still valid, need not query TRS
+12-20 21:17:02.526  5554 25884 I PushLog110125300: [IO-pool-427-6953]this package have already registered from db
+12-20 21:17:02.526  5554 25881 I PushLog110125300: [IO-pool-426-6951]this package have already registered from db
+12-20 21:17:02.526  2797 22591 I HMSPushLog61700300: [PushKit SourceFile:18] setResult:0
+12-20 21:17:02.526  2797 20374 I HMSPushLog61700300: [PushKit SourceFile:18] setResult:0
+12-20 21:17:02.527  2797 25879 I HMSPushLog61700300: [PushKit SourceFile:9] hms token within 24h, not allowed apply hms token.
+12-20 21:17:02.527  2797 25877 I HMSPushLog61700300: [PushKit SourceFile:9] hms token within 24h, not allowed apply hms token.
+12-20 21:17:02.527  2797 25879 I fwkit_msg_aidl_request: [fwkit AIDLRequest.java:22] onRequest push.gettoken/108015263ttoken20261220211702509201377 cost 4ms
+12-20 21:17:02.527  2797 25877 I fwkit_msg_aidl_request: [fwkit AIDLRequest.java:22] onRequest push.gettoken/108015263ttoken20261220211702498517992 cost 6ms
+12-20 21:17:02.527  2797 25880 I fwkit_msg_request_proxy: [fwkit AIDLRequestLocalProxy.java:106] AidlCallback:9522858a-3efe-4535-a220-b354fadbda52/push.gettoken
+12-20 21:17:02.527  2797 25880 I fwkit_msg_arw: [fwkit AIDLResponseWrapper.java:14] callJson start
+12-20 21:17:02.527  2797 25880 E fwkit_msg_arw: [fwkit AIDLResponseWrapper.java:34] intent is null
+12-20 21:17:02.527  2797 25231 I fwkit_msg_request_proxy: [fwkit AIDLRequestLocalProxy.java:106] AidlCallback:a64536d3-6461-415f-bd3a-d246f70e9158/push.gettoken
+12-20 21:17:02.527  2797 25231 I fwkit_msg_arw: [fwkit AIDLResponseWrapper.java:14] callJson start
+12-20 21:17:02.527  2797 25231 E fwkit_msg_arw: [fwkit AIDLResponseWrapper.java:34] intent is null
+12-20 21:17:02.527  2797 25880 I AIDLResponseImpl: [HMSCore AIDLResponseImpl.java:124] Response, uri: push.gettoken, statusCode: 0, errorCode: 0
+12-20 21:17:02.528  2797 25231 I AIDLResponseImpl: [HMSCore AIDLResponseImpl.java:124] Response, uri: push.gettoken, statusCode: 0, errorCode: 0
+12-20 21:17:02.528  2797 25389 I fwkit_HmsProfiler: [fwkit HmsProfiler.java:212] traceApiEvent input : com.huawei.security.hsdr
+12-20 21:17:02.528   608 16075 D LibteecGlobal@3.0: CallInvokeCommandProxy: tid 16075 return from TEE
+12-20 21:17:02.528 25818 25832 I HMSSDK_PendingResultImpl: setResult:0
+12-20 21:17:02.528  2797 25393 I fwkit_HmsProfiler: [fwkit HmsProfiler.java:212] traceApiEvent input : com.huawei.security.hsdr
+12-20 21:17:02.528 25818 25874 I HwKeystoreManager: exportKey
+12-20 21:17:02.528 25818 25835 I HMSSDK_PendingResultImpl: setResult:0
+12-20 21:17:02.528  2660  2678 E KeystoreService: ReadKeymasterBlob: invalid parameter!
+12-20 21:17:02.529  2660  2678 E KeystoreService: ReadKeymasterBlob: invalid parameter!
+12-20 21:17:02.529  2660  2678 I KEYSTORE_SERVICE_IMPL: exportKey enter
+12-20 21:17:02.529  2660  2678 I KEYSTORE_SERVICE_IMPL: keyName : 0/10017_USRPKEY_H****lias
+12-20 21:17:02.529  2660  2678 I KEYSTORE_SERVICE_IMPL: Enter SetCAMap
+12-20 21:17:02.529  2660  2678 I PKIKeymaster: no need to add app info!
+12-20 21:17:02.529  2660  2678 I PKIKeymaster: TeecExportKey
+12-20 21:17:02.529 25818 25818 I HMSSDK_BaseAdapter: BaseRequestResultCallback onResult
+12-20 21:17:02.529 25818 25818 I FormalHASDK: hmsSdk=> onEvent. TAG: _hms_config_tag, TYPE: 0, eventId : HMS_SDK_BASE_CALL_AIDL
+12-20 21:17:02.529 25818 25818 I FormalHASDK: hmsSdk=> onEvent. TAG: _hms_config_tag, TYPE: 1, eventId : HMS_SDK_BASE_CALL_AIDL
+12-20 21:17:02.530 25818 25818 I HMSSDK_BaseAdapter: api is: push.gettoken, resolution: null, status_code: 0
+12-20 21:17:02.530 25818 25818 I HMSSDK_BaseAdapter: baseCallBack.onComplete
+12-20 21:17:02.530 25818 25818 I HMSSDK_HmsClient: receive msg status_code:0, error_code:0, api_name:push.gettoken, app_id:108015263|, pkg_name:com.huawei.security.hsdr, session_id:*, transaction_id:108015263ttoken20261220211702509201377, resolution:null
+12-20 21:17:02.530 25818 25818 I FormalHASDK: hmsSdk=> onEvent. TAG: _hms_config_tag, TYPE: 0, eventId : HMS_SDK_BASE_API_CALLED
+12-20 21:17:02.530 25818 25818 I FormalHASDK: hmsSdk=> onEvent. TAG: _hms_config_tag, TYPE: 1, eventId : HMS_SDK_BASE_API_CALLED
+12-20 21:17:02.531 25818 25818 I HMSSDK_TaskApiCall: doExecute, uri:push.gettoken, errorCode:0, transactionId:108015263ttoken20261220211702509201377
+12-20 21:17:02.531 25818 25818 I HMSSDK_HMSPackageManager: Enter getHMSPackageNameForMultiService
+12-20 21:17:02.531 25818 25818 I FormalHASDK: hmsSdk=> onEvent. TAG: _hms_config_tag, TYPE: 0, eventId : HMS_SDK_KIT_API_CALLED
+12-20 21:17:02.531 25818 25818 I FormalHASDK: hmsSdk=> onEvent. TAG: _hms_config_tag, TYPE: 1, eventId : HMS_SDK_KIT_API_CALLED
+12-20 21:17:02.532 25818 25818 I HMSSDK_RequestManager: removeReqByTransId
+12-20 21:17:02.532 25818 25818 I HMSSDK_BaseAdapter: BaseRequestResultCallback onResult
+12-20 21:17:02.532 25818 25818 I FormalHASDK: hmsSdk=> onEvent. TAG: _hms_config_tag, TYPE: 0, eventId : HMS_SDK_BASE_CALL_AIDL
+12-20 21:17:02.532 25818 25818 I FormalHASDK: hmsSdk=> onEvent. TAG: _hms_config_tag, TYPE: 1, eventId : HMS_SDK_BASE_CALL_AIDL
+12-20 21:17:02.532 25818 25886 I SecurityComp10200303: BaseKeyUtil: exportRootKey: sha256
+12-20 21:17:02.532 25818 25818 I HMSSDK_BaseAdapter: api is: push.gettoken, resolution: null, status_code: 0
+12-20 21:17:02.533 25818 25818 I HMSSDK_BaseAdapter: baseCallBack.onComplete
+12-20 21:17:02.533 25818 25818 I HMSSDK_HmsClient: receive msg status_code:0, error_code:0, api_name:push.gettoken, app_id:108015263|, pkg_name:com.huawei.security.hsdr, session_id:*, transaction_id:108015263ttoken20261220211702498517992, resolution:null
+12-20 21:17:02.533 25818 25818 I FormalHASDK: hmsSdk=> onEvent. TAG: _hms_config_tag, TYPE: 0, eventId : HMS_SDK_BASE_API_CALLED
+12-20 21:17:02.533 25818 25818 I FormalHASDK: hmsSdk=> onEvent. TAG: _hms_config_tag, TYPE: 1, eventId : HMS_SDK_BASE_API_CALLED
+12-20 21:17:02.533 25818 25818 I HMSSDK_TaskApiCall: doExecute, uri:push.gettoken, errorCode:0, transactionId:108015263ttoken20261220211702498517992
+12-20 21:17:02.533 25818 25818 I HMSSDK_HMSPackageManager: Enter getHMSPackageNameForMultiService
+12-20 21:17:02.534 25818 25818 I FormalHASDK: hmsSdk=> onEvent. TAG: _hms_config_tag, TYPE: 0, eventId : HMS_SDK_KIT_API_CALLED
+12-20 21:17:02.534 25818 25818 I FormalHASDK: hmsSdk=> onEvent. TAG: _hms_config_tag, TYPE: 1, eventId : HMS_SDK_KIT_API_CALLED
+12-20 21:17:02.534 25818 25818 I HMSSDK_RequestManager: removeReqByTransId
+12-20 21:17:02.534 25818 25864 I HwHSDR  : ReportPushTokenTask:Sending token to server
+12-20 21:17:02.534 25818 25864 I HwHSDR  : ReportPushTokenTask:DeviceUuid or token not change.
+12-20 21:17:02.534   608 16075 D LibteecGlobal@3.0: invokeCommandHidl: getCallingPid=2660
+12-20 21:17:02.534   608 16075 D LibteecGlobal@3.0: AddTidData: tid 16075 is sending command to TEE
+12-20 21:17:02.534 25818 25840 I HMSSDK_AutoInit: Push init succeed
+12-20 21:17:02.535 25818 25840 I HMSSDK_RemoteService: remote service bind service start
+12-20 21:17:02.537 25818 25818 I HMSSDK_HmsMessageService: start to bind
+12-20 21:17:02.538  1809  3247 D ActivityManager: shouldSetPrivilegeType action=com.huawei.push.action.MESSAGING_EVENT clientUid=10017
+12-20 21:17:02.538 25818 25818 I HMSSDK_RemoteService: remote service onConnected
+12-20 21:17:02.538 25818 25818 I HMSSDK_RemoteService: remote service unbindservice
+12-20 21:17:02.538  1809  1884 D ActivityManager: setPrivilegeType serviceRecord: ServiceRecord{990ca3a u0 com.huawei.security.hsdr/.hmscore.HsdrHmsMessageService}, interfaceDescriptor: android.os.IMessenger, shouldSetPrivType: false
+12-20 21:17:02.538  1809  3247 V ActivityManager: Bringing down ServiceRecord{990ca3a u0 com.huawei.security.hsdr/.hmscore.HsdrHmsMessageService} android.content.Intent$FilterComparison@e9f9064e
+12-20 21:17:02.538  1809  3247 V ActivityManager: java.lang.RuntimeException
+12-20 21:17:02.538  1809  3247 V ActivityManager: 	at com.android.server.am.ActiveServices.bringDownServiceLocked(ActiveServices.java:4740)
+12-20 21:17:02.538  1809  3247 V ActivityManager: 	at com.android.server.am.ActiveServices.bringDownServiceIfNeededLocked(ActiveServices.java:4625)
+12-20 21:17:02.538  1809  3247 V ActivityManager: 	at com.android.server.am.ActiveServices.removeConnectionLocked(ActiveServices.java:5019)
+12-20 21:17:02.538  1809  3247 V ActivityManager: 	at com.android.server.am.ActiveServices.unbindServiceLocked(ActiveServices.java:3384)
+12-20 21:17:02.538  1809  3247 V ActivityManager: 	at com.android.server.am.ActivityManagerService.unbindService(ActivityManagerService.java:13768)
+12-20 21:17:02.538  1809  3247 V ActivityManager: 	at android.app.IActivityManager$Stub.onTransact(IActivityManager.java:2784)
+12-20 21:17:02.538  1809  3247 V ActivityManager: 	at com.android.server.am.ActivityManagerService.onTransact(ActivityManagerService.java:2933)
+12-20 21:17:02.538  1809  3247 V ActivityManager: 	at com.android.server.am.HwActivityManagerService.onTransact(HwActivityManagerService.java:410)
+12-20 21:17:02.538  1809  3247 V ActivityManager: 	at android.os.Binder.execTransactInternal(Binder.java:1192)
+12-20 21:17:02.538  1809  3247 V ActivityManager: 	at android.os.Binder.execTransact(Binder.java:1156)
+12-20 21:17:02.539 25818 25818 I HMSSDK_HmsMessageService: handle message start...
+12-20 21:17:02.539 25818 25818 I HMSSDK_HmsMessageService: onNewToken
+12-20 21:17:02.540 25818 25818 I HMSSDK_HMSPackageManager: Enter getHMSPackageNameForMultiService
+12-20 21:17:02.540 25818 25818 I FormalHASDK: hmsSdk=> onEvent. TAG: _hms_config_tag, TYPE: 0, eventId : HMS_SDK_KIT_API_CALLED
+12-20 21:17:02.540 25818 25818 I FormalHASDK: hmsSdk=> onEvent. TAG: _hms_config_tag, TYPE: 1, eventId : HMS_SDK_KIT_API_CALLED
+12-20 21:17:02.540 25818 25818 I HMSSDK_HmsMessageService: doOnNewToken:transactionId = null , internalCode = 0,subjectId:null,proxyType:null
+12-20 21:17:02.540 25818 25818 I HMSSDK_HmsMessageService: Apply token OnNewToken, subId: null
+12-20 21:17:02.541 25818 25818 I HMSSDK_HmsMessageService: onNewToken to host app.
+12-20 21:17:02.543 25818 25818 I HMSSDK_HmsMessageService: onNewToken to host app with bundle.
+12-20 21:17:02.543 25818 25818 I HwHSDR  : HsdrHmsMessageService:Have received onNewToken
+12-20 21:17:02.543 25818 25818 D HwHSDR  : TaskManager:initTimerTask
+12-20 21:17:02.543 25818 25891 I HwHSDR  : HsdrManager:uploadPushToken start
+12-20 21:17:02.543 25818 25891 I HwHSDR  : ReportPushTokenTask:start reportPushToken
+12-20 21:17:02.543 25818 25891 I AGConnectInstance: AGConnectInstance#initialize
+12-20 21:17:02.543 25818 25818 I HMSSDK_HmsMessageService: start to destroy
+12-20 21:17:02.543 25818 25891 W AGC_Instance: agc sdk initialize
+12-20 21:17:02.543 25818 25891 W AGC_Instance: Repeated invoking initialize
+12-20 21:17:02.544 25818 25891 I HMSSDK_l: secretKeyCache not empty.
+12-20 21:17:02.544 25818 25891 I HMSSDK_l: The local secret is already in separate file mode.
+12-20 21:17:02.544 25818 25891 I HMSSDK_HMSPackageManager: Enter getHMSPackageNameForMultiService
+12-20 21:17:02.544 25818 25891 D AGC_FlexibleDecrypt: init
+12-20 21:17:02.545 25818 25891 D AGC_Keys: build aes key, iterationCount:1
+12-20 21:17:02.545 25818 25891 D AGC_Keys: build aes key end
+12-20 21:17:02.545   608 16075 D LibteecGlobal@3.0: CallInvokeCommandProxy: tid 16075 return from TEE
+12-20 21:17:02.545  2660  2678 I KEYSTORE_SERVICE_IMPL: No error return!
+12-20 21:17:02.545 25818 25891 I HMSSDK_HMSBIInitializer: Builder->biInitFlag :true
+12-20 21:17:02.545 25818 25891 I HMSSDK_Util: available exist: true
+12-20 21:17:02.546 25818 25891 I HMSSDK_AvailableUtil: asyncCheckHmsUpdateInfo, not need to check
+12-20 21:17:02.546 25818 25891 I HMSSDK_HMSPackageManager: Enter getHMSPackageNameForMultiService
+12-20 21:17:02.547 25818 25874 I HwUniversalKeyStoreProvider: load public key succeed!
+12-20 21:17:02.547 25818 25874 I HwUniversalKeyStoreProvider: load private key succeed!
+12-20 21:17:02.547 25818 25874 I HwKeystoreManager: getKeyCharacteristics
+12-20 21:17:02.547  2660  2678 E KeystoreService: ReadKeymasterBlob: invalid parameter!
+12-20 21:17:02.547  2660  2678 E KeystoreService: ReadKeymasterBlob: invalid parameter!
+12-20 21:17:02.547  2660  2678 I KEYSTORE_SERVICE_IMPL: getKeyCharacteristics enter
+12-20 21:17:02.547  2660  2678 I KEYSTORE_SERVICE_IMPL: Enter SetCAMap
+12-20 21:17:02.547  2660  2678 I KEYSTORE_SERVICE_IMPL: keyName : 0/10017_USRPKEY_H****lias
+12-20 21:17:02.547  2660  2678 I PKIKeymaster: no need to add app info!
+12-20 21:17:02.547  2660  2678 I PKIKeymaster: TeecGetKeyCharacteristics
+12-20 21:17:02.548   608 16075 D LibteecGlobal@3.0: invokeCommandHidl: getCallingPid=2660
+12-20 21:17:02.548   608 16075 D LibteecGlobal@3.0: AddTidData: tid 16075 is sending command to TEE
+12-20 21:17:02.548 25818 25891 I HMSSDK_HMSPackageManager: Enter getHMSPackageNameForMultiService
+12-20 21:17:02.549 25818 25891 I FormalHASDK: hmsSdk=> onEvent. TAG: _hms_config_tag, TYPE: 0, eventId : HMS_SDK_KIT_API_CALLED
+12-20 21:17:02.549 25818 25891 I FormalHASDK: hmsSdk=> onEvent. TAG: _hms_config_tag, TYPE: 1, eventId : HMS_SDK_KIT_API_CALLED
+12-20 21:17:02.549 25818 25891 I FormalHASDK: hmsSdk=> onEvent. TAG: _hms_config_tag, TYPE: 0, eventId : HMS_SDK_BASE_API_CALLED
+12-20 21:17:02.549 25818 25891 I FormalHASDK: hmsSdk=> onEvent. TAG: _hms_config_tag, TYPE: 1, eventId : HMS_SDK_BASE_API_CALLED
+12-20 21:17:02.550 25818 25862 I HMSSDK_HMSPackageManager: Enter getHMSPackageNameForMultiService
+12-20 21:17:02.550 25818 25862 I HMSSDK_HuaweiApi: No setInnerHms, hms pkg name is com.huawei.hwid
+12-20 21:17:02.550 25818 25862 I HMSSDK_HuaweiApi: sendRequest
+12-20 21:17:02.551 25818 25862 I HMSSDK_HMSPackageManager: Enter getHMSPackageName
+12-20 21:17:02.551 25818 25862 I HMSSDK_HuaweiApi: isConnected:true.
+12-20 21:17:02.551 25818 25862 I HMSSDK_BaseHmsClient: getAdapter:isInner:false, mInnerBinderAdapter:null, mOuterBinderAdapter:com.huawei.hms.adapter.OuterBinderAdapter@b9f19a
+12-20 21:17:02.551 25818 25862 I HMSSDK_RequestManager: addToConnectedReqMap
+12-20 21:17:02.551 25818 25862 I HMSSDK_HmsClient: post msg api_name:push.gettoken, app_id:108015263|, pkg_name:com.huawei.security.hsdr, sdk_version:61100302, session_id:*, transaction_id:108015263ttoken20261220211702548861934, kitSdkVersion:61200300, apiLevel:1
+12-20 21:17:02.552 25818 25862 I HMSSDK_HmsClient: Activity is null for 108015263
+12-20 21:17:02.552 25818 25862 I HMSSDK_BaseAdapter: In constructor, WeakReference is java.lang.ref.WeakReference@2e067e4
+12-20 21:17:02.552 25818 25862 I HMSSDK_BaseAdapter: in baseRequest + uri is :push.gettoken, transactionId is : 108015263ttoken20261220211702548861934
+12-20 21:17:02.552 25818 25862 I FormalHASDK: hmsSdk=> onEvent. TAG: _hms_config_tag, TYPE: 0, eventId : HMS_SDK_BASE_CALL_AIDL
+12-20 21:17:02.552 25818 25862 I FormalHASDK: hmsSdk=> onEvent. TAG: _hms_config_tag, TYPE: 1, eventId : HMS_SDK_BASE_CALL_AIDL
+12-20 21:17:02.553 25818 25862 I HMSSDK_PendingResultImpl: init uri:push.gettoken
+12-20 21:17:02.553 25818 25862 I HMSSDK_PendingResultImpl: setResultCallback
+12-20 21:17:02.553  2797 20374 I AIDLInvoke: [HMSCore AIDLInvoke.java:135] <apirouter>Request, URI: push.gettoken
+12-20 21:17:02.554  2797 20374 I PackageUtils: [HMSCore PackageUtils.java:28] uid:10017, packageName:com.huawei.security.hsdr
+12-20 21:17:02.554  2797 25152 I ScopeCache: [HMSCore ScopeCache.java:78] getAppScope: appId = 108015263; hostAppId = 
+12-20 21:17:02.554  2797 25152 I AppScope: [HMSCore AppScope.java:6] permission not exist:108015263/com.huawei.hms.appservice.cps
+12-20 21:17:02.554  2797 25152 I fwkit_ApiRuleEngine: [fwkit ApiRuleEngine.java:48] bgRules, apiName: push.gettoken appId: 108015263 permission: null business:Default
+12-20 21:17:02.554  2797 25152 E HwVrServiceManagerImpl: client service is not alive.
+12-20 21:17:02.554  2797 25152 I fwkit_sdk_apiRouter: newApiName is push.gettoken
+12-20 21:17:02.554  2797 25152 I RuleEngineService: [HMSCore RuleEngineService.java:84] AIDLRequest modify route info,oldApiName:push.gettoken, newApiName:push.gettoken
+12-20 21:17:02.555  2797 25152 I AIDLInvoke: [HMSCore AIDLInvoke.java:81] push.gettoken->push.gettoken
+12-20 21:17:02.555  2797 25152 I AIDLInvoke: [HMSCore AIDLInvoke.java:60] push apiLvl:-1,1
+12-20 21:17:02.555  2797 25152 I fwkit_sdk_fd: createRequestFromMessageCenter uri: push.gettoken
+12-20 21:17:02.555  2797 25152 I fwkit_kims_apidispatcher_fdi: [fwkit DispatcherImpl.java:10] MessageCenter uri: push.gettoken appId: 108015263 hostAppId: 108015263 apiLevel: 1 runtime api level: 28
+12-20 21:17:02.555  2797 25152 W fwkit_kit_breaker: [fwkit KitBreaker.java:89] infos invalid
+12-20 21:17:02.555  2797 25152 I fwkit_kims_RequestFactory: [fwkit RequestFactory.java:56] No uri matched, choose proxy request as default.
+12-20 21:17:02.555  2797 25152 I KitMessageCenter: [HMSCore KitMessageCenter.java:146] Find makeRequest uri:push.gettoken cost time: 0ms
+12-20 21:17:02.555  2797 25152 I AIDLInvoke: [HMSCore AIDLInvoke.java:97] Request, URI: push.gettoken, clientId: {appId: 108015263, hostAppID: 108015263, packageName: com.huawei.security.hsdr, sdkVersion: 61100302, uid: 10017, transactionId: 108015263ttoken20261220211702548861934, apiLevel: 1, uri: push.gettoken, kitSdkVersion: 61200300}
+12-20 21:17:02.555  2797  5871 E fwkit_presetUtil: getSystemApp flag error for com.google.android.gms:NameNotFoundException
+12-20 21:17:02.555  2797  5871 I FormalHASDK: HAImpl==> onEvent. tag:HmsProfiler, type:0, eventId:HMS_API_CALLED
+12-20 21:17:02.555  2797 25152 I fwkit_kims: [fwkit KIMSServiceController.java:127] getKitInfo S: :push
+12-20 21:17:02.556  2797 25152 I fwkit_kams_stubmanager: [fwkit StubManagerService.java:35] getSPNByComponent:com.huawei.hms.push, com.huawei.hms.push, false
+12-20 21:17:02.556  2797 25152 I fwkit_kams_scheduler: [fwkit ProcessScheduler.java:32] RC:com.huawei.hwid.core
+12-20 21:17:02.556  2797 25152 I fwkit_kams: [fwkit KAMSServiceController.java:209] Assign com.huawei.hwid.core for push/com.huawei.hms.push/com.huawei.hms.push cost 1ms
+12-20 21:17:02.556  2797 25152 I fwkit_kams_stubmanager: [fwkit StubManagerService.java:35] getSPNByComponent:com.huawei.hms.push, com.huawei.hms.push, false
+12-20 21:17:02.556  2797 25152 I fwkit_kams_scheduler: [fwkit ProcessScheduler.java:32] RC:com.huawei.hwid.core
+12-20 21:17:02.556  2797 25152 I fwkit_msg_request_proxy: [fwkit AIDLRequestLocalProxy.java:34] request:bb4b4a3b-5fff-4635-acf7-50f8510d4f39/push.gettoken
+12-20 21:17:02.557  2797 25898 I fwkit_msg_invoke_remote: [fwkit AIDLInvokeRemote.java:124] execute requestId:bb4b4a3b-5fff-4635-acf7-50f8510d4f39 uri:push.gettoken transactionId:108015263ttoken20261220211702548861934
+12-20 21:17:02.557  2797 25898 I fwkit_msg_fr: [fwkit FinderRemote.java:64] findRequest uri: push.gettoken apiLevel: 1
+12-20 21:17:02.557  2797 25898 I fwkit_kac_kitloader: [fwkit KitLoaderManager.java:134] kit loaded push_61700300 already exits, cost :0 ms
+12-20 21:17:02.557  2797 25898 I fwkit_msg_aidl_request: [fwkit AIDLRequest.java:9] execute:108015263ttoken20261220211702548861934
+12-20 21:17:02.558  2797 25898 I ScopeManager: [HMSCore ScopeManager.java:31] checkCF 108015263/com.huawei.security.hsdr
+12-20 21:17:02.558  2797 25898 I fwkit_ScopeManager: getScope:  appId = 108015263 hostAppId = 
+12-20 21:17:02.558  2797 25898 I ScopeCache: [HMSCore ScopeCache.java:78] getAppScope: appId = 108015263; hostAppId = 
+12-20 21:17:02.558  2797 25898 I ScopeCache: [HMSCore ScopeCache.java:78] getAppScope: appId = 108015263; hostAppId = 
+12-20 21:17:02.558  2797 25898 I ScopeUtil: [HMSCore ScopeUtil.java:26] isV2Enable:null
+12-20 21:17:02.558  2797 25898 W ScopeUtil: [HMSCore ScopeUtil.java:37] scope switch is false, not need report
+12-20 21:17:02.558  2797 25898 I fwkit_scope_mgr: [fwkit ScopeManager.java:204] checkCertFingerprint result: 0
+12-20 21:17:02.558   608 16075 D LibteecGlobal@3.0: CallInvokeCommandProxy: tid 16075 return from TEE
+12-20 21:17:02.558  2797 25898 I fwkit_msg_aidl_request: [fwkit AIDLRequest.java:39] permission: com.huawei.android.hms.push.manageToken
+12-20 21:17:02.558 25818 25874 I HwKeystoreManager: begin
+12-20 21:17:02.559  2660  2678 D KeystoreService: IHwKeystoreService onTransact BEGIN
+12-20 21:17:02.559  2660  2678 I KEYSTORE_SERVICE_IMPL: begin enter
+12-20 21:17:02.559  2797 25898 I ScopeCache: [HMSCore ScopeCache.java:78] getAppScope: appId = 108015263; hostAppId = 
+12-20 21:17:02.559  2660  2678 I KEYSTORE_SERVICE_IMPL: keyName : 0/10017_USRPKEY_H****lias
+12-20 21:17:02.559  2660  2678 I KEYSTORE_SERVICE_IMPL: Enter SetCAMap
+12-20 21:17:02.559  2660  2678 I PKIKeymaster: TeecBegin
+12-20 21:17:02.559  2797 25898 I ScopeUtil: [HMSCore ScopeUtil.java:26] isV2Enable:null
+12-20 21:17:02.559  2797 25898 W ScopeUtil: [HMSCore ScopeUtil.java:37] scope switch is false, not need report
+12-20 21:17:02.559  2797 25898 I fwkit_scope_mgr: [fwkit ScopeManager.java:202] checkPermission result: 0
+12-20 21:17:02.559   608 16075 D LibteecGlobal@3.0: invokeCommandHidl: getCallingPid=2660
+12-20 21:17:02.559   608 16075 D LibteecGlobal@3.0: AddTidData: tid 16075 is sending command to TEE
+12-20 21:17:02.559  2797 25898 D HMSPushLog61700300: [PushKit SourceFile:98] get CurUserId:0
+12-20 21:17:02.559  2797 25898 I HMSPushLog61700300: [PushKit SourceFile:9] TokenReq{ pkgName: com.huawei.security.hsdr,isFirstTime: false,scope: HCM,appId: 108015263,userId: 0},transactionId:108015263ttoken20261220211702548861934
+12-20 21:17:02.559  2797 25898 D HMSPushLog61700300: [PushKit SourceFile:23] existFrameworkPush:1
+12-20 21:17:02.559  2797 25898 D HMSPushLog61700300: [PushKit SourceFile:23] existFrameworkPush:1
+12-20 21:17:02.559  2797 25898 I HMSPushLog61700300: [PushKit SourceFile:1] await
+12-20 21:17:02.559  2797 25898 I HMSPushLog61700300: [PushKit SourceFile:15] awaitOnAnyThread timeout:10 unit:SECONDS
+12-20 21:17:02.560  2797 25231 W fwkit_kims: [fwkit KIMSServiceController.java:61] Can't find the specific package.
+12-20 21:17:02.560  5554 25881 I PushLog110125300: [IO-pool-426-6951]TokenReq{ pkgName: com.huawei.security.hsdr,subjectId: null,userId: 0,isMultiSender: false},transactionId:108015263ttoken20261220211702548861934
+12-20 21:17:02.560  5554 25881 I PushLog110125300: [IO-pool-426-6951]Since last channel detect less than 1 min, need not detect.
+12-20 21:17:02.561  5554 25881 I PushLog110125300: [IO-pool-426-6951]trs ipv6 not enabled or v6 not provisioned
+12-20 21:17:02.561  5554 25881 I PushLog110125300: [IO-pool-426-6951]config still valid, need not query TRS
+12-20 21:17:02.561  5554 25881 I PushLog110125300: [IO-pool-426-6951]this package have already registered from db
+12-20 21:17:02.561  2797 20374 I HMSPushLog61700300: [PushKit SourceFile:18] setResult:0
+12-20 21:17:02.562  2797 25898 I HMSPushLog61700300: [PushKit SourceFile:9] hms token within 24h, not allowed apply hms token.
+12-20 21:17:02.562  2797 25898 I fwkit_msg_aidl_request: [fwkit AIDLRequest.java:22] onRequest push.gettoken/108015263ttoken20261220211702548861934 cost 3ms
+12-20 21:17:02.562  2797 25880 I fwkit_msg_request_proxy: [fwkit AIDLRequestLocalProxy.java:106] AidlCallback:bb4b4a3b-5fff-4635-acf7-50f8510d4f39/push.gettoken
+12-20 21:17:02.562  2797 25880 I fwkit_msg_arw: [fwkit AIDLResponseWrapper.java:14] callJson start
+12-20 21:17:02.562  2797 25880 E fwkit_msg_arw: [fwkit AIDLResponseWrapper.java:34] intent is null
+12-20 21:17:02.562  2797 25880 I AIDLResponseImpl: [HMSCore AIDLResponseImpl.java:124] Response, uri: push.gettoken, statusCode: 0, errorCode: 0
+12-20 21:17:02.563 25818 25832 I HMSSDK_PendingResultImpl: setResult:0
+12-20 21:17:02.563  2797 25427 I fwkit_HmsProfiler: [fwkit HmsProfiler.java:212] traceApiEvent input : com.huawei.security.hsdr
+12-20 21:17:02.563 25818 25818 I HMSSDK_BaseAdapter: BaseRequestResultCallback onResult
+12-20 21:17:02.564 25818 25818 I FormalHASDK: hmsSdk=> onEvent. TAG: _hms_config_tag, TYPE: 0, eventId : HMS_SDK_BASE_CALL_AIDL
+12-20 21:17:02.564 25818 25818 I FormalHASDK: hmsSdk=> onEvent. TAG: _hms_config_tag, TYPE: 1, eventId : HMS_SDK_BASE_CALL_AIDL
+12-20 21:17:02.564 25818 25818 I HMSSDK_BaseAdapter: api is: push.gettoken, resolution: null, status_code: 0
+12-20 21:17:02.564 25818 25818 I HMSSDK_BaseAdapter: baseCallBack.onComplete
+12-20 21:17:02.564 25818 25818 I HMSSDK_HmsClient: receive msg status_code:0, error_code:0, api_name:push.gettoken, app_id:108015263|, pkg_name:com.huawei.security.hsdr, session_id:*, transaction_id:108015263ttoken20261220211702548861934, resolution:null
+12-20 21:17:02.564 25818 25818 I FormalHASDK: hmsSdk=> onEvent. TAG: _hms_config_tag, TYPE: 0, eventId : HMS_SDK_BASE_API_CALLED
+12-20 21:17:02.565 25818 25818 I FormalHASDK: hmsSdk=> onEvent. TAG: _hms_config_tag, TYPE: 1, eventId : HMS_SDK_BASE_API_CALLED
+12-20 21:17:02.565 25818 25818 I HMSSDK_TaskApiCall: doExecute, uri:push.gettoken, errorCode:0, transactionId:108015263ttoken20261220211702548861934
+12-20 21:17:02.565 25818 25818 I HMSSDK_HMSPackageManager: Enter getHMSPackageNameForMultiService
+12-20 21:17:02.565 25818 25818 I FormalHASDK: hmsSdk=> onEvent. TAG: _hms_config_tag, TYPE: 0, eventId : HMS_SDK_KIT_API_CALLED
+12-20 21:17:02.566 25818 25818 I FormalHASDK: hmsSdk=> onEvent. TAG: _hms_config_tag, TYPE: 1, eventId : HMS_SDK_KIT_API_CALLED
+12-20 21:17:02.566 25818 25818 I HMSSDK_RequestManager: removeReqByTransId
+12-20 21:17:02.566 25818 25891 I HwHSDR  : ReportPushTokenTask:Sending token to server
+12-20 21:17:02.566 25818 25891 I HwHSDR  : ReportPushTokenTask:DeviceUuid or token not change.
+12-20 21:17:02.570   608 16075 D LibteecGlobal@3.0: CallInvokeCommandProxy: tid 16075 return from TEE
+12-20 21:17:02.570 25818 25886 I SecurityComp10200303: BaseKeyUtil: exportRootKey: sha256
+12-20 21:17:02.570 25818 25874 I HwKeystoreManager: update
+12-20 21:17:02.570  2660  2678 D KeystoreService: IHwKeystoreService onTransact UPDATE
+12-20 21:17:02.570  2660  2678 I KEYSTORE_SERVICE_IMPL: update enter
+12-20 21:17:02.570  2660  2678 I KEYSTORE_SERVICE_IMPL: Enter SetCAMap
+12-20 21:17:02.570  2660  2678 I PKIKeymaster: TeecUpdate
+12-20 21:17:02.571   608 16075 D LibteecGlobal@3.0: invokeCommandHidl: getCallingPid=2660
+12-20 21:17:02.571 25818 25869 I SecurityComp10200303: GCMKS: load key
+12-20 21:17:02.571   608 16075 D LibteecGlobal@3.0: AddTidData: tid 16075 is sending command to TEE
+12-20 21:17:02.571  5554  6066 I PushLog110125300: [SocketRead_11:30:00-45]enter cancelAlarm(Action=com.huawei.android.push.intent.RESPONSE_FAIL
+12-20 21:17:02.571   602 13933 I keystore2: keystore2::service: keystore serives get_key_entry caller_uid:10017 
+12-20 21:17:02.571  1809  3247 I AlarmManager: remove Alarm{6b15006 type 0 origWhen 1797772652523 whenElapsed 895704097 PendingIntent{175492e: PendingIntentRecord{40b1c84 android broadcastIntent}} android procName com.huawei.android.pushagent.PushService} according to PendingIntent: d37bae1 by reason: 1
+12-20 21:17:02.572  5554  6066 I PushLog110125300: [SocketRead_11:30:00-45]msg received from server:0x49, subCmdId:0xFF
+12-20 21:17:02.572   602 13933 I keystore2: keystore2::security_level: keystore security_level create_operation caller_uid:10017
+12-20 21:17:02.573   608 16075 D LibteecGlobal@3.0: CallInvokeCommandProxy: tid 16075 return from TEE
+12-20 21:17:02.573   602 13933 I keystore2: beginkeystore KeyMintDevice begin
+12-20 21:17:02.573  2660  2678 I KEYSTORE_SERVICE_IMPL: No error return!
+12-20 21:17:02.573   604   604 I TEEKeyMaster: BeginKm start
+12-20 21:17:02.573   604   604 I TEEKeyMaster: Disable the enhanced crypto!
+12-20 21:17:02.573 25818 25874 I HwKeystoreManager: finish
+12-20 21:17:02.573  2660 19573 I KEYSTORE_SERVICE_IMPL: finish enter
+12-20 21:17:02.574  2660 19573 I KEYSTORE_SERVICE_IMPL: current process is not soter!
+12-20 21:17:02.574  2660 19573 I KEYSTORE_SERVICE_IMPL: Enter SetCAMap
+12-20 21:17:02.574  2660 19573 I PKIKeymaster: TeecFinish
+12-20 21:17:02.574  5554  5911 I PushLog110125300: [ReceiverDispatcher-36]enter AlarmTools:setInexactAlarm(action:com.huawei.action.push.intent.CHECK_CHANNEL_CYCLE interval:1200000ms
+12-20 21:17:02.574   608 16075 D LibteecGlobal@3.0: invokeCommandHidl: getCallingPid=2660
+12-20 21:17:02.574   608 16075 D LibteecGlobal@3.0: AddTidData: tid 16075 is sending command to TEE
+12-20 21:17:02.575  1809  3247 I AlarmManager: set(PendingIntent{a8516c7: PendingIntentRecord{8559c7a android broadcastIntent}}) : type=1 triggerAtTime=1797773822574 win=900000 tElapsed=896874149 maxElapsed=897774149 interval=0 flags=0x8 at=+1200000ms uid=1000 count=47 callingClass=<bottom of call stack> 
+12-20 21:17:02.575  1809  3247 I AlarmManager: remove Alarm{c8584f4 type 1 origWhen 1797773088658 whenElapsed 896140232 PendingIntent{c4ba836: PendingIntentRecord{8559c7a android broadcastIntent}} android procName com.huawei.android.pushagent.PushService} according to PendingIntent: a8516c7 by reason: 6
+12-20 21:17:02.577   608 16075 D LibteecGlobal@3.0: CallInvokeCommandProxy: tid 16075 return from TEE
+12-20 21:17:02.577  2660 19573 I .securityserve: is soter: false, askFound: 0
+12-20 21:17:02.577  2660 19573 I .securityserve: cmd is 6
+12-20 21:17:02.577  2660 19573 I .securityserve: cmd is 6
+12-20 21:17:02.577  2660 19573 I .securityserve: cmd is 6
+12-20 21:17:02.577  2660 19573 I .securityserve: cmd is 6
+12-20 21:17:02.577  2660 19573 I .securityserve: cmd is 6
+12-20 21:17:02.577  2660 19573 I .securityserve: cmd is 6
+12-20 21:17:02.577  2660 19573 I .securityserve: cmd is 6
+12-20 21:17:02.577  2660 19573 I KEYSTORE_SERVICE_IMPL: No error return!
+12-20 21:17:02.577   604   604 I TEEKeyMaster: out_params_buffer_len = 4096
+12-20 21:17:02.577   604   604 I TEEKeyMaster: BeginKm success
+12-20 21:17:02.577   602 13933 I keystore2: beginkeystore KeyMintDevice begin end
+12-20 21:17:02.578 25818 25874 I HwKeystoreManager: abort
+12-20 21:17:02.578   602 13933 I keystore2: updatekeystore KeyMintDevice update
+12-20 21:17:02.578  2660 19573 I KEYSTORE_SERVICE_IMPL: abort enter
+12-20 21:17:02.578   604   604 I TEEKeyMaster: UpdateKm start
+12-20 21:17:02.578  2660 19573 E KEYSTORE_SERVICE_IMPL: Invalid operation handle!
+12-20 21:17:02.578   604   604 I TEEKeyMaster: Disable the enhanced crypto!
+12-20 21:17:02.578 25818 25874 I HwHSDR  : HttpsHelper:Start queryCurrentInfo
+12-20 21:17:02.579   604   604 I TEEKeyMaster: UpdateKm success
+12-20 21:17:02.579   602 13933 I keystore2: updatekeystore KeyMintDevice update end
+12-20 21:17:02.579   785 25902 I resolv  : resolv_getaddrinfo: explore_fqdn(): ai_family=2 ai_socktype=1 ai_protocol=6
+12-20 21:17:02.579   602 13933 I keystore2: finishkeystore KeyMintDevice finish
+12-20 21:17:02.579   785 25903 I resolv  : doQuery: netid: 104 pid: 25818 uid: 10017 type: A
+12-20 21:17:02.580   604   604 I TEEKeyMaster: FinishKm start
+12-20 21:17:02.580   604   604 I TEEKeyMaster: Disable the enhanced crypto!
+12-20 21:17:02.582   604   604 I TEEKeyMaster: output data size=0
+12-20 21:17:02.582   604   604 I TEEKeyMaster: FinishKm success
+12-20 21:17:02.582   602 13933 I keystore2: finishkeystore KeyMintDevice finish end
+12-20 21:17:02.586 25818 25904 I SecurityComp10200303: BksUtil: getFilesBksIS 
+12-20 21:17:02.586 25818 25904 I SecurityComp10200303: SecureX509SingleInstance: get files bks
+12-20 21:17:02.586  1809  2298 D HwConnectivityManagerImpl: getNetworkPolicyFlag flagStr null
+12-20 21:17:02.592   785 25908 I resolv  : resolv_getaddrinfo: explore_fqdn(): ai_family=2 ai_socktype=1 ai_protocol=6
+12-20 21:17:02.592   785 25909 I resolv  : doQuery: netid: 104 pid: 25818 uid: 10017 type: A
+12-20 21:17:02.598  1809  2298 D HwConnectivityManagerImpl: getNetworkPolicyFlag flagStr null
+12-20 21:17:02.600   602 13933 I keystore2: keystore2::security_level: keystore security_level create_operation caller_uid:10017
+12-20 21:17:02.600   602 13933 I keystore2: beginkeystore KeyMintDevice begin
+12-20 21:17:02.600   604   604 I TEEKeyMaster: BeginKm start
+12-20 21:17:02.600   604   604 I TEEKeyMaster: Disable the enhanced crypto!
+12-20 21:17:02.601 25906 25906 D HiTraceC: entered HiTraceInit, Log Registered: 1
+12-20 21:17:02.601 25818 25886 I SecurityComp10200303: BaseKeyUtil: exportRootKey: sha256
+12-20 21:17:02.603   604   604 I TEEKeyMaster: out_params_buffer_len = 4096
+12-20 21:17:02.603   604   604 I TEEKeyMaster: BeginKm success
+12-20 21:17:02.603   602 13933 I keystore2: beginkeystore KeyMintDevice begin end
+12-20 21:17:02.603   602 13933 I keystore2: updatekeystore KeyMintDevice update
+12-20 21:17:02.603   604   604 I TEEKeyMaster: UpdateKm start
+12-20 21:17:02.603   604   604 I TEEKeyMaster: Disable the enhanced crypto!
+12-20 21:17:02.605   604   604 I TEEKeyMaster: UpdateKm success
+12-20 21:17:02.606   602 13933 I keystore2: updatekeystore KeyMintDevice update end
+12-20 21:17:02.606   602 13933 I keystore2: finishkeystore KeyMintDevice finish
+12-20 21:17:02.606   604   604 I TEEKeyMaster: FinishKm start
+12-20 21:17:02.606   604   604 I TEEKeyMaster: Disable the enhanced crypto!
+12-20 21:17:02.609   604   604 I TEEKeyMaster: output data size=0
+12-20 21:17:02.609   604   604 I TEEKeyMaster: FinishKm success
+12-20 21:17:02.609   602 13933 I keystore2: finishkeystore KeyMintDevice finish end
+12-20 21:17:02.633 25818 25886 I SecurityComp10200303: BaseKeyUtil: exportRootKey: sha256
+12-20 21:17:02.647 25818 25904 I SecurityComp10200303: b: createSocket s host port autoClose
+12-20 21:17:02.647 25818 25904 I SecurityComp10200303: b: set default protocols
+12-20 21:17:02.647 25818 25904 I SecurityComp10200303: b: set default cipher suites
+12-20 21:17:02.704 25818 25904 I SecurityComp10200303: SX509TM: checkServerTrusted begin,size=3,authType=ECDHE_RSA
+12-20 21:17:02.704 25818 25904 I SecurityComp10200303: SX509TM: check server i=0
+12-20 21:17:02.707 25818 25904 I SecurityComp10200303: SX509TM: client root ca size=31
+12-20 21:17:02.712 25818 25904 I SecurityComp10200303: SX509TM: checkServerTrusted end, CN=GlobalSign, O=GlobalSign, OU=GlobalSign Root CA - R3
+12-20 21:17:02.763 25818 25904 I SecurityComp10200303: : verify: certificate is : CN=petalsearch.com,O=Huawei Software Technologies Co.\, Ltd.,L=Nanjing,ST=Jiangsu,C=CN
+12-20 21:17:02.767 25818 25904 I SecurityComp10200303: d: checkUpgradeBks, ignore
+12-20 21:17:02.794  1809  1884 W AwareLog: AwareMem_FastRepairkillAction: execute kill action
+12-20 21:17:02.795  1809  1884 W AwareLog: AwareMem_FastRepairkillAction: repairProcess len: 0
+12-20 21:17:02.795  1809  1884 W AwareLog: AwareMem_FastRepairGCAction: execute gc action
+12-20 21:17:02.796  1809  1884 W AwareLog: AwareMem_FastRepairTrimAction: execute trim action
+12-20 21:17:02.796  1809  1884 W AwareLog: AwareMem_FastRepairTrimAction: repairProcess len: 0
+12-20 21:17:02.821 25818 25904 I FormalHASDK: hmsSdk=> events PostRequest sendevent TYPE : oper, TAG : _hms_config_tag, resultCode: 200 ,reqID:212b9bf1293f425fb971e342459c305f
+12-20 21:17:02.845  1809  1891 W libprocessgroup: Failed to open /dev/stune/background/cgroup.procs: No such file or directory
+12-20 21:17:02.845  1809  1891 W libprocessgroup: ExecuteForProcess failed for aggregate profile: No such file or directory
+12-20 21:17:02.847   892  2320 D AudioPolicyService: getUidState(10241) cacheIter->second.first, return cacheIter->second.second(5)
+12-20 21:17:02.848 25818 25874 I HwHSDR  : HttpsHelper:Https request success.
+12-20 21:17:02.856 25818 25874 I HwHSDR  : b:checkPublicKey success!
+12-20 21:17:02.857 25818 25874 I HwHSDR  : HiEventHelper:reportCommunicateEvent begin
+12-20 21:17:02.867 25818 25874 I HwHSDR  : NetworkUtils:The network is wifi.
+12-20 21:17:02.874  1809  1891 W libprocessgroup: Failed to open /dev/stune/background/cgroup.procs: No such file or directory
+12-20 21:17:02.874  1809  1891 W libprocessgroup: ExecuteForProcess failed for aggregate profile: No such file or directory
+12-20 21:17:02.875 25278 25310 I CloudHttpClient: shutdown called. id:12711242 cost:555
+12-20 21:17:02.876  1809  3247 I HsdrSDK : InfoRetCallback onResult
+12-20 21:17:02.876  1809 25815 I [SECURITY]: [HPS][gtoken_log][RequestGTokenHandler]: Request gtoken from hsdr:175
+12-20 21:17:02.876 25818 25874 D HwHSDR  : TaskManager:finishTimerTask
+12-20 21:17:02.876  1809 25815 I [SECURITY]: [HPS][gtoken_log][RequestGTokenHandler]: Need to delete gtoken size:1
+12-20 21:17:02.880  1809 25815 I [SECURITY]: [HPS][gtoken_log][RequestGTokenHandler]: Need to update gtoken size:0
+12-20 21:17:02.882 25818 25904 I SecurityComp10200303: b: createSocket s host port autoClose
+12-20 21:17:02.882 25818 25904 I SecurityComp10200303: b: set default protocols
+12-20 21:17:02.883 25818 25904 I SecurityComp10200303: b: set default cipher suites
+12-20 21:17:02.922  1809  2348 I HwBackgroundDexOptServiceEx: configPidProcess pid: -1
+12-20 21:17:02.953 25818 25904 I SecurityComp10200303: : verify: certificate is : CN=petalsearch.com,O=Huawei Software Technologies Co.\, Ltd.,L=Nanjing,ST=Jiangsu,C=CN
+12-20 21:17:03.066 25818 25904 I FormalHASDK: hmsSdk=> events PostRequest sendevent TYPE : maint, TAG : _hms_config_tag, resultCode: 200 ,reqID:b608edc0b7824a568c7064405038e144
+12-20 21:17:03.175 25083 25917 D ProfileInstaller: Skipping profile installation for com.android.permissioncontroller
+12-20 21:17:03.226  2734 26257 D HwCommBoosterService: reportBoosterPara enter
+12-20 21:17:03.226  2734 26257 D HwCommBoosterManager: reportBoosterPara enter
+12-20 21:17:03.226  2734 26257 D HwCommBoosterManager: pluginId: 2
+12-20 21:17:03.227  2734  3084 D HwCommBoosterManager: handleBoosterMessageSendModuleDataToPlugin enter
+12-20 21:17:03.305  2734  4777 I Booster_Qoe: Ada,index:8,NisPsSlow:0,NProba:350,rsrp(rssi):-42,rsrq(noise):-86,rtt(chload):81,BFH(uldelay):0,BFC(rtt):0 Real:0,0,0,0,0
+12-20 21:17:03.305  2734  4777 I Booster_Qoe: Ada,index:2,NisPsSlow:0,NProba:303,rsrp(rssi):-42,rsrq(noise):-86,rtt(chload):81,BFH(uldelay):0,BFC(rtt):29 Real:0,0,29,0,0
+12-20 21:17:03.305  2734  3084 D BoosterUtil: convertSubIdToSlotId, subId invalid: -1
+12-20 21:17:03.306  2734  3084 D BoosterUtil: getDefaultDataSlotId failed, invalid slotId:-1, subId:-1
+12-20 21:17:03.307  2734  3084 E Booster_BroadcastProxy: [isDebugModemEnabled]get package info fail.
+12-20 21:17:03.308  1809  2372 I WiFi_PRO_WifiProStateMachine: APP_SERVICE_QOE_NOTIFY Qoe info 10361,4,0,350,1,2,4,0,303,1921500,2401900,10,10,0,60,35,0 CID 2 mMasterWifiRssi -42 mMasterCardAmbr 1048576 mSlaveCardAmbr 1048576
+12-20 21:17:03.309  1809  2372 V HwWifiServiceFactory: get AllImpl object = com.android.server.wifi.HwWifiServiceFactoryImpl@3d1cff3
+12-20 21:17:03.309  1809  2372 I HwWifiProServiceProxy: ctrlHwWifiNetwork pkgName: WIFIPRO_SERVICE interfaceId: 9
+12-20 21:17:03.309  1809  2372 I WiFi_PRO_WifiProStateMachine: isWifi2WifiProcess = false, mIsNeedIgnoreQoeUpdate = false, mIsAppInBlacklist = false, mIsAppInBlacklistFullScreen = false, mIsWiFiNoInternet false, screen on = true, full screen = false, isLandscapeMode = false, mNotifyWifiLinkPoorReason = -1
+12-20 21:17:03.309  1809  2372 I WiFi_PRO_WifiProStateMachine: mChannelQoeBadCnt = 0, mAppQoeBadCnt = 0, mNetworkSlowReason = 0, mNetworkSlowChannelBadCnt = 0
+12-20 21:17:03.310  1809  2372 V HwWifiServiceFactory: get AllImpl object = com.android.server.wifi.HwWifiServiceFactoryImpl@3d1cff3
+12-20 21:17:03.310  1809  2372 E WiFi_PROHumanFactorRecommend: isEconomicTrafficUser, invalid slotId=-1
+12-20 21:17:03.439 25387 25476 I HiSuggestion_14.1.32.310_IntelligentProvider: query data
+12-20 21:17:03.603  1809  3247 I HwConnectivityServiceEx: set 10226, metered: false, value: false
+12-20 21:17:03.604  1809  3162 I HwConnectivityServiceEx: set 10226, metered: false, value: false
+12-20 21:17:03.612 25920 25920 D HiTraceC: entered HiTraceInit, Log Registered: 1
+12-20 21:17:03.614   512   512 E SELinux : avc:  denied  { find } for pid=25920 uid=2000 name=netstat scontext=u:r:shell:s0 tcontext=u:object_r:default_android_service:s0 tclass=service_manager permissive=0
+12-20 21:17:03.614   512   512 E servicemanager: 'netstat' is not accessible by 25920 (SELinux restricted)
+12-20 21:17:03.664   892  2320 D AudioPolicyService: getUidState(10179) cacheIter->second.first, return cacheIter->second.second(5)
+12-20 21:17:03.666   785 25923 I resolv  : resolv_getaddrinfo: explore_fqdn(): ai_family=0 ai_socktype=1 ai_protocol=6
+12-20 21:17:03.667  1809  1891 W libprocessgroup: Failed to open /dev/stune/background/cgroup.procs: No such file or directory
+12-20 21:17:03.668  1809  1891 W libprocessgroup: ExecuteForProcess failed for aggregate profile: No such file or directory
+12-20 21:17:03.668   785 25924 I resolv  : doQuery: netid: 104 pid: 25278 uid: 10128 type: AAAA
+12-20 21:17:03.668   785 25924 I resolv  : res_stats_usable_server: NS stats: S 4 + E 0 + T 0 + I 0 = 4, rtt = 6, ns = 1
+12-20 21:17:03.668   785 25925 I resolv  : doQuery: netid: 104 pid: 25278 uid: 10128 type: A
+12-20 21:17:03.677  1809  2298 D HwConnectivityManagerImpl: getNetworkPolicyFlag flagStr null
+12-20 21:17:03.751 25929 25929 W ss      : type=1400 audit(0.0:131559): avc: denied { create } for scontext=u:r:shell:s0 tcontext=u:r:shell:s0 tclass=netlink_tcpdiag_socket permissive=0
+12-20 21:17:03.827 25004 25930 D ProfileInstaller: Installing profile for com.huawei.hms.kitstore
+12-20 21:17:03.835  1809  2283 I TrafficMonitor: update:rxPkts:164,txPkts:508,rxBytes:31741,txBytes:536583
+12-20 21:17:03.835  1809  2283 I TrafficMonitor: no expired. level:2
+12-20 21:17:03.835  1809  2283 I TrafficMonitor: gettimer:interval=2000
+12-20 21:17:03.835  1809  2283 I TrafficMonitor: during_ms:2003,period_ms:2000
+12-20 21:17:03.835  1809  2283 I TrafficMonitor: count:594,rx_sum:164,tx_sum:508,rxBytes:31741,during_ms:2003,rx_speed:15846.729905142285,tx_speed:267889.66550174734,rto:0.3228346456692913
+12-20 21:17:03.835  1809  2283 I HuaweiWifiWatchdogStateMachine: Get speed information rx_speed = 15846 ,tx_speed = 267889 ,isSpeedOk = true ,mBestSpeedInPeriod = 26724
+12-20 21:17:03.956   892  2320 D AudioPolicyService: getUidState(10038) cacheIter->second.first, return cacheIter->second.second(5)
+12-20 21:17:03.958  1809  1891 W libprocessgroup: Failed to open /dev/stune/background/cgroup.procs: No such file or directory
+12-20 21:17:03.958  1809  1891 W libprocessgroup: ExecuteForProcess failed for aggregate profile: No such file or directory
+12-20 21:17:03.963  1809  3162 I HwConnectivityServiceEx: set 10128, metered: false, value: false
+12-20 21:17:03.968  1336  2204 W dubaid  : [SocTempRainflow.cpp] FormatTempData# Matrix index: 0, Point 1: 31.000000, Point 2: 29.000000, Value: 1.000000, range:2.000000, means:30.000000
+12-20 21:17:03.969  1336  2204 W dubaid  : [SocTempRainflow.cpp] FormatTempData# Matrix index: 1, Point 1: 31.000000, Point 2: 29.000000, Value: 1.000000, range:2.000000, means:30.000000
+12-20 21:17:03.969  1336  2204 W dubaid  : [SocTempRainflow.cpp] FormatTempData# Matrix index: 2, Point 1: 31.000000, Point 2: 29.000000, Value: 1.000000, range:2.000000, means:30.000000
+12-20 21:17:04.043  1809  2348 I HwBackgroundDexOptServiceEx: configPidProcess pid: -1
+12-20 21:17:04.053  1809  1891 W libprocessgroup: Failed to open /dev/stune/background/cgroup.procs: No such file or directory
+12-20 21:17:04.053  1809  1891 W libprocessgroup: ExecuteForProcess failed for aggregate profile: No such file or directory
+12-20 21:17:04.066 25593 25593 I AwareBitmapCacher: init lrucache size: 4194304 pid=25593
+12-20 21:17:04.087  2734  3084 I OllieMsgCenter: publishEvt=2135097353
+12-20 21:17:04.107 25939 25939 W cat     : type=1400 audit(0.0:131560): avc: denied { read } for name="unix" dev="proc" ino=4026532397 scontext=u:r:runas_app:s0:c105,c257,c512,c768 tcontext=u:object_r:proc_net:s0 tclass=file permissive=0 app=cn.xdownload.mobile.dev
+12-20 21:17:04.199  1809  2374 I WifiNl80211Manager: Noise: -85, Snr: 37, Chload: 130, rssi: -42, txBitrate: 1921, rxBitrate: 2401, frequency: 5180, UlDelay: 0, currentTxBytes: 300354898, currentTxPackets: 842577, currentTxFailed: 17, currentRxBytes: 1624377833, currentRxPackets: 1169534
+12-20 21:17:04.199  1809  2373 I WiFi_PRO: MSG_RETURN_AP_CURRY_RSSI rssi = -42
+12-20 21:17:04.200  1809  2373 I QosMonitor: queryRtt: rttType = 3
+12-20 21:17:04.200  1809  2373 I QosMonitor: call ctrlHwWifiNetwork
+12-20 21:17:04.200  1809  2372 I HwDualBandManager: handle2gApStrongWifiRssiChange
+12-20 21:17:04.200  1809  2374 I HuaweiWifiWatchdogStateMachine: high data flow: protection_counter = 16,  not_detect_counter = 0
+12-20 21:17:04.200  1809  2372 V HwWifiServiceFactory: get AllImpl object = com.android.server.wifi.HwWifiServiceFactoryImpl@3d1cff3
+12-20 21:17:04.200  1809  2374 I HuaweiWifiWatchdogStateMachine: high data flow scenario: 1 --> 1 rx rate =2519KB/s
+12-20 21:17:04.201  1809  2374 I HuaweiWifiWatchdogStateMachine: POta txb txg rxg:0, 1064, 0. Lr =0% Totpkt=1064
+12-20 21:17:04.201  1809  2373 I QosMonitor: postEventFromNative: msg=100,arg1=4,arg2=10
+12-20 21:17:04.201  1809  2373 I QosMonitor: call ctrlHwWifiNetwork
+12-20 21:17:04.202  1809  2373 I QosMonitor: postEventFromNative: msg=100,arg1=0,arg2=10
+12-20 21:17:04.202  1809  2373 I MQoS    : rtt=380,tcpTxPkts=1141092,tcpRxPkts=1267542
+12-20 21:17:04.203  1809  2374 I HuaweiWifiWatchdogStateMachine: PTcp RTT:380, rtt pkt=118, tcp_rx=68, tcp_tx=87, tcp_reTran=0, rtRate=0
+12-20 21:17:04.203  1809  2374 I HuaweiWifiWatchdogStateMachine: start computeQosLevel tcpRtt = 380 ,rssi = -42 ,mBestSpeedInPeriod = 26724
+12-20 21:17:04.204  1809  2374 I HuaweiWifiWatchdogStateMachine: smoothConsecutiveQosResults, currentQosLevel = 3
+12-20 21:17:04.204  1809  2373 I QosMonitor: resetRtt: rttType = 3
+12-20 21:17:04.204  1809  2373 I QosMonitor: call ctrlHwWifiNetwork
+12-20 21:17:04.206  1809  9752 I MQoS    : QOS_level:0(0),wifi-link;SIM error;use level-0
+12-20 21:17:04.206  1809  9752 I MQoS    : skip-low-Level:0(0),wifi-link;SIM error;use level-0
+12-20 21:17:04.226 25593 25944 D ProfileInstaller: Installing profile for cn.xdownload.mobile.dev
+12-20 21:17:04.229  2734 26257 D HwCommBoosterService: reportBoosterPara enter
+12-20 21:17:04.229  2734 26257 D HwCommBoosterManager: reportBoosterPara enter
+12-20 21:17:04.229  2734 26257 D HwCommBoosterManager: pluginId: 2
+12-20 21:17:04.229  2734  3084 D HwCommBoosterManager: handleBoosterMessageSendModuleDataToPlugin enter
+12-20 21:17:04.285  4840 25942 I CAWARENESS_34472_DeviceInfoUtil: isUsbConnected true
+12-20 21:17:04.286  4840 25942 I CAWARENESS_34472_MemoryMonitor: release memory
+12-20 21:17:04.308  4840 25942 I i.engineservic: Explicit concurrent copying GC freed 23270(1501KB) AllocSpace objects, 0(0B) LOS objects, 55% free, 4937KB/10MB,  current_footprint is 10MB, capacity is 512MB, growth limit is 512MB, paused 46us,38us total 21.720ms cpu time 21.598ms DisableRefAccess:0.495ms(0.493ms), NotOnTop
+12-20 21:17:04.308  4840 25942 I CAWARENESS_34472_MemoryMonitor: VersionCode: 1000034472 Hiai name: 14.0.6.307 memory(kB) static totalPss: 42274, dalvikPss: 5680, nativePss: 14659, otherPss: 12986, swapPss: 8949
+12-20 21:17:04.308  4840 25942 I CAWARENESS_34472_MemoryMonitor: App Summary:summary.code: 5272 kB	summary.stack: 1156 kB	summary.graphics: 0 kB	summary.java-heap: 6676 kB	summary.native-heap: 14320 kB	summary.system: 10538 kB	summary.total-pss: 42274 kB	summary.private-other: 4312 kB	summary.total-swap: 32420 kB	
+12-20 21:17:04.327  2734  4777 I Booster_Qoe: Ada,index:8,NisPsSlow:0,NProba:350,rsrp(rssi):-42,rsrq(noise):-85,rtt(chload):130,BFH(uldelay):0,BFC(rtt):0 Real:0,0,0,0,0
+12-20 21:17:04.327  2734  4777 I Booster_Qoe: Ada,index:2,NisPsSlow:0,NProba:312,rsrp(rssi):-42,rsrq(noise):-85,rtt(chload):130,BFH(uldelay):0,BFC(rtt):31 Real:0,0,31,0,0
+12-20 21:17:04.328  2734  3084 I NetworkQoeProxy: channelId:2 upRate:4177, downRate192
+12-20 21:17:04.328  2734  3084 D BoosterUtil: convertSubIdToSlotId, subId invalid: -1
+12-20 21:17:04.328  2734  3084 D BoosterUtil: getDefaultDataSlotId failed, invalid slotId:-1, subId:-1
+12-20 21:17:04.329  2734  3084 E Booster_BroadcastProxy: [isDebugModemEnabled]get package info fail.
+12-20 21:17:04.330  1809  2372 I WiFi_PRO_WifiProStateMachine: APP_SERVICE_QOE_NOTIFY Qoe info 10361,4,0,350,1,2,4,0,312,1921500,2401900,10,10,0,4177,192,0 CID 2 mMasterWifiRssi -42 mMasterCardAmbr 1048576 mSlaveCardAmbr 1048576
+12-20 21:17:04.330  1809  2372 V HwWifiServiceFactory: get AllImpl object = com.android.server.wifi.HwWifiServiceFactoryImpl@3d1cff3
+12-20 21:17:04.330  1809  2372 I HwWifiProServiceProxy: ctrlHwWifiNetwork pkgName: WIFIPRO_SERVICE interfaceId: 9
+12-20 21:17:04.331  1809  2372 I WiFi_PRO_WifiProStateMachine: isWifi2WifiProcess = false, mIsNeedIgnoreQoeUpdate = false, mIsAppInBlacklist = false, mIsAppInBlacklistFullScreen = false, mIsWiFiNoInternet false, screen on = true, full screen = false, isLandscapeMode = false, mNotifyWifiLinkPoorReason = -1
+12-20 21:17:04.331  1809  2372 I WiFi_PRO_WifiProStateMachine: ignore app qoe info update, because current wifi link rate is good
+12-20 21:17:04.350  1809  3162 I HwConnectivityServiceEx: set 10226, metered: false, value: false
+12-20 21:17:04.411 25950 25950 W cat     : type=1400 audit(0.0:131561): avc: denied { read } for name="unix" dev="proc" ino=4026532397 scontext=u:r:runas_app:s0:c105,c257,c512,c768 tcontext=u:object_r:proc_net:s0 tclass=file permissive=0
+12-20 21:17:04.562   896  1014 I VSyncReactor: still confirming period
+12-20 21:17:04.578   896  1014 I VSyncPredictor: setPeriod: 16666666
+12-20 21:17:04.686  1360  1374 D AwareLog: iawared: WorkingsetProcessCommand subCmd = 357, userId=10361, pid=25593, cn.xdownload.mobile.dev
+12-20 21:17:04.687  1360  1374 D AwareLog: iawared: WorkingsetPauseCollect cn.xdownload.mobile.dev
+12-20 21:17:04.869  1809  2283 I WifiNl80211Manager: Noise: -83, Snr: 37, Chload: 184, rssi: -41, txBitrate: 1921, rxBitrate: 2401, frequency: 5180, UlDelay: 0, currentTxBytes: 300408849, currentTxPackets: 842717, currentTxFailed: 17, currentRxBytes: 1624388699, currentRxPackets: 1169651
+12-20 21:17:04.871  1809  2283 V HwWifiServiceFactory: get AllImpl object = com.android.server.wifi.HwWifiServiceFactoryImpl@3d1cff3
+12-20 21:17:04.923  1809  2348 I HwBackgroundDexOptServiceEx: configPidProcess pid: -1
+12-20 21:17:04.981  1352  2183 I storaged: storaged_t::event: storage_info refreshed.
+12-20 21:17:05.079   785   841 I libnetd_resolv: ApiCount[0, 0, 0, 198, 0, 0, 0, 6, 0, 0, 7667, 2155, 0, 32, 28, 0, 71, 0, 29792, 71453, 36]
+12-20 21:17:05.151 25955 25955 W cat     : type=1400 audit(0.0:131562): avc: denied { read } for name="tcp" dev="proc" ino=4026532385 scontext=u:r:runas_app:s0:c105,c257,c512,c768 tcontext=u:object_r:proc_net_tcp_udp:s0 tclass=file permissive=0
+12-20 21:17:05.161  1353  1353 I Thermal-daemon:hw_thermal: [shell_front] tempNew :26  tempOld :25
+12-20 21:17:05.162  1353  1353 I Thermal-daemon:hw_thermal: Report temperature: [shell_front] temp :26  reportThreshold:1
+12-20 21:17:05.164  1353  1353 I Thermal-daemon:hw_thermal: [ap] tempNew :30  tempOld :29
+12-20 21:17:05.165  1353  1353 I Thermal-daemon:hw_thermal: Report temperature: [ap] temp :30  reportThreshold:1
+12-20 21:17:05.231  2734 26257 D HwCommBoosterService: reportBoosterPara enter
+12-20 21:17:05.232  2734 26257 D HwCommBoosterManager: reportBoosterPara enter
+12-20 21:17:05.232  2734 26257 D HwCommBoosterManager: pluginId: 2
+12-20 21:17:05.232  2734  3084 D HwCommBoosterManager: handleBoosterMessageSendModuleDataToPlugin enter
+12-20 21:17:05.291 25958 25958 W cat     : type=1400 audit(0.0:131563): avc: denied { read } for name="tcp6" dev="proc" ino=4026532757 scontext=u:r:runas_app:s0:c105,c257,c512,c768 tcontext=u:object_r:proc_net_tcp_udp:s0 tclass=file permissive=0 app=cn.xdownload.mobile.dev
+12-20 21:17:05.352  2734  4777 I Booster_Qoe: Ada,index:8,NisPsSlow:0,NProba:312,rsrp(rssi):-41,rsrq(noise):-83,rtt(chload):184,BFH(uldelay):0,BFC(rtt):0 Real:0,0,0,0,0
+12-20 21:17:05.352  2734  4777 I Booster_Qoe: Ada,index:2,NisPsSlow:0,NProba:312,rsrp(rssi):-41,rsrq(noise):-83,rtt(chload):184,BFH(uldelay):0,BFC(rtt):18 Real:0,0,18,0,0
+12-20 21:17:05.353  2734  3084 D BoosterUtil: convertSubIdToSlotId, subId invalid: -1
+12-20 21:17:05.353  2734  3084 D BoosterUtil: getDefaultDataSlotId failed, invalid slotId:-1, subId:-1
+12-20 21:17:05.355  2734  3084 E Booster_BroadcastProxy: [isDebugModemEnabled]get package info fail.
+12-20 21:17:05.356  1809  2372 I WiFi_PRO_WifiProStateMachine: APP_SERVICE_QOE_NOTIFY Qoe info 10361,4,0,312,1,2,4,0,312,1921500,2401900,10,10,0,421,84,0 CID 2 mMasterWifiRssi -41 mMasterCardAmbr 1048576 mSlaveCardAmbr 1048576
+12-20 21:17:05.357  1809  2372 V HwWifiServiceFactory: get AllImpl object = com.android.server.wifi.HwWifiServiceFactoryImpl@3d1cff3
+12-20 21:17:05.357  1809  2372 I HwWifiProServiceProxy: ctrlHwWifiNetwork pkgName: WIFIPRO_SERVICE interfaceId: 9
+12-20 21:17:05.357  1809  2372 I WiFi_PRO_WifiProStateMachine: isWifi2WifiProcess = false, mIsNeedIgnoreQoeUpdate = false, mIsAppInBlacklist = false, mIsAppInBlacklistFullScreen = false, mIsWiFiNoInternet false, screen on = true, full screen = false, isLandscapeMode = false, mNotifyWifiLinkPoorReason = -1
+12-20 21:17:05.357  1809  2372 I WiFi_PRO_WifiProStateMachine: mChannelQoeBadCnt = 0, mAppQoeBadCnt = 0, mNetworkSlowReason = 0, mNetworkSlowChannelBadCnt = 0
+12-20 21:17:05.357  1809  2372 V HwWifiServiceFactory: get AllImpl object = com.android.server.wifi.HwWifiServiceFactoryImpl@3d1cff3
+12-20 21:17:05.358  1809  2372 E WiFi_PROHumanFactorRecommend: isEconomicTrafficUser, invalid slotId=-1
+12-20 21:17:05.411 25961 25961 W cat     : type=1400 audit(0.0:131564): avc: denied { read } for name="tcp" dev="proc" ino=4026532385 scontext=u:r:runas_app:s0:c105,c257,c512,c768 tcontext=u:object_r:proc_net_tcp_udp:s0 tclass=file permissive=0 app=cn.xdownload.mobile.dev
+12-20 21:17:05.486  1809  3162 I NetworkStats: openSessionForUsageStats, pid = 16993, pkg = com.tencent.mm
+12-20 21:17:05.538  1809  3162 I NetworkStats: getSummaryForAllUid, uid = 10238
+12-20 21:17:05.538  1809  3162 I NetworkStatsCollection: getSummary, uid = 10238stats size = 207
+12-20 21:17:05.535 25964 25964 W cat     : type=1400 audit(0.0:131565): avc: denied { read } for name="tcp6" dev="proc" ino=4026532757 scontext=u:r:runas_app:s0:c105,c257,c512,c768 tcontext=u:object_r:proc_net_tcp_udp:s0 tclass=file permissive=0
+12-20 21:17:05.539  1809  3162 I NetworkStats: openSessionForUsageStats, pid = 16993, pkg = com.tencent.mm
+12-20 21:17:05.571  1809  3162 I NetworkStats: getSummaryForAllUid, uid = 10238
+12-20 21:17:05.571  1809  3162 I NetworkStatsCollection: getSummary, uid = 10238stats size = 207
+12-20 21:17:05.837  1809  2283 I TrafficMonitor: update:rxPkts:305,txPkts:352,rxBytes:18040,txBytes:163345
+12-20 21:17:05.837  1809  2283 I TrafficMonitor: gettimer:interval=2000
+12-20 21:17:05.877  1809  1891 W libprocessgroup: Failed to open /dev/stune/background/cgroup.procs: No such file or directory
+12-20 21:17:05.877  1809  1891 W libprocessgroup: ExecuteForProcess failed for aggregate profile: No such file or directory
+12-20 21:17:05.875  2375  2375 W NcDftHandler: type=1400 audit(0.0:131566): avc: denied { read } for name="u:object_r:wifi_hal_prop:s0" dev="tmpfs" ino=612 scontext=u:r:system_app:s0 tcontext=u:object_r:wifi_hal_prop:s0 tclass=file permissive=0
+12-20 21:17:05.880  2375  2401 W libc    : Access denied finding property "wifi.interface"
+12-20 21:17:05.981 25965 25965 D HiTraceC: entered HiTraceInit, Log Registered: 1
+12-20 21:17:06.044  1809  2348 I HwBackgroundDexOptServiceEx: configPidProcess pid: -1
+12-20 21:17:06.089  2734  3084 I OllieMsgCenter: publishEvt=2135097353
+12-20 21:17:06.234  2734 26257 D HwCommBoosterService: reportBoosterPara enter
+12-20 21:17:06.235  2734 26257 D HwCommBoosterManager: reportBoosterPara enter
+12-20 21:17:06.235  2734 26257 D HwCommBoosterManager: pluginId: 2
+12-20 21:17:06.235  2734  3084 D HwCommBoosterManager: handleBoosterMessageSendModuleDataToPlugin enter
+12-20 21:17:06.289 25968 25968 D HiTraceC: entered HiTraceInit, Log Registered: 1
+12-20 21:17:06.293  1809  3162 I PackageManager: Start dump, calling from : pid=25968,ppid=28215, uid=2000
+12-20 21:17:06.306  1809  3162 I PackageManager: Finish dump , calling from : pid=25968, ppid=28215, uid=2000
+12-20 21:17:06.375  2734  4777 I Booster_Qoe: Ada,index:8,NisPsSlow:0,NProba:312,rsrp(rssi):-41,rsrq(noise):-82,rtt(chload):171,BFH(uldelay):0,BFC(rtt):0 Real:0,0,0,0,0
+12-20 21:17:06.375  2734  4777 I Booster_Qoe: Ada,index:2,NisPsSlow:0,NProba:312,rsrp(rssi):-41,rsrq(noise):-82,rtt(chload):171,BFH(uldelay):0,BFC(rtt):7 Real:0,0,7,0,0
+12-20 21:17:06.376  2734  3084 D BoosterUtil: convertSubIdToSlotId, subId invalid: -1
+12-20 21:17:06.377  2734  3084 D BoosterUtil: getDefaultDataSlotId failed, invalid slotId:-1, subId:-1
+12-20 21:17:06.378  2734  3084 E Booster_BroadcastProxy: [isDebugModemEnabled]get package info fail.
+12-20 21:17:06.379  1809  2372 I WiFi_PRO_WifiProStateMachine: APP_SERVICE_QOE_NOTIFY Qoe info 10361,4,0,312,1,2,4,0,312,1921500,2401900,10,10,0,1044,119,0 CID 2 mMasterWifiRssi -41 mMasterCardAmbr 1048576 mSlaveCardAmbr 1048576
+12-20 21:17:06.380  1809  2372 V HwWifiServiceFactory: get AllImpl object = com.android.server.wifi.HwWifiServiceFactoryImpl@3d1cff3
+12-20 21:17:06.380  1809  2372 I HwWifiProServiceProxy: ctrlHwWifiNetwork pkgName: WIFIPRO_SERVICE interfaceId: 9
+12-20 21:17:06.380  1809  2372 I WiFi_PRO_WifiProStateMachine: isWifi2WifiProcess = false, mIsNeedIgnoreQoeUpdate = false, mIsAppInBlacklist = false, mIsAppInBlacklistFullScreen = false, mIsWiFiNoInternet false, screen on = true, full screen = false, isLandscapeMode = false, mNotifyWifiLinkPoorReason = -1
+12-20 21:17:06.380  1809  2372 I WiFi_PRO_WifiProStateMachine: mChannelQoeBadCnt = 0, mAppQoeBadCnt = 0, mNetworkSlowReason = 0, mNetworkSlowChannelBadCnt = 0
+12-20 21:17:06.380  1809  2372 V HwWifiServiceFactory: get AllImpl object = com.android.server.wifi.HwWifiServiceFactoryImpl@3d1cff3
+12-20 21:17:06.381  1809  2372 E WiFi_PROHumanFactorRecommend: isEconomicTrafficUser, invalid slotId=-1

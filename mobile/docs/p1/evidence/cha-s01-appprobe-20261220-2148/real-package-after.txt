@@ -1,0 +1,323 @@
+Activity Resolver Table:
+  Full MIME Types:
+      text/*:
+        17920bd cn.xdownload.mobile/.MainActivity filter dd63603
+          Action: "android.intent.action.SEND"
+          Category: "android.intent.category.DEFAULT"
+          StaticType: "text"
+          mPriority=0, mOrder=0, mHasStaticPartialTypes=true, mHasDynamicPartialTypes=false
+      application/x-bittorrent:
+        17920bd cn.xdownload.mobile/.MainActivity filter 1fc1980
+          Action: "android.intent.action.SEND"
+          Category: "android.intent.category.DEFAULT"
+          StaticType: "application/x-bittorrent"
+        17920bd cn.xdownload.mobile/.MainActivity filter 11c0bb9
+          Action: "android.intent.action.VIEW"
+          Category: "android.intent.category.DEFAULT"
+          Scheme: "content"
+          Scheme: "file"
+          Authority: "": -1 WILD
+          Authority: "": -1 WILD
+          StaticType: "application/x-bittorrent"
+
+  Base MIME Types:
+      application:
+        17920bd cn.xdownload.mobile/.MainActivity filter 1fc1980
+          Action: "android.intent.action.SEND"
+          Category: "android.intent.category.DEFAULT"
+          StaticType: "application/x-bittorrent"
+        17920bd cn.xdownload.mobile/.MainActivity filter 11c0bb9
+          Action: "android.intent.action.VIEW"
+          Category: "android.intent.category.DEFAULT"
+          Scheme: "content"
+          Scheme: "file"
+          Authority: "": -1 WILD
+          Authority: "": -1 WILD
+          StaticType: "application/x-bittorrent"
+
+  Wild MIME Types:
+      text:
+        17920bd cn.xdownload.mobile/.MainActivity filter dd63603
+          Action: "android.intent.action.SEND"
+          Category: "android.intent.category.DEFAULT"
+          StaticType: "text"
+          mPriority=0, mOrder=0, mHasStaticPartialTypes=true, mHasDynamicPartialTypes=false
+
+  Schemes:
+      file:
+        17920bd cn.xdownload.mobile/.MainActivity filter 11c0bb9
+          Action: "android.intent.action.VIEW"
+          Category: "android.intent.category.DEFAULT"
+          Scheme: "content"
+          Scheme: "file"
+          Authority: "": -1 WILD
+          Authority: "": -1 WILD
+          StaticType: "application/x-bittorrent"
+        17920bd cn.xdownload.mobile/.MainActivity filter e998bfe
+          Action: "android.intent.action.VIEW"
+          Category: "android.intent.category.DEFAULT"
+          Scheme: "content"
+          Scheme: "file"
+          Authority: "": -1 WILD
+          Path: "PatternMatcher{GLOB: .*\.torrent}"
+          Path: "PatternMatcher{GLOB: .*\.torrent}"
+      content:
+        17920bd cn.xdownload.mobile/.MainActivity filter 11c0bb9
+          Action: "android.intent.action.VIEW"
+          Category: "android.intent.category.DEFAULT"
+          Scheme: "content"
+          Scheme: "file"
+          Authority: "": -1 WILD
+          Authority: "": -1 WILD
+          StaticType: "application/x-bittorrent"
+        17920bd cn.xdownload.mobile/.MainActivity filter e998bfe
+          Action: "android.intent.action.VIEW"
+          Category: "android.intent.category.DEFAULT"
+          Scheme: "content"
+          Scheme: "file"
+          Authority: "": -1 WILD
+          Path: "PatternMatcher{GLOB: .*\.torrent}"
+          Path: "PatternMatcher{GLOB: .*\.torrent}"
+
+  Non-Data Actions:
+      android.intent.action.MAIN:
+        17920bd cn.xdownload.mobile/.MainActivity filter 7bab6b2
+          Action: "android.intent.action.MAIN"
+          Category: "android.intent.category.LAUNCHER"
+
+  MIME Typed Actions:
+      android.intent.action.SEND:
+        17920bd cn.xdownload.mobile/.MainActivity filter dd63603
+          Action: "android.intent.action.SEND"
+          Category: "android.intent.category.DEFAULT"
+          StaticType: "text"
+          mPriority=0, mOrder=0, mHasStaticPartialTypes=true, mHasDynamicPartialTypes=false
+        17920bd cn.xdownload.mobile/.MainActivity filter 1fc1980
+          Action: "android.intent.action.SEND"
+          Category: "android.intent.category.DEFAULT"
+          StaticType: "application/x-bittorrent"
+      android.intent.action.VIEW:
+        17920bd cn.xdownload.mobile/.MainActivity filter 11c0bb9
+          Action: "android.intent.action.VIEW"
+          Category: "android.intent.category.DEFAULT"
+          Scheme: "content"
+          Scheme: "file"
+          Authority: "": -1 WILD
+          Authority: "": -1 WILD
+          StaticType: "application/x-bittorrent"
+
+Receiver Resolver Table:
+  Non-Data Actions:
+      androidx.profileinstaller.action.SAVE_PROFILE:
+        c5e627b cn.xdownload.mobile/androidx.profileinstaller.ProfileInstallReceiver filter c211cd6
+          Action: "androidx.profileinstaller.action.SAVE_PROFILE"
+      android.intent.action.LOCKED_BOOT_COMPLETED:
+        47c2f5f cn.xdownload.mobile/.BootReceiver filter 1c94dac
+          Action: "android.intent.action.BOOT_COMPLETED"
+          Action: "android.intent.action.LOCKED_BOOT_COMPLETED"
+      androidx.profileinstaller.action.INSTALL_PROFILE:
+        c5e627b cn.xdownload.mobile/androidx.profileinstaller.ProfileInstallReceiver filter c539898
+          Action: "androidx.profileinstaller.action.INSTALL_PROFILE"
+      androidx.profileinstaller.action.SKIP_FILE:
+        c5e627b cn.xdownload.mobile/androidx.profileinstaller.ProfileInstallReceiver filter 5a678f1
+          Action: "androidx.profileinstaller.action.SKIP_FILE"
+      androidx.profileinstaller.action.BENCHMARK_OPERATION:
+        c5e627b cn.xdownload.mobile/androidx.profileinstaller.ProfileInstallReceiver filter 466ab57
+          Action: "androidx.profileinstaller.action.BENCHMARK_OPERATION"
+      android.intent.action.BOOT_COMPLETED:
+        47c2f5f cn.xdownload.mobile/.BootReceiver filter 1c94dac
+          Action: "android.intent.action.BOOT_COMPLETED"
+          Action: "android.intent.action.LOCKED_BOOT_COMPLETED"
+      android.appwidget.action.APPWIDGET_UPDATE:
+        768aa75 cn.xdownload.mobile/.SpeedWidgetProvider filter 6fe6a0a
+          Action: "android.appwidget.action.APPWIDGET_UPDATE"
+
+Domain verification status:
+
+Permissions:
+  Permission [cn.xdownload.mobile.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION] (fd8d10f):
+    sourcePackage=cn.xdownload.mobile
+    uid=10215 gids=[] type=0 prot=signature
+    perm=PermissionInfo{24b87f6 cn.xdownload.mobile.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION}
+
+Registered ContentProviders:
+  cn.xdownload.mobile/androidx.startup.InitializationProvider:
+    Provider{bda07f7 cn.xdownload.mobile/androidx.startup.InitializationProvider}
+
+ContentProvider Authorities:
+  [cn.xdownload.mobile.androidx-startup]:
+    Provider{bda07f7 cn.xdownload.mobile/androidx.startup.InitializationProvider}
+      applicationInfo=ApplicationInfo{f9dc59c cn.xdownload.mobile}
+
+Key Set Manager:
+  [cn.xdownload.mobile]
+      Signing KeySets: 129
+
+Packages:
+  Package [cn.xdownload.mobile] (ae1922):
+    userId=10215
+    pkg=Package{7a85a67 cn.xdownload.mobile}
+    codePath=/data/app/~~Oa8vCCUjttwDB3SxHxrFVQ==/cn.xdownload.mobile-mQXNoxydr3AENS2fBq2jDQ==
+    resourcePath=/data/app/~~Oa8vCCUjttwDB3SxHxrFVQ==/cn.xdownload.mobile-mQXNoxydr3AENS2fBq2jDQ==
+    legacyNativeLibraryDir=/data/app/~~Oa8vCCUjttwDB3SxHxrFVQ==/cn.xdownload.mobile-mQXNoxydr3AENS2fBq2jDQ==/lib
+    extractNativeLibs=true
+    primaryCpuAbi=arm64-v8a
+    secondaryCpuAbi=null
+    cpuAbiOverride=null
+    versionCode=1041700 minSdk=26 targetSdk=34
+    minExtensionVersions=[]
+    versionName=1.4.17
+    usesNonSdkApi=false
+    splits=[base]
+    apkSigningVersion=2
+    applicationInfo=PackageImpl{7a85a67 cn.xdownload.mobile}
+    applicationInfo.owns=0
+    flags=[ DEBUGGABLE HAS_CODE ALLOW_CLEAR_USER_DATA ]
+    hwflags=[ ]
+    privateFlags=[ PRIVATE_FLAG_ACTIVITIES_RESIZE_MODE_RESIZEABLE_VIA_SDK_VERSION ALLOW_AUDIO_PLAYBACK_CAPTURE PARTIALLY_DIRECT_BOOT_AWARE PRIVATE_FLAG_ALLOW_NATIVE_HEAP_POINTER_TAGGING ]
+    forceQueryable=false
+    queriesPackages=[]
+    dataDir=/data/user/0/cn.xdownload.mobile
+    supportsScreens=[small, medium, large, xlarge, resizeable, anyDensity]
+    timeStamp=2026-12-12 05:43:58
+    firstInstallTime=2026-12-03 20:38:49
+    lastUpdateTime=2026-12-12 05:43:59
+    signatures=PackageSignatures{8153fb3 version:2, signatures:[1e071558], past signatures:[]}
+    installPermissionsFixed=true
+    pkgFlags=[ DEBUGGABLE HAS_CODE ALLOW_CLEAR_USER_DATA ]
+    declared permissions:
+      cn.xdownload.mobile.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION: prot=signature, INSTALLED
+    requested permissions:
+      android.permission.INTERNET
+      android.permission.FOREGROUND_SERVICE
+      android.permission.FOREGROUND_SERVICE_DATA_SYNC
+      android.permission.POST_NOTIFICATIONS
+      android.permission.ACCESS_NETWORK_STATE
+      android.permission.RECEIVE_BOOT_COMPLETED
+      android.permission.VIBRATE
+      android.permission.MANAGE_EXTERNAL_STORAGE
+      cn.xdownload.mobile.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION
+      com.huawei.permission.POPUP_BACKGROUND_WINDOW
+    install permissions:
+      cn.xdownload.mobile.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION: granted=true
+      android.permission.MANAGE_EXTERNAL_STORAGE: granted=false
+      android.permission.FOREGROUND_SERVICE: granted=true
+      android.permission.RECEIVE_BOOT_COMPLETED: granted=true
+      android.permission.INTERNET: granted=true
+      com.huawei.permission.POPUP_BACKGROUND_WINDOW: granted=true
+      android.permission.ACCESS_NETWORK_STATE: granted=true
+      android.permission.VIBRATE: granted=true
+    User 0: ceDataInode=75188 installed=true hidden=false suspended=false distractionFlags=0 stopped=true notLaunched=false enabled=0 instant=false virtual=false
+      gids=[3003]
+      runtime permissions:
+        android.permission.POST_NOTIFICATIONS: granted=false, flags=[ USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED]
+
+Queries:
+  system apps queryable: false
+  queries via package name:
+  queries via intent:
+    [com.huawei.waudio,com.android.server.telecom,com.android.inputdevices,com.huawei.hiview,com.huawei.mmitest,com.huawei.searchservice,com.android.location.fused,com.huawei.vrservice,com.huawei.game.kitserver,com.huawei.iaware,com.huawei.android.projectmenu,com.huawei.nb.service,com.huawei.android.chr,com.huawei.gateway,com.huawei.android.extdisplay,com.android.settings,com.huawei.android.hwaps,com.android.wallpaperbackup,com.huawei.systemserver,com.huawei.audioaccessorymanager,com.huawei.harmonyos.foundation,com.huawei.systemmanager,com.huawei.powergenie,com.huawei.android.internal.app,com.android.networkstack.tethering.inprocess,com.android.localtransport,com.android.keychain,com.huawei.dmsdp,com.huawei.hwddmp,com.android.networkstack.inprocess,com.huawei.ca,com.huawei.hwdetectrepair,androidhwext,com.huawei.android.karaoke,com.huawei.msdp,android,com.android.providers.settings]:
+      cn.xdownload.mobile
+    com.huawei.nemo:
+      cn.xdownload.mobile
+    com.huawei.fastapp:
+      cn.xdownload.mobile
+    com.baidu.input_huawei:
+      cn.xdownload.mobile
+    com.huawei.music:
+      cn.xdownload.mobile
+    com.vmall.client:
+      cn.xdownload.mobile
+    com.ss.android.ugc.aweme:
+      cn.xdownload.mobile
+    com.tencent.mm:
+      cn.xdownload.mobile
+    com.larus.nova:
+      cn.xdownload.mobile
+  queryable via interaction:
+    User 0:
+      [com.huawei.waudio,com.android.server.telecom,com.android.inputdevices,com.huawei.hiview,com.huawei.mmitest,com.huawei.searchservice,com.android.location.fused,com.huawei.vrservice,com.huawei.game.kitserver,com.huawei.iaware,com.huawei.android.projectmenu,com.huawei.nb.service,com.huawei.android.chr,com.huawei.gateway,com.huawei.android.extdisplay,com.android.settings,com.huawei.android.hwaps,com.android.wallpaperbackup,com.huawei.systemserver,com.huawei.audioaccessorymanager,com.huawei.harmonyos.foundation,com.huawei.systemmanager,com.huawei.powergenie,com.huawei.android.internal.app,com.android.networkstack.tethering.inprocess,com.android.localtransport,com.android.keychain,com.huawei.dmsdp,com.huawei.hwddmp,com.android.networkstack.inprocess,com.huawei.ca,com.huawei.hwdetectrepair,androidhwext,com.huawei.android.karaoke,com.huawei.msdp,android,com.android.providers.settings]:
+        cn.xdownload.mobile
+      com.baidu.input_huawei:
+        cn.xdownload.mobile
+      cn.xdownload.mobile:
+        com.huawei.webview
+  queryable via uses-library:
+
+Package Changes:
+  Sequence number=401
+  User 0:
+    seq=3, package=com.huawei.health
+    seq=82, package=cn.xdownload.mobile
+    seq=253, package=cn.easyrdp.client
+    seq=278, package=com.huawei.hiai
+    seq=283, package=com.huawei.phoneservice
+    seq=284, package=com.huawei.ohos.inputmethod
+    seq=285, package=com.huawei.intelligent
+    seq=305, package=cn.jmail.app.debug
+    seq=323, package=cn.easyssh.app
+    seq=324, package=cn.xdownload.spike.android
+    seq=348, package=cn.jmail.app
+    seq=394, package=com.dshmobile.app
+    seq=400, package=cn.xdownload.mobile.dev
+
+
+
+Compiler stats:
+  [cn.xdownload.mobile]
+     base.apk - 680
+
+APEX session state:
+
+Active APEX packages:
+
+
+Inactive APEX packages:
+
+
+Factory APEX packages:
+
+
+Snapshot statistics
+   Unrecorded-hits: 16212  Cork-level: 0
+   Summary stats               TotBlds     TotUsed     TotCork     BigBlds    ShortLvd     TotTime     MaxTime
+          0:14         now          19       83294           0           1           5          52          37
+          1:14        0:14           0           0           0           0           0           0           0
+          2:14        1:14           0           0           0           0           0           0           0
+          3:14        2:14           0           0           0           0           0           0           0
+          4:14        3:14           0           0           0           0           0           0           0
+          5:14        4:14           0           0           0           0           0           0           0
+          6:14        5:14           0           0           0           0           0           0           0
+          7:14        6:14           0           0           0           0           0           0           0
+          8:14        7:14           0           0           0           0           0           0           0
+          9:14        8:14           0           0           0           0           0           0           0
+    3:09:19:24         now        1299     6390854           0          73         207        3691          56
+   10:09:19:44  3:09:19:24        3938    19547139           0         218         565       10337          65
+
+   Build times                  <= 1ms      <= 2ms      <= 5ms     <= 10ms     <= 20ms     <= 50ms    <= 100ms     > 100ms
+          0:14         now          17           0           0           1           0           1           0           0
+          1:14        0:14           0           0           0           0           0           0           0           0
+          2:14        1:14           0           0           0           0           0           0           0           0
+          3:14        2:14           0           0           0           0           0           0           0           0
+          4:14        3:14           0           0           0           0           0           0           0           0
+          5:14        4:14           0           0           0           0           0           0           0           0
+          6:14        5:14           0           0           0           0           0           0           0           0
+          7:14        6:14           0           0           0           0           0           0           0           0
+          8:14        7:14           0           0           0           0           0           0           0           0
+          9:14        8:14           0           0           0           0           0           0           0           0
+    3:09:19:24         now        1171          26           9          22           6          58           7           0
+   10:09:19:44  3:09:19:24        3635          65           7          23          27         165          16           0
+
+   Use counters                   <= 1        <= 2        <= 5       <= 10       <= 20       <= 50      <= 100       > 100
+          0:14         now           3           1           1           1           1           0           0          12
+          1:14        0:14           0           0           0           0           0           0           0           0
+          2:14        1:14           0           0           0           0           0           0           0           0
+          3:14        2:14           0           0           0           0           0           0           0           0
+          4:14        3:14           0           0           0           0           0           0           0           0
+          5:14        4:14           0           0           0           0           0           0           0           0
+          6:14        5:14           0           0           0           0           0           0           0           0
+          7:14        6:14           0           0           0           0           0           0           0           0
+          8:14        7:14           0           0           0           0           0           0           0           0
+          9:14        8:14           0           0           0           0           0           0           0           0
+    3:09:19:24         now         169           6          32          28          48          56          47         913
+   10:09:19:44  3:09:19:24         412          40         112         109          85         205         219        2755

@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 import pathlib
-root = pathlib.Path(r"<WORKSPACE>\XDownload\website")
+root = pathlib.Path(r"B:\Users\ZhenAn\Documents\deepseek-harness\default-workspace\XDownload\website")
 routes = {
     "index.html": "index.html",
     "changelog.html": "changelog.html",

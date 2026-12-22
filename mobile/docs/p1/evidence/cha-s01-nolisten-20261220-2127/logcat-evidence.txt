@@ -1,0 +1,173 @@
+12-20 21:27:29.099  1809  4082 I HwRestoreStateManager: reportAppRestoreScene, app: cn.xdownload.mobile.dev/cn.xdownload.mobile.MainActivity ,scene:ColdStart
+12-20 21:27:29.101  1809  4082 I ActivityTaskManager: updateTopApp to ProcessRecord{4a47c31 27476:cn.xdownload.mobile.dev/u0a362}
+12-20 21:27:29.102  1809  4082 W HwActivityTaskManagerServiceEx: appSwitch from: com.huawei.android.launcher to: cn.xdownload.mobile.dev
+12-20 21:27:29.102  1809  1881 D HwGameAssistantController: UPDATE: mCurFgPkg=cn.xdownload.mobile.dev, mCurFgPid=27476, mIsCurGame=false
+12-20 21:27:29.104  1809  1881 I HwAppAssistantUtils: cn.xdownload.mobile.dev, isInGameSpace: false, isBuoyApp: false
+12-20 21:27:29.104  1809  1881 I HwGameAssistantController: notifyBuoyAppSwitch other switch: cn.xdownload.mobile.dev
+12-20 21:27:29.106  1809  1880 I HwSwingFaceRotationHub: TopAppCallBack, pkg=cn.xdownload.mobile.dev, isGameOrNavi:false, isLastGameOrNavi:false
+12-20 21:27:29.106   896   896 I BufferLayer: preparePerFrameCompositionState: Splash Screen cn.xdownload.mobile.dev#27074: first buffer updated to LayerFE. frame=1
+12-20 21:27:29.107  2734  2822 I {AssistantService-13.0.1.300}_AssistantApkNotifier: registerHwActivityNotifier call fromPackage:com.huawei.android.launcher, toPackage:cn.xdownload.mobile.dev
+12-20 21:27:29.108  2734  5181 D {AssistantService-13.0.1.300}_AssistantApkNotifier: handleMessage app switch fromPackage:com.huawei.android.launcher, toPackage:cn.xdownload.mobile.dev
+12-20 21:27:29.109  2779  2978 I ScenarioService: app run front pkg: cn.xdownload.mobile.dev
+12-20 21:27:29.109  2779  2978 D ScenarioService: front pkg : cn.xdownload.mobile.dev launcher: false
+12-20 21:27:29.109  2779  2978 D ScenarioService: new above launcher front pkgs: [cn.xdownload.mobile.dev]
+12-20 21:27:29.109  2779  3323 I ApplistMgr: health notify , current front pkg : cn.xdownload.mobile.dev, last front pkg : com.huawei.android.launcher
+12-20 21:27:29.109  2779  3323 I PG_ash  : front pkg : cn.xdownload.mobile.dev
+12-20 21:27:29.109  2779  3323 I PG_ash  : Visible app changed pkg : cn.xdownload.mobile.dev, visible: true
+12-20 21:27:29.109  2734  2822 D Hicom_Monitor: AppSwitchNotifier not support app from:com.huawei.android.launcher, to:cn.xdownload.mobile.dev
+12-20 21:27:29.110  2779  3562 I PGServer: report state:10000 event type:1 pid:0 uid:0 pkg:cn.xdownload.mobile.dev to pid: 2734
+12-20 21:27:29.110  2779  2978 I AppsUsage: scnOff: false FgAPP: cn.xdownload.mobile.dev BgAPP: com.huawei.android.launcher
+12-20 21:27:29.110  2779  3562 I PGServer: report state:10000 event type:1 pid:0 uid:0 pkg:cn.xdownload.mobile.dev to pid: 2779
+12-20 21:27:29.110  2779  3562 D ApsPgPlug: APK: onStateChanged stateType: 10000, pkg:cn.xdownload.mobile.dev
+12-20 21:27:29.110  2779  3562 I SceneReceiver: state type: 10000 eventType:1 pid:0 uid:0 pkg:cn.xdownload.mobile.dev
+12-20 21:27:29.110  2779  3562 I PGServer: report state:10000 event type:1 pid:0 uid:0 pkg:cn.xdownload.mobile.dev to pid: 1809
+12-20 21:27:29.111  1809  4082 I DE J DES: [effect] Pg pkg:cn.xdownload.mobile.dev
+12-20 21:27:29.111  1334 11208 D DeferredProcess: DeferredProcessingService.cpp:137 NotifyAppSwitch() fromPkg: com.huawei.android.launcher, toPkg: cn.xdownload.mobile.dev
+12-20 21:27:29.112  1809  1880 E WiFi_PRO_RecommendPortalController: mTopAppName: cn.xdownload.mobile.dev
+12-20 21:27:29.113  1809  1880 I SWAP_Scene: Entering notifySceneData notifySceneData. EventType:APP_SWITCH_TO pkg:cn.xdownload.mobile.dev uid:10362 pid:27476 proc: activity:null
+12-20 21:27:29.113  1809  2372 I WiFi_PRO_WifiProStateMachine: current app cn.xdownload.mobile.dev, has changed
+12-20 21:27:29.114  2779  2978 I ScenarioService: app focus change from: com.huawei.android.launcher to:cn.xdownload.mobile.dev
+12-20 21:27:29.114  2779  2978 I ScenarioService: add focus on app:cn.xdownload.mobile.dev to visiblePkgs
+12-20 21:27:29.115 27476 27493 I LifecycleTransaction: activityCallbacks LaunchActivityItem{intent=Intent { flg=0x10000000 cmp=cn.xdownload.mobile.dev/cn.xdownload.mobile.MainActivity },ident=189465020,info=ActivityInfo{eae1bd2 cn.xdownload.mobile.MainActivity},curConfig={1.0 ?mcc?mnc [zh_CN_#Hans] ldltr sw384dp w384dp h752dp 480dpi nrml long hdr widecg port finger -keyb/v/h -nav/h winConfig={ mBounds=Rect(0, 0 - 1152, 2376) mAppBounds=Rect(0, 120 - 1152, 2376) mMaxBounds=Rect(0, 0 - 1152, 2376) mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0 mPopOverMode=0} suim:1 extflag:8 s.79 fontWeightAdjustment=0},overrideConfig={1.0 ?mcc?mnc [zh_CN_#Hans] ldltr sw384dp w384dp h752dp 480dpi nrml long hdr widecg port finger -keyb/v/h -nav/h winConfig={ mBounds=Rect(0, 0 - 1152, 2376) mAppBounds=Rect(0, 120 - 1152, 2376) mMaxBounds=Rect(0, 0 - 1152, 2376) mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=standard mAlwaysOnTop=undefined mRotation=ROTATION_0 mPopOverMode=0} suim:1 extflag:8 s.1 fontWeightAdjustment=0},referrer=com.android.shell,procState=20,state=null,persistentState=null,pendingResults=null,pendingNewIntents=null,options=null,profilerInfo=null,assistToken=android.os.BinderProxy@30804a3,rotationAdj=null,shareableActivityToken=android.os.BinderProxy@4e5d3a0}
+12-20 21:27:29.115  2734  3754 D Hicom_Monitor: handleAppForeground not support app :cn.xdownload.mobile.dev
+12-20 21:27:29.118  2734 26257 I HiBeckonService: current package: cn.xdownload.mobile.dev; appType is:-1
+12-20 21:27:29.118  1332  1332 D ITouchService: itouch currentPackageName = cn.xdownload.mobile.dev
+12-20 21:27:29.118  2734 26257 I HiBeckonService: current package: cn.xdownload.mobile.dev; isShieldScenes=false
+12-20 21:27:29.118  1332  1332 D ITouchService: itouch getCurrentParmID tempPkg=cn.xdownload.mobile.xxx
+12-20 21:27:29.118  1332  1332 D ITouchService: itouch:app cn.xdownload.mobile.dev is  not game app
+12-20 21:27:29.118  1332  1332 D ITouchService: itouch:app cn.xdownload.mobile.dev is  not in StylusPenList
+12-20 21:27:29.119  2734  5189 D Hicom_QosController: handleForegroundAppChanged pkgName:cn.xdownload.mobile.dev, lastPkg:com.huawei.android.launcher
+12-20 21:27:29.119  1809  5472 D HwActivityTaskManagerServiceEx: loadRunningPackages packageInfo : pkg:com.ss.android.ugc.aweme visible:false, pkg:com.huawei.appmarket visible:false, pkg:com.huawei.security.privacycenter visible:false, pkg:com.huawei.android.launcher visible:false, pkg:cn.xdownload.mobile.dev visible:true, pkg:com.android.settings visible:false, pkg:com.huawei.browser visible:false,
+12-20 21:27:29.119  2454  4024 I HwAppAssistantUtils: cn.xdownload.mobile.dev, isInGameSpace: false, isSupportBuoy: false
+12-20 21:27:29.119  2454  4024 I CapsuleManager: onAppSwitch package=cn.xdownload.mobile.dev, current=com.huawei.android.launcher
+12-20 21:27:29.125  1809  4184 I SWAP_AK : FG cn.xdownload.mobile.dev -1 C M []
+12-20 21:27:29.125  1809  4184 I SWAP_AK : appLruQueue:  [com.tencent.mm, com.android.mms, cn.xdownload.mobile, com.huawei.contacts, cn.easyrdp.client, cn.jmail.app.debug, com.ss.android.ugc.aweme, com.huawei.browser, cn.xdownload.spike.android, cn.easyssh.app, com.android.packageinstaller, cn.jmail.app, com.huawei.appmarket, com.dshmobile.app, com.android.settings, cn.xdownload.mobile.dev]
+12-20 21:27:29.131  1809  2376 I system_server: cn.xdownload.mobile.dev
+12-20 21:27:29.131  1809  2376 I system_server: cn.xdownload.mobile
+12-20 21:27:29.149  1809  5472 W ActivityTaskManager: do not allow hiding recent tasks, task id: 491 , package = cn.xdownload.mobile.dev
+12-20 21:27:29.182  1809  5472 D HwActivityTaskManagerServiceEx: loadRunningPackages packageInfo : pkg:com.ss.android.ugc.aweme visible:false, pkg:com.huawei.appmarket visible:false, pkg:com.huawei.security.privacycenter visible:false, pkg:com.huawei.android.launcher visible:false, pkg:cn.xdownload.mobile.dev visible:true, pkg:com.android.settings visible:false, pkg:com.huawei.browser visible:false,
+12-20 21:27:29.183  2779  2978 I ScenarioService: multiScreenVisibleApps: 0:cn.xdownload.mobile.dev:10362
+12-20 21:27:29.183  2779  2978 I PGServer: report state:15 event type:1 pid:-1 uid:-1 pkg:0:cn.xdownload.mobile.dev:10362 to pid: 2779
+12-20 21:27:29.183  2779  2978 D ApsPgPlug: APK: onStateChanged stateType: 15, pkg:0:cn.xdownload.mobile.dev:10362
+12-20 21:27:29.183  2779  2978 I PF_API_JNI: ACCKIT_APS_NotifyInfo 3: cn.xdownload.mobile.dev
+12-20 21:27:29.183   893   967 I libdisplayservice: record aps notify 3: cn.xdownload.mobile.dev
+12-20 21:27:29.214  1809  5472 D HwActivityTaskManagerServiceEx: loadRunningPackages packageInfo : pkg:com.ss.android.ugc.aweme visible:false, pkg:com.huawei.appmarket visible:false, pkg:com.huawei.security.privacycenter visible:false, pkg:com.huawei.android.launcher visible:false, pkg:cn.xdownload.mobile.dev visible:true, pkg:com.android.settings visible:false, pkg:com.huawei.browser visible:false,
+12-20 21:27:29.214  2779  2978 I ScenarioService: refresh visibleApp:[cn.xdownload.mobile.dev]
+12-20 21:27:29.215  1809  5472 D HwActivityTaskManagerServiceEx: loadRunningPackages packageInfo : pkg:com.ss.android.ugc.aweme visible:false, pkg:com.huawei.appmarket visible:false, pkg:com.huawei.security.privacycenter visible:false, pkg:com.huawei.android.launcher visible:false, pkg:cn.xdownload.mobile.dev visible:true, pkg:com.android.settings visible:false, pkg:com.huawei.browser visible:false,
+12-20 21:27:29.216  2779  2978 I ScenarioService: multiScreenVisibleApps: 0:cn.xdownload.mobile.dev:10362
+12-20 21:27:29.216  2779  2978 I PGServer: report state:15 event type:1 pid:-1 uid:-1 pkg:0:cn.xdownload.mobile.dev:10362 to pid: 2779
+12-20 21:27:29.216  2779  2978 D ApsPgPlug: APK: onStateChanged stateType: 15, pkg:0:cn.xdownload.mobile.dev:10362
+12-20 21:27:29.233 27476 27492 W load.mobile.de: OpenDexFilesFromOat: open oat file failed and fallback to load dex file from apk, package_name = cn.xdownload.mobile.dev version_code = 2000000 context = 0xb400006fa1e27070 class_loader = dalvik.system.PathClassLoader/0x0();java.lang.BootClassLoader/0xb400006fb354d140 class_loader_status = 0 dex_location = /data/app/~~drgqVMn-ttr2jc4_hQ51eQ==/cn.xdownload.mobile.dev-DRQQS11Ig0HYj1z7sjFF2Q==/base.apk dex_location_writable = 0 oat_file_exists = 0 is_compressed_dex = 0 is_jank_perceptible = 0 is_process_on_top = 1 is_main_thread = 0 fallback_time = 126526563
+12-20 21:27:29.241 27476 27476 V GraphicsEnvironment: ANGLE Developer option for 'cn.xdownload.mobile.dev' set to: 'default'
+12-20 21:27:29.243 27476 27492 I HwApiCacheMangerEx: apicache path=/storage/emulated/0 state=mounted key=cn.xdownload.mobile.dev#10362#256
+12-20 21:27:29.243 27476 27492 I HwApiCacheMangerEx: apicache path=/storage/emulated/0 state=mounted key=cn.xdownload.mobile.dev#10362#0
+12-20 21:27:29.246 27476 27492 I AwareBitmapCacher: init processName:cn.xdownload.mobile.dev pid=27476 uid=10362
+12-20 21:27:29.259  1809  4082 I ContentProviderHelper: publishContentProviders app: ProcessRecord{4a47c31 27476:cn.xdownload.mobile.dev/u0a362}, providers.size: 1
+12-20 21:27:29.283  1332  1332 I AGPService: Bn-> get corner curve params progressName - cn.xdownload.mobile.dev
+12-20 21:27:29.283 27476 27502 I OpenGLRenderer: RenderThread: progress name = [cn.xdownload.mobile.dev], viewCornerType = 0, g2param1 = 0.000000, g2param2 = 0.000000
+12-20 21:27:29.284 27476 27504 I iGraphics: [0020080c] pn: cn.xdownload.mobile.dev, p: 27476
+12-20 21:27:29.284 27476 27504 I iGraphics: [0030080c] no spt app: cn.xdownload.mobile.dev
+12-20 21:27:29.334 27476 27476 I DecorView[]: pkgName:cn.xdownload.mobile.dev old windowMode:0 new windoMode:1, isFixedSize:false, isStackNeedCaptionView:true
+12-20 21:27:29.350 27476 27476 I ActivityThread: add activity client record, r= ActivityRecord{8248c63 token=android.os.BinderProxy@a160b59 {cn.xdownload.mobile.dev/cn.xdownload.mobile.MainActivity}} token= android.os.BinderProxy@a160b59
+12-20 21:27:29.373 27476 27476 I DecorView[]: pkgName:cn.xdownload.mobile.dev old windowMode:1 new windoMode:1, isFixedSize:false, isStackNeedCaptionView:true
+12-20 21:27:29.374   896  3979 I Layer   : 4e23c86 cn.xdownload.mobile.dev/cn.xdownload.mobile.MainActivity#27078: created
+12-20 21:27:29.375  1809  5472 I WindowManager: addWindow: Window{4e23c86 u0 cn.xdownload.mobile.dev/cn.xdownload.mobile.MainActivity} currentDisplayId:0 requestDisplayId:0 token:Token{2187d8e ActivityRecord{b4b01bc u0 cn.xdownload.mobile.dev/cn.xdownload.mobile.MainActivity t491}} appearance:24 fl_fullscreen=false vsysui_fullscreen=false
+12-20 21:27:29.378 27476 27476 I HwSoraManager: SORA is disabled for cn.xdownload.mobile.MainActivity
+12-20 21:27:29.379  1332  1332 I AGPService: Bn-> get whiteBlock params appName - cn.xdownload.mobile.dev, appVersion - 2.0.0-dev
+12-20 21:27:29.379 27476 27476 I TopResumedActivityChangeItem: execute start, ActivityClientRecord = ActivityRecord{8248c63 token=android.os.BinderProxy@a160b59 {cn.xdownload.mobile.dev/cn.xdownload.mobile.MainActivity}}
+12-20 21:27:29.379  2734  3084 D DollieActivityManagerAdapter: [Resumed] bg:true pid:27476 uid:10362 ComponentInfo{cn.xdownload.mobile.dev/cn.xdownload.mobile.MainActivity}
+12-20 21:27:29.379  2734  3084 E DollieAdapterService: notifyActivityState pkg:cn.xdownload.mobile.dev/cn.xdownload.mobile.MainActivity state:2 fg:true mUid:10362
+12-20 21:27:29.379  4840  6424 I CAWARENESS_34472_AppUsageManager: onEvent, packageName=cn.xdownload.mobile.dev, activityName=cn.xdownload.mobile.MainActivity, moduleName=, uid=10362, cancelCompleteMiniProgram= false
+12-20 21:27:29.380  2734  3084 I NetworkQoeChr: updateTopAppInfo: cn.xdownload.mobile.dev, appState1, uid10362
+12-20 21:27:29.381  1809  4082 I ActivityManager: startProcess: name=cn.xdownload.mobile.dev:engine app=null knownToBeDead=true thread=null pid=-1 preloadStatus=-1
+12-20 21:27:29.381  1809  4082 I BigFontUtils: adjustAppProcessConfiguration appInfo:cn.xdownload.mobile.dev
+12-20 21:27:29.381  1809  4082 I ActivityManager: Posting procStart msg for 0:cn.xdownload.mobile.dev:engine/u0a362
+12-20 21:27:29.381  1809  1887 I ActivityManager: startProcess: asking zygote to start proc ProcessRecord{aae565e 0:cn.xdownload.mobile.dev:engine/u0a362}
+12-20 21:27:29.385  2734  3084 I NetPredictEngine: Parent: active app change, old packageName: com.huawei.android.launcher, new packageName: cn.xdownload.mobile.dev
+12-20 21:27:29.386  2734  3084 I UidCloseNrStateMachine: enter uidStateChanged, ForeGrountApp=cn.xdownload.mobile.dev, mIsCallOn=false, mIsUsbPlugged=true, openLowPowerSwitch=true, lteQoeSlowState=false, powerPerformanceMode=2, isOpenAreaSaSwitch=false, isSpeedSensitivityApp=false
+12-20 21:27:29.386  1332  1332 I AGPService: aps-info: focus pkgName - cn.xdownload.mobile.dev, with 0 more apps
+12-20 21:27:29.387  1332  1332 I AGPService: FrameRateManager: aps-info: new pkgName - cn.xdownload.mobile.dev, type - -1
+12-20 21:27:29.387  1332  1332 I AGPService: GpuPolicyManager: m_currentPkgName - cn.xdownload.mobile.dev
+12-20 21:27:29.387  1332  1366 I AGPService: FrameRateManager:[HandleFrameRateRefresh] currPkgName: cn.xdownload.mobile.dev, strategyCode 2: dynamicCode 0, isFactor 0, min 60, max 60, down 60, idle 60
+12-20 21:27:29.388  2734  3084 I SmartDualCardConfig: getAppType,pkgName=cn.xdownload.mobile.dev,appType=-1
+12-20 21:27:29.389 27476 27519 D HiTouch_PressGestureDetector: onAttached, package=cn.xdownload.mobile.dev, windowType=1, mIsHiTouchRestricted=false
+12-20 21:27:29.390  2734  3084 D RfollieService: handleForeGroundAppChange not ForeGround APP compName cn.xdownload.mobile.dev
+12-20 21:27:29.390  2734  3084 I HcPreDnsQueryCtrl: mForeAppPackageName update=cn.xdownload.mobile.dev
+12-20 21:27:29.391  2734 26257 D Hicom_Monitor: ActivityNotifier not support:cn.xdownload.mobile.dev
+12-20 21:27:29.391  1809  1880 I HwAudioServiceEx: ComponentInfo : className = cn.xdownload.mobile.MainActivity, flag = onResume, isHomeActivity = , isTop = true
+12-20 21:27:29.393  2734  3084 I Power2r4rHandover: 4rTo2rCondition, usbStatus = true, foreGrountApp = cn.xdownload.mobile.dev, 4rTo2rCtrlRule = 1, is4rTo2rCheck = false, batteryMode = 1, mIs4r2rHandover = false
+12-20 21:27:29.397  1809  1887 I ActivityManager: Start proc 27523:cn.xdownload.mobile.dev:engine/u0a362 for service {cn.xdownload.mobile.dev/cn.xdownload.mobile.engine.EngineService}
+12-20 21:27:29.400  1809  1887 I SWAP_Scene: Entering notifySceneData notifySceneData. EventType:PROCESS_CREATE pkg:cn.xdownload.mobile.dev uid:10362 pid:27523 proc: activity:null
+12-20 21:27:29.400  1809  1887 I HwActivityManagerServiceEx: notifyProcessStatusChange::pkg:cn.xdownload.mobile.dev pid:27523 uid:10362
+12-20 21:27:29.425  1332  1376 D AGPService: FrameRateManager: NotifyPackageUpdatedToITouch: currPkgName - cn.xdownload.mobile.dev, type - -1, lcdFps - 60
+12-20 21:27:29.426 27523 27523 I AndroidRuntime: RuntimeInit: Starting application from zygote
+12-20 21:27:29.426 27523 27523 D AndroidRuntime: Entered RuntimeInit!
+12-20 21:27:29.429 27523 27523 I AndroidRuntime: MethodAndArgsCaller run()
+12-20 21:27:29.600 27523 27523 W bile.dev:engin: OpenDexFilesFromOat: open oat file failed and fallback to load dex file from apk, package_name = cn.xdownload.mobile.dev version_code = 2000000 context = 0xb400006f929d1770 class_loader = dalvik.system.PathClassLoader/0x0();java.lang.BootClassLoader/0xb400006fb354d140 class_loader_status = 0 dex_location = /data/app/~~drgqVMn-ttr2jc4_hQ51eQ==/cn.xdownload.mobile.dev-DRQQS11Ig0HYj1z7sjFF2Q==/base.apk dex_location_writable = 0 oat_file_exists = 0 is_compressed_dex = 0 is_jank_perceptible = 1 is_process_on_top = 0 is_main_thread = 1 fallback_time = 147889063
+12-20 21:27:29.607 27523 27538 I HwApiCacheMangerEx: apicache path=/storage/emulated/0 state=mounted key=cn.xdownload.mobile.dev#10362#256
+12-20 21:27:29.608 27523 27523 V GraphicsEnvironment: ANGLE Developer option for 'cn.xdownload.mobile.dev' set to: 'default'
+12-20 21:27:29.608 27523 27538 I HwApiCacheMangerEx: apicache path=/storage/emulated/0 state=mounted key=cn.xdownload.mobile.dev#10362#0
+12-20 21:27:29.612 27523 27538 I AwareBitmapCacher: init processName:cn.xdownload.mobile.dev:engine pid=27523 uid=10362
+12-20 21:27:29.640  2892  3899 W SQLiteLog: (28) double-quoted string literal: "cn.xdownload.mobile.dev"
+12-20 21:27:29.640  2892  3152 W SQLiteLog: (28) double-quoted string literal: "cn.xdownload.mobile.dev"
+12-20 21:27:29.646  1809  3428 I AppOpsHistoricalMgr: package is inserted to db: cn.xdownload.mobile.dev--10362--175
+12-20 21:27:29.646  1809  1886 I NotificationService: enqueueNotificationInternal: pkg=cn.xdownload.mobile.dev id=1480851457 notification=Notification(channel=xd_engine shortcut=null contentView=null vibrate=null sound=null defaults=0x0 flags=0x4a color=0x00000000 vis=PRIVATE), enqueue time: 896301219
+12-20 21:27:29.649  1809  1886 I NotificationService: delay foreground service ntf, pkg = cn.xdownload.mobile.dev,notification = Notification(channel=xd_engine shortcut=null contentView=null vibrate=null sound=null defaults=0x0 flags=0x4a color=0x00000000 vis=PRIVATE)
+12-20 21:27:29.649  2779  2978 I AppBgModeMgr: pkg:cn.xdownload.mobile.dev fgService:cn.xdownload.mobile.dev/cn.xdownload.mobile.engine.EngineService serviceType:1 start
+12-20 21:27:29.658 27523 27523 I XdEngineService: engine created handle=1 abi=1 dataDir=/data/user/0/cn.xdownload.mobile.dev/files/engine
+12-20 21:27:29.662 27523 27523 I XdEngineService: host ops registered rc=0 target=mediastore:downloads workDir=/data/user/0/cn.xdownload.mobile.dev/files/downloads
+12-20 21:27:29.662 27523 27523 I XdEngineService: subscribed ticket=1
+12-20 21:27:29.663 27523 27523 I XdEngineService: engine.start -> {"v":1,"ok":true,"result":{"state":"running"}}
+12-20 21:27:29.664  1809  1884 D ActivityManager: setPrivilegeType serviceRecord: ServiceRecord{2533a4 u0 cn.xdownload.mobile.dev/cn.xdownload.mobile.engine.EngineService}, interfaceDescriptor: cn.xdownload.mobile.engine.IEngineService, shouldSetPrivType: false
+12-20 21:27:29.744   896  3979 I Layer   : cn.xdownload.mobile.dev/cn.xdownload.mobile.MainActivity#27079: created
+12-20 21:27:29.749  1809  2926 I WindowManager: Changing focus from null to Window{4e23c86 u0 cn.xdownload.mobile.dev/cn.xdownload.mobile.MainActivity} displayId=0
+12-20 21:27:29.749  1809  2926 D HwActivityTaskManagerServiceEx: getVisibleTasks add visible task to list, topActivity : ActivityRecord{b4b01bc u0 cn.xdownload.mobile.dev/cn.xdownload.mobile.MainActivity t491}
+12-20 21:27:29.749  1809  2926 I NavigationCallOut: focusChanged, focus=Window{4e23c86 u0 cn.xdownload.mobile.dev/cn.xdownload.mobile.MainActivity}, mIsFocusWinInBlackList=false
+12-20 21:27:29.749  1809  2926 I HwSwingMotionGestureHub: current app:cn.xdownload.mobile.dev,appType:-1
+12-20 21:27:29.749  1809  2926 I HwPhoneWindowManager: StatusToSurfaceFlinger Window{4e23c86 u0 cn.xdownload.mobile.dev/cn.xdownload.mobile.MainActivity} sideMode = 1 notchMode = 0 dataIn val = 4
+12-20 21:27:29.750  1809  2926 V HwPhoneWindowManager: updateSystemUiColorLw window=Window{4e23c86 u0 cn.xdownload.mobile.dev/cn.xdownload.mobile.MainActivity},EmuiStyle=0,StatusBarColor=0xfff6f7f9,NavigationBarColor=0xfff6f7f9, mForceNotchStatusBar=false
+12-20 21:27:29.751  1809  1865 I WindowManager: Focus requested for window=:4e23c86 cn.xdownload.mobile.dev/cn.xdownload.mobile.MainActivity
+12-20 21:27:29.753 27476 27476 D InsetsSourceConsumer: ViewUI_insets setControl -> ITYPE_STATUS_BAR on cn.xdownload.mobile.dev/cn.xdownload.mobile.MainActivity
+12-20 21:27:29.753 27476 27476 D InsetsSourceConsumer: ViewUI_insets setControl mType:0, requestedVisible:true, getLeash:null, needAnimation:false, mIsAnimationPending:false, getRootViewTitle:cn.xdownload.mobile.dev/cn.xdownload.mobile.MainActivity
+12-20 21:27:29.758 27476 27502 I load.mobile.de: package[cn.xdownload.mobile.dev] pid[27476] game[0]
+12-20 21:27:29.760  1809  1865 I WindowManager: wm_insets notifyInsetsControlChanged for:Window{f1bd3a1 u0 Splash Screen cn.xdownload.mobile.dev}
+12-20 21:27:29.761  1809  1865 I WindowManager: wm_insets notifyInsetsControlChanged for:Window{4e23c86 u0 cn.xdownload.mobile.dev/cn.xdownload.mobile.MainActivity}
+12-20 21:27:29.779  1809  3428 I FocusResolver: window 4e23c86 cn.xdownload.mobile.dev/cn.xdownload.mobile.MainActivity is focusable even if it is not visible.
+12-20 21:27:29.779  1809  3428 I FocusResolver: setFocusedWindow 4e23c86 cn.xdownload.mobile.dev/cn.xdownload.mobile.MainActivity on display 0, result:OK
+12-20 21:27:29.779  1809  3428 I FocusResolver: Focus entered window 4e23c86 cn.xdownload.mobile.dev/cn.xdownload.mobile.MainActivity in display 0, reason:setFocusedWindow
+12-20 21:27:29.825  1809  1865 I HwRestoreStateManager: cn.xdownload.mobile.dev doesn't support recovery
+12-20 21:27:29.826   896   896 I BufferStateLayer: setBuffer: cn.xdownload.mobile.dev/cn.xdownload.mobile.MainActivity#27079: first buffer comes.
+12-20 21:27:29.827  1809  4263 I FocusResolver: window 4e23c86 cn.xdownload.mobile.dev/cn.xdownload.mobile.MainActivity is focusable even if it is not visible.
+12-20 21:27:29.828  1809  1861 I ActivityTaskManager: Displayed cn.xdownload.mobile.dev/cn.xdownload.mobile.MainActivity: +797ms
+12-20 21:27:29.830  1809  2926 W ActivityTaskManager: do not allow hiding recent tasks, task id: 491 , package = cn.xdownload.mobile.dev
+12-20 21:27:29.831  1809  1865 I WindowManager: removeIfPossible: Window{f1bd3a1 u0 Splash Screen cn.xdownload.mobile.dev} callers=com.android.server.wm.WindowState.removeIfPossible:3345 com.android.server.wm.WindowManagerService.removeWindow:2819 com.android.server.wm.Session.remove:228 android.view.ViewRootImpl.dispatchDetachedFromWindow:6694 android.view.ViewRootImpl.doDie:10435 
+12-20 21:27:29.831  1809  1865 W InputManager-JNI: Input channel object 'f1bd3a1 Splash Screen cn.xdownload.mobile.dev (client)' was disposed without first being removed with the input manager!
+12-20 21:27:29.831   896   995 I Layer   : Surface(name=f1bd3a1 Splash Screen cn.xdownload.mobile.dev)/@0x665a9d2 - animation-leash of window_animation#27081: created
+12-20 21:27:29.832  1809  1865 I WindowManager: Not removing Window{f1bd3a1 u0 Splash Screen cn.xdownload.mobile.dev EXITING} due to exit animation 
+12-20 21:27:29.848  2734  3084 I NetPredictEngine: Parent: active app change, old packageName: cn.xdownload.mobile.dev, new packageName: com.huawei.android.launcher
+12-20 21:27:29.876   896   896 I BufferLayer: preparePerFrameCompositionState: cn.xdownload.mobile.dev/cn.xdownload.mobile.MainActivity#27079: first buffer updated to LayerFE. frame=1
+12-20 21:27:29.900 27476 27476 I XdEngineClient: engine service connected
+12-20 21:27:29.901 27476 27476 I XdEngineClient: engine service connected
+12-20 21:27:29.903 27476 27476 D InsetsSourceConsumer: ViewUI_insets setControl -> ITYPE_STATUS_BAR on cn.xdownload.mobile.dev/cn.xdownload.mobile.MainActivity
+12-20 21:27:29.903 27476 27476 D InsetsSourceConsumer: ViewUI_insets setControl mType:0, requestedVisible:true, getLeash:Surface(name=Surface(name=bd084d0 StatusBar)/@0x98793ab - animation-leash of insets_animation)/@0xff2287a, needAnimation:false, mIsAnimationPending:false, getRootViewTitle:cn.xdownload.mobile.dev/cn.xdownload.mobile.MainActivity
+12-20 21:27:29.904 27476 27573 I XdEngineRepo: initial sync ok tasks=0
+12-20 21:27:29.904  1809  3428 I HwOcrImeController: updateMultiWindow focus window = cn.xdownload.mobile.dev/cn.xdownload.mobile.MainActivity mIsInMultiScreen = false
+12-20 21:27:29.913  1809  1865 I WindowManager: wm_insets notifyInsetsControlChanged for:Window{4e23c86 u0 cn.xdownload.mobile.dev/cn.xdownload.mobile.MainActivity}
+12-20 21:27:29.917 10508 10508 E sug_info: checkMatch:cn.xdownload.mobile.dev_0_0_null
+12-20 21:27:29.922 27476 27476 D InsetsSourceConsumer: ViewUI_insets setControl -> ITYPE_IME on cn.xdownload.mobile.dev/cn.xdownload.mobile.MainActivity
+12-20 21:27:29.923  1809  4263 I HwOcrImeController: updateMultiWindow focus window = cn.xdownload.mobile.dev/cn.xdownload.mobile.MainActivity mIsInMultiScreen = false
+12-20 21:27:29.926  1809  4263 V ActivityTaskManager: Activity idle: ActivityRecord{b4b01bc u0 cn.xdownload.mobile.dev/cn.xdownload.mobile.MainActivity t491}
+12-20 21:27:29.926  1809  4263 W ActivityTaskManager: do not allow hiding recent tasks, task id: 491 , package = cn.xdownload.mobile.dev
+12-20 21:27:29.943  1809  1865 I WindowManager: Exit animation finished in Window{f1bd3a1 u0 Splash Screen cn.xdownload.mobile.dev EXITING}: remove=true
+12-20 21:27:29.944  1809  1865 I WindowManager: Removing Window{f1bd3a1 u0 Splash Screen cn.xdownload.mobile.dev} from ActivityRecord{b4b01bc u0 cn.xdownload.mobile.dev/cn.xdownload.mobile.MainActivity t491}
+12-20 21:27:30.325  1360  1374 D AwareLog: iawared: WorkingsetProcessCommand subCmd = 351, userId=10362, pid=27476, cn.xdownload.mobile.dev
+12-20 21:27:30.325  1360  1374 D AwareLog: iawared: WorkingsetPause cn.xdownload.mobile.dev
+12-20 21:27:30.389  4654  4839 I ContentSensor_13.11.3.203_PackageUtil: pkgName : cn.xdownload.mobile.dev
+12-20 21:27:31.382  2734  3084 D ConnCureConfigUtil: isCaredApp: input = cn.xdownload.mobile.dev
+12-20 21:27:33.023  2779  3323 I ApplistMgr: mSmartOptimizeApps : [com.huawei.hifolder, com.huawei.android.tips, com.huawei.ohos.smarthome, com.huawei.harmonyupdater, com.huawei.ohos.soundrecorder, com.huawei.ar.measure, com.huawei.onekeylock.hmservice, com.huawei.mirror, com.petal.litegames, com.huawei.android.totemweather, com.huawei.android.findmyphone, com.huawei.hmos.compass, com.huawei.videoeditor, com.huawei.hms5gkit.agentservice, com.android.simappdialog, com.huawei.smarthome, com.tencent.mm, cn.easyssh.app, com.huawei.stylus.mpenzone, com.huawei.tips, cn.xdownload.mobile.dev, com.huawei.mycenter, com.huawei.calculator, com.huawei.gamebox, com.huawei.email, com.huawei.lives, com.huawei.soundrecorder, cn.easyrdp.client, com.huawei.hmos.himovie.fa, com.huawei.ohos.videoeditor, com.huawei.commonwallpaper, com.hicloud.android.clone, com.huawei.educenter, com.huawei.featurelayer.sharedfeature.xrkit, com.huawei.browser.fa, com.ss.android.ugc.aweme, com.tencent.mobileqq, com.android.localtransport, com.huawei.hwireader, com.huawei.wallet.facard, com.huawei.contactscamcard, com.huawei.himovie, com.huawei.compass, cn.xdownload.mobile, com.huawei.ohos.mms, com.huawei.ohos.suggestion, cn.jmail.app, com.larus.nova, com.vmall.client, com.huawei.android.remotecontroller, com.huawei.filemanager.fa, com.huawei.ohos.health, com.huawei.hidisk.fa, com.huawei.ohos.mirror, com.huawei.game.kitserver, com.huawei.hiskytone, com.dshmobile.app]
+12-20 21:27:33.635 27952 27963 W uawei.appmarke: ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~drgqVMn-ttr2jc4_hQ51eQ==/cn.xdownload.mobile.dev-DRQQS11Ig0HYj1z7sjFF2Q==/base.apk' with 1 weak references
+12-20 21:27:34.420 27476 27633 D ProfileInstaller: Installing profile for cn.xdownload.mobile.dev
+12-20 21:27:34.825  1360  1374 D AwareLog: iawared: WorkingsetProcessCommand subCmd = 357, userId=10362, pid=27476, cn.xdownload.mobile.dev
+12-20 21:27:34.826  1360  1374 D AwareLog: iawared: WorkingsetPauseCollect cn.xdownload.mobile.dev
+12-20 21:27:35.203  2779  3323 I Network_Firewall: background mode and task, list:[cn.xdownload.mobile.dev]
+12-20 21:27:35.631 27655 27655 W cat     : type=1400 audit(0.0:131665): avc: denied { read } for name="unix" dev="proc" ino=4026532397 scontext=u:r:runas_app:s0:c106,c257,c512,c768 tcontext=u:object_r:proc_net:s0 tclass=file permissive=0 app=cn.xdownload.mobile.dev

@@ -158,7 +158,7 @@ async function main() {
           const dataDir = path.join(tmpRoot, 'data-chain');
           const r = runRunner({
             cases: path.join(casesDir, 'w13-v2-real-chain.cases.json'),
-            adapter: `${isWin ? `"${binPath}"` : binPath} --data-dir "${dataDir}"`,
+            adapter: `${isWin ? `"${binPath}"` : binPath} --bt-listen-loopback=true --data-dir "${dataDir}"`,
             base,
             jsonOut: path.join(opts.outDir, 'w13-v2-real-chain.result.json')
           });
@@ -170,7 +170,7 @@ async function main() {
           const dataDir = path.join(tmpRoot, 'data-negative');
           const r = runRunner({
             cases: path.join(casesDir, 'w13-v2-real-negative.cases.json'),
-            adapter: `${isWin ? `"${binPath}"` : binPath} --data-dir "${dataDir}"`,
+            adapter: `${isWin ? `"${binPath}"` : binPath} --bt-listen-loopback=true --data-dir "${dataDir}"`,
             base,
             jsonOut: path.join(opts.outDir, 'w13-v2-real-negative.result.json')
           });

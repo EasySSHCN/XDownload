@@ -1,0 +1,739 @@
+{
+    "scriptSha256":  "09C5259AB32361D5C9A36241D7A0C5B3ADA510C691696ABA5B810B846BF2E064",
+    "scriptPath":  "B:\\Users\\ZhenAn\\Documents\\deepseek-harness\\default-workspace\\XDownload\\mobile\\android\\scripts\\cha-s01-nolisten-test.ps1",
+    "scriptBytes":  128038,
+    "scriptLines":  2226,
+    "result":  "FAIL",
+    "reason":  "netns_proof_failed",
+    "timestamp":  "2026-12-20T21:27:38.1151742+08:00",
+    "serial":  "192.168.200.161:5555",
+    "port":  0,
+    "portUsed":  false,
+    "package":  "cn.xdownload.mobile.dev",
+    "realPackage":  "cn.xdownload.mobile",
+    "outDir":  "B:\\Users\\ZhenAn\\Documents\\deepseek-harness\\default-workspace\\XDownload\\mobile\\docs\\p1\\evidence\\cha-s01-nolisten-20261220-2127",
+    "stage":  "evidence",
+    "apk":  "B:\\Users\\ZhenAn\\Documents\\deepseek-harness\\default-workspace\\XDownload\\mobile\\android\\build\\apk\\XDownload-Mobile-P2-e04ui-legacy-fix-debug.apk",
+    "apkSha256":  "FFAE2F8DD50B8A66CB539F30B79BC819407F57344F74868D65C08484B3EB58AA",
+    "apkSize":  69013246,
+    "pids":  {
+                 "status":  "FAIL",
+                 "appUid":  10362,
+                 "noListenPass":  false,
+                 "source":  "shell_pid_net",
+                 "listenCount":  0,
+                 "tcp6ListenCount":  0,
+                 "main":  [
+                              {
+                                  "pid":  27476,
+                                  "name":  "cn.xdownload.mobile.dev",
+                                  "role":  "main"
+                              }
+                          ],
+                 "engine":  [
+                                {
+                                    "pid":  27523,
+                                    "name":  "cn.xdownload.mobile.dev:engine",
+                                    "role":  "engine"
+                                }
+                            ],
+                 "all":  [
+                             {
+                                 "pid":  27476,
+                                 "name":  "cn.xdownload.mobile.dev",
+                                 "role":  "main"
+                             },
+                             {
+                                 "pid":  27523,
+                                 "name":  "cn.xdownload.mobile.dev:engine",
+                                 "role":  "engine"
+                             }
+                         ],
+                 "tcpReads":  [
+                                  {
+                                      "pid":  27476,
+                                      "role":  "main",
+                                      "name":  "cn.xdownload.mobile.dev",
+                                      "ok":  true,
+                                      "source":  "shell_pid_net",
+                                      "listenCount":  0,
+                                      "tcp6ListenCount":  0,
+                                      "noListenPass":  true,
+                                      "tcpRead":  {
+                                                      "pid":  27476,
+                                                      "role":  "main",
+                                                      "name":  "cn.xdownload.mobile.dev",
+                                                      "family":  "tcp",
+                                                      "ok":  true,
+                                                      "reason":  "ok",
+                                                      "source":  "shell_pid_net",
+                                                      "exitCode":  0,
+                                                      "timedOut":  false,
+                                                      "command":  "adb -s 192.168.200.161:5555 shell cat /proc/27476/net/tcp",
+                                                      "rawFile":  "shell-pid-main-27476-tcp.txt",
+                                                      "stderrFile":  "shell-pid-main-27476-tcp.stderr.txt",
+                                                      "stderr":  "",
+                                                      "stderrSummary":  "",
+                                                      "rows":  16,
+                                                      "listenCount":  0,
+                                                      "totalListenCount":  5,
+                                                      "otherUidListenCount":  5,
+                                                      "otherUidRows":  16,
+                                                      "appUidRows":  0,
+                                                      "appSocketCount":  0,
+                                                      "listenRows":  [
+
+                                                                     ]
+                                                  },
+                                      "tcp6Read":  {
+                                                       "pid":  27476,
+                                                       "role":  "main",
+                                                       "name":  "cn.xdownload.mobile.dev",
+                                                       "family":  "tcp6",
+                                                       "ok":  true,
+                                                       "reason":  "ok",
+                                                       "source":  "shell_pid_net",
+                                                       "exitCode":  0,
+                                                       "timedOut":  false,
+                                                       "command":  "adb -s 192.168.200.161:5555 shell cat /proc/27476/net/tcp6",
+                                                       "rawFile":  "shell-pid-main-27476-tcp6.txt",
+                                                       "stderrFile":  "shell-pid-main-27476-tcp6.stderr.txt",
+                                                       "stderr":  "",
+                                                       "stderrSummary":  "",
+                                                       "rows":  19,
+                                                       "listenCount":  0,
+                                                       "totalListenCount":  1,
+                                                       "otherUidListenCount":  1,
+                                                       "otherUidRows":  19,
+                                                       "appUidRows":  0,
+                                                       "appSocketCount":  0,
+                                                       "listenRows":  [
+
+                                                                      ]
+                                                   }
+                                  },
+                                  {
+                                      "pid":  27523,
+                                      "role":  "engine",
+                                      "name":  "cn.xdownload.mobile.dev:engine",
+                                      "ok":  true,
+                                      "source":  "shell_pid_net",
+                                      "listenCount":  0,
+                                      "tcp6ListenCount":  0,
+                                      "noListenPass":  true,
+                                      "tcpRead":  {
+                                                      "pid":  27523,
+                                                      "role":  "engine",
+                                                      "name":  "cn.xdownload.mobile.dev:engine",
+                                                      "family":  "tcp",
+                                                      "ok":  true,
+                                                      "reason":  "ok",
+                                                      "source":  "shell_pid_net",
+                                                      "exitCode":  0,
+                                                      "timedOut":  false,
+                                                      "command":  "adb -s 192.168.200.161:5555 shell cat /proc/27523/net/tcp",
+                                                      "rawFile":  "shell-pid-engine-27523-tcp.txt",
+                                                      "stderrFile":  "shell-pid-engine-27523-tcp.stderr.txt",
+                                                      "stderr":  "",
+                                                      "stderrSummary":  "",
+                                                      "rows":  16,
+                                                      "listenCount":  0,
+                                                      "totalListenCount":  5,
+                                                      "otherUidListenCount":  5,
+                                                      "otherUidRows":  16,
+                                                      "appUidRows":  0,
+                                                      "appSocketCount":  0,
+                                                      "listenRows":  [
+
+                                                                     ]
+                                                  },
+                                      "tcp6Read":  {
+                                                       "pid":  27523,
+                                                       "role":  "engine",
+                                                       "name":  "cn.xdownload.mobile.dev:engine",
+                                                       "family":  "tcp6",
+                                                       "ok":  true,
+                                                       "reason":  "ok",
+                                                       "source":  "shell_pid_net",
+                                                       "exitCode":  0,
+                                                       "timedOut":  false,
+                                                       "command":  "adb -s 192.168.200.161:5555 shell cat /proc/27523/net/tcp6",
+                                                       "rawFile":  "shell-pid-engine-27523-tcp6.txt",
+                                                       "stderrFile":  "shell-pid-engine-27523-tcp6.stderr.txt",
+                                                       "stderr":  "",
+                                                       "stderrSummary":  "",
+                                                       "rows":  19,
+                                                       "listenCount":  0,
+                                                       "totalListenCount":  1,
+                                                       "otherUidListenCount":  1,
+                                                       "otherUidRows":  19,
+                                                       "appUidRows":  0,
+                                                       "appSocketCount":  0,
+                                                       "listenRows":  [
+
+                                                                      ]
+                                                   }
+                                  }
+                              ],
+                 "reads":  [
+                               {
+                                   "pid":  27476,
+                                   "role":  "main",
+                                   "name":  "cn.xdownload.mobile.dev",
+                                   "family":  "tcp",
+                                   "ok":  true,
+                                   "reason":  "ok",
+                                   "source":  "shell_pid_net",
+                                   "exitCode":  0,
+                                   "timedOut":  false,
+                                   "command":  "adb -s 192.168.200.161:5555 shell cat /proc/27476/net/tcp",
+                                   "rawFile":  "shell-pid-main-27476-tcp.txt",
+                                   "stderrFile":  "shell-pid-main-27476-tcp.stderr.txt",
+                                   "stderr":  "",
+                                   "stderrSummary":  "",
+                                   "rows":  16,
+                                   "listenCount":  0,
+                                   "totalListenCount":  5,
+                                   "otherUidListenCount":  5,
+                                   "otherUidRows":  16,
+                                   "appUidRows":  0,
+                                   "appSocketCount":  0,
+                                   "listenRows":  [
+
+                                                  ]
+                               },
+                               {
+                                   "pid":  27476,
+                                   "role":  "main",
+                                   "name":  "cn.xdownload.mobile.dev",
+                                   "family":  "tcp6",
+                                   "ok":  true,
+                                   "reason":  "ok",
+                                   "source":  "shell_pid_net",
+                                   "exitCode":  0,
+                                   "timedOut":  false,
+                                   "command":  "adb -s 192.168.200.161:5555 shell cat /proc/27476/net/tcp6",
+                                   "rawFile":  "shell-pid-main-27476-tcp6.txt",
+                                   "stderrFile":  "shell-pid-main-27476-tcp6.stderr.txt",
+                                   "stderr":  "",
+                                   "stderrSummary":  "",
+                                   "rows":  19,
+                                   "listenCount":  0,
+                                   "totalListenCount":  1,
+                                   "otherUidListenCount":  1,
+                                   "otherUidRows":  19,
+                                   "appUidRows":  0,
+                                   "appSocketCount":  0,
+                                   "listenRows":  [
+
+                                                  ]
+                               },
+                               {
+                                   "pid":  27523,
+                                   "role":  "engine",
+                                   "name":  "cn.xdownload.mobile.dev:engine",
+                                   "family":  "tcp",
+                                   "ok":  true,
+                                   "reason":  "ok",
+                                   "source":  "shell_pid_net",
+                                   "exitCode":  0,
+                                   "timedOut":  false,
+                                   "command":  "adb -s 192.168.200.161:5555 shell cat /proc/27523/net/tcp",
+                                   "rawFile":  "shell-pid-engine-27523-tcp.txt",
+                                   "stderrFile":  "shell-pid-engine-27523-tcp.stderr.txt",
+                                   "stderr":  "",
+                                   "stderrSummary":  "",
+                                   "rows":  16,
+                                   "listenCount":  0,
+                                   "totalListenCount":  5,
+                                   "otherUidListenCount":  5,
+                                   "otherUidRows":  16,
+                                   "appUidRows":  0,
+                                   "appSocketCount":  0,
+                                   "listenRows":  [
+
+                                                  ]
+                               },
+                               {
+                                   "pid":  27523,
+                                   "role":  "engine",
+                                   "name":  "cn.xdownload.mobile.dev:engine",
+                                   "family":  "tcp6",
+                                   "ok":  true,
+                                   "reason":  "ok",
+                                   "source":  "shell_pid_net",
+                                   "exitCode":  0,
+                                   "timedOut":  false,
+                                   "command":  "adb -s 192.168.200.161:5555 shell cat /proc/27523/net/tcp6",
+                                   "rawFile":  "shell-pid-engine-27523-tcp6.txt",
+                                   "stderrFile":  "shell-pid-engine-27523-tcp6.stderr.txt",
+                                   "stderr":  "",
+                                   "stderrSummary":  "",
+                                   "rows":  19,
+                                   "listenCount":  0,
+                                   "totalListenCount":  1,
+                                   "otherUidListenCount":  1,
+                                   "otherUidRows":  19,
+                                   "appUidRows":  0,
+                                   "appSocketCount":  0,
+                                   "listenRows":  [
+
+                                                  ]
+                               }
+                           ],
+                 "failureCodes":  [
+                                      "netns_proof_failed"
+                                  ],
+                 "readFailures":  [
+
+                                  ],
+                 "listenRows":  [
+
+                                ],
+                 "reason":  "netns_proof_failed",
+                 "pidViews":  [
+                                  {
+                                      "pid":  27476,
+                                      "role":  "main",
+                                      "name":  "cn.xdownload.mobile.dev",
+                                      "appUid":  10362,
+                                      "ok":  true,
+                                      "source":  "shell_pid_net",
+                                      "listenCount":  0,
+                                      "tcp6ListenCount":  0,
+                                      "appListenCount":  0,
+                                      "rows":  16,
+                                      "tcp6Rows":  19,
+                                      "otherUidRows":  35,
+                                      "otherUidListenCount":  6,
+                                      "stderr":  "",
+                                      "tcp":  {
+                                                  "pid":  27476,
+                                                  "role":  "main",
+                                                  "name":  "cn.xdownload.mobile.dev",
+                                                  "family":  "tcp",
+                                                  "ok":  true,
+                                                  "reason":  "ok",
+                                                  "source":  "shell_pid_net",
+                                                  "exitCode":  0,
+                                                  "timedOut":  false,
+                                                  "command":  "adb -s 192.168.200.161:5555 shell cat /proc/27476/net/tcp",
+                                                  "rawFile":  "shell-pid-main-27476-tcp.txt",
+                                                  "stderrFile":  "shell-pid-main-27476-tcp.stderr.txt",
+                                                  "stderr":  "",
+                                                  "stderrSummary":  "",
+                                                  "rows":  16,
+                                                  "listenCount":  0,
+                                                  "totalListenCount":  5,
+                                                  "otherUidListenCount":  5,
+                                                  "otherUidRows":  16,
+                                                  "appUidRows":  0,
+                                                  "appSocketCount":  0,
+                                                  "listenRows":  [
+
+                                                                 ]
+                                              },
+                                      "tcp6":  {
+                                                   "pid":  27476,
+                                                   "role":  "main",
+                                                   "name":  "cn.xdownload.mobile.dev",
+                                                   "family":  "tcp6",
+                                                   "ok":  true,
+                                                   "reason":  "ok",
+                                                   "source":  "shell_pid_net",
+                                                   "exitCode":  0,
+                                                   "timedOut":  false,
+                                                   "command":  "adb -s 192.168.200.161:5555 shell cat /proc/27476/net/tcp6",
+                                                   "rawFile":  "shell-pid-main-27476-tcp6.txt",
+                                                   "stderrFile":  "shell-pid-main-27476-tcp6.stderr.txt",
+                                                   "stderr":  "",
+                                                   "stderrSummary":  "",
+                                                   "rows":  19,
+                                                   "listenCount":  0,
+                                                   "totalListenCount":  1,
+                                                   "otherUidListenCount":  1,
+                                                   "otherUidRows":  19,
+                                                   "appUidRows":  0,
+                                                   "appSocketCount":  0,
+                                                   "listenRows":  [
+
+                                                                  ]
+                                               }
+                                  },
+                                  {
+                                      "pid":  27523,
+                                      "role":  "engine",
+                                      "name":  "cn.xdownload.mobile.dev:engine",
+                                      "appUid":  10362,
+                                      "ok":  true,
+                                      "source":  "shell_pid_net",
+                                      "listenCount":  0,
+                                      "tcp6ListenCount":  0,
+                                      "appListenCount":  0,
+                                      "rows":  16,
+                                      "tcp6Rows":  19,
+                                      "otherUidRows":  35,
+                                      "otherUidListenCount":  6,
+                                      "stderr":  "",
+                                      "tcp":  {
+                                                  "pid":  27523,
+                                                  "role":  "engine",
+                                                  "name":  "cn.xdownload.mobile.dev:engine",
+                                                  "family":  "tcp",
+                                                  "ok":  true,
+                                                  "reason":  "ok",
+                                                  "source":  "shell_pid_net",
+                                                  "exitCode":  0,
+                                                  "timedOut":  false,
+                                                  "command":  "adb -s 192.168.200.161:5555 shell cat /proc/27523/net/tcp",
+                                                  "rawFile":  "shell-pid-engine-27523-tcp.txt",
+                                                  "stderrFile":  "shell-pid-engine-27523-tcp.stderr.txt",
+                                                  "stderr":  "",
+                                                  "stderrSummary":  "",
+                                                  "rows":  16,
+                                                  "listenCount":  0,
+                                                  "totalListenCount":  5,
+                                                  "otherUidListenCount":  5,
+                                                  "otherUidRows":  16,
+                                                  "appUidRows":  0,
+                                                  "appSocketCount":  0,
+                                                  "listenRows":  [
+
+                                                                 ]
+                                              },
+                                      "tcp6":  {
+                                                   "pid":  27523,
+                                                   "role":  "engine",
+                                                   "name":  "cn.xdownload.mobile.dev:engine",
+                                                   "family":  "tcp6",
+                                                   "ok":  true,
+                                                   "reason":  "ok",
+                                                   "source":  "shell_pid_net",
+                                                   "exitCode":  0,
+                                                   "timedOut":  false,
+                                                   "command":  "adb -s 192.168.200.161:5555 shell cat /proc/27523/net/tcp6",
+                                                   "rawFile":  "shell-pid-engine-27523-tcp6.txt",
+                                                   "stderrFile":  "shell-pid-engine-27523-tcp6.stderr.txt",
+                                                   "stderr":  "",
+                                                   "stderrSummary":  "",
+                                                   "rows":  19,
+                                                   "listenCount":  0,
+                                                   "totalListenCount":  1,
+                                                   "otherUidListenCount":  1,
+                                                   "otherUidRows":  19,
+                                                   "appUidRows":  0,
+                                                   "appSocketCount":  0,
+                                                   "listenRows":  [
+
+                                                                  ]
+                                               }
+                                  }
+                              ],
+                 "pidNoListenPass":  true,
+                 "pidFailureCodes":  [
+
+                                     ],
+                 "netnsPass":  false
+             },
+    "pidViews":  [
+                     {
+                         "pid":  27476,
+                         "role":  "main",
+                         "name":  "cn.xdownload.mobile.dev",
+                         "appUid":  10362,
+                         "ok":  true,
+                         "source":  "shell_pid_net",
+                         "listenCount":  0,
+                         "tcp6ListenCount":  0,
+                         "appListenCount":  0,
+                         "rows":  16,
+                         "tcp6Rows":  19,
+                         "otherUidRows":  35,
+                         "otherUidListenCount":  6,
+                         "stderr":  "",
+                         "tcp":  {
+                                     "pid":  27476,
+                                     "role":  "main",
+                                     "name":  "cn.xdownload.mobile.dev",
+                                     "family":  "tcp",
+                                     "ok":  true,
+                                     "reason":  "ok",
+                                     "source":  "shell_pid_net",
+                                     "exitCode":  0,
+                                     "timedOut":  false,
+                                     "command":  "adb -s 192.168.200.161:5555 shell cat /proc/27476/net/tcp",
+                                     "rawFile":  "shell-pid-main-27476-tcp.txt",
+                                     "stderrFile":  "shell-pid-main-27476-tcp.stderr.txt",
+                                     "stderr":  "",
+                                     "stderrSummary":  "",
+                                     "rows":  16,
+                                     "listenCount":  0,
+                                     "totalListenCount":  5,
+                                     "otherUidListenCount":  5,
+                                     "otherUidRows":  16,
+                                     "appUidRows":  0,
+                                     "appSocketCount":  0,
+                                     "listenRows":  [
+
+                                                    ]
+                                 },
+                         "tcp6":  {
+                                      "pid":  27476,
+                                      "role":  "main",
+                                      "name":  "cn.xdownload.mobile.dev",
+                                      "family":  "tcp6",
+                                      "ok":  true,
+                                      "reason":  "ok",
+                                      "source":  "shell_pid_net",
+                                      "exitCode":  0,
+                                      "timedOut":  false,
+                                      "command":  "adb -s 192.168.200.161:5555 shell cat /proc/27476/net/tcp6",
+                                      "rawFile":  "shell-pid-main-27476-tcp6.txt",
+                                      "stderrFile":  "shell-pid-main-27476-tcp6.stderr.txt",
+                                      "stderr":  "",
+                                      "stderrSummary":  "",
+                                      "rows":  19,
+                                      "listenCount":  0,
+                                      "totalListenCount":  1,
+                                      "otherUidListenCount":  1,
+                                      "otherUidRows":  19,
+                                      "appUidRows":  0,
+                                      "appSocketCount":  0,
+                                      "listenRows":  [
+
+                                                     ]
+                                  }
+                     },
+                     {
+                         "pid":  27523,
+                         "role":  "engine",
+                         "name":  "cn.xdownload.mobile.dev:engine",
+                         "appUid":  10362,
+                         "ok":  true,
+                         "source":  "shell_pid_net",
+                         "listenCount":  0,
+                         "tcp6ListenCount":  0,
+                         "appListenCount":  0,
+                         "rows":  16,
+                         "tcp6Rows":  19,
+                         "otherUidRows":  35,
+                         "otherUidListenCount":  6,
+                         "stderr":  "",
+                         "tcp":  {
+                                     "pid":  27523,
+                                     "role":  "engine",
+                                     "name":  "cn.xdownload.mobile.dev:engine",
+                                     "family":  "tcp",
+                                     "ok":  true,
+                                     "reason":  "ok",
+                                     "source":  "shell_pid_net",
+                                     "exitCode":  0,
+                                     "timedOut":  false,
+                                     "command":  "adb -s 192.168.200.161:5555 shell cat /proc/27523/net/tcp",
+                                     "rawFile":  "shell-pid-engine-27523-tcp.txt",
+                                     "stderrFile":  "shell-pid-engine-27523-tcp.stderr.txt",
+                                     "stderr":  "",
+                                     "stderrSummary":  "",
+                                     "rows":  16,
+                                     "listenCount":  0,
+                                     "totalListenCount":  5,
+                                     "otherUidListenCount":  5,
+                                     "otherUidRows":  16,
+                                     "appUidRows":  0,
+                                     "appSocketCount":  0,
+                                     "listenRows":  [
+
+                                                    ]
+                                 },
+                         "tcp6":  {
+                                      "pid":  27523,
+                                      "role":  "engine",
+                                      "name":  "cn.xdownload.mobile.dev:engine",
+                                      "family":  "tcp6",
+                                      "ok":  true,
+                                      "reason":  "ok",
+                                      "source":  "shell_pid_net",
+                                      "exitCode":  0,
+                                      "timedOut":  false,
+                                      "command":  "adb -s 192.168.200.161:5555 shell cat /proc/27523/net/tcp6",
+                                      "rawFile":  "shell-pid-engine-27523-tcp6.txt",
+                                      "stderrFile":  "shell-pid-engine-27523-tcp6.stderr.txt",
+                                      "stderr":  "",
+                                      "stderrSummary":  "",
+                                      "rows":  19,
+                                      "listenCount":  0,
+                                      "totalListenCount":  1,
+                                      "otherUidListenCount":  1,
+                                      "otherUidRows":  19,
+                                      "appUidRows":  0,
+                                      "appSocketCount":  0,
+                                      "listenRows":  [
+
+                                                     ]
+                                  }
+                     }
+                 ],
+    "netns":  {
+                  "source":  "shell_readlink_ns_net",
+                  "pass":  false,
+                  "equal":  false,
+                  "mainInode":  "",
+                  "engineInode":  "",
+                  "shellInode":  "4026532039",
+                  "mainEqualShell":  false,
+                  "engineEqualShell":  false,
+                  "main":  {
+                               "pid":  27476,
+                               "path":  "/proc/27476/ns/net",
+                               "inode":  "",
+                               "ok":  false,
+                               "method":  "readlink",
+                               "exitCode":  1,
+                               "stderr":  "ls: /proc/27476/ns/net: Permission denied",
+                               "rawFile":  "netns-main.txt"
+                           },
+                  "engine":  {
+                                 "pid":  27523,
+                                 "path":  "/proc/27523/ns/net",
+                                 "inode":  "",
+                                 "ok":  false,
+                                 "method":  "readlink",
+                                 "exitCode":  1,
+                                 "stderr":  "ls: /proc/27523/ns/net: Permission denied",
+                                 "rawFile":  "netns-engine.txt"
+                             },
+                  "shell":  {
+                                "pid":  0,
+                                "path":  "/proc/self/ns/net",
+                                "inode":  "4026532039",
+                                "ok":  true,
+                                "method":  "readlink",
+                                "exitCode":  0,
+                                "stderr":  "",
+                                "rawFile":  "netns-shell.txt"
+                            },
+                  "failureCodes":  [
+                                       "netns_proof_failed"
+                                   ]
+              },
+    "processes":  [
+                      {
+                          "pid":  27476,
+                          "name":  "cn.xdownload.mobile.dev",
+                          "role":  "main"
+                      },
+                      {
+                          "pid":  27523,
+                          "name":  "cn.xdownload.mobile.dev:engine",
+                          "role":  "engine"
+                      }
+                  ],
+    "services":  {
+                     "present":  true,
+                     "created":  true,
+                     "foreground":  true,
+                     "component":  "cn.xdownload.mobile.dev/cn.xdownload.mobile.engine.EngineService",
+                     "processName":  "cn.xdownload.mobile.dev:engine",
+                     "matchedLine":  "* ServiceRecord{2533a4 u0 cn.xdownload.mobile.dev/cn.xdownload.mobile.engine.EngineService}",
+                     "rawFile":  "dumpsys-activity-services.txt"
+                 },
+    "permissions":  {
+                        "versionName":  "2.0.0-dev",
+                        "versionCode":  2000000,
+                        "userId":  10362,
+                        "postNotificationsGranted":  true
+                    },
+    "realPackageBaseline":  {
+                                "before":  {
+                                               "present":  true,
+                                               "versionName":  "1.4.17",
+                                               "versionCode":  1041700
+                                           },
+                                "after":  {
+                                              "present":  true,
+                                              "versionName":  "1.4.17",
+                                              "versionCode":  1041700,
+                                              "preserved":  true
+                                          }
+                            },
+    "shellNet":  {
+                     "source":  "shell_net_view_reference",
+                     "note":  "reference_only_not_gate",
+                     "tcpOk":  true,
+                     "tcp6Ok":  true,
+                     "readOk":  true,
+                     "listenCount":  0,
+                     "tcp6ListenCount":  0,
+                     "tcpRows":  16,
+                     "tcp6Rows":  19,
+                     "appUidRows":  0,
+                     "otherUidRows":  35,
+                     "otherUidListenCount":  6,
+                     "tcpReason":  "ok",
+                     "tcp6Reason":  "ok"
+                 },
+    "optionalEvidence":  {
+                             "netstatSaved":  true,
+                             "ssSaved":  true,
+                             "fdSaved":  [
+                                             "main:27476",
+                                             "engine:27523"
+                                         ],
+                             "unixSaved":  [
+                                               "main:27476",
+                                               "engine:27523"
+                                           ],
+                             "notes":  [
+
+                                       ]
+                         },
+    "cleanupIssues":  [
+
+                      ],
+    "cleanupDecision":  "execute",
+    "cleanupManualRequired":  false,
+    "deviceCleanupPending":  false,
+    "failures":  [
+                     "netns_proof_failed"
+                 ],
+    "resources":  {
+                      "apk":  "B:\\Users\\ZhenAn\\Documents\\deepseek-harness\\default-workspace\\XDownload\\mobile\\android\\build\\apk\\XDownload-Mobile-P2-e04ui-legacy-fix-debug.apk",
+                      "apkSha256":  "FFAE2F8DD50B8A66CB539F30B79BC819407F57344F74868D65C08484B3EB58AA",
+                      "apkSize":  69013246,
+                      "scriptSha256":  "09C5259AB32361D5C9A36241D7A0C5B3ADA510C691696ABA5B810B846BF2E064",
+                      "scriptPath":  "B:\\Users\\ZhenAn\\Documents\\deepseek-harness\\default-workspace\\XDownload\\mobile\\android\\scripts\\cha-s01-nolisten-test.ps1",
+                      "scriptBytes":  128038,
+                      "scriptLines":  2226,
+                      "portUsed":  false,
+                      "runLog":  "B:\\Users\\ZhenAn\\Documents\\deepseek-harness\\default-workspace\\XDownload\\mobile\\docs\\p1\\evidence\\cha-s01-nolisten-20261220-2127\\run.log",
+                      "engineReady":  {
+                                          "state":  "ready",
+                                          "reason":  "",
+                                          "elapsedMs":  1186,
+                                          "engineDir":  true,
+                                          "service":  {
+                                                          "present":  true,
+                                                          "created":  true,
+                                                          "foreground":  true,
+                                                          "processName":  "cn.xdownload.mobile.dev:engine"
+                                                      }
+                                      },
+                      "noListen":  {
+                                       "listenCount":  0,
+                                       "tcp6ListenCount":  0,
+                                       "noListenPass":  false,
+                                       "appUid":  10362,
+                                       "source":  "shell_pid_net",
+                                       "netnsPass":  false
+                                   },
+                      "cleanupDecision":  "execute",
+                      "deviceOffline":  false,
+                      "cleanupDeviceSkipped":  false,
+                      "cleanupManualRequired":  false,
+                      "deviceCleanupPending":  false,
+                      "uninstalled":  true,
+                      "xdownloadPackagesAfterCleanup":  [
+                                                            "cn.xdownload.mobile"
+                                                        ]
+                  }
+}

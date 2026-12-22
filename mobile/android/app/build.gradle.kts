@@ -117,4 +117,7 @@ dependencies {
     debugImplementation("androidx.compose.ui:ui-tooling")
 
     testImplementation("junit:junit:4.13.2")
+    // W-13 v2 信封路由单测需要真实 org.json 运行时（Android stub 在 JVM 单测不可执行）；
+    // 既有测试不触碰 org.json，行为不受影响。
+    testImplementation("org.json:json:20240303")
 }

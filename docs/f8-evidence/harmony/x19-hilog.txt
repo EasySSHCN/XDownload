@@ -1,0 +1,15 @@
+﻿== x19 hilog 2026-12-13T00:07:31 ==
+CMD: hdc -t 192.168.200.218:39957 shell "hilog -x"  (then findstr /c:"card push finish status=done")
+raw-lines=7513
+count 'card push finish status=done' = 1
+count 'card push finish' (any) = 2
+count 'status=done' (any) = 3
+-- lines 'card push finish status=done' --
+12-13 00:07:10.943 22334 22334 I A00000/cn.xdownload.mobile/xdownload-hap: card push finish status=done active=0 lastDone=small.bin
+-- lines 'card push finish' (last 8) --
+12-13 00:07:10.943 22334 22334 I A00000/cn.xdownload.mobile/xdownload-hap: card push finish status=done active=0 lastDone=small.bin
+12-13 00:07:10.954 22334 22334 I A00000/cn.xdownload.mobile/xdownload-hap: card push finish ok=1 status=done active=0 speed=
+-- lines 'status=done' (last 8) --
+12-13 00:07:10.943 22334 22334 I A00000/cn.xdownload.mobile/xdownload-hap: card push finish status=done active=0 lastDone=small.bin
+12-13 00:07:10.954 22334 22334 I A00000/cn.xdownload.mobile/xdownload-card: pushToForms 1/1 status=done active=0
+12-13 00:07:10.954 22334 22334 I A00000/cn.xdownload.mobile/xdownload-hap: card push finish ok=1 status=done active=0 speed=

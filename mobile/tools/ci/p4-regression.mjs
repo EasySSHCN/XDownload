@@ -136,7 +136,7 @@ async function main() {
 
     for (const c of cases) {
       const dataDir = path.join(tmpRoot, `data-${c.name}`);
-      const adapterCmd = `"${binPath}" --data-dir "${dataDir}"`;
+      const adapterCmd = `"${binPath}" --bt-listen-loopback=true --data-dir "${dataDir}"`;
       const jsonOut = path.join(opts.outDir, `${c.name}.result.json`);
       const res = runCase(c, adapterCmd, baseUrl, jsonOut);
       console.log(`--- ${c.name} runner stdout ---`);

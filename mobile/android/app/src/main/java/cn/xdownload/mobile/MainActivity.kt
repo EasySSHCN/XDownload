@@ -741,6 +741,7 @@ fun XdRoot(
                     onPause = tasksViewModel::pause,
                     onResume = tasksViewModel::resume,
                     onRetry = tasksViewModel::retry,
+                    onRetryPublish = tasksViewModel::retryPublish,
                     onRemove = tasksViewModel::remove,
                     detailProvider = { id ->
                         container.taskRepository.fetchTaskDetail(
