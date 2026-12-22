@@ -671,9 +671,10 @@
             "pause",
             "resume",
             "remove",
-            "retry"
+            "retry",
+            "retrigger_publish"
           ],
-          "description": "action：pause/resume/remove 保持 v1 语义；v2 追加 retry（仅 state=failed 有效，其余状态 E_STATE；retryable=false 的失败如 E_CHECKSUM_MISMATCH 仍需用户换源后重建/重试）。"
+          "description": "action：pause/resume/remove 保持 v1 语义；v2 追加 retry（仅 state=failed 有效，其余状态 E_STATE；retryable=false 的失败如 E_CHECKSUM_MISMATCH 仍需用户换源后重建/重试）。v2 追加 retrigger_publish（S2b2 遗留项：对 BT/magnet 目录发布失败（E_STORAGE_COMMIT）且私有 staging 完整的任务重新执行逐文件发布拷贝；不满足条件（staging 缺失/任务非该失败态/发布进行中）返回 E_STATE 或 E_NOT_FOUND，不静默；任务自身状态不变，发布结果经 engine.warning W_HOST_WRITE 呈现）。"
         },
         "deleteFiles": {
           "type": "boolean",
@@ -924,7 +925,7 @@
             "type": "string",
             "minLength": 1
           },
-          "description": "能力位（开放字符串数组，无 schema 枚举约束，功能启用须逐项检查）。v2 追加：bt、magnet、ftp、task.selectFiles、task.update、task.reorder、task.action:retry、task.get:detail、limit:task、url.probe。口径澄清（G-13）：events.subscribe 是能力位，表示事件流经 C ABI xd_subscribe/FFI 回调可用，不是 JSON 方法（Request.method 无 events.subscribe）；事件补拉仍用 JSON events.resync。客户端仅当 contractVersion==2 且 abi==1 才启用 v2 能力并提示升级。"
+          "description": "能力位（开放字符串数组，无 schema 枚举约束，功能启用须逐项检查）。v2 追加：bt、magnet、ftp、task.selectFiles、task.update、task.reorder、task.action:retry、task.action:retrigger_publish、task.get:detail、task.get:publishRetryable、limit:task、url.probe。口径澄清（G-13）：events.subscribe 是能力位，表示事件流经 C ABI xd_subscribe/FFI 回调可用，不是 JSON 方法（Request.method 无 events.subscribe）；事件补拉仍用 JSON events.resync。客户端仅当 contractVersion==2 且 abi==1 才启用 v2 能力并提示升级。"
         },
         "sessionSeq": {
           "type": "integer",
@@ -2077,6 +2078,10 @@
             "$ref": "#/$defs/TaskInclude"
           },
           "description": "被截断的详情选择器名列表。"
+        },
+        "publishRetryable": {
+          "type": "boolean",
+          "description": "S2b2 遗留项：仅当任务为 BT/magnet 目录发布（dirPublish）、发布已收口（done）、上次发布失败（E_STORAGE_COMMIT）且私有 staging 目录完整可读时为 true；其余任务缺席。true 时可对同一 id 调 task.action action=retrigger_publish 重新执行逐文件发布拷贝（不重下）。"
         }
       }
     },

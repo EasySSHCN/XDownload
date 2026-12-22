@@ -2,7 +2,6 @@ package cn.xdownload.mobile.engine
 
 import android.content.ContentResolver
 import android.content.ContentUris
-import android.content.ContentValues
 import android.content.Context
 import android.net.Uri
 import android.provider.DocumentsContract
@@ -40,25 +39,42 @@ import java.util.concurrent.atomic.AtomicLong
  * -4 -> E_INVALID, any other negative -> E_INTERNAL. For SAF, SecurityException maps to -2,
  * IllegalArgumentException/invalid encoding/path to -4, UnsupportedOperationException to -3,
  * FileNotFoundException and other failures to -1.
+ *
+ * Testability (P2 H-04 D1/D2): every framework call (ContentResolver / DocumentsContract /
+ * MediaStore) goes through the [HostGateway] port. The device constructor wires
+ * [FrameworkHostGateway]; JVM unit tests inject a fake gateway to construct provider-side
+ * failure paths (UnsupportedOperationException -> -3, deleteDocument=false + document still
+ * present -> retryable -1) without a device window. Device-side behaviour is unchanged: the
+ * framework gateway performs exactly the calls the previous inline code performed.
  */
-class AndroidHostOps(
-    context: Context,
-    private val workDir: File = File(context.applicationContext.filesDir, "downloads"),
-    private val secretStore: AndroidSecretStore = AndroidSecretStore(context),
+class AndroidHostOps internal constructor(
+    private val workDir: File,
+    private val secretStore: AndroidSecretStore?,
+    private val gateway: HostGateway,
 ) {
-    private val resolver: ContentResolver = context.applicationContext.contentResolver
+    /** Device constructor: framework gateway over the application ContentResolver. */
+    constructor(
+        context: Context,
+        workDir: File = File(context.applicationContext.filesDir, "downloads"),
+        secretStore: AndroidSecretStore = AndroidSecretStore(context),
+    ) : this(
+        workDir = workDir,
+        secretStore = secretStore,
+        gateway = FrameworkHostGateway(context.applicationContext.contentResolver),
+    )
 
     /**
      * One opened host entry. fd is the engine-owned descriptor handed out by openWrite.
      * seq is a monotonic process-local id; the map key is derived from it so a duplicate
      * (targetRef, relPath, fd) can never overwrite an older entry (fd reuse race, L1).
+     * uriString is the content URI (MediaStore row or SAF document); the gateway parses it.
      * safTreeUri/safCreated are only set for SAF targets.
      */
     private data class Entry(
         val targetRef: String,
         val relPath: String,
         val fd: Int,
-        val uri: Uri,
+        val uriString: String,
         val displayName: String,
         val relativePath: String,
         val seq: Long,
@@ -70,18 +86,22 @@ class AndroidHostOps(
     /** One SAF child document found by display name. */
     private data class SafChild(
         val documentId: String,
-        val uri: Uri,
+        val uriString: String,
         val displayName: String,
         val mimeType: String,
     )
 
-    /** Resolved SAF tree root; construction validates the tree URI via DocumentsContract. */
+    /**
+     * Resolved SAF tree root. Pure (string based): rootDocumentId is the decoded tree document
+     * id already validated by [SafTarget.parse] — identical to what
+     * DocumentsContract.getTreeDocumentId(treeUri) returns for the persisted tree URI.
+     */
     private class SafSession(val target: SafTarget) {
-        val treeUri: Uri = Uri.parse(target.treeUri)
-        val rootDocumentId: String = DocumentsContract.getTreeDocumentId(treeUri)
+        val treeUri: String = target.treeUri
+        val rootDocumentId: String = target.treeDocumentId
 
-        fun documentUri(documentId: String): Uri =
-            Uri.parse(SafUris.documentUri(target.authority, target.treeDocumentId, documentId))
+        fun documentUri(documentId: String): String =
+            SafUris.documentUri(target.authority, target.treeDocumentId, documentId)
     }
 
     // Key: unique entry seq (no key collision even when the OS reuses an fd for the same relPath).
@@ -110,46 +130,45 @@ class AndroidHostOps(
             return ERR_INVALID
         }
         val mime = mimeTypeFor(name)
-        val values = ContentValues().apply {
-            put(MediaStore.Downloads.DISPLAY_NAME, name)
-            put(MediaStore.Downloads.MIME_TYPE, mime)
-            put(MediaStore.Downloads.RELATIVE_PATH, relativePath)
-            put(MediaStore.Downloads.IS_PENDING, 1)
-        }
-        val uri = try {
-            resolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values)
+        var uriString: String? = null
+        try {
+            uriString = gateway.insertPendingDownload(
+                displayName = name,
+                mime = mime,
+                relativePath = relativePath,
+            )
         } catch (e: SecurityException) {
             Log.w(TAG, "openWrite insert denied: ${e.javaClass.simpleName}: ${e.message}")
             return ERR_PERMISSION
         } catch (t: Throwable) {
             Log.w(TAG, "openWrite insert failed: ${t.javaClass.simpleName}: ${t.message}")
-            null
+            uriString = null
         }
-        if (uri == null) {
+        if (uriString == null) {
             Log.w(TAG, "openWrite insert returned null relPath=$relPath")
             return ERR_GENERIC
         }
         val fd = try {
-            val pfd = resolver.openFileDescriptor(uri, "rw")
-            if (pfd == null) {
-                runCatching { resolver.delete(uri, null, null) }
+            val detached = gateway.openFileDescriptor(uriString, "rw")
+            if (detached < 0) {
+                runCatching { gateway.deleteRow(uriString) }
                 Log.w(TAG, "openWrite openFileDescriptor returned null relPath=$relPath")
                 return ERR_GENERIC
             }
             // detachFd transfers ownership of the raw descriptor; the engine closes it later.
-            pfd.detachFd()
+            detached
         } catch (e: SecurityException) {
-            runCatching { resolver.delete(uri, null, null) }
+            runCatching { gateway.deleteRow(uriString) }
             Log.w(TAG, "openWrite openFileDescriptor denied: ${e.javaClass.simpleName}: ${e.message}")
             return ERR_PERMISSION
         } catch (t: Throwable) {
-            runCatching { resolver.delete(uri, null, null) }
+            runCatching { gateway.deleteRow(uriString) }
             Log.w(TAG, "openWrite openFileDescriptor failed: ${t.javaClass.simpleName}: ${t.message}")
             return ERR_GENERIC
         }
         val seq = nextEntrySeq.incrementAndGet()
         val entryKey = "entry:$seq"
-        entries[entryKey] = Entry(targetRef, relPath, fd, uri, name, relativePath, seq, entryKey)
+        entries[entryKey] = Entry(targetRef, relPath, fd, uriString, name, relativePath, seq, entryKey)
         Log.i(TAG, "openWrite ok relPath=$relPath fd=$fd relativePath=$relativePath mime=$mime hint=$sizeHint key=$entryKey")
         return fd
     }
@@ -176,7 +195,7 @@ class AndroidHostOps(
         val dirParts = parts.dropLast(1)
         val mime = mimeTypeFor(name)
         var createdFile = false
-        var docUri: Uri? = null
+        var docUriString: String? = null
         try {
             val session = SafSession(target)
             var parentId = session.rootDocumentId
@@ -189,64 +208,55 @@ class AndroidHostOps(
                         return ERR_INVALID
                     }
                     parentId = existing.documentId
-                    parentUri = existing.uri
+                    parentUri = existing.uriString
                 } else {
-                    val created = DocumentsContract.createDocument(
-                        resolver,
-                        parentUri,
-                        Document.MIME_TYPE_DIR,
-                        dir,
-                    )
+                    val created = gateway.createDocument(parentUri, Document.MIME_TYPE_DIR, dir)
                     if (created == null) {
                         Log.w(TAG, "openWrite saf createDocument(dir) returned null segment=$dir relPath=$relPath")
                         return ERR_GENERIC
                     }
-                    parentId = DocumentsContract.getDocumentId(created)
+                    // DocumentsContract.getDocumentId equivalent (pure); a non-document URI
+                    // throws IllegalArgumentException exactly like the framework call did.
+                    parentId = SafUris.documentIdFromUri(created)
+                        ?: throw IllegalArgumentException("created uri is not a document uri: $created")
                     parentUri = created
                 }
             }
             val existingFile = findChild(session, parentId, name)
             if (existingFile == null) {
-                val created = DocumentsContract.createDocument(resolver, parentUri, mime, name)
+                val created = gateway.createDocument(parentUri, mime, name)
                 if (created == null) {
                     Log.w(TAG, "openWrite saf createDocument(file) returned null relPath=$relPath")
                     return ERR_GENERIC
                 }
-                docUri = created
+                docUriString = created
                 createdFile = true
             } else {
                 if (existingFile.mimeType == Document.MIME_TYPE_DIR) {
                     Log.w(TAG, "openWrite saf file name collides with a directory relPath=$relPath")
                     return ERR_INVALID
                 }
-                docUri = existingFile.uri
+                docUriString = existingFile.uriString
             }
-            val pfd = try {
-                resolver.openFileDescriptor(docUri, "rw")
+            val fd = try {
+                val detached = gateway.openFileDescriptor(docUriString, "rw")
+                if (detached < 0) {
+                    rollbackCreatedFile(createdFile, docUriString, relPath)
+                    Log.w(TAG, "openWrite saf openFileDescriptor returned null relPath=$relPath")
+                    return ERR_GENERIC
+                }
+                detached
             } catch (e: SecurityException) {
-                rollbackCreatedFile(createdFile, docUri, relPath)
+                rollbackCreatedFile(createdFile, docUriString, relPath)
                 Log.w(TAG, "openWrite saf openFileDescriptor denied relPath=$relPath: ${e.javaClass.simpleName}: ${e.message}")
                 return ERR_PERMISSION
             } catch (e: FileNotFoundException) {
-                rollbackCreatedFile(createdFile, docUri, relPath)
+                rollbackCreatedFile(createdFile, docUriString, relPath)
                 Log.w(TAG, "openWrite saf openFileDescriptor not found relPath=$relPath: ${e.message}")
                 return ERR_GENERIC
             } catch (t: Throwable) {
-                rollbackCreatedFile(createdFile, docUri, relPath)
+                rollbackCreatedFile(createdFile, docUriString, relPath)
                 Log.w(TAG, "openWrite saf openFileDescriptor failed relPath=$relPath: ${t.javaClass.simpleName}: ${t.message}")
-                return ERR_GENERIC
-            }
-            if (pfd == null) {
-                rollbackCreatedFile(createdFile, docUri, relPath)
-                Log.w(TAG, "openWrite saf openFileDescriptor returned null relPath=$relPath")
-                return ERR_GENERIC
-            }
-            val fd = try {
-                pfd.detachFd()
-            } catch (t: Throwable) {
-                runCatching { pfd.close() }
-                rollbackCreatedFile(createdFile, docUri, relPath)
-                Log.w(TAG, "openWrite saf detachFd failed relPath=$relPath: ${t.javaClass.simpleName}: ${t.message}")
                 return ERR_GENERIC
             }
             val seq = nextEntrySeq.incrementAndGet()
@@ -255,7 +265,7 @@ class AndroidHostOps(
                 targetRef = targetRef,
                 relPath = relPath,
                 fd = fd,
-                uri = docUri,
+                uriString = docUriString,
                 displayName = name,
                 relativePath = dirParts.joinToString("/"),
                 seq = seq,
@@ -265,41 +275,41 @@ class AndroidHostOps(
             )
             Log.i(
                 TAG,
-                "openWrite saf ok relPath=$relPath fd=$fd uri=$docUri tree=${target.treeUri} " +
+                "openWrite saf ok relPath=$relPath fd=$fd uri=$docUriString tree=${target.treeUri} " +
                     "created=$createdFile mime=$mime hint=$sizeHint key=$entryKey",
             )
             return fd
         } catch (e: SecurityException) {
-            rollbackCreatedFile(createdFile, docUri, relPath)
+            rollbackCreatedFile(createdFile, docUriString, relPath)
             Log.w(TAG, "openWrite saf denied relPath=$relPath: ${e.javaClass.simpleName}: ${e.message}")
             return ERR_PERMISSION
         } catch (e: IllegalArgumentException) {
-            rollbackCreatedFile(createdFile, docUri, relPath)
+            rollbackCreatedFile(createdFile, docUriString, relPath)
             Log.w(TAG, "openWrite saf invalid argument relPath=$relPath: ${e.message}")
             return ERR_INVALID
         } catch (e: UnsupportedOperationException) {
-            rollbackCreatedFile(createdFile, docUri, relPath)
+            rollbackCreatedFile(createdFile, docUriString, relPath)
             Log.w(TAG, "openWrite saf unsupported by provider relPath=$relPath: ${e.message}")
             return ERR_UNSUPPORTED
         } catch (e: FileNotFoundException) {
-            rollbackCreatedFile(createdFile, docUri, relPath)
+            rollbackCreatedFile(createdFile, docUriString, relPath)
             Log.w(TAG, "openWrite saf file not found relPath=$relPath: ${e.message}")
             return ERR_GENERIC
         } catch (t: Throwable) {
-            rollbackCreatedFile(createdFile, docUri, relPath)
+            rollbackCreatedFile(createdFile, docUriString, relPath)
             Log.w(TAG, "openWrite saf failed relPath=$relPath: ${t.javaClass.simpleName}: ${t.message}")
             return ERR_GENERIC
         }
     }
 
-    private fun rollbackCreatedFile(created: Boolean, uri: Uri?, relPath: String) {
-        if (!created || uri == null) return
-        val ok = runCatching { DocumentsContract.deleteDocument(resolver, uri) }
+    private fun rollbackCreatedFile(created: Boolean, uriString: String?, relPath: String) {
+        if (!created || uriString == null) return
+        val ok = runCatching { gateway.deleteDocument(uriString) }
             .getOrElse { t ->
-                Log.w(TAG, "openWrite saf rollback failed relPath=$relPath uri=$uri: ${t.javaClass.simpleName}: ${t.message}")
+                Log.w(TAG, "openWrite saf rollback failed relPath=$relPath uri=$uriString: ${t.javaClass.simpleName}: ${t.message}")
                 false
             }
-        Log.i(TAG, "openWrite saf rollback created file relPath=$relPath uri=$uri deleted=$ok")
+        Log.i(TAG, "openWrite saf rollback created file relPath=$relPath uri=$uriString deleted=$ok")
     }
 
     /**
@@ -338,10 +348,7 @@ class AndroidHostOps(
         }
         return try {
             if (commit) {
-                val values = ContentValues().apply {
-                    put(MediaStore.Downloads.IS_PENDING, 0)
-                }
-                val rows = resolver.update(entry.uri, values, null, null)
+                val rows = gateway.updateIsPendingZero(entry.uriString)
                 if (rows > 0) {
                     entries.remove(entry.key, entry)
                     Log.i(TAG, "closeFile committed relPath=$relPath fd=$fd size=$finalSize rows=$rows key=${entry.key}")
@@ -352,13 +359,13 @@ class AndroidHostOps(
                     Log.w(
                         TAG,
                         "closeFile commit updated 0 rows; keeping retryable entry " +
-                            "uri=${entry.uri} relPath=$relPath relativePath=${entry.relativePath} " +
+                            "uri=${entry.uriString} relPath=$relPath relativePath=${entry.relativePath} " +
                             "displayName=${entry.displayName} fd=$fd size=$finalSize key=${entry.key}",
                     )
                     ERR_GENERIC
                 }
             } else {
-                val rows = resolver.delete(entry.uri, null, null)
+                val rows = gateway.deleteRow(entry.uriString)
                 entries.remove(entry.key, entry)
                 Log.i(TAG, "closeFile aborted relPath=$relPath fd=$fd size=$finalSize deletedRows=$rows key=${entry.key}")
                 0
@@ -384,14 +391,14 @@ class AndroidHostOps(
         }
         if (commit) {
             entries.remove(entry.key, entry)
-            Log.i(TAG, "closeFile saf committed relPath=$relPath fd=$fd size=$finalSize uri=${entry.uri} key=${entry.key}")
+            Log.i(TAG, "closeFile saf committed relPath=$relPath fd=$fd size=$finalSize uri=${entry.uriString} key=${entry.key}")
             return 0
         }
         var deleted: Boolean? = null
         try {
-            deleted = DocumentsContract.deleteDocument(resolver, entry.uri)
+            deleted = gateway.deleteDocument(entry.uriString)
         } catch (e: FileNotFoundException) {
-            Log.i(TAG, "closeFile saf abort idempotent: absent relPath=$relPath fd=$fd uri=${entry.uri}")
+            Log.i(TAG, "closeFile saf abort idempotent: absent relPath=$relPath fd=$fd uri=${entry.uriString}")
         } catch (e: SecurityException) {
             Log.w(TAG, "closeFile saf abort denied relPath=$relPath fd=$fd: ${e.javaClass.simpleName}: ${e.message}")
         } catch (e: IllegalArgumentException) {
@@ -431,7 +438,7 @@ class AndroidHostOps(
             .sortedBy { it.seq }
         for (entry in matched) {
             try {
-                deleted += resolver.delete(entry.uri, null, null)
+                deleted += gateway.deleteRow(entry.uriString)
                 entries.remove(entry.key, entry)
             } catch (e: SecurityException) {
                 Log.w(TAG, "deleteEntry in-memory denied relPath=$relPath key=${entry.key}: ${e.message}")
@@ -441,7 +448,7 @@ class AndroidHostOps(
                 failed = true
                 Log.w(
                     TAG,
-                    "deleteEntry in-memory failed relPath=$relPath key=${entry.key} uri=${entry.uri}: " +
+                    "deleteEntry in-memory failed relPath=$relPath key=${entry.key} uri=${entry.uriString}: " +
                         "${t.javaClass.simpleName}: ${t.message}",
                 )
             }
@@ -458,22 +465,10 @@ class AndroidHostOps(
             return ERR_INVALID
         }
         return try {
-            val collection = MediaStore.Downloads.EXTERNAL_CONTENT_URI
-            val ids = ArrayList<Long>()
-            val selection = "${MediaStore.Downloads.RELATIVE_PATH}=? AND ${MediaStore.Downloads.DISPLAY_NAME}=?"
-            resolver.query(
-                collection,
-                arrayOf(MediaStore.Downloads._ID),
-                selection,
-                arrayOf(relativePath, name),
-                null,
-            )?.use { cursor ->
-                val idCol = cursor.getColumnIndexOrThrow(MediaStore.Downloads._ID)
-                while (cursor.moveToNext()) ids.add(cursor.getLong(idCol))
-            }
+            val uris = gateway.queryDownloadIds(relativePath, name)
             var rows = 0
-            for (id in ids) {
-                rows += resolver.delete(ContentUris.withAppendedId(collection, id), null, null)
+            for (uri in uris) {
+                rows += gateway.deleteRow(uri)
             }
             if (rows > 0) {
                 Log.i(TAG, "deleteEntry removed queried rows relPath=$relPath rows=$rows")
@@ -510,8 +505,8 @@ class AndroidHostOps(
             var failed = false
             for (entry in matched) {
                 try {
-                    val ok = DocumentsContract.deleteDocument(resolver, entry.uri)
-                    if (!ok && documentExists(entry.uri)) {
+                    val ok = gateway.deleteDocument(entry.uriString)
+                    if (!ok && documentExists(entry.uriString)) {
                         // Provider refused and the document is still there: keep the entry for retry.
                         failed = true
                         Log.w(TAG, "deleteEntry saf in-memory deleteDocument returned false relPath=$relPath key=${entry.key}")
@@ -532,7 +527,7 @@ class AndroidHostOps(
                     failed = true
                     Log.w(
                         TAG,
-                        "deleteEntry saf in-memory failed relPath=$relPath key=${entry.key} uri=${entry.uri}: " +
+                        "deleteEntry saf in-memory failed relPath=$relPath key=${entry.key} uri=${entry.uriString}: " +
                             "${t.javaClass.simpleName}: ${t.message}",
                     )
                 }
@@ -550,7 +545,7 @@ class AndroidHostOps(
                 Log.w(TAG, "deleteEntry saf target is a directory relPath=$relPath documentId=${child.documentId}")
                 return ERR_INVALID
             }
-            val ok = DocumentsContract.deleteDocument(resolver, child.uri)
+            val ok = gateway.deleteDocument(child.uriString)
             if (ok) {
                 Log.i(TAG, "deleteEntry saf removed relPath=$relPath documentId=${child.documentId}")
                 0
@@ -584,33 +579,17 @@ class AndroidHostOps(
     }
 
     /** True when the document URI still resolves; missing documents return false. */
-    private fun documentExists(uri: Uri): Boolean =
-        try {
-            resolver.query(uri, arrayOf(Document.COLUMN_DOCUMENT_ID), null, null, null)?.use { it.moveToFirst() } ?: false
-        } catch (e: FileNotFoundException) {
-            false
-        }
+    private fun documentExists(uriString: String): Boolean = gateway.queryDocumentExists(uriString)
 
     /** Lists the children of parentDocumentId and returns the first one whose display name matches. */
     private fun findChild(session: SafSession, parentDocumentId: String, displayName: String): SafChild? {
-        val childrenUri = DocumentsContract.buildChildDocumentsUriUsingTree(session.treeUri, parentDocumentId)
-        val projection = arrayOf(
-            Document.COLUMN_DOCUMENT_ID,
-            Document.COLUMN_DISPLAY_NAME,
-            Document.COLUMN_MIME_TYPE,
-        )
-        resolver.query(childrenUri, projection, null, null, null)?.use { cursor ->
-            val idIdx = cursor.getColumnIndex(Document.COLUMN_DOCUMENT_ID)
-            val nameIdx = cursor.getColumnIndex(Document.COLUMN_DISPLAY_NAME)
-            val mimeIdx = cursor.getColumnIndex(Document.COLUMN_MIME_TYPE)
-            if (idIdx < 0 || nameIdx < 0) return null
-            while (cursor.moveToNext()) {
-                val childName = cursor.getString(nameIdx) ?: continue
-                if (childName != displayName) continue
-                val docId = cursor.getString(idIdx) ?: continue
-                val mime = if (mimeIdx >= 0) cursor.getString(mimeIdx) ?: DEFAULT_MIME else DEFAULT_MIME
-                return SafChild(docId, session.documentUri(docId), childName, mime)
-            }
+        val rows = gateway.queryChildren(session.treeUri, parentDocumentId) ?: return null
+        for (row in rows) {
+            val childName = row.displayName ?: continue
+            if (childName != displayName) continue
+            val docId = row.documentId ?: continue
+            val mime = row.mimeType ?: DEFAULT_MIME
+            return SafChild(docId, session.documentUri(docId), childName, mime)
         }
         return null
     }
@@ -656,8 +635,12 @@ class AndroidHostOps(
                 "resolve_secret ref rejected by validation",
             )
         }
+        val store = secretStore ?: throw SecretStoreException(
+            SecretStoreException.Code.STORAGE_READ_FAILED,
+            "resolve_secret secret store unavailable in this harness",
+        )
         val value = try {
-            secretStore.get(ref)
+            store.get(ref)
         } catch (e: SecretStoreException) {
             Log.w(TAG, "resolveSecret failed key=$key ref=$ref code=${e.code}")
             throw e
@@ -711,7 +694,12 @@ class AndroidHostOps(
         val dot = name.lastIndexOf('.')
         if (dot <= 0 || dot == name.length - 1) return DEFAULT_MIME
         val ext = name.substring(dot + 1).lowercase()
-        return MimeTypeMap.getSingleton().getMimeTypeFromExtension(ext) ?: DEFAULT_MIME
+        // getSingleton() is null/default in JVM unit tests (android.jar stubs); on device this
+        // returns the platform MimeTypeMap. Either way, unknown extensions fall to DEFAULT_MIME.
+        val mapped = runCatching { MimeTypeMap.getSingleton() }
+            .getOrNull()
+            ?.let { runCatching { it.getMimeTypeFromExtension(ext) }.getOrNull() }
+        return mapped ?: DEFAULT_MIME
     }
 
     /**
@@ -737,6 +725,149 @@ class AndroidHostOps(
         private const val ERR_UNSUPPORTED = HostErr.UNSUPPORTED
         private const val ERR_INVALID = HostErr.INVALID
     }
+}
+
+/**
+ * One child row returned by [HostGateway.queryChildren]. Nullable fields mirror cursor
+ * getString results so the pure matching logic is exercised identically on device and in JVM
+ * tests (missing columns/rows).
+ */
+internal data class SafChildRow(
+    val documentId: String?,
+    val displayName: String?,
+    val mimeType: String?,
+)
+
+/**
+ * Framework port used by [AndroidHostOps]. All ContentResolver/DocumentsContract/MediaStore
+ * calls live here so provider-side failure paths (D1: UnsupportedOperationException -> -3;
+ * D2: deleteDocument=false + document still present -> retryable -1) can be constructed by a
+ * fake in JVM unit tests. The device implementation [FrameworkHostGateway] performs exactly
+ * the calls the previous inline implementation performed (P1 safops 1747 evidence stays valid).
+ */
+internal interface HostGateway {
+    /** Inserts a pending MediaStore Downloads row; returns its content URI string, or null. */
+    fun insertPendingDownload(displayName: String, mime: String, relativePath: String): String?
+
+    /** Opens rw and returns a detached fd (>= 0); < 0 means openFileDescriptor returned null. */
+    fun openFileDescriptor(uriString: String, mode: String): Int
+
+    /** Clears IS_PENDING on a MediaStore row; returns the number of updated rows. */
+    fun updateIsPendingZero(uriString: String): Int
+
+    /** Deletes a content row; returns the number of deleted rows. */
+    fun deleteRow(uriString: String): Int
+
+    /** Queries MediaStore Downloads by RELATIVE_PATH + DISPLAY_NAME; returns content URI strings. */
+    fun queryDownloadIds(relativePath: String, displayName: String): List<String>
+
+    /** Lists children of a SAF parent document; null when the provider returned a null cursor. */
+    fun queryChildren(treeUri: String, parentDocumentId: String): List<SafChildRow>?
+
+    /** True when the SAF document URI still resolves; missing documents return false. */
+    fun queryDocumentExists(documentUri: String): Boolean
+
+    /** Creates a SAF document (file or directory); null when the provider refused. */
+    fun createDocument(parentUri: String, mime: String, name: String): String?
+
+    /** Deletes a SAF document; returns the provider's boolean result. */
+    fun deleteDocument(documentUri: String): Boolean
+}
+
+/** Device-side gateway: delegates to ContentResolver/DocumentsContract exactly as before. */
+internal class FrameworkHostGateway(private val resolver: ContentResolver) : HostGateway {
+    override fun insertPendingDownload(displayName: String, mime: String, relativePath: String): String? {
+        val values = android.content.ContentValues().apply {
+            put(MediaStore.Downloads.DISPLAY_NAME, displayName)
+            put(MediaStore.Downloads.MIME_TYPE, mime)
+            put(MediaStore.Downloads.RELATIVE_PATH, relativePath)
+            put(MediaStore.Downloads.IS_PENDING, 1)
+        }
+        return resolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values)?.toString()
+    }
+
+    override fun openFileDescriptor(uriString: String, mode: String): Int {
+        val pfd = resolver.openFileDescriptor(Uri.parse(uriString), mode) ?: return -1
+        return pfd.detachFd()
+    }
+
+    override fun updateIsPendingZero(uriString: String): Int {
+        val values = android.content.ContentValues().apply {
+            put(MediaStore.Downloads.IS_PENDING, 0)
+        }
+        return resolver.update(Uri.parse(uriString), values, null, null)
+    }
+
+    override fun deleteRow(uriString: String): Int =
+        resolver.delete(Uri.parse(uriString), null, null)
+
+    override fun queryDownloadIds(relativePath: String, displayName: String): List<String> {
+        val collection = MediaStore.Downloads.EXTERNAL_CONTENT_URI
+        val ids = ArrayList<String>()
+        val selection = "${MediaStore.Downloads.RELATIVE_PATH}=? AND ${MediaStore.Downloads.DISPLAY_NAME}=?"
+        resolver.query(
+            collection,
+            arrayOf(MediaStore.Downloads._ID),
+            selection,
+            arrayOf(relativePath, displayName),
+            null,
+        )?.use { cursor ->
+            val idCol = cursor.getColumnIndexOrThrow(MediaStore.Downloads._ID)
+            while (cursor.moveToNext()) {
+                ids.add(ContentUris.withAppendedId(collection, cursor.getLong(idCol)).toString())
+            }
+        }
+        return ids
+    }
+
+    override fun queryChildren(treeUri: String, parentDocumentId: String): List<SafChildRow>? {
+        val childrenUri = DocumentsContract.buildChildDocumentsUriUsingTree(
+            Uri.parse(treeUri),
+            parentDocumentId,
+        )
+        val projection = arrayOf(
+            Document.COLUMN_DOCUMENT_ID,
+            Document.COLUMN_DISPLAY_NAME,
+            Document.COLUMN_MIME_TYPE,
+        )
+        resolver.query(childrenUri, projection, null, null, null)?.use { cursor ->
+            val idIdx = cursor.getColumnIndex(Document.COLUMN_DOCUMENT_ID)
+            val nameIdx = cursor.getColumnIndex(Document.COLUMN_DISPLAY_NAME)
+            val mimeIdx = cursor.getColumnIndex(Document.COLUMN_MIME_TYPE)
+            if (idIdx < 0 || nameIdx < 0) return null
+            val rows = ArrayList<SafChildRow>()
+            while (cursor.moveToNext()) {
+                rows.add(
+                    SafChildRow(
+                        documentId = cursor.getString(idIdx),
+                        displayName = cursor.getString(nameIdx),
+                        mimeType = if (mimeIdx >= 0) cursor.getString(mimeIdx) else null,
+                    ),
+                )
+            }
+            return rows
+        }
+        return null
+    }
+
+    override fun queryDocumentExists(documentUri: String): Boolean =
+        try {
+            resolver.query(
+                Uri.parse(documentUri),
+                arrayOf(Document.COLUMN_DOCUMENT_ID),
+                null,
+                null,
+                null,
+            )?.use { it.moveToFirst() } ?: false
+        } catch (e: FileNotFoundException) {
+            false
+        }
+
+    override fun createDocument(parentUri: String, mime: String, name: String): String? =
+        DocumentsContract.createDocument(resolver, Uri.parse(parentUri), mime, name)?.toString()
+
+    override fun deleteDocument(documentUri: String): Boolean =
+        DocumentsContract.deleteDocument(resolver, Uri.parse(documentUri))
 }
 
 /**

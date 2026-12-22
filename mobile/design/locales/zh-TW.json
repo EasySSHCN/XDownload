@@ -254,6 +254,13 @@
     "probe_label_filename": "檔名",
     "probe_label_size": "大小",
     "detail_conn_state_error": "異常",
+    "detail_tracker_title": "Tracker 狀態",
+    "detail_tracker_hint": "聚合閉集觀測面：working=發現鏈路在產出；disabled=健康度移除；無 per-tracker announce 統計",
+    "detail_tracker_empty": "暫無 tracker 資訊",
+    "detail_tracker_state_idle": "空閒",
+    "detail_tracker_state_working": "觀測中",
+    "detail_tracker_state_error": "異常",
+    "detail_tracker_state_disabled": "已停用",
     "probe_label_kind": "建議類型"
   }
 }

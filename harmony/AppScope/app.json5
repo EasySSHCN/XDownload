@@ -2,8 +2,10 @@
   "app": {
     "bundleName": "cn.xdownload.mobile",
     "vendor": "xdownload",
-    "versionCode": 1042100,
-    "versionName": "1.4.21",
+    // 2.0.0 正式版本位（harm-hap-20261222）。beta 出包由 harmony/scripts/build-hap.ps1 -Stage beta
+    // 临时注入 2.0.0-beta/2000000 并在 finally 恢复本文件；正式发布保持 2.0.0/2000100。
+    "versionCode": 2000100,
+    "versionName": "2.0.0",
     "icon": "$media:app_icon",
     "label": "$string:app_name"
   }

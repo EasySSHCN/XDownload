@@ -254,6 +254,13 @@
     "probe_label_filename": "파일 이름",
     "probe_label_size": "크기",
     "detail_conn_state_error": "오류",
+    "detail_tracker_title": "Tracker 상태",
+    "detail_tracker_hint": "집계 클로즈드 셋 관측면: working=탐색 경로 산출 중; disabled=건강도 제거; per-tracker announce 통계 없음",
+    "detail_tracker_empty": "tracker 정보 없음",
+    "detail_tracker_state_idle": "대기",
+    "detail_tracker_state_working": "동작 중",
+    "detail_tracker_state_error": "오류",
+    "detail_tracker_state_disabled": "중지됨",
     "probe_label_kind": "추천 종류"
   }
 }

@@ -179,6 +179,13 @@
     <string name="detail_conn_state_active">传输中</string>
     <string name="detail_conn_state_idle">空闲</string>
     <string name="detail_conn_state_error">异常</string>
+    <string name="detail_tracker_title">Tracker 状态</string>
+    <string name="detail_tracker_hint">聚合闭集观测面：working=发现链路在产出；disabled=健康度移除；无 per-tracker announce 统计</string>
+    <string name="detail_tracker_empty">暂无 tracker 信息</string>
+    <string name="detail_tracker_state_idle">空闲</string>
+    <string name="detail_tracker_state_working">观测中</string>
+    <string name="detail_tracker_state_error">异常</string>
+    <string name="detail_tracker_state_disabled">已停用</string>
     <string name="detail_effective_limit">生效限速</string>
     <string name="error_unknown">未知错误</string>
     <string name="settings_engine_loading">正在读取引擎设置…</string>

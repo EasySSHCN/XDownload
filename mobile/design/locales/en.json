@@ -254,6 +254,13 @@
     "probe_label_filename": "Filename",
     "probe_label_size": "Size",
     "detail_conn_state_error": "Error",
+    "detail_tracker_title": "Tracker status",
+    "detail_tracker_hint": "Aggregated closed-set view: working=discovery producing; disabled=removed by health; per-tracker announce stats unavailable",
+    "detail_tracker_empty": "No tracker info",
+    "detail_tracker_state_idle": "Idle",
+    "detail_tracker_state_working": "Working",
+    "detail_tracker_state_error": "Error",
+    "detail_tracker_state_disabled": "Disabled",
     "probe_label_kind": "Suggested kind"
   }
 }

@@ -421,6 +421,52 @@ export function checkTrustPin(trustStore, manifest) {
   };
 }
 
+// ---------- channel cert pin backfill (推进令④ 2026-12-22: harmony 证书 DER 到位后 pending → pinned) ----------
+// 口径与 apksigner verify --print-certs 一致：certSha256 必须是证书 DER SHA-256（小写 64-hex），
+// 不是 PEM 文件哈希。回填只允许 pending-* → pinned；已 pinned 且指纹不同 → 拒绝覆盖（fail-closed）。
+export function pinCert(store, { channel, platform, certSha256, certDerBytes, source }) {
+  validateTrustStore(store);
+  if (!TRUST_CHANNELS.includes(channel)) fail(CODE.USAGE, '--channel must be stable|beta', EXIT.USAGE);
+  if (!TRUST_PLATFORMS.includes(platform)) fail(CODE.USAGE, '--platform must be android|harmony', EXIT.USAGE);
+  if (typeof certSha256 !== 'string') {
+    fail(CODE.CERT, 'certSha256 must be a lowercase 64-hex DER certificate SHA-256', EXIT.CERT);
+  }
+  if (!isLowerHex64(certSha256)) {
+    if (/^[0-9a-fA-F]{64}$/.test(certSha256)) {
+      fail(CODE.CERT, 'certSha256 must be lowercase 64-hex (uppercase rejected; apksigner --print-certs prints lowercase)', EXIT.CERT);
+    }
+    fail(CODE.CERT, 'certSha256 must be lowercase 64-hex DER certificate SHA-256', EXIT.CERT);
+  }
+  if (typeof source !== 'string' || source.trim().length === 0 || source.length > 2048) {
+    fail(CODE.USAGE, '--source must be a non-empty derivation statement (<=2048 chars)', EXIT.USAGE);
+  }
+  // 来源断言：source 必须写明 DER 口径（apksigner verify --print-certs / DER certificate SHA-256），
+  // 防止拿 PEM 文件哈希或口述值冒充 pin。
+  if (!/(apksigner|DER)/i.test(source)) {
+    fail(CODE.TRUST, '--source must state the DER derivation (apksigner verify --print-certs / DER certificate SHA-256)', EXIT.TRUST);
+  }
+  if (certDerBytes !== undefined) {
+    const actual = sha256Hex(certDerBytes);
+    if (actual !== certSha256) {
+      fail(CODE.CERT, `--cert-der DER SHA-256 ${actual} does not match --cert-sha256 ${certSha256}`, EXIT.CERT);
+    }
+  }
+  const entry = store.channels[channel][platform];
+  if (entry.status === 'pinned') {
+    if (entry.certSha256 === certSha256) {
+      return { store, changed: false, entry };
+    }
+    fail(CODE.TRUST, `${channel}/${platform} already pinned to a different certificate; overwrite refused`, EXIT.TRUST);
+  }
+  const next = JSON.parse(JSON.stringify(store));
+  const e = next.channels[channel][platform];
+  e.status = 'pinned';
+  e.certSha256 = certSha256;
+  e.source = source;
+  validateTrustStore(next);
+  return { store: next, changed: true, entry: e };
+}
+
 // CI/release gate: stable/android must be pinned to a release certificate and must never reuse a
 // beta debug/development pin. stable/harmony and beta/harmony may legitimately remain pending.
 export function assertStableAndroidReleasePin(store) {
@@ -905,6 +951,8 @@ Commands:
   readback (--url URL [--sig-url URL] [--local-manifest FILE] [--allow-host xdownload.cn]
            [--expect-sha256 HEX] [--timeout-ms N] | --manifest FILE --sig FILE) <verify options>
   check-trust [--trust FILE]
+  pin --trust FILE --channel stable|beta --platform android|harmony
+      --cert-sha256 HEX [--cert-der FILE] --source TEXT [--out FILE]
   selftest [--log FILE]
 
 Default pubkey: ota/mobile/pubkey.ed25519; fingerprint pin ${PINNED_PUBKEY_FINGERPRINT}
@@ -913,6 +961,10 @@ Default trust store: ota/mobile/trust.json (--trust FILE or XD_OTA_TRUST overrid
 verify/readback load it and block pending/mismatched channel cert pins (exit 16).
 check-trust loads the store and requires stable/android pinned+release+debugOnly=false;
 missing trust file is exit 3 (IO), invalid/pending/mismatched stable pin is exit 16 (TRUST).
+pin backfills a pending-* channel entry to pinned: --cert-sha256 must be the DER certificate
+SHA-256 (lowercase 64-hex, apksigner --print-certs口径); --cert-der (recommended) recomputes the
+hash from the DER bytes and requires an exact match; --source must state the DER derivation.
+Already-pinned entries: same cert = idempotent no-op; different cert = refused (exit 16).
 --allow-host accepts only xdownload.cn. Non-https, non-canonical hosts, wrong paths and redirects are blocked.
 --fixture-loopback is TEST-ONLY for selftest loopback fixtures; production readback uses https only.
 Keys are provided via --key/--pubkey or XD_OTA_SIGNING_KEY / XD_OTA_PUBKEY. Key contents are never printed.
@@ -1022,6 +1074,37 @@ async function runCli(argv) {
       stableHarmony: summary(store.channels.stable.harmony),
       betaAndroid: summary(store.channels.beta.android),
       betaHarmony: summary(store.channels.beta.harmony),
+    });
+    return EXIT.OK;
+  }
+  if (cmd === 'pin') {
+    assertKnownOptions(o, ['trust', 'channel', 'platform', 'certSha256', 'certDer', 'source', 'out']);
+    if (o._.length !== 1) fail(CODE.USAGE, 'pin takes no positional arguments', EXIT.USAGE);
+    const trustPath = optString(o, 'trust') || process.env.XD_OTA_TRUST || DEFAULT_TRUST_PATH;
+    const channel = reqString(o, 'channel', '--channel');
+    const platform = reqString(o, 'platform', '--platform');
+    const certSha256 = reqString(o, 'certSha256', '--cert-sha256');
+    const source = optString(o, 'source');
+    if (source === undefined) fail(CODE.USAGE, '--source is required (DER derivation statement)', EXIT.USAGE);
+    let certDerBytes;
+    if (o.certDer !== undefined) certDerBytes = readBytes(reqString(o, 'certDer', '--cert-der'), 'certificate DER');
+    const store = loadTrustStore(trustPath);
+    const { store: next, changed, entry } = pinCert(store, { channel, platform, certSha256, certDerBytes, source });
+    const outPath = optString(o, 'out') || trustPath;
+    if (changed) {
+      // 原子落盘：先写 .tmp 再 rename，避免中断留下半写 trust.json。
+      const tmpPath = `${outPath}.tmp`;
+      try {
+        fs.writeFileSync(tmpPath, `${JSON.stringify(next, null, 2)}\n`, { encoding: 'utf8' });
+        fs.renameSync(tmpPath, outPath);
+      } catch (e) {
+        fail(CODE.IO, `cannot write trust store (${e.code || 'error'})`, EXIT.IO);
+      }
+    }
+    emit({
+      ok: true, code: CODE.OK, action: 'pin', channel, platform, status: entry.status,
+      certSha256: entry.certSha256, certType: entry.certType, debugOnly: entry.debugOnly,
+      changed, outPath,
     });
     return EXIT.OK;
   }

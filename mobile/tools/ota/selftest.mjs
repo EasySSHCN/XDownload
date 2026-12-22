@@ -710,6 +710,62 @@ export async function runSelftest({ logPath } = {}) {
       return (await expectCli('72', args, 16, 'TRUST')).summary;
     });
 
+    // ---- 推进令④ (2026-12-22): pin backfill pending-* → pinned (harmony DER 证书到位即接) ----
+    const pinTrustPath = writeJson(dir, 'TEST-ONLY-trust-pin.json', makeTrustStore({
+      stableAndroid: trustEntry('pinned', CERT_B, 'release', false),
+    }));
+    const harmonyDerBytes = Buffer.from('TEST-ONLY synthetic harmony release certificate DER bytes\n', 'utf8');
+    const harmonyDerPath = path.join(dir, 'TEST-ONLY-harmony-release.der');
+    fs.writeFileSync(harmonyDerPath, harmonyDerBytes);
+    const harmonyDerHash = createHash('sha256').update(harmonyDerBytes).digest('hex');
+    const pinArgs = (extra = []) => ['pin', '--trust', pinTrustPath, ...extra];
+    const pinStableHarmony = ['--channel', 'stable', '--platform', 'harmony', '--cert-sha256', harmonyDerHash,
+      '--cert-der', harmonyDerPath, '--source', 'apksigner verify --print-certs TEST-ONLY harmony release (DER certificate SHA-256)'];
+    add('73', 'pin_stable_harmony_backfill_ok', async () => {
+      const { r, summary } = await expectCli('73', pinArgs(pinStableHarmony), 0, 'OK');
+      if (r.json.changed !== true || r.json.status !== 'pinned' || r.json.certSha256 !== harmonyDerHash) {
+        failAssert('pin did not backfill stable/harmony to pinned');
+      }
+      const ck = await expectCli('73b', ['check-trust', '--trust', pinTrustPath], 0, 'OK');
+      const sh = ck.r.json.stableHarmony;
+      if (!sh || sh.status !== 'pinned' || sh.certSha256 !== harmonyDerHash || sh.certType !== 'release' || sh.debugOnly !== false) {
+        failAssert('check-trust did not report pinned stable/harmony after backfill');
+      }
+      return `${summary}; check-trust stableHarmony=pinned`;
+    });
+    add('74', 'pin_beta_harmony_development_ok', async () => {
+      const { r, summary } = await expectCli('74', pinArgs([
+        '--channel', 'beta', '--platform', 'harmony', '--cert-sha256', CERT_C,
+        '--source', 'harmony development certificate DER SHA-256 (TEST-ONLY)',
+      ]), 0, 'OK');
+      if (r.json.changed !== true || r.json.debugOnly !== true || r.json.certType !== 'development') {
+        failAssert('pin beta/harmony must keep certType=development debugOnly=true');
+      }
+      return summary;
+    });
+    add('75', 'pin_bad_hex_rejected', async () => (await expectCli('75', pinArgs(pinStableHarmony.slice(0, 4).concat(['--cert-sha256', 'zz'.repeat(32), '--cert-der', harmonyDerPath, '--source', 'apksigner DER'])), 8, 'CERT')).summary);
+    add('76', 'pin_uppercase_hex_rejected', async () => (await expectCli('76', pinArgs(pinStableHarmony.slice(0, 4).concat(['--cert-sha256', CERT_C.toUpperCase(), '--cert-der', harmonyDerPath, '--source', 'apksigner DER'])), 8, 'CERT')).summary);
+    add('77', 'pin_cert_der_mismatch_rejected', async () => (await expectCli('77', pinArgs([
+      '--channel', 'stable', '--platform', 'harmony', '--cert-sha256', CERT_A,
+      '--cert-der', harmonyDerPath, '--source', 'apksigner DER mismatch probe',
+    ]), 8, 'CERT')).summary);
+    add('78', 'pin_source_without_der_statement_rejected', async () => (await expectCli('78', pinArgs([
+      '--channel', 'stable', '--platform', 'harmony', '--cert-sha256', harmonyDerHash,
+      '--source', 'typed by hand, no provenance stated',
+    ]), 16, 'TRUST')).summary);
+    add('79', 'pin_overwrite_different_cert_refused', async () => {
+      await expectCli('79a', pinArgs(pinStableHarmony), 0, 'OK');
+      return (await expectCli('79b', pinArgs([
+        '--channel', 'stable', '--platform', 'harmony', '--cert-sha256', CERT_A,
+        '--source', 'apksigner DER overwrite probe',
+      ]), 16, 'TRUST')).summary;
+    });
+    add('80', 'pin_idempotent_same_cert_ok', async () => {
+      const { r, summary } = await expectCli('80', pinArgs(pinStableHarmony), 0, 'OK');
+      if (r.json.changed !== false) failAssert('idempotent pin must report changed=false');
+      return `${summary}; changed=false`;
+    });
+
     lines.push('OTA-SELFTEST start (TEST-ONLY ephemeral Ed25519 keys; production private keys never read)');
     for (const c of cases) {
       try {

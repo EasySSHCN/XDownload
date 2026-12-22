@@ -11,21 +11,21 @@
 
 | 文件 | SHA-256 |
 |---|---|
-| `mobile/contracts/v2/engine-api.v2.schema.json` | `452fa8b12cb579efda4eab07eaeb9f6ed75faf3c73b8a6ce8b55eb113eface3e` |
+| `mobile/contracts/v2/engine-api.v2.schema.json` | `bb314b4452a1f5c6a6e4f71bf6ca2a5a461241ffe799fdd81a5066735d774eb0` |
 | `mobile/contracts/v2/errors.v2.json` | `5b87708da9a27c377e79bfa5ef59be52f7b239494b2e5ca6609805a2afecc132` |
 
 ## 生成物
 
 | 文件 | SHA-256 |
 |---|---|
-| `arkts/XdConstants.ets` | `beade80c6a0416eb8c91e5f4bec94c63df8804457083b2b6e6105930c6e0a191` |
-| `arkts/XdEnums.ets` | `42b8c7490be092cb365f057151e240fafc15cfe9c8cf0a467f3716bdad13ab7b` |
-| `arkts/XdGuards.ets` | `4f25f258ff696cdfb1e890eaaed3d07029f12954cad03868509b93f9c7bdc412` |
-| `arkts/XdModels.ets` | `1dded8d4ee961b35d17abfd6b7824bd1e0677f497f0e5b5613ba13154bc85c0f` |
-| `kotlin/XdAliases.kt` | `8953e10e9375a3d5a91a9833f00744c6b510f77dd0103919707ba36127363658` |
-| `kotlin/XdConstants.kt` | `6a5cdcc6aeb04f4ad135756c0f5b310416ec3ce5f9fd0cf6911b82fd2281b37d` |
-| `kotlin/XdEnums.kt` | `58928fa9f36a4ba3a1fc9485feac392455a0a09921c743ed9e4e46e30b525ce9` |
-| `kotlin/XdModels.kt` | `950ababda99e1c8e1a965438913809f6dff40777d842e15ebae6726c9ca72fab` |
+| `arkts/XdConstants.ets` | `265a8f8fdb83feba11e4202319cc7ab627a92e8604b780a47f6c42a503310914` |
+| `arkts/XdEnums.ets` | `75fbf8a664fde0ae615974cfc6791ab184bd50a058a7249d8cef14f5161f07ec` |
+| `arkts/XdGuards.ets` | `fe6863b6a5fcab0280e7bd5a317a4caa7a96d3e66df817c8416d6aa5b4490cdf` |
+| `arkts/XdModels.ets` | `43bd9a36e13f8e44f2d40f1d4cfdbf21c06ec47eeb7b4c5d9641a9205ea6d307` |
+| `kotlin/XdAliases.kt` | `068332e01290faf1c9fcae1740d1cc75991e15a94cfc6d7bd94230578b6e7ca8` |
+| `kotlin/XdConstants.kt` | `2dde98b9f2cd20c19a5bf01a3fc57f303ae0aed20bf28030d0fd0772dd94ec34` |
+| `kotlin/XdEnums.kt` | `791213e83b83cee1cbb1c1bae59900f7b65a453212979a45d591cc2f3d006993` |
+| `kotlin/XdModels.kt` | `ce2f97399f7ba7c28650483841752ee032f8eb5c764789fcb4137efc55f65196` |
 
 - `kotlin/`（package `cn.xdownload.mobile.contract`，plain data class / enum / typealias，按用途拆分小文件）：`XdConstants.kt`（契约版本与方法/事件常量）、`XdAliases.kt`、`XdEnums.kt`、`XdModels.kt`（数据模型）。
 - `arkts/`（按用途拆分小文件）：`XdConstants.ets`（契约版本与方法/事件列表）、`XdEnums.ets`（枚举 + `errorRetryableDefault`）、`XdModels.ets`（别名 + interface）、`XdGuards.ets`（运行期类型守卫）。
@@ -43,7 +43,7 @@
 - `SettingKey`：6 项
 - `TaskFilter`：6 项
 - `TaskSortKey`：5 项
-- `TaskAction`：4 项
+- `TaskAction`：5 项
 - `LogLevel`：4 项
 - `TaskNotifyKind`：3 项
 - `RequestMethod`：15 项
@@ -101,7 +101,7 @@
 - `Response`（4 字段）
 - `Event`（6 字段）
 - `ChecksumStatus`（5 字段）
-- `TaskDetail`（29 字段）
+- `TaskDetail`（30 字段）
 - `FileEntry`（5 字段）
 - `PeerEntry`（6 字段）
 - `ConnectionEntry`（7 字段）
@@ -173,4 +173,4 @@ node mobile/tools/codegen/generate.mjs --v2 --check
 
 ## v2 范围
 
-v2 为硬切契约（信封 `v=2`，`contractVersion`/`minClientVersion=2`，C ABI 保持 1）：在 v1 方法集上追加 `task.selectFiles` / `task.update` / `task.reorder` / `url.probe`，`task.action` 追加 `retry`，`task.get` 返回 `TaskDetail`，并新增 `TaskDetail`/`FileEntry`/`PeerEntry`/`ConnectionEntry`/`SegmentEntry`/`TrackerEntry`/`ProbeResult`/`ChecksumStatus`/`TaskUpdatePatch` 等模型与 `E_CHECKSUM_MISMATCH` 错误码。v1 契约文件与 v1 生成物归档只读，保持零差异。
+v2 为硬切契约（信封 `v=2`，`contractVersion`/`minClientVersion=2`，C ABI 保持 1）：在 v1 方法集上追加 `task.selectFiles` / `task.update` / `task.reorder` / `url.probe`，`task.action` 追加 `retry`、`retrigger_publish`（S2b2 遗留项：BT/magnet 目录发布失败后重试发布，配套 `TaskDetail.publishRetryable`），`task.get` 返回 `TaskDetail`，并新增 `TaskDetail`/`FileEntry`/`PeerEntry`/`ConnectionEntry`/`SegmentEntry`/`TrackerEntry`/`ProbeResult`/`ChecksumStatus`/`TaskUpdatePatch` 等模型与 `E_CHECKSUM_MISMATCH` 错误码。v1 契约文件与 v1 生成物归档只读，保持零差异。

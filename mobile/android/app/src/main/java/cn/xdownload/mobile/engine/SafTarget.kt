@@ -163,6 +163,18 @@ internal object SafUris {
     fun documentUri(authority: String, treeDocumentId: String, documentId: String): String =
         "content://$authority/tree/${percentEncode(treeDocumentId)}/document/${percentEncode(documentId)}"
 
+    /**
+     * Pure DocumentsContract.getDocumentId equivalent: extracts and percent-decodes the
+     * "/document/<id>" segment; null when the URI is not a document URI (the framework call
+     * throws IllegalArgumentException for that case).
+     */
+    fun documentIdFromUri(uri: String): String? {
+        val marker = "/document/"
+        val idx = uri.lastIndexOf(marker)
+        if (idx < 0) return null
+        return percentDecode(uri.substring(idx + marker.length))
+    }
+
     private fun hexValue(ch: Char): Int = when (ch) {
         in '0'..'9' -> ch - '0'
         in 'a'..'f' -> ch - 'a' + 10

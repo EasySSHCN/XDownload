@@ -20,6 +20,7 @@ import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -42,6 +43,10 @@ class TasksViewModel(private val repository: TaskRepository) : ViewModel() {
     private val filter = MutableStateFlow(TaskFilter.ALL)
     private val _events = MutableSharedFlow<TasksEvent>(extraBufferCapacity = 8)
     val events: SharedFlow<TasksEvent> = _events.asSharedFlow()
+
+    /** 任一 task.action 进行中（推进令③④：详情页动作按钮据此统一禁用）。 */
+    private val _actionBusy = MutableStateFlow(false)
+    val actionBusy: StateFlow<Boolean> = _actionBusy.asStateFlow()
 
     val uiState: StateFlow<TasksUiState> = combine(
         repository.observeTasks(),
@@ -107,6 +112,7 @@ class TasksViewModel(private val repository: TaskRepository) : ViewModel() {
 
     private fun runAction(ids: List<String>, action: TaskAction) {
         viewModelScope.launch {
+            _actionBusy.value = true
             try {
                 val result = repository.performAction(ids, action)
                 val failed = result.results.filter { !it.ok }.map { item ->
@@ -138,6 +144,8 @@ class TasksViewModel(private val repository: TaskRepository) : ViewModel() {
                         ),
                     ),
                 )
+            } finally {
+                _actionBusy.value = false
             }
         }
     }

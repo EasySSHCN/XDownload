@@ -87,6 +87,12 @@ android {
             excludes += "/META-INF/{AL2.0,LGPL2.1}"
         }
     }
+
+    testOptions {
+        // JVM 单测走框架无关 seam（HostGateway）；android.util.Log 等仅静态调用，
+        // 允许返回默认值而不是抛 "not mocked"（P2 H-04 D1/D2 宿主侧 mock 测试）。
+        unitTests.isReturnDefaultValues = true
+    }
 }
 
 kotlin {

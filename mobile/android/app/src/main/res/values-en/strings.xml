@@ -179,6 +179,13 @@
     <string name="detail_conn_state_active">Transferring</string>
     <string name="detail_conn_state_idle">Idle</string>
     <string name="detail_conn_state_error">Error</string>
+    <string name="detail_tracker_title">Tracker status</string>
+    <string name="detail_tracker_hint">Aggregated closed-set view: working=discovery producing; disabled=removed by health; per-tracker announce stats unavailable</string>
+    <string name="detail_tracker_empty">No tracker info</string>
+    <string name="detail_tracker_state_idle">Idle</string>
+    <string name="detail_tracker_state_working">Working</string>
+    <string name="detail_tracker_state_error">Error</string>
+    <string name="detail_tracker_state_disabled">Disabled</string>
     <string name="detail_effective_limit">Effective limit</string>
     <string name="error_unknown">Unknown error</string>
     <string name="settings_engine_loading">Reading engine settings…</string>

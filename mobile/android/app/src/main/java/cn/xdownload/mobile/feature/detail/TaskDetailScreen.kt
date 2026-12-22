@@ -41,6 +41,7 @@ import cn.xdownload.mobile.contract.ConnectionState
 import cn.xdownload.mobile.contract.TaskDetail
 import cn.xdownload.mobile.contract.TaskState
 import cn.xdownload.mobile.contract.TaskSummary
+import cn.xdownload.mobile.contract.TrackerEntryV2
 import cn.xdownload.mobile.core.design.EmptyState
 import cn.xdownload.mobile.core.design.StatusBadge
 import cn.xdownload.mobile.core.design.XdGradientButton
@@ -78,13 +79,17 @@ fun TaskDetailScreen(
     onRetryPublish: (String) -> Unit,
     onRemove: (String) -> Unit,
     modifier: Modifier = Modifier,
-    /** v2 task.get detail（include=connections → connectionList 活跃连接明细，LEAD 裁定③）。 */
+    /** v2 task.get detail（include=connections → connectionList 活跃连接明细；include=trackers → tracker 聚合闭集，LEAD 推进令③）。 */
     detailProvider: suspend (String) -> TaskDetail? = { null },
+    /** 任一 task.action 进行中 → 详情页动作按钮统一禁用（推进令③④：禁用语义，防并发重复动作）。 */
+    actionBusy: Boolean = false,
 ) {
     val xd = XdTheme.colors
     var confirmDelete by remember { mutableStateOf(false) }
     // v2 活跃连接明细：进入详情页/任务变化时拉取一次 task.get include=connections；失败静默（空态展示）。
     var connectionList by remember(task?.id) { mutableStateOf<List<ConnectionEntry>?>(null) }
+    // v2 tracker 聚合闭集观测面：include=trackers（TrackerFace 聚合，非 per-tracker announce 真值）。
+    var trackers by remember(task?.id) { mutableStateOf<List<TrackerEntryV2>?>(null) }
     var effectiveLimitBps by remember(task?.id) { mutableStateOf<Long?>(null) }
     // v2 S2b2 遗留项：目录发布失败且私有 staging 完整 → 详情页展示「重试发布」。
     var publishRetryable by remember(task?.id) { mutableStateOf<Boolean?>(null) }
@@ -93,10 +98,12 @@ fun TaskDetailScreen(
         try {
             val detail = detailProvider(id)
             connectionList = detail?.connectionList
+            trackers = detail?.trackers
             effectiveLimitBps = detail?.effectiveLimitBps
             publishRetryable = detail?.publishRetryable
         } catch (_: Throwable) {
             connectionList = null
+            trackers = null
             effectiveLimitBps = null
             publishRetryable = null
         }
@@ -240,6 +247,8 @@ fun TaskDetailScreen(
                     }
 
                     Spacer(Modifier.height(XdSpacing.lg))
+                    // 推进令③④：动作进行中（actionBusy）统一禁用全部入口，防并发重复动作；
+                    // retry 入口仅 failed 态出现（契约 task.action retry 仅 state=failed 有效）。
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         verticalAlignment = Alignment.CenterVertically,
@@ -260,6 +269,7 @@ fun TaskDetailScreen(
                                         else -> onRetry(task.id)
                                     }
                                 },
+                                enabled = !actionBusy,
                                 modifier = Modifier.weight(1f),
                             )
                             Spacer(Modifier.width(XdSpacing.md))
@@ -269,6 +279,7 @@ fun TaskDetailScreen(
                             // task.get publishRetryable 判定，动作错误经 TaskErrorText 呈现。
                             OutlinedButton(
                                 onClick = { onRetryPublish(task.id) },
+                                enabled = !actionBusy,
                                 modifier = Modifier
                                     .weight(1f)
                                     .heightIn(min = XdMinTouchTarget),
@@ -281,6 +292,7 @@ fun TaskDetailScreen(
                         }
                         OutlinedButton(
                             onClick = { confirmDelete = true },
+                            enabled = !actionBusy,
                             modifier = Modifier
                                 .weight(1f)
                                 .heightIn(min = XdMinTouchTarget),
@@ -424,6 +436,79 @@ fun TaskDetailScreen(
                     }
                 }
             }
+
+            // ---- v2 tracker 聚合闭集观测面（include=trackers；TrackerFace 聚合，非 per-tracker announce 真值）----
+            Spacer(Modifier.height(XdSpacing.md))
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(XdRadius.lg),
+                color = xd.surface,
+                border = BorderStroke(1.dp, xd.divider),
+            ) {
+                Column(Modifier.padding(horizontal = XdSpacing.lg, vertical = XdSpacing.sm)) {
+                    Text(
+                        text = stringResource(R.string.detail_tracker_title),
+                        style = MaterialTheme.typography.titleSmall,
+                        color = xd.text,
+                    )
+                    Spacer(Modifier.height(XdSpacing.xs))
+                    Text(
+                        text = stringResource(R.string.detail_tracker_hint),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = xd.muted,
+                    )
+                    Spacer(Modifier.height(XdSpacing.xs))
+                    val entries = trackers
+                    if (entries.isNullOrEmpty()) {
+                        Text(
+                            text = stringResource(R.string.detail_tracker_empty),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = xd.muted,
+                        )
+                    } else {
+                        entries.forEach { tr ->
+                            Column(Modifier.fillMaxWidth().padding(vertical = 2.dp)) {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                ) {
+                                    Text(
+                                        text = tr.url,
+                                        style = MaterialTheme.typography.bodySmall.copy(fontFeatureSettings = "tnum"),
+                                        color = xd.text,
+                                        modifier = Modifier.weight(1f),
+                                    )
+                                    if (tr.seeds != null || tr.peers != null) {
+                                        Text(
+                                            text = "S:${tr.seeds ?: "-"} P:${tr.peers ?: "-"}",
+                                            style = MaterialTheme.typography.bodySmall.copy(fontFeatureSettings = "tnum"),
+                                            color = xd.muted,
+                                        )
+                                        Spacer(Modifier.width(XdSpacing.sm))
+                                    }
+                                    Text(
+                                        text = trackerStateLabel(tr.state),
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = when (tr.state) {
+                                            "working" -> xd.accent
+                                            "error" -> xd.error
+                                            "disabled" -> xd.muted
+                                            else -> xd.muted
+                                        },
+                                    )
+                                }
+                                if (!tr.lastError.isNullOrBlank()) {
+                                    Text(
+                                        text = tr.lastError,
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = xd.muted,
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+            }
         }
     }
 }
@@ -451,6 +536,16 @@ private fun connectionStateLabel(state: ConnectionState): String = stringResourc
         ConnectionState.ERROR -> R.string.detail_conn_state_error
     },
 )
+
+/** v2 TrackerState（闭集 wire 字符串）→ 本地化标签；未知值按 wire 原样展示（fail-open 展示不吞）。 */
+@Composable
+private fun trackerStateLabel(state: String): String = when (state) {
+    "idle" -> stringResource(R.string.detail_tracker_state_idle)
+    "working" -> stringResource(R.string.detail_tracker_state_working)
+    "error" -> stringResource(R.string.detail_tracker_state_error)
+    "disabled" -> stringResource(R.string.detail_tracker_state_disabled)
+    else -> state
+}
 
 private fun detailStatusTone(state: TaskState): XdStatusTone = when (state) {
     TaskState.WAITING -> XdStatusTone.NEUTRAL

@@ -1,0 +1,32 @@
+# website/download.html beta 段落 diff 预案（2026-12-22）
+> 预案文件，仅存档于 mobile/docs/p4/；**未部署、未改动 website/ 任何文件**。
+> 目标：在「XDownload 2.0 移动端」卡片区（dl-cards-mobile20）之后追加 beta 内测段落，指向 /ota/mobile/files/... beta 路径，带内测标注与 nofollow。
+> 前置条件（LB 批 beta 分发后）：beta APK/HAP 产物定稿 + SHA256/size 填入 + manifest.beta 签名完成。
+> 文件：website/download.html；插入点 = id="dl-cards-mobile20" 容器结束 </div> 之后（当前 L131 附近）。
+
+```diff
+@@ website/download.html（dl-cards-mobile20 容器结束后） @@
+     </div>
++    <!-- BETASEG-20261222：2.0 Beta 内测段（LB 批 beta 分发后上线；OTA beta 渠道同源直链，不进搜索引擎索引） -->
++    <h3 style="margin:22px 0 10px;font-size:16px;">XDownload 2.0 Beta（内测）</h3>
++    <div class="dl-cards" id="dl-cards-mobile20-beta">
++      <div class="dl-card" id="dl-card-android-beta">
++        <div class="dl-icon">🤖</div>
++        <h3>Android 2.0 Beta APK</h3>
++        <div class="dl-file">XDownload-2.0.0-beta-android-arm64.apk</div>
++        <div class="dl-meta">内测版（Beta）· arm64-v8a · debug 签名渠道 · 仅限受邀内测用户，可能不稳定，反馈渠道见 FAQ</div>
++        <a class="btn btn-primary" href="https://xdownload.cn/ota/mobile/files/android/XDownload-2.0.0-beta-android-arm64.apk" rel="nofollow noindex">⬇ 内测下载</a>
++        <div class="sha-box"><code>SHA256: <BETA_APK_SHA256></code><button class="copy-btn" type="button" data-copy="<BETA_APK_SHA256>">复制</button></div>
++      </div>
++      <div class="dl-card" id="dl-card-harmony-beta">
++        <div class="dl-icon">📱</div>
++        <h3>HarmonyOS 2.0 Beta HAP</h3>
++        <div class="dl-file">XDownload-2.0.0-beta-harmony.hap</div>
++        <div class="dl-meta">内测版（Beta）· development 签名渠道待定（trust beta/harmony 仍 pending），未开放</div>
++        <a class="btn btn-primary" href="https://xdownload.cn/ota/mobile/files/harmony/XDownload-2.0.0-beta-harmony.hap" aria-disabled="true" rel="nofollow noindex">⬇ 内测下载（待开放）</a>
++      </div>
++    </div>
++    <p style="color:var(--text-dim);">⚠️ Beta 为内测渠道：签名链与正式版不同（覆盖安装不冲突但数据不保证互通），已知 API 级差异按 beta 观测清单滚动修复；正式版以「XDownload 2.0 移动端」卡片为准。</p>
+```
+
+> 注：noindex 非 rel 标准属性之一（nofollow 是）；如需彻底防索引，另在 robots.txt 对 /ota/mobile/files/ 加 Disallow（正式上线时一并提请）。占位符 <BETA_APK_SHA256> 以发布定稿值替换，严禁沿用占位文本上线。

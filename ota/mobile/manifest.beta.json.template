@@ -1,0 +1,30 @@
+{
+  "_template": "XDownload Mobile OTA beta manifest template — FOR PREPARATION ONLY",
+  "_usage": [
+    "本文件为模板，带 .template 后缀，禁止部署到任何公共路径；正式使用时复制为临时文件，逐项替换 <PLACEHOLDER> 后用 ota-tool 签名/校验。",
+    "结构对齐 ota/mobile 正式 manifest schema v1（REQUIRED_FIELDS 12 字段，签名字段 sigVersion=1 + certSha256 在签名体内）。",
+    "channel=beta；certSha256 必须等于 trust.json beta/<platform> 的 pinned DER SHA-256（android 当前= 77948686fcedac944d9a76e50ede0b8e6a8d54aa9d0771ae9fe269f79792a8d0，debug，debugOnly=true）。",
+    "url 只允许 https://xdownload.cn/ota/mobile/files/<platform>/<file>（ota-tool 严格校验，beta 同口径）。",
+    "签名（占位口令经环境变量/文件传入，不打印不入库）：node mobile/tools/ota/ota-tool.mjs sign --manifest <填好的manifest> --key <XD_OTA_SIGNING_KEY> --out <manifest>.sig --force",
+    "校验：node mobile/tools/ota/ota-tool.mjs verify --manifest <manifest> --sig <manifest>.sig --platform android --abi arm64-v8a --current-version 1.4.21 --current-version-code 1042100 --expect-cert-sha256 77948686fcedac944d9a76e50ede0b8e6a8d54aa9d0771ae9fe269f79792a8d0"
+  ],
+  "_fields": {
+    "platform": "<android|harmony>",
+    "abi": "<arm64-v8a | ohos-arm64>",
+    "version": "2.0.0-beta",
+    "versionCode": 2000000,
+    "url": "https://xdownload.cn/ota/mobile/files/android/<BETA_APK_FILENAME>",
+    "sha256": "<lowercase-64-hex-of-beta-package>",
+    "size": "<package-size-bytes>",
+    "channel": "beta",
+    "minVersion": "<min-supported-version-e-g-1.0.0>",
+    "notes": {
+      "zh-CN": "XDownload 2.0.0 Beta（内测版，debug 签名渠道，仅供受邀内测用户）",
+      "en": "XDownload 2.0.0 Beta (internal beta, debug-signed channel, invited testers only)"
+    },
+    "rolloutPercent": 100,
+    "sigVersion": 1,
+    "certSha256": "<must-equal-trust-beta-pin-per-platform>"
+  },
+  "_NOT_A_MANIFEST": "deliberately invalid schema v1 (extra _fields) so this file can never be signed or deployed as-is"
+}

@@ -974,3 +974,31 @@
 - 2026-12-14 19:24:37 v1.4.20 8/9 双仓：main e854937 双端 push + annotated tag v1.4.20 双端推；GitHub Release id=481525537（4 附件 201，exe digest=4495780818ab… 匹配）；Gitee Release id=1452300（4 附件 201）
 - 2026-12-14 19:24:37 v1.4.20 9/9 需求池回写：跳过（池中无 v1.4.20 关联待回写条目；完成发布=100/已开发=3/待开发=2，宽搜 0 命中），按 POOL-AUTOWRITE 口径记一行不算失败
 - 2026-12-14 19:24:37 发布流程完成（7/9 起开发机补执行）
+- 2026-12-21 23:45:33 v1.4.21 官网门禁(Local) PASS
+--- [CH-D] rel-1421 段开始 ---
+- 2026-12-22 00:00:17 v1.4.21 PREFLIGHT so-stamp=SKIP（未找到入库 so: C:\Users\xmmaster\XD-1421\XDownload\android-shell\app\src\main\jniLibs\arm64-v8a\libxdengine.so）
+- 2026-12-22 00:01:24 v1.4.21 PREFLIGHT so-stamp=SKIP（未找到入库 so: C:\Users\xmmaster\XD-1421\XDownload\android-shell\app\src\main\jniLibs\arm64-v8a\libxdengine.so）
+- 2026-12-22 00:01:35 [dev-machine] v1.4.21 冒烟门禁: PASS
+- 2026-12-22 00:01:35 v1.4.21 2/9 冒烟门禁 PASS（真实执行，非跳过；判据 SMOKE-RESULT=PASS）
+- 2026-12-22 00:01:42 v1.4.21 ✗ 证据门禁失败，发布中止（未上传任何远端）: git : 无法将“git”项识别为 cmdlet、函数、脚本文件或可运行程序的名称。请检查名称的拼写，如果包括路径，请确保路径正确， exit=-1
+- 2026-12-22 00:03:25 v1.4.21 PREFLIGHT so-stamp=SKIP（未找到入库 so: C:\Users\xmmaster\XD-1421\XDownload\android-shell\app\src\main\jniLibs\arm64-v8a\libxdengine.so）
+- 2026-12-22 00:03:36 [dev-machine] v1.4.21 冒烟门禁: PASS
+- 2026-12-22 00:03:36 v1.4.21 2/9 冒烟门禁 PASS（真实执行，非跳过；判据 SMOKE-RESULT=PASS）
+- 2026-12-22 00:03:44 v1.4.21 证据门禁通过: EVIDENCE=OK
+- 2026-12-22 00:03:44 v1.4.21 OTA 清单生成（sha256=158b7897a4ba…，url=官网直链）
+- 2026-12-22 00:03:44 v1.4.21 官网内容回写提示: v1.4.21 过渡版本：旧壳最小桥热修（新增迁移入口与任务导出桥）；完整新版 2.0 另行发布
+- 2026-12-22 00:03:46 v1.4.21 官网门禁(Local) PASS
+--- [CH-D] rel-1421 段结束 ---
+- 2026-12-22 00:06:10 v1.4.21 [dev-machine] 部署前复核（7/9 前）：预期失败项唯一=线上 OTA 未推进到 v1.4.21（OTA 只能由 7/9 部署推进，属预发布预期）→ GATE=WARN(ota-pending) 语义成立；CH-D 段 3b 证据门禁通过留痕见上方 [CH-D] 段
+- 2026-12-22 00:08:42 v1.4.21 网关 OTA 清单部署完成（releases/versions/latest.json，纯 Manifest+Ed25519 清单签名，sig 线上验签通过）
+- 2026-12-22 00:08:48 v1.4.21 官网部署节点完成（远端备份后缀 .bak-202612220006）
+- 2026-12-22 00:09:13 v1.4.21 官网门禁(Remote) FAIL: [G6-R] 线上 latest.json = v1.4.21（sha/size 匹配；OTASIG-20261205 version 无 v 前缀）
+- 2026-12-22 00:09:58 v1.4.21 [dev-machine] 修正：website\versions\latest.json 本地陈旧(1.4.19)曾被 deploy 覆盖线上(原 1.4.20)——已用 dist\v1.4.21\latest.json 修复本地与线上并 chown/chmod，线上回读 version=1.4.21 ✓（教训：latest.json 同步随 dist 定稿回传，已在本单落地）
+- 2026-12-22 00:10:16 v1.4.21 官网门禁(Remote) PASS
+- 2026-12-22 00:19:47 v1.4.21 7b/9 发布后复验通过（EVIDENCE=OK）；关键行: BASELINE-OK=4 / NOT-BASELINE=0 / rebuilt-after-release=0（GitHub api 此刻不可达，BASELINE 降级本地 SUMS 裁决，留证 rel-1421-evidence-7b.log；8/9 双仓上传后将具备 GitHub digest 复核条件）
+- 2026-12-22 00:19:47 v1.4.21 7/9 官网部署完成（deploy exit=0，远端备份后缀见部署日志）；线上门禁 PASS；附：website\versions\latest.json 陈旧(1.4.19)曾短暂覆盖线上，已即时修复为 1.4.21 并复验（见前述修正行）
+- 2026-12-22 00:19:54 v1.4.21 9/9 需求池回写完成（pool-close exit=0）
+- 2026-12-22 00:20:06 v1.4.21 9/9 需求池回写：自动生成 release-request.json（currentVersion=1.4.20，待回写 3 条）
+- 2026-12-22 00:32:26 v1.4.21 8/9 双仓：干净树变体一（白名单+载荷 11 模式 0 命中留证）push main 43ef9cb..095d824 双端 + tag v1.4.21（tag-peel=095d824）双端核对一致；GitHub Release id=491509483 / Gitee Release id=1491337，各 4 附件 201；GitHub digest 复核 4/4 match（exe 158b7897…）
+- 2026-12-22 00:32:26 v1.4.21 终局 evidence（GitHub digest 裁决源补齐）后置复验通过（BASELINE-OK=4 / NOT-BASELINE=0 / rebuilt-after-release=0）
+发布流程完成 ✓（v1.4.21 / 官网 v1.5.22）—— rel-1421 收口

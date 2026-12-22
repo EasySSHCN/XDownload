@@ -7,6 +7,7 @@ import cn.xdownload.mobile.contract.ConnectionEntry
 import cn.xdownload.mobile.contract.ConnectionState
 import cn.xdownload.mobile.contract.ProbeKind
 import cn.xdownload.mobile.contract.ProbeResult
+import cn.xdownload.mobile.contract.TrackerEntryV2
 import cn.xdownload.mobile.contract.TaskDetail
 import cn.xdownload.mobile.contract.UrlProbeParams
 import cn.xdownload.mobile.contract.ConflictPolicy
@@ -307,6 +308,24 @@ object EngineJson {
         )
     }
 
+    /** v2 TrackerState 闭集（engine-api.v2.schema.json $defs/TrackerState）。 */
+    internal val TRACKER_STATES: Set<String> = setOf("idle", "working", "error", "disabled")
+
+    /** Parses one v2 `TrackerEntry`（state 严格落在 v2 TrackerState 闭集；未知 → E_BAD_RESPONSE 路径）。 */
+    fun parseTrackerEntry(o: JSONObject): TrackerEntryV2 {
+        val stateWire = requiredString(o, "state")
+        if (stateWire !in TRACKER_STATES) {
+            throw JSONException("unknown tracker state: $stateWire")
+        }
+        return TrackerEntryV2(
+            url = requiredString(o, "url"),
+            state = stateWire,
+            peers = optionalLong(o, "peers"),
+            seeds = optionalLong(o, "seeds"),
+            lastError = optionalStringOrNull(o, "lastError"),
+        )
+    }
+
     /** Parses the v2 `task.get` result (TaskDetail). Unknown include blocks stay absent. */
     fun parseTaskDetail(o: JSONObject): TaskDetail {
         val summary = parseTaskSummary(o)
@@ -314,6 +333,9 @@ object EngineJson {
         val checksum = if (o.has("checksum") && !o.isNull("checksum")) parseChecksumStatus(o.getJSONObject("checksum")) else null
         val connectionList = o.optJSONArray("connectionList")?.let { arr ->
             (0 until arr.length()).map { parseConnectionEntry(arr.getJSONObject(it)) }
+        }
+        val trackers = o.optJSONArray("trackers")?.let { arr ->
+            (0 until arr.length()).map { parseTrackerEntry(arr.getJSONObject(it)) }
         }
         return TaskDetail(
             id = summary.id,
@@ -340,6 +362,7 @@ object EngineJson {
                 if (o.has("publishRetryable") && !o.isNull("publishRetryable")) o.getBoolean("publishRetryable")
                 else null,
             connectionList = connectionList,
+            trackers = trackers,
             avgSpeedBps = longOpt("avgSpeedBps"),
             elapsedSec = longOpt("elapsedSec"),
             sourceUrls = o.optJSONArray("sourceUrls")?.let { arr ->
