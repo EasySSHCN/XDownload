@@ -1,0 +1,4 @@
+﻿
+  mCurrentFocus=Window{4f5d27e u0 com.huawei.android.launcher/com.huawei.android.launcher.unihome.UniHomeLauncher}
+
+
