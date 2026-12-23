@@ -12,7 +12,7 @@
 ### 1.1 四端哈希与体积（本次实测复算，非沿用）
 
 ```powershell
-$root='B:\Users\ZhenAn\Documents\deepseek-harness\default-workspace\XDownload'
+$root='<LOCAL_HOME>\Documents\deepseek-harness\default-workspace\XDownload'
 foreach($f in @('dist\v1.4.19\XDownload-1.4.19-portable.exe',
                 'android-shell\app\build\outputs\apk\debug\app-debug.apk',
                 'harmony\entry\build\default\outputs\default\entry-default-signed.hap',

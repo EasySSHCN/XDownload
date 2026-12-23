@@ -1,0 +1,17 @@
+{
+    "jsonrpc":  {
+                    "downloadSpeed":  "0",
+                    "numActive":  "0",
+                    "numStopped":  "1",
+                    "numWaiting":  "0",
+                    "uploadSpeed":  "0"
+                },
+    "gw_jsonrpc":  {
+                       "downloadSpeed":  "0",
+                       "numActive":  "0",
+                       "numStopped":  "1",
+                       "numWaiting":  "0",
+                       "uploadSpeed":  "0"
+                   },
+    "tellStoppedCount":  1
+}

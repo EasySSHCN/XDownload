@@ -1,0 +1,15 @@
+12-23 12:56:31.459 49425 49799 D A04510/cn.xdownload.mobile/chromium: [../../arkweb/chromium_ext/base/ohos/ltpo/src/dynamic_frame_rate_decision.cc:243] SetFrameRateLinkerEnable 1
+12-23 12:56:31.469 49425 49799 D A04510/cn.xdownload.mobile/chromium: [../../arkweb/chromium_ext/components/viz/service/frame_sinks/external_begin_frame_source_ohos.cc:173] ExternalBeginFrameSourceOHOS::OnVSyncImpl vsync_period_: 16601215,cur_vsync: 61
+12-23 12:56:31.469 49425 49799 D A04510/cn.xdownload.mobile/chromium: [../../arkweb/chromium_ext/base/ohos/ltpo/src/invisible_rendering_throttler.cc:74] ThrottleRatio: nweb_id 1 is not INVISIBLE_THROTTLED
+12-23 12:56:31.469 49425 49799 D A04510/cn.xdownload.mobile/chromium: [../../arkweb/chromium_ext/components/viz/service/frame_sinks/external_begin_frame_source_ohos.cc:213] InvisibleThrottle already:0,ratio:1
+12-23 12:56:31.469 49425 49799 D A04510/cn.xdownload.mobile/chromium: [../../arkweb/chromium_ext/base/ohos/d_vsync/src/d_vsync_controller.cc:66] DVsyncController::GetIsFling: 0
+12-23 12:56:31.485 49425 49799 D A04510/cn.xdownload.mobile/chromium: [../../arkweb/chromium_ext/components/viz/service/frame_sinks/external_begin_frame_source_ohos.cc:173] ExternalBeginFrameSourceOHOS::OnVSyncImpl vsync_period_: 16601215,cur_vsync: 61
+12-23 12:56:31.485 49425 49799 D A04510/cn.xdownload.mobile/chromium: [../../arkweb/chromium_ext/base/ohos/ltpo/src/invisible_rendering_throttler.cc:74] ThrottleRatio: nweb_id 1 is not INVISIBLE_THROTTLED
+12-23 12:56:31.485 49425 49799 D A04510/cn.xdownload.mobile/chromium: [../../arkweb/chromium_ext/components/viz/service/frame_sinks/external_begin_frame_source_ohos.cc:213] InvisibleThrottle already:0,ratio:1
+12-23 12:56:31.485 49425 49799 D A04510/cn.xdownload.mobile/chromium: [../../arkweb/chromium_ext/base/ohos/d_vsync/src/d_vsync_controller.cc:66] DVsyncController::GetIsFling: 0
+12-23 12:56:31.502 49425 49799 D A04510/cn.xdownload.mobile/chromium: [../../arkweb/chromium_ext/components/viz/service/frame_sinks/external_begin_frame_source_ohos.cc:173] ExternalBeginFrameSourceOHOS::OnVSyncImpl vsync_period_: 16601215,cur_vsync: 61
+12-23 12:56:31.502 49425 49799 D A04510/cn.xdownload.mobile/chromium: [../../arkweb/chromium_ext/base/ohos/ltpo/src/invisible_rendering_throttler.cc:74] ThrottleRatio: nweb_id 1 is not INVISIBLE_THROTTLED
+12-23 12:56:31.502 49425 49799 D A04510/cn.xdownload.mobile/chromium: [../../arkweb/chromium_ext/components/viz/service/frame_sinks/external_begin_frame_source_ohos.cc:213] InvisibleThrottle already:0,ratio:1
+12-23 12:56:31.502 49425 49799 D A04510/cn.xdownload.mobile/chromium: [../../arkweb/chromium_ext/base/ohos/d_vsync/src/d_vsync_controller.cc:66] DVsyncController::GetIsFling: 0
+12-23 12:56:31.502 49425 49799 D A04510/cn.xdownload.mobile/chromium: [../../arkweb/chromium_ext/base/ohos/ltpo/src/dynamic_frame_rate_decision.cc:169] SetVsyncEnabled 0, vsync_cnt_: 0
+12-23 12:56:31.502 49425 49799 D A04510/cn.xdownload.mobile/chromium: [../../arkweb/chromium_ext/base/ohos/ltpo/src/dynamic_frame_rate_decision.cc:243] SetFrameRateLinkerEnable 0

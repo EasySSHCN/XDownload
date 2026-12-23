@@ -13,6 +13,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"sync"
 	"testing"
@@ -357,6 +358,291 @@ func TestGatewayLegacyJSONRPC(t *testing.T) {
 	}
 }
 
+// TestGatewayCompletedTaskListFill — GW-LIST-FIX-20261223：完成任务列表回填。
+// 场景：task.add(HTTP fixture) → completed → /gw/events 收到 task.notify completed
+// → legacy aria2.tellStopped 返回该任务且 status="complete"（WebUI 完成页签
+// tabStatuses.stopped=["complete","error"] 与壳 EngineWatch 均按此词表）
+// → /gw/rpc task.list{filter:"completed"} 返回该任务 state="completed"。
+func TestGatewayCompletedTaskListFill(t *testing.T) {
+	payload := bytes.Repeat([]byte("0123456789abcdef"), 4096) // 64 KiB
+	fixture := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		http.ServeContent(w, r, "payload.bin", time.Unix(1700000000, 0), bytes.NewReader(payload))
+	}))
+	defer fixture.Close()
+
+	eng := newTestEngine(t)
+	s, err := New(eng, testToken)
+	if err != nil {
+		t.Fatalf("gateway.New: %v", err)
+	}
+	s.EnableLegacyJSONRPC()
+	addr, serr := s.Start("127.0.0.1:0")
+	if serr != nil {
+		t.Fatalf("gateway.Start: %v", serr)
+	}
+	t.Cleanup(s.Close)
+	base := "http://" + addr
+
+	// SSE 订阅先于 task.add，收集 task.notify completed 帧。
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	req, rerr := http.NewRequestWithContext(ctx, "GET", base+"/gw/events", nil)
+	if rerr != nil {
+		t.Fatalf("sse request: %v", rerr)
+	}
+	req.Header.Set("Authorization", "Bearer "+testToken)
+	res, gerr := (&http.Client{}).Do(req)
+	if gerr != nil {
+		t.Fatalf("sse open: %v", gerr)
+	}
+	defer res.Body.Close()
+	if res.StatusCode != http.StatusOK {
+		t.Fatalf("sse status=%d want 200", res.StatusCode)
+	}
+	var mu sync.Mutex
+	var sseBuf string
+	go func() {
+		chunk := make([]byte, 4096)
+		for {
+			n, _ := res.Body.Read(chunk)
+			if n > 0 {
+				mu.Lock()
+				sseBuf += string(chunk[:n])
+				mu.Unlock()
+			}
+		}
+	}()
+
+	// task.add（与 WebUI/壳同一 v2 入口）。
+	addBody, _ := json.Marshal(map[string]any{
+		"v": 2, "id": "add1", "method": "task.add",
+		"params": map[string]any{"urls": []map[string]string{{"url": fixture.URL + "/payload.bin"}}},
+	})
+	code, addResp := httpReq(t, "POST", base+"/gw/rpc", testToken, addBody)
+	if code != http.StatusOK {
+		t.Fatalf("task.add: status=%d body=%s", code, addResp)
+	}
+	var added struct {
+		Result struct {
+			Tasks []struct {
+				ID string `json:"id"`
+			} `json:"tasks"`
+		} `json:"result"`
+		Error *struct {
+			Code string `json:"code"`
+		} `json:"error"`
+	}
+	if err := json.Unmarshal(addResp, &added); err != nil || added.Error != nil || len(added.Result.Tasks) != 1 {
+		t.Fatalf("task.add resp: %s (%v)", addResp, err)
+	}
+	id := added.Result.Tasks[0].ID
+
+	// 等 SSE task.notify completed（终态事件推达）。
+	waitSSE := func(needle string, d time.Duration) bool {
+		deadline := time.Now().Add(d)
+		for time.Now().Before(deadline) {
+			mu.Lock()
+			ok := strings.Contains(sseBuf, needle)
+			mu.Unlock()
+			if ok {
+				return true
+			}
+			time.Sleep(20 * time.Millisecond)
+		}
+		return false
+	}
+	if !waitSSE(`"type":"task.notify"`, 10*time.Second) || !waitSSE(`"kind":"completed"`, 10*time.Second) {
+		mu.Lock()
+		tail := tailStr(sseBuf, 400)
+		mu.Unlock()
+		t.Fatalf("SSE missing task.notify completed; tail=%s", tail)
+	}
+
+	// 1) legacy aria2.tellStopped：WebUI 完成页签数据源，status 必须为 complete。
+	code, body := httpReq(t, "POST", base+"/jsonrpc", testToken,
+		[]byte(`{"jsonrpc":"2.0","id":1,"method":"aria2.tellStopped","params":[]}`))
+	if code != http.StatusOK {
+		t.Fatalf("tellStopped: status=%d body=%s", code, body)
+	}
+	var env struct {
+		Result []map[string]any `json:"result"`
+		Error  any              `json:"error"`
+	}
+	if err := json.Unmarshal(body, &env); err != nil || env.Error != nil {
+		t.Fatalf("tellStopped body: %s (%v)", body, err)
+	}
+	found := false
+	for _, tk := range env.Result {
+		if tk["gid"] == id {
+			found = true
+			if tk["status"] != "complete" {
+				t.Fatalf("tellStopped completed task status=%v want complete (WebUI tabStatuses.stopped)", tk["status"])
+			}
+			if tk["completedLength"] != fmt.Sprint(len(payload)) || tk["totalLength"] != fmt.Sprint(len(payload)) {
+				t.Fatalf("tellStopped lengths: %v / %v", tk["completedLength"], tk["totalLength"])
+			}
+		}
+	}
+	if !found {
+		t.Fatalf("tellStopped missing completed task %s: %s", id, body)
+	}
+
+	// 2) /gw/rpc task.list{filter:"completed"}：v2 面同任务 state=completed。
+	listBody, _ := json.Marshal(map[string]any{
+		"v": 2, "id": "l2", "method": "task.list",
+		"params": map[string]any{"filter": "completed", "limit": 50},
+	})
+	code, body = httpReq(t, "POST", base+"/gw/rpc", testToken, listBody)
+	if code != http.StatusOK {
+		t.Fatalf("task.list completed: status=%d body=%s", code, body)
+	}
+	var listResp struct {
+		Result struct {
+			Total int `json:"total"`
+			Items []struct {
+				ID    string `json:"id"`
+				State string `json:"state"`
+			} `json:"items"`
+		} `json:"result"`
+	}
+	if err := json.Unmarshal(body, &listResp); err != nil {
+		t.Fatalf("task.list body: %s (%v)", body, err)
+	}
+	listed := false
+	for _, it := range listResp.Result.Items {
+		if it.ID == id && it.State == "completed" {
+			listed = true
+		}
+	}
+	if !listed {
+		t.Fatalf("task.list completed missing %s state=completed: %s", id, body)
+	}
+}
+
+// TestGatewayLegacyGlobalStatBadgeCounts — GW-BADGE-FIX-20261223：WebUI 顶栏
+// 页签徽标走 legacy aria2.getGlobalStat（app.js tabCounts：numStopped 等），
+// 必须与 tellStopped/tellWaiting/tellActive 列表条数一致。修复前 numStopped
+// 错取 queue.stats.Paused（完成徽标恒 0），numWaiting 漏算 paused。
+func TestGatewayLegacyGlobalStatBadgeCounts(t *testing.T) {
+	payload := bytes.Repeat([]byte("badge-fix-20261223"), 1024) // 18 KiB
+	fixture := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		http.ServeContent(w, r, "payload.bin", time.Unix(1700000000, 0), bytes.NewReader(payload))
+	}))
+	defer fixture.Close()
+
+	eng := newTestEngine(t)
+	s, err := New(eng, testToken)
+	if err != nil {
+		t.Fatalf("gateway.New: %v", err)
+	}
+	s.EnableLegacyJSONRPC()
+	addr, serr := s.Start("127.0.0.1:0")
+	if serr != nil {
+		t.Fatalf("gateway.Start: %v", serr)
+	}
+	t.Cleanup(s.Close)
+	base := "http://" + addr
+
+	addTask := func(url string, startPaused bool) string {
+		t.Helper()
+		params := map[string]any{"urls": []map[string]string{{"url": url}}}
+		if startPaused {
+			params["options"] = map[string]any{"startPaused": true}
+		}
+		body, _ := json.Marshal(map[string]any{"v": 2, "id": "add", "method": "task.add", "params": params})
+		code, resp := httpReq(t, "POST", base+"/gw/rpc", testToken, body)
+		if code != http.StatusOK {
+			t.Fatalf("task.add: status=%d body=%s", code, resp)
+		}
+		var out struct {
+			Result struct {
+				Tasks []struct {
+					ID string `json:"id"`
+				} `json:"tasks"`
+			} `json:"result"`
+			Error *struct {
+				Code string `json:"code"`
+			} `json:"error"`
+		}
+		if json.Unmarshal(resp, &out) != nil || out.Error != nil || len(out.Result.Tasks) != 1 {
+			t.Fatalf("task.add resp: %s", resp)
+		}
+		return out.Result.Tasks[0].ID
+	}
+	addTask(fixture.URL+"/paused.bin", true)   // 暂停任务 → 等待徽标
+	addTask(fixture.URL+"/payload.bin", false) // 完成任务 → 完成徽标
+
+	// 等完成态落定（轮询 v2 task.list）。
+	deadline := time.Now().Add(10 * time.Second)
+	completed := false
+	for time.Now().Before(deadline) {
+		body, _ := json.Marshal(map[string]any{"v": 2, "id": "l1", "method": "task.list",
+			"params": map[string]any{"filter": "completed", "limit": 10}})
+		_, resp := httpReq(t, "POST", base+"/gw/rpc", testToken, body)
+		var out struct {
+			Result struct {
+				Total int `json:"total"`
+			} `json:"result"`
+		}
+		if json.Unmarshal(resp, &out) == nil && out.Result.Total >= 1 {
+			completed = true
+			break
+		}
+		time.Sleep(50 * time.Millisecond)
+	}
+	if !completed {
+		t.Fatalf("task did not complete in time")
+	}
+
+	legacy := func(method string) []map[string]any {
+		t.Helper()
+		reqBody := []byte(`{"jsonrpc":"2.0","id":1,"method":"` + method + `","params":[]}`)
+		code, body := httpReq(t, "POST", base+"/jsonrpc", testToken, reqBody)
+		if code != http.StatusOK {
+			t.Fatalf("%s: status=%d body=%s", method, code, body)
+		}
+		var env struct {
+			Result []map[string]any `json:"result"`
+			Error  any              `json:"error"`
+		}
+		if json.Unmarshal(body, &env) != nil || env.Error != nil {
+			t.Fatalf("%s body: %s", method, body)
+		}
+		return env.Result
+	}
+	active := legacy("aria2.tellActive")
+	waiting := legacy("aria2.tellWaiting")
+	stopped := legacy("aria2.tellStopped")
+
+	code, body := httpReq(t, "POST", base+"/jsonrpc", testToken,
+		[]byte(`{"jsonrpc":"2.0","id":1,"method":"aria2.getGlobalStat","params":[]}`))
+	if code != http.StatusOK {
+		t.Fatalf("getGlobalStat: status=%d body=%s", code, body)
+	}
+	var stat struct {
+		Result map[string]string `json:"result"`
+		Error  any               `json:"error"`
+	}
+	if json.Unmarshal(body, &stat) != nil || stat.Error != nil {
+		t.Fatalf("getGlobalStat body: %s", body)
+	}
+	if got, want := stat.Result["numActive"], strconv.Itoa(len(active)); got != want {
+		t.Fatalf("numActive=%s want %s (tellActive=%d)", got, want, len(active))
+	}
+	if got, want := stat.Result["numWaiting"], strconv.Itoa(len(waiting)); got != want || got != "1" {
+		t.Fatalf("numWaiting=%s want %s (tellWaiting=%d)", got, want, len(waiting))
+	}
+	if got, want := stat.Result["numStopped"], strconv.Itoa(len(stopped)); got != want || got != "1" {
+		t.Fatalf("numStopped=%s want %s (tellStopped=%d)", got, want, len(stopped))
+	}
+	if stopped[0]["status"] != "complete" {
+		t.Fatalf("tellStopped status=%v want complete", stopped[0]["status"])
+	}
+	if waiting[0]["status"] != "paused" {
+		t.Fatalf("tellWaiting status=%v want paused", waiting[0]["status"])
+	}
+}
+
 // TestGatewayWebUIMount — SetWebUI 后根路径与相对子资源可达（gwrun2 壳 ArkWeb
 // 根路径口径：dist index.html 引用为相对路径）；未 SetWebUI 时根路径 404 不变。
 func TestGatewayWebUIMount(t *testing.T) {
@@ -562,7 +848,7 @@ func TestGatewayH2CSSE(t *testing.T) {
 	buf := make([]byte, 0, 64*1024)
 	got := make(chan string, 1)
 	go func() {
-				chunk := make([]byte, 4096)
+		chunk := make([]byte, 4096)
 		for {
 			n, rerr := res.Body.Read(chunk)
 			if n > 0 {

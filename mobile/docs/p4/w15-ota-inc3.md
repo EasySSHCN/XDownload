@@ -24,7 +24,7 @@ keytool -genkeypair -alias xdownload_release -keyalg RSA -keysize 4096 -sigalg S
   -keystore secrets/android-release/xdownload-release.p12 `
   -storepass:file secrets/android-release/keystore.pass -noprompt
 ```
-- ACL 实际状态（Get-Acl）：`secrets/android-release`、`xdownload-release.p12`、`keystore.pass` 三项均仅 `NT AUTHORITY\SYSTEM:FullControl` 与 `HP7XMNET2021061\ZhenAn:FullControl`，均为显式项（继承已移除）。既存 `secrets/` 与 `secrets/keys/` 仍为原继承 ACL（本增量未触碰）。
+- ACL 实际状态（Get-Acl）：`secrets/android-release`、`xdownload-release.p12`、`keystore.pass` 三项均仅 `NT AUTHORITY\SYSTEM:FullControl` 与 `HP7XMNET2021061\<LOCAL_USER>:FullControl`，均为显式项（继承已移除）。既存 `secrets/` 与 `secrets/keys/` 仍为原继承 ACL（本增量未触碰）。
 
 ## 3. 内部重签 APK 与 DER 指纹（非公开发布）
 

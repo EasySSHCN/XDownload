@@ -1,7 +1,7 @@
 # XDownload v1.0.0-beta（内测版）发布说明
 
 发布日期：2026-11-27　|　通道：beta（内测）　|　许可证：MIT
-交付位置（本机内测）：`C:\Users\ZhenAn\Desktop\XDownload\xdownload.exe`
+交付位置（本机内测）：`<LOCAL_HOME>\Desktop\XDownload\xdownload.exe`
 
 ## 交付物
 | 文件 | 说明 |

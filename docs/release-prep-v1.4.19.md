@@ -11,7 +11,7 @@
 ## 1. 四端哈希与体积（实测复算）
 
 ```powershell
-$root='B:\Users\ZhenAn\Documents\deepseek-harness\default-workspace\XDownload'
+$root='<LOCAL_HOME>\Documents\deepseek-harness\default-workspace\XDownload'
 foreach($f in @('android-shell\app\build\outputs\apk\debug\app-debug.apk',
                 'harmony\entry\build\default\outputs\default\entry-default-signed.hap',
                 'android-shell\app\src\main\jniLibs\arm64-v8a\libxdengine.so')){

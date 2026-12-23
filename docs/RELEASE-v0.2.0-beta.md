@@ -4,7 +4,7 @@
 
 ## 交付物
 ```
-C:\Users\ZhenAn\Desktop\XDownload\xdownload.exe
+<LOCAL_HOME>\Desktop\XDownload\xdownload.exe
 SHA-256 37a2292a3ee03340adc140042296cd214b56a5f35bf1fb4d52e1a2be21ce6c5f
 ```
 单文件绿色版（17.9MB → v0.2 含 BT 后 32.9MB）：Tauri 2 壳 + Go 核心（编译期内嵌，启动自释放）。

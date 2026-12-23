@@ -1,0 +1,2 @@
+﻿grep_hits=1
+harmony\entry\src\main\ets\common\i18n.ets:221 'm.gateway.migrate_body_5': 'Versions and distribution: there is no new native HarmonyOS version to upgrade to. The legacy package continues to be sideloaded from the official site; store listing is postponed. Any future option will be announced separately.',

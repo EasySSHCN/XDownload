@@ -254,7 +254,9 @@ export class EngineWatch {
           const gid: string = gone[i];
           const st: string = status.get(gid) ?? '';
           // 状态未知（服务端未返回）保守按完成处理，避免漏发完成通知
-          const ok: boolean = st === 'done';
+          // GW-LIST-FIX-20261223：aria2 标准词表为 complete（网关 legacy 桥
+          // 与桌面 /jsonrpc 透出层同词表）；老引擎的 done 一并兼容。
+          const ok: boolean = st === 'complete' || st === 'done';
           finished.push({ name: goneNames.get(gid) ?? name, ok: ok });
         }
         this.emit({ active: tasks.length, speed: speed, name: name, pct: pct, finished: finished });

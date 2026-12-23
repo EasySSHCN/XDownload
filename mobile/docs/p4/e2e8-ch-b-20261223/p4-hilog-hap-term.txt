@@ -1,0 +1,4 @@
+﻿12-23 12:09:54.730 32466 32466 I A00000/cn.xdownload.mobile/xdownload-hap: card push finish status=done active=0 lastDone=payload.bin
+12-23 12:09:54.730 32466 32466 I A00000/cn.xdownload.mobile/xdownload-hap: card push idle ok=0 status=done active=0 speed=
+12-23 12:09:58.435 32466 32466 I A00000/cn.xdownload.mobile/xdownload-hap: gw2 resync count=1 reset=false seq-served
+12-23 12:09:58.460 32466 32466 I A00000/cn.xdownload.mobile/xdownload-hap: gw2 resync count=1 reset=true seq-served

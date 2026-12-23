@@ -1,0 +1,3 @@
+﻿12-23 12:08:54.966 32466 32466 I A00000/cn.xdownload.mobile/xdownload-hap: gw2 resync count=1 reset=false seq-served
+12-23 12:08:54.973 32466 32466 I A00000/cn.xdownload.mobile/xdownload-gw2: sse stream opened (sinceSeq=9)
+12-23 12:08:54.987 32466 32466 I A00000/cn.xdownload.mobile/xdownload-hap: gw2 resync count=1 reset=true seq-served

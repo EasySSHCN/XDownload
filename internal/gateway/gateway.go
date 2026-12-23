@@ -318,8 +318,11 @@ func (s *Server) handleEvents(w http.ResponseWriter, r *http.Request) {
 // enginefacade 无 aria2.* 分发面，故此处做最小桥接（单源语义仍取 facade）：
 //   aria2.tellActive   → Call task.list{filter:"active"}   status=active
 //   aria2.tellWaiting  → waiting+paused 合并                status=waiting/paused
-//   aria2.tellStopped  → completed+failed 合并              status=done/error
-//   aria2.getGlobalStat → Call queue.stats（aria2 字段名）
+//   aria2.tellStopped  → completed+failed 合并              status=complete/error
+//   aria2.getGlobalStat → queue.stats + task.list 过滤计数（aria2 字段名；
+//     numWaiting=waiting+paused，numStopped=completed+failed，与桌面
+//     scheduler.GlobalStat 同口径）。GW-BADGE-FIX-20261223：此前
+//     numStopped 错取 st.Paused，完成页签徽标恒 0。
 // 其余方法 → JSON-RPC -32601（不在桥接面，避免越权放大）。token 门禁与
 // /gw/pair 同源（authorize），401 语义一致。
 
@@ -330,8 +333,11 @@ type legacyJSONRPCRequest struct {
 	Params  []json.RawMessage `json:"params"`
 }
 
-// ariaStatusOf maps a facade TaskState onto the aria2 status vocabulary the
-// shell consumes（EngineWatch 终态判定 key = "done"）。
+// ariaStatusOf maps a facade TaskState onto the aria2 standard status
+// vocabulary（complete/error），与引擎 /jsonrpc 透出层（internal/rpc
+// taskstatus_aria_test.go）及 WebUI tabStatuses（stopped=["complete","error"]）
+// 同词表。GW-LIST-FIX-20261223：此前 completed→"done" 导致 WebUI 完成页签
+// 把列表项全部按状态不匹配丢弃（下载 0/等待 0/完成 0/暂无任务）。
 func ariaStatusOf(state string) string {
 	switch state {
 	case enginefacade.TaskDownloading, enginefacade.TaskConnecting, enginefacade.TaskVerifying:
@@ -341,7 +347,7 @@ func ariaStatusOf(state string) string {
 	case enginefacade.TaskPaused:
 		return "paused"
 	case enginefacade.TaskCompleted:
-		return "done"
+		return "complete"
 	case enginefacade.TaskFailed:
 		return "error"
 	}
@@ -443,12 +449,23 @@ func (s *Server) handleLegacyJSONRPC(w http.ResponseWriter, r *http.Request) {
 			s.writeLegacyError(w, id, -32000, serr.Detail)
 			return
 		}
+		// GW-BADGE-FIX-20261223：queue.stats 只含 active/waiting/paused；aria2
+		// 语义 numWaiting 含暂停、numStopped 为终态（completed+failed），与
+		// 桌面 scheduler.GlobalStat / WebUI 徽标（app.js tabCounts）同口径。
+		stopped, lerr := s.legacyTaskCount("completed")
+		if lerr != nil {
+			s.writeLegacyError(w, id, -32000, lerr.Detail)
+			return
+		}
+		if failed, ferr := s.legacyTaskCount("failed"); ferr == nil {
+			stopped += failed
+		}
 		result, hasResult = map[string]any{
 			"downloadSpeed": ariaI64(st.SpeedBps),
 			"uploadSpeed":   ariaI64(st.SessionUp),
 			"numActive":     strconv.Itoa(st.Active),
-			"numWaiting":    strconv.Itoa(st.Waiting),
-			"numStopped":    strconv.Itoa(st.Paused),
+			"numWaiting":    strconv.Itoa(st.Waiting + st.Paused),
+			"numStopped":    strconv.Itoa(stopped),
 		}, true
 	default:
 		s.writeLegacyError(w, id, -32601, "unknown method: "+req.Method)
@@ -473,6 +490,21 @@ func (s *Server) legacyTaskList(filter string) ([]map[string]any, *enginefacade.
 		out = append(out, ariaTaskFromSummary(t))
 	}
 	return out, nil
+}
+
+// legacyTaskCount returns the total number of tasks matching one
+// task.list filter (v2 Total, independent of the page limit).
+func (s *Server) legacyTaskCount(filter string) (int, *enginefacade.Error) {
+	params, _ := json.Marshal(map[string]any{"filter": filter, "limit": 1})
+	res, ferr := s.eng.Call("task.list", params)
+	if ferr != nil {
+		return 0, ferr
+	}
+	list, ok := res.(enginefacade.TaskListResult)
+	if !ok {
+		return 0, enginefacade.NewError(enginefacade.ErrInternal, "unexpected task.list result")
+	}
+	return list.Total, nil
 }
 
 func (s *Server) legacyQueueStats() (enginefacade.QueueStats, *enginefacade.Error) {

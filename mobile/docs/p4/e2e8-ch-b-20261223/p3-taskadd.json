@@ -1,0 +1,14 @@
+﻿{
+    "v":  2,
+    "id":  "e2e8-add",
+    "result":  {
+                   "tasks":  [
+                                 {
+                                     "id":  "49aa8b4704f71b25",
+                                     "state":  "connecting",
+                                     "name":  "download.bt",
+                                     "kind":  "magnet"
+                                 }
+                             ]
+               }
+}

@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 2,
+  "rows": [
+    {
+      "id": "a142198657822626",
+      "uris": "[\"magnet:?xt=urn:btih:81c9e9143ed01c5c4fd96f0753b61777aab407bd\\u0026dn=multifile\\u0026x.pe=<LAN_HOST>:22345\"]",
+      "state": "done",
+      "dir": "/data/user/0/cn.xdownload.mobile.dev/files/downloads",
+      "out": "payload",
+      "total": 657600,
+      "done": 657600,
+      "etag": "",
+      "last_modified": "",
+      "created_at": 1798000212,
+      "updated_at": 1798000213,
+      "finished_at": 1798000213,
+      "started_at": 1798000212,
+      "completed_at": 1798000213,
+      "metadata_state": "ready"
+    }
+  ]
+}

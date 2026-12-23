@@ -1,0 +1,51 @@
+event: resync
+data: {"v":2,"result":{"sessionSeq":1,"seq":2,"tasks":[],"stats":{"active":0,"waiting":0,"paused":0,"speedBps":0,"sessionDown":0,"sessionUp":0},"settingsRev":0,"reset":true}}
+
+: keepalive
+
+: keepalive
+
+: keepalive
+
+: keepalive
+
+data: {"v":2,"seq":3,"ts":1797998925,"type":"task.upsert","data":{"task":{"id":"49aa8b4704f71b25","rev":1,"kind":"magnet","state":"connecting","name":"download.bt","totalBytes":null,"completedBytes":0,"speedBps":0,"etaSec":null,"connections":32,"targetRef":"private","relPath":"download.bt","error":null,"createdAt":1797998925,"startedAt":null,"completedAt":null,"limitBps":0,"metadataState":"fetching"},"changed":["id","kind","state","name","totalBytes","completedBytes","speedBps","etaSec","connections","targetRef","relPath","error","createdAt","startedAt","completedAt","limitBps","effectiveLimitBps","checksum","metadataState"]}}
+
+data: {"v":2,"seq":4,"ts":1797998926,"type":"task.upsert","data":{"task":{"id":"49aa8b4704f71b25","rev":2,"kind":"magnet","state":"downloading","name":"download.bt","totalBytes":null,"completedBytes":0,"speedBps":0,"etaSec":null,"connections":32,"targetRef":"private","relPath":"download.bt","error":null,"createdAt":1797998925,"startedAt":1797998925,"completedAt":null,"limitBps":0,"metadataState":"fetching"},"changed":["state","startedAt"]}}
+
+data: {"v":2,"seq":5,"ts":1797998926,"type":"queue.stats","data":{"active":1,"waiting":0,"paused":0,"speedBps":0,"sessionDown":0,"sessionUp":0}}
+
+data: {"v":2,"seq":6,"ts":1797998927,"type":"task.upsert","data":{"task":{"id":"49aa8b4704f71b25","rev":3,"kind":"magnet","state":"downloading","name":"payload.bin","totalBytes":null,"completedBytes":0,"speedBps":0,"etaSec":null,"connections":32,"targetRef":"private","relPath":"payload.bin","error":null,"createdAt":1797998925,"startedAt":1797998925,"completedAt":null,"limitBps":0,"metadataState":"ready"},"changed":["name","relPath","metadataState"]}}
+
+data: {"v":2,"seq":7,"ts":1797998927,"type":"queue.stats","data":{"active":1,"waiting":0,"paused":0,"speedBps":0,"sessionDown":0,"sessionUp":0}}
+
+data: {"v":2,"seq":8,"ts":1797998927,"type":"task.upsert","data":{"task":{"id":"49aa8b4704f71b25","rev":4,"kind":"magnet","state":"completed","name":"payload.bin","totalBytes":2097152,"completedBytes":2097152,"speedBps":0,"etaSec":null,"connections":32,"targetRef":"private","relPath":"payload.bin","error":null,"createdAt":1797998925,"startedAt":1797998925,"completedAt":1797998927,"limitBps":0,"metadataState":"ready"},"changed":["state","totalBytes","completedBytes","completedAt"]}}
+
+data: {"v":2,"seq":9,"ts":1797998927,"type":"task.notify","data":{"id":"49aa8b4704f71b25","kind":"completed"}}
+
+: keepalive
+
+: keepalive
+
+: keepalive
+
+: keepalive
+
+: keepalive
+
+: keepalive
+
+: keepalive
+
+: keepalive
+
+: keepalive
+
+: keepalive
+
+: keepalive
+
+: keepalive
+
+: keepalive
+

@@ -1,0 +1,5 @@
+﻿gwrun2=False
+xd-seedbox=False
+22345_listen=0
+22346_listen=0
+sse_curl_alive=False

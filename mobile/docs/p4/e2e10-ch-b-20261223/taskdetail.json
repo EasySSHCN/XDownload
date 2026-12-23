@@ -1,0 +1,24 @@
+{
+    "id":  "4da2117c92acc301",
+    "rev":  4,
+    "kind":  "magnet",
+    "state":  "completed",
+    "name":  "payload.bin",
+    "totalBytes":  2097152,
+    "completedBytes":  2097152,
+    "speedBps":  0,
+    "etaSec":  null,
+    "connections":  32,
+    "targetRef":  "private",
+    "relPath":  "payload.bin",
+    "error":  null,
+    "createdAt":  1798008628,
+    "startedAt":  1798008628,
+    "completedAt":  1798008629,
+    "limitBps":  0,
+    "metadataState":  "ready",
+    "elapsedSec":  1,
+    "sourceUrls":  [
+                       "magnet:?xt=urn:btih:0879b87ab9e535949cc09d1c744f1851491a83ec\u0026dn=e2e10\u0026x.pe=127.0.0.1:22346"
+                   ]
+}

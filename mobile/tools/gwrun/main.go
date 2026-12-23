@@ -19,6 +19,7 @@ import (
 	"log"
 	"net/http"
 	"os"
+	"path/filepath"
 	"time"
 
 	"github.com/xdownload/xdownload/internal/enginefacade"
@@ -34,10 +35,29 @@ func main() {
 	token := flag.String("token", "", "rpc token")
 	dataDir := flag.String("datadir", "", "engine data dir")
 	webuiDir := flag.String("webui", "", "serve WebUI from this dir (empty = embedded internal/webui/dist)")
+	btLoopback := flag.Bool("bt-loopback", false, "DEBUG-ONLY: bind BT listeners to loopback")
+	btNoDHT := flag.Bool("bt-nodht", false, "DEBUG-ONLY: disable DHT for loopback rehearsals")
+	btDebug := flag.Bool("bt-debug", false, "DEBUG-ONLY: log BT handshake diagnostics")
+	btNoPublicTrackers := flag.Bool("bt-no-public-trackers", false, "DEBUG-ONLY: skip built-in public tracker injection")
 	flag.Parse()
 	if *token == "" || *dataDir == "" {
 		log.Fatal("token and datadir required")
 	}
+	// GW-DATADIR-FIX-20261223：-datadir 未预建时 enginefacade 内 BT manager 创建
+	// 失败会被静默忽略（task.add 才报 E_INTERNAL "BT subsystem unavailable"）。
+	// 装配面启动即建数据根与 bt 子目录并验证可写，失败明确退出，不静默半初始化。
+	btDir := filepath.Join(*dataDir, "bt")
+	for _, d := range []string{*dataDir, btDir} {
+		if merr := os.MkdirAll(d, 0o755); merr != nil {
+			log.Fatalf("datadir: mkdir %s: %v", d, merr)
+		}
+	}
+	probe := filepath.Join(btDir, ".gwrun2-write-probe")
+	if perr := os.WriteFile(probe, []byte("ok"), 0o600); perr != nil {
+		log.Fatalf("datadir: bt dir not writable %s: %v", btDir, perr)
+	}
+	_ = os.Remove(probe)
+	log.Printf("DATADIR_READY=%s bt=%s", *dataDir, btDir)
 	if *webuiDir != "" {
 		// H-102 外挂 WebUI 调试口：显式指定时静态页从该目录读（改 UI 免重编）；
 		// 校验失败直接中止，不静默回落内嵌页。
@@ -51,14 +71,21 @@ func main() {
 	// GW3-FIX-20261223 缺口①：SPA fallback —— GET /gw 与任意相对资源回落
 	// index.html（壳 gwBase=/gw/ 形态 ArkWeb 根加载 <gwBase> 命中本面）。
 	webui.SetSPAFallback(true)
-	eng, err := enginefacade.New(enginefacade.Options{DataDir: *dataDir, Version: "2.0.0"})
+	eng, err := enginefacade.New(enginefacade.Options{
+		DataDir: *dataDir, Version: "2.0.0",
+		BTLoopbackListen: *btLoopback, BTNoDHT: *btNoDHT, BTDebug: *btDebug,
+		BTNoPublicTrackers: *btNoPublicTrackers,
+	})
 	if err != nil {
 		log.Fatalf("enginefacade.New: %v", err)
 	}
 	if _, ferr := eng.Start(nil); ferr != nil {
 		log.Fatalf("engine.start: %v", ferr)
 	}
-	log.Printf("ENGINE_STARTED")
+	if st := eng.State(); st != enginefacade.StateRunning {
+		log.Fatalf("engine.start: state=%q want %q", st, enginefacade.StateRunning)
+	}
+	log.Printf("ENGINE_STARTED state=%s", enginefacade.StateRunning)
 	srv, err := gateway.New(eng, *token)
 	if err != nil {
 		log.Fatalf("gateway.New: %v", err)

@@ -1,0 +1,28 @@
+﻿{
+    "v":  2,
+    "id":  "e2e8-get-0",
+    "result":  {
+                   "id":  "49aa8b4704f71b25",
+                   "rev":  4,
+                   "kind":  "magnet",
+                   "state":  "completed",
+                   "name":  "payload.bin",
+                   "totalBytes":  2097152,
+                   "completedBytes":  2097152,
+                   "speedBps":  0,
+                   "etaSec":  null,
+                   "connections":  32,
+                   "targetRef":  "private",
+                   "relPath":  "payload.bin",
+                   "error":  null,
+                   "createdAt":  1797998925,
+                   "startedAt":  1797998925,
+                   "completedAt":  1797998927,
+                   "limitBps":  0,
+                   "metadataState":  "ready",
+                   "elapsedSec":  1,
+                   "sourceUrls":  [
+                                      "magnet:?xt=urn:btih:6c2c74b2791cb7555c1cc3c44cbb1d59da99479d\u0026dn=e2e8\u0026x.pe=127.0.0.1:22346"
+                                  ]
+               }
+}

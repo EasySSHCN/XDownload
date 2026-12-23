@@ -1,0 +1,8 @@
+E2E9=PASS
+F1=PASS：设备 <LAN_HOST>:35631；prefill xdPairHost=http://127.0.0.1:23446/gw + token + AutoSubmit=1 → `POST /gw/pair`（X-Download-Token）200 paired:true；WebUI「当前网关：127.0.0.1:23446（连接状态：已连接）」（p2-after-allow.jpeg / p2-layout.json）。通知权限弹窗点「允许」。
+F2=PASS：PC RPC task.add（magnet btih=6c2c74b2791cb7555c1cc3c44cbb1d59da99479d，dn=e2e9，x.pe=127.0.0.1:22346；经 gw 直连本机 seedbox，偏差：未走 23447 隧道）→ task 6840984a820a7d67，completed（createdAt 1798001731 → completedAt 1798001733，2s），task.list：totalBytes=completedBytes=2097152、metadataState=ready（tasklist.json；taskdetail.json 因取 id 正则误匹配回 E_NOT_FOUND，以 task.list 全量字段为准）。SHA256：文件 3cffb4184f8d608375d9180ac8522c2dd5f81dcde7986189c637e9ffdbf64d50 == payload（sha-check.txt）。
+F3=PASS（核心修复复验）：WebUI 切「完成」页签 → 列表显示 payload.bin「2.00 MB / 2.00 MB · 完成」+绿色完成环（p4-completed-tab.jpeg / p4-completed-tab-layout.json，非「暂无任务」）。**残留偏差**：页签徽标仍为「下载 0 / 等待 0 / 完成 0」，徽标计数未随回填更新（列表已回填 1 条）→ 计数项 PARTIAL，建议另立缺陷单。
+F4=NOT_RUN：通知栏下滑未展开（uitest swipe 630 5→630 1900 未到面板），p5 截图为 WebUI 完成页；e2e8 已 PASS 的终态通知本窗未复证。hilog-tail.txt 仅尾部片段。
+过程：预检截图已解锁（precheck.jpeg）；首次 dumpLayout 输出仅存路径（需 cat /data/local/tmp/layout_*.json）；token 由 32 个 0 占位（生成 API 不可用），不录明文。前台断言：WindowManager Focus window 1895 == cn.xdownload.mobile mission 1895 后点击。
+收尾：aa force-stop → bm clean -c -d -n → bm uninstall -n cn.xdownload.mobile（bm dump 无 cn.xdownload）→ HOME（home.jpeg）；正式包零操作。fport 仅删自有两条 → [Empty]（fport-after-rm.txt）；gwrun2/xd-seedbox 进程 0、22345/22346 无监听（cleanup.txt）。
+产物：本目录（precheck、p1/p2/p3/p4 layout+截图、p5 通知尝试、taskadd/tasklist/taskdetail、sha-check、hilog-tail、cleanup、home、confirm）。HAP af631273…6b4ec4 已核；gwrun2 1b05d112…48f2 已核。
