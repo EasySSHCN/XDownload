@@ -1,0 +1,2 @@
+﻿gwrun2_procs=0 seedbox_procs=0 port22345=0
+gwrun2=0 seedbox=0 port22345=0

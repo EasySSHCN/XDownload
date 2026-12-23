@@ -1,0 +1,12 @@
+E2E7=PASS
+P1=PASS：错 token prefill（http://127.0.0.1:23446/gw + wrong-token-e2e7）→ 壳「配对失败 · RPC Token」横幅（p1-wrong-token.jpeg）+ hilog `pair check kind=unauthorized errCode=E_INVALID cv=0`（04:02:39）↔ PC AccessLog `REQ POST /gw/pair -> 401`（04:02:38）双侧对账。
+P2=PASS：对 token → `POST /gw/pair 200`（04:04:01）→ pairOk → **`GET /gw -> 200 129ms`（缺口① SPA fallback 复验 PASS，/gw 任意路径回落 index.html）** + app.css/app.js/icon.png/locales 全 200 → WebUI 页面完整加载（p2b/p2c-layout.json「连接状态：已连接」+任务页）、ArkWeb 渲染实锤（nweb frames）、GET /ws 200；hilog `sse stream opened (sinceSeq=2)` + `gw2 resync count=0 reset=true seq-served` ↔ PC task.list 空=0 双侧对账（p2-hilog-app.txt）；截图 p2-correct-token.jpeg。通知权限弹窗「允许」bounds [657,1556][1156,1686] 已点。
+P3=PASS：PC→gw RPC `task.add`（urls:[{url:magnet,kind:bt}]）200 → 任务 8304356afec688ad state=connecting → **5s 内 WebUI task.upsert 推达**（p3-webui-task.jpeg「下载 1 / download.bt / 0%」+p3-layout.json 实锤）→ AccessLog `POST /gw/rpc 200`（04:07:36）+ task.list rev=2 state=downloading（metadataState=fetching，p3-tasklist.json）。子项「终态通知」=PARTIAL：窗内任务停在 downloading（magnet 元数据 fetching 未到终态），通知未取得；其余全链 PASS。备注：task.add 参数 shape=urls 数组元素为对象 {url,kind}（enginefacade/tasks.go taskAddURL），裸字符串/单 url 均被拒。
+P4=PASS：legacy EngineWatch 轮询 **`POST /gw/jsonrpc -> 200` 连续命中（缺口③双挂复验 PASS）**，PC AccessLog 04:04:12 起每 5s 一条；同时 `/jsonrpc -> 200` 双面并存；壳侧 `card push speed ok=0 active=1`（04:07:41）=tellActive 数据到壳实锤。
+P5=PASS：`/gw/events` 4 个整周期 `GET -> 200 1m0.03s/1m0.145s/1m0.01s/1m0.028s` 服务端持流（缺口② statusRecorder Flush 复验 PASS，E2E6 恒 500 不再现）；壳侧 `sse stream opened (sinceSeq=2)` + 断线重连退避增量 failures=1→3（1990ms→6853ms）→ 每轮重连 `gw2 resync count=0` 双侧对账；注：60s 流断开为壳侧 `sse open failed kind=timeout`（app 端超时自旋重连，属壳侧超时参数口径，服务端流正常）。
+三缺口复验：①SPA fallback=PASS（GET /gw 200）；②SSE Flush=PASS（events 200 持流 60s×4）；③legacy /gw/jsonrpc=PASS（连续 200）。
+
+过程偏差：①gwrun2 token 一次性生成 32hex 落 build\e2e7\token32.txt（证据不含明文）。②curl.exe --data-raw 传 JSON 被 PS 引号剥壳致 E_VERSION 假象，改 Invoke-RestMethod 后正常——PC 侧工具口径留档。
+
+收尾（全过）：aa force-stop → bm clean -c → bm clean -d → bm uninstall（bm dump 查无=failed to get information 留证）→ HOME（uinput -K 2，home.jpeg）；正式包零操作。fport：开工前 [Empty]（fport-before 缺=prescheck 期 [Empty] 见 precheck 记录），add `rport tcp:23446 tcp:22345` OK（fport-after-add.txt），rm 仅删自己条目 → 后 [Empty]（fport-after-rm.txt）。PC：gwrun2 pid=2024 进程=0、22345 监听=0。设备零残留。
+产物：本目录（截图 4+layout 5+hilog 5+AccessLog gw2-err/out.log+fport 2+taskadd/tasklist json）。HAP d208ac5c 装前核对一致；gwrun2 sha256=89467537… 本机矩阵 21 断言全绿版。

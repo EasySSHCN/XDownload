@@ -1,0 +1,1 @@
+﻿<LAN_HOST>:36393    tcp:23446 tcp:22345    [Reverse]

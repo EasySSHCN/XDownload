@@ -8,6 +8,7 @@ import (
 	"io/fs"
 	"net/http"
 	"os"
+	"path"
 	"path/filepath"
 	"strings"
 
@@ -59,6 +60,14 @@ var authToken string
 
 // SetAuthToken 设置 /ui/ 静态资源鉴权 token；空 = 不鉴权。
 func SetAuthToken(tok string) { authToken = tok }
+
+// spaFallback GW3-FIX-20261223：true 时 GET/HEAD 命中 dist 内不存在文件的路径
+// （如 /gw、任意 SPA 路由）回落 index.html，修 "GET /gw -> 404"。
+// 默认 false —— 桌面 /ui/ 既有面零行为差异；gwrun2 经 SetSPAFallback(true) 打开。
+var spaFallback bool
+
+// SetSPAFallback 开关 SPA fallback（index.html 兜底）。gwrun2 用。
+func SetSPAFallback(on bool) { spaFallback = on }
 
 // Authorized 判断请求是否携带有效 token：query ?token= 优先，其次 cookie
 // xd_token（首次带 ?token= 访问时由 Handler 下发，子资源请求免重复携带）。
@@ -113,8 +122,27 @@ func Handler() http.Handler {
 		}
 		w.Header().Set("Cache-Control", "no-store, no-cache, must-revalidate")
 		w.Header().Set("Pragma", "no-cache")
+		// GW3-FIX-20261223：SPA fallback —— dist 内无此文件且方法为 GET/HEAD 时
+		// 以 "/" 重入 FileServer（serve index.html）。已知 API 前缀在 gateway
+		// mux 精确注册，不会进入本 handler；POST 等写方法不兜底。
+		if spaFallback && (r.Method == http.MethodGet || r.Method == http.MethodHead) && !distFileExists(root, r.URL.Path) {
+			r2 := r.Clone(r.Context())
+			r2.URL.Path = "/"
+			fileServer.ServeHTTP(w, r2)
+			return
+		}
 		fileServer.ServeHTTP(w, r)
 	})
+}
+
+// distFileExists 判断请求路径在静态根内是否存在为普通文件（目录与不存在均算否）。
+func distFileExists(root fs.FS, urlPath string) bool {
+	name := strings.TrimPrefix(urlPath, "/")
+	if name == "" {
+		return true // "/" 由 FileServer 自行处理 index.html
+	}
+	st, err := fs.Stat(root, path.Clean(name))
+	return err == nil && !st.IsDir()
 }
 
 // activeThemeName 读取激活皮肤名（default = 不注入）。

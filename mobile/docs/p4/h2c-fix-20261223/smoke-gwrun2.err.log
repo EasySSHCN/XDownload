@@ -1,0 +1,18 @@
+2026/12/23 01:53:22 ENGINE_STARTED
+2026/12/23 01:53:22 GATEWAY_LISTEN=127.0.0.1:22345
+GWRUN2_READY
+[2026-12-23 01:53:24 +0800 WRN github.com/anacrolix/torrent portfwd.go:24]
+  msg="error: AddPortMapping: 500 Internal Server Error"
+[2026-12-23 01:53:24 +0800 WRN github.com/anacrolix/torrent portfwd.go:24]
+  msg="error: AddPortMapping: 500 Internal Server Error"
+[2026-12-23 01:53:24 +0800 WRN github.com/anacrolix/torrent portfwd.go:24]
+  msg="error: AddPortMapping: 500 Internal Server Error"
+[2026-12-23 01:53:24 +0800 WRN github.com/anacrolix/torrent portfwd.go:24]
+  msg="error: AddPortMapping: 500 Internal Server Error"
+2026/12/23 01:53:27 TICK {"state":"running"}
+2026/12/23 01:53:32 TICK {"state":"running"}
+2026/12/23 01:53:37 TICK {"state":"running"}
+2026/12/23 01:53:42 TICK {"state":"running"}
+2026/12/23 01:53:47 TICK {"state":"running"}
+2026/12/23 01:53:52 TICK {"state":"running"}
+2026/12/23 01:53:57 TICK {"state":"running"}

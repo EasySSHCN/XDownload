@@ -1,0 +1,11 @@
+E2E6=PARTIAL
+P1=PASS：错 token prefill（host+port 形态）→ 壳「配对失败 · RPC Token」横幅（p1-wrong-token.jpeg）+ hilog `pair check kind=unauthorized errCode=E_INVALID cv=0` ↔ PC AccessLog `REQ POST /pair -> 401`（03:35:12）双侧对账；query 剥离后 401 判定面已恢复（不再 unreachable）。
+P2=PARTIAL：对 token（gwBase=`http://127.0.0.1:23446/gw` 形态）pairOk→v2 数据面通：`POST /gw/pair 200`、`POST /gw/rpc 200` 循环、hilog `gw2 resync count=0`（PC task.list 空=0，对账一致）、`sse stream opened (sinceSeq=2)`、conn state connected→WebUI（p2-correct-token.jpeg「已连接」）；但 ArkWeb 加载 `<gwBase>`=/gw/ → `REQ GET /gw -> 404`，WebUI 页面 404 page not found（p2c-layout.json 实锤）——**产品缺口①：壳 gwBase（需 /gw/ 前缀）与 gwrun2 WebUI 根挂载冲突**，判据「WebUI 200 非 404」未达。
+P3=NOT_RUN：WebUI 404 + SSE 500（见下）双缺口下 WebUI 内 task.add→task.upsert 更新链路不可达。
+P4=FAIL（壳侧）：legacy EngineWatch 打 `<gwBase>jsonrpc`=`/gw/jsonrpc` → `REQ POST /gw/jsonrpc -> 401`（gwrun2 legacy 面挂 /jsonrpc，无 /gw/jsonrpc 路由）——**产品缺口③：legacy jsonrpc 与 v2 同缺 /gw/ 前缀口径单源**；PC 直连 /jsonrpc 200 由 gwui-fix 预演已证，但壳面 401 非 200，判据未达。
+P5=PASS（核心）：kill gwrun2 →16s 同 token 同 datadir 重启 → 壳退避重连自动恢复（failures=5→connected）→ `POST /gw/rpc 200`、`sse stream opened (sinceSeq=2)`、`gw2 resync count=0`（p5-hilog-full.txt）；附注：SSE 开流即 dataEnd 2.3s 循环（缺口②）。
+产品缺口三实锤（gwrun2/gwui-fix 下一轮）：①壳 gwBase 与 WebUI 挂载冲突（WebUI 挂根、数据面需 /gw/，单 gwBase 不可两用）；②`/gw/events` 恒 500 `E_INTERNAL "streaming unsupported"`（PC curl 直连复现，与客户端无关，gwui-fix 预演未覆盖 events 流）；③legacy jsonrpc 前缀口径（gwrun2=/jsonrpc、壳拼 /gw/jsonrpc）。
+
+过程偏差：①首启用 xdPairHost 127.0.0.1 + xdPairPort 23446 裸形态 → 壳打 `/pair`（normalizeGatewayBase 不补 /gw/ 段）401；改 xdPairHost=`http://127.0.0.1:23446/gw`（buildPairPrefillUrl http 前缀透传）后端点全命中。②通知权限弹窗（notificationdialog「允许」bounds [657,1556][1156,1686]）需点击后 WebUI 面/前台可验。③`rport rm tcp:23446 tcp:22345` 语法被拒（Incorrect forward command），改 `fport rm tcp:23446 tcp:22345` 成功——与 e2e5 记录的 rport rm 口径不同，留档备查。④AccessLog 落 stderr 而非 stdout。
+
+收尾（全过）：aa force-stop → bm clean -c → bm clean -d → bm uninstall（bm dump 查无=failed to get information 留证）→ HOME（uinput -K key 2）；正式包零操作。fport：开工前 [Empty]，加 `rport tcp:23446 tcp:22345` OK，rm 仅删自己条目 → 后 [Empty]（fport-before/add/after-rm.txt）。PC：gwrun2=0、22345 监听=0（本窗 kill 两次：收尾 pid 23516）。token 落 build/e2e6/token.txt（证据不含明文）；AccessLog/REQ 证据 gw2-err.log、gw2-err2.log。

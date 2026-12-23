@@ -1,0 +1,2 @@
+[Info]App install path:<LOCAL_HOME>\XDownload\harmony\build\harmony\XDownload-2.0.0-harmony-debug-20261222-215510.hap msg:install bundle successfully. 
+AppMod finish

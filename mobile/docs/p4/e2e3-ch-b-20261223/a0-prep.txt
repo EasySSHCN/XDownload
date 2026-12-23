@@ -1,0 +1,16 @@
+powershell : Invalid parameter "/grant:r"
+所在位置 行:1 字符: 129
++ ... ew($false); powershell -File mobile\tools\e2e3-pc-prep.ps1 -Stage pai ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Invalid parameter "/grant:r":String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+TOKEN file: <LOCAL_HOME>\XDownload\build\e2e3\token.txt (ACL tightened, token-prefix=0428…)
+
+=== 阶段 A 窗内命令（逐条执行） ===
+1)  build engine runner (exe 缺失时): $env:CGO_ENABLED='0'; go build -o tmp\gwrun2\gwrun2.exe .\tmp\gwrun2
+2)  tmp\gwrun2\gwrun2.exe -gateway 0.0.0.0:22345 -token <TEST_TOKEN> -datadir build\e2e3\gwdata
+    判据: GWRUN2_READY + GATEWAY_LISTEN=0.0.0.0:22345；本机 curl /gw/pair 200 contractVersion=2
+3)  P1/P2/P4/P5 设备侧命令见 mobile/docs/p4/e2e3-window-plan-20261223.md（token 读取自 build\e2e3\token.txt）
+
+E2E3-PC-PREP stage=pair OK
